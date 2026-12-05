@@ -1,6 +1,6 @@
 # 파트 B 조사: 요청 수학화와 린 검증
 
-[역할 분담](01_roles.md)에서 lgosoup이 맡은 파트 B(요청 수학화 + 린 검증)를 조사한 문서입니다. 12/3 파트 A와 맞출 것, 린 사용에서 정해진 것, 구현하면서 정할 것으로 나눠 적습니다. 린을 직접 돌려 본 결과는 [사전 시험](../ideation/04_pretest.md)에, 시험 코드는 [`experiments/lean-check/`](../../experiments/lean-check/)에 있습니다.
+[역할 분담](../../design/01_roles.md)에서 lgosoup이 맡은 파트 B(요청 수학화 + 린 검증)를 조사한 문서입니다. 12/3 파트 A와 맞출 것, 린 사용에서 정해진 것, 구현하면서 정할 것으로 나눠 적습니다. 린을 직접 돌려 본 결과는 [사전 시험](../../ideation/04_pretest.md)에, 시험 코드는 [`experiments/lean-check/`](../../../experiments/lean-check/)에 있습니다.
 
 ## 1. 요청 수학화
 
