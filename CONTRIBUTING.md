@@ -169,16 +169,17 @@ API 키와 비밀번호는 `.env` 파일에 두고 커밋하지 않습니다(`.g
 
 ### 마. 코드
 
-1) 언어는 Python 3.10 이상입니다.
-2) 이름: 변수와 함수는 `snake_case`, 클래스는 `PascalCase`, 파일과 폴더는 영어 소문자
-3) 폴더
+1) 구현은 파트를 나누지 않고 각자 전체를 만듭니다. AI와 함께 만들면 PRD와 Todo가 정해진 뒤 구현은 빨리 끝나므로, 서로 결과가 맞는지 확인하며 더 나은 쪽을 합칩니다.
+2) 언어는 Python 3.10 이상입니다.
+3) 이름: 변수와 함수는 `snake_case`, 클래스는 `PascalCase`, 파일과 폴더는 영어 소문자
+4) 폴더
 
-   | 폴더 | 내용 | 맡는 파트 |
-   |---|---|---|
-   | `src/extract/` | 1·2단계: 대화 → JSON 칸 | A |
-   | `src/formula/` | 3단계: 논리식 나무, 단순 문장 | A |
-   | `src/reason/` | 4단계: 판정, 조건 찾기, 전제 충돌 | B |
-   | `src/lean/` | 5단계: 린 코드 만들기와 검증 | B |
-   | `tests/` | 테스트 | 각자 |
+   | 폴더 | 내용 |
+   |---|---|
+   | `src/extract/` | 1·2단계: 대화 → JSON 칸 |
+   | `src/formula/` | 3단계: 논리식 나무, 단순 문장 |
+   | `src/reason/` | 4단계: 판정, 조건 찾기, 전제 충돌 |
+   | `src/lean/` | 5단계: 린 코드 만들기와 검증 |
+   | `tests/` | 테스트 |
 
-4) 형식과 검사는 ruff로 맞춥니다(`ruff format`, `ruff check`). 설정은 첫 코드 PR에서 `pyproject.toml`에 넣습니다.
+5) 형식과 검사는 ruff로 맞춥니다(`ruff format`, `ruff check`). 설정은 첫 코드 PR에서 `pyproject.toml`에 넣습니다.
