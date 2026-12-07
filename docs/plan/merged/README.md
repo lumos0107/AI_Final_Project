@@ -1,6 +1,6 @@
 # 합친 판 계획 문서 (초안)
 
-lumos0107 판(`docs/plan/lumos0107/`, PR #39)과 lgosoup 판(`docs/plan/lgosoup/`, PR #37)의 PRD와 Todo를 합친 초안입니다. PRD와 Todo는 각자 전체를 만든 뒤 비교해 더 나은 쪽을 합친다는 규칙(`CONTRIBUTING.md` 9장 나 4), PR #35)에 따른 것이고, 12/7 대면 회의에서 확인한 뒤 최종본으로 고칩니다.
+lumos0107 판(`docs/plan/lumos0107/`, PR #39)과 lgosoup 판(`docs/plan/lgosoup/`, PR #37, PR #42에서 고침)의 PRD와 Todo를 합친 초안입니다. PRD와 Todo는 각자 전체를 만든 뒤 비교해 더 나은 쪽을 합친다는 규칙(`CONTRIBUTING.md` 9장 나 4), PR #35)에 따른 것이고, 12/7 대면 회의에서 확인한 뒤 최종본으로 고칩니다.
 
 | 파일 | 내용 | 먼저 읽을 사람 |
 |---|---|---|
