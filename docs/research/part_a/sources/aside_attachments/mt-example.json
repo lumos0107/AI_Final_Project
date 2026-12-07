@@ -1,0 +1,360 @@
+{
+  "schema_version": "mt-demo/1.0",
+  "description": "수작업 예시 정답. 모델 출력·실험 성능이 아니며 1~3단계만 수록한다.",
+  "event": {
+    "id": "MT1",
+    "label": "이번 주 금요일 MT",
+    "absolute_date": null,
+    "reason": "메시지 작성 일시 정보가 없어 절대 날짜를 만들지 않는다."
+  },
+  "people": {
+    "minsu": "민수",
+    "jihyeon": "지현",
+    "subin": "수빈",
+    "junho": "준호",
+    "ta": "조교",
+    "prof": "교수 (지칭된 인물, 발신자로 나타나지 않음)"
+  },
+  "symbols": {
+    "subin": {
+      "event": "MT1",
+      "actor": "subin",
+      "predicate": "참석 예정"
+    },
+    "jihyeon": {
+      "event": "MT1",
+      "actor": "jihyeon",
+      "predicate": "참석 예정"
+    },
+    "junho": {
+      "event": "MT1",
+      "actor": "junho",
+      "predicate": "참석 예정"
+    },
+    "prof": {
+      "event": "MT1",
+      "actor": "prof",
+      "predicate": "참석 예정"
+    }
+  },
+  "semantics": "발화 시점의 계획 모형. 예시에서 조건부 참석 의향을 조건부 참석 예정으로 사용한다. 실제 참석 또는 논리적 필요조건을 보장하지 않는다. 근거의 부재를 부정으로 바꾸지 않는다.",
+  "turns": [
+    {
+      "id": "u1",
+      "speaker": "minsu",
+      "text": "이번 주 금요일 MT 갈 사람?"
+    },
+    {
+      "id": "u2",
+      "speaker": "jihyeon",
+      "text": "수빈이 가면 나도 감"
+    },
+    {
+      "id": "u3",
+      "speaker": "subin",
+      "text": "ㅇㅇ 교수님 안 오시면 ㄱㄱ"
+    },
+    {
+      "id": "u4",
+      "speaker": "junho",
+      "text": "지현이랑 수빈이 둘 다 가면 나도"
+    },
+    {
+      "id": "u5",
+      "speaker": "ta",
+      "text": "교수님 이번엔 못 오신대요"
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "kind": "질문",
+      "speaker": "minsu",
+      "evidence": [
+        "u1"
+      ],
+      "evidence_spans": [
+        [
+          "u1",
+          "갈 사람?"
+        ]
+      ],
+      "stage1": "민수가 방 전체에 이번 주 금요일 MT 참석자를 묻는다.",
+      "stage2": "[질문] MT1에 참석할 사람은 누구인가?",
+      "candidate_ast": null,
+      "export_policy": "never",
+      "context": {
+        "event_id": "MT1",
+        "speaker_source": "message_header",
+        "reply_to": null,
+        "audience": "group",
+        "refs": [],
+        "ambiguous": []
+      }
+    },
+    {
+      "id": "c2",
+      "kind": "조건부 의향",
+      "speaker": "jihyeon",
+      "evidence": [
+        "u1",
+        "u2"
+      ],
+      "evidence_spans": [
+        [
+          "u1",
+          "MT"
+        ],
+        [
+          "u2",
+          "수빈이 가면"
+        ],
+        [
+          "u2",
+          "나도 감"
+        ]
+      ],
+      "stage1": "나는 지현, 가는 행사는 u1의 MT. 지현은 수빈의 참석을 조건으로 자신의 참석 의향을 밝힌다.",
+      "stage2": "[의향] 만약 수빈이 MT1에 참석하면, 지현은 MT1에 참석한다.",
+      "candidate_ast": {
+        "tag": "imp",
+        "if": {
+          "tag": "atom",
+          "key": "subin"
+        },
+        "then": {
+          "tag": "atom",
+          "key": "jihyeon"
+        }
+      },
+      "export_policy": "planning_projection",
+      "lean_expr": "(subin → jihyeon)",
+      "context": {
+        "event_id": "MT1",
+        "speaker_source": "message_header",
+        "reply_to": null,
+        "audience": null,
+        "refs": [
+          [
+            "나",
+            "jihyeon"
+          ],
+          [
+            "수빈",
+            "subin"
+          ]
+        ],
+        "ambiguous": []
+      }
+    },
+    {
+      "id": "c3",
+      "kind": "조건부 의향으로 해석",
+      "speaker": "subin",
+      "evidence": [
+        "u1",
+        "u3"
+      ],
+      "evidence_spans": [
+        [
+          "u1",
+          "MT"
+        ],
+        [
+          "u3",
+          "ㅇㅇ"
+        ],
+        [
+          "u3",
+          "교수님 안 오시면"
+        ],
+        [
+          "u3",
+          "ㄱㄱ"
+        ]
+      ],
+      "stage1": "행사는 u1의 MT. 답변 맥락에서 ㄱㄱ를 수빈의 참석 의향으로 읽는다. ㅇㅇ는 독립적인 무조건 승낙으로 세지 않는다.",
+      "stage2": "[의향] 만약 교수가 MT1에 참석하지 않으면, 수빈은 MT1에 참석한다.",
+      "candidate_ast": {
+        "tag": "imp",
+        "if": {
+          "tag": "not",
+          "arg": {
+            "tag": "atom",
+            "key": "prof"
+          }
+        },
+        "then": {
+          "tag": "atom",
+          "key": "subin"
+        }
+      },
+      "export_policy": "planning_projection",
+      "interpretation_note": "ㄱㄱ는 집단 제안으로도 쓰인다. 이 예시의 골드는 개인 의향이라는 읽기를 채택한다. 맥락 부족 시 보류한다.",
+      "lean_expr": "((¬ prof) → subin)",
+      "context": {
+        "event_id": "MT1",
+        "speaker_source": "message_header",
+        "reply_to": null,
+        "audience": null,
+        "refs": [
+          [
+            "생략된 참석 의향 주체",
+            "subin"
+          ],
+          [
+            "교수님",
+            "prof"
+          ]
+        ],
+        "ambiguous": [
+          "ㄱㄱ는 제안/개인 의향이 모두 가능; 이 예시는 개인 의향으로 읽음"
+        ]
+      }
+    },
+    {
+      "id": "c4",
+      "kind": "조건부 의향",
+      "speaker": "junho",
+      "evidence": [
+        "u1",
+        "u4"
+      ],
+      "evidence_spans": [
+        [
+          "u1",
+          "MT"
+        ],
+        [
+          "u4",
+          "지현이랑 수빈이 둘 다 가면"
+        ],
+        [
+          "u4",
+          "나도"
+        ]
+      ],
+      "stage1": "나=준호. 나도 뒤에 생략된 행동은 MT 참석. 지현과 수빈의 참석을 AND로 묶은 하나의 선행조건이다. 준호 참석의 필요조건이라는 뜻은 아니다.",
+      "stage2": "[의향] 만약 지현이 MT1에 참석하고 수빈이 MT1에 참석하면, 준호는 MT1에 참석한다.",
+      "candidate_ast": {
+        "tag": "imp",
+        "if": {
+          "tag": "and",
+          "args": [
+            {
+              "tag": "atom",
+              "key": "jihyeon"
+            },
+            {
+              "tag": "atom",
+              "key": "subin"
+            }
+          ]
+        },
+        "then": {
+          "tag": "atom",
+          "key": "junho"
+        }
+      },
+      "export_policy": "planning_projection",
+      "lean_expr": "((jihyeon ∧ subin) → junho)",
+      "context": {
+        "event_id": "MT1",
+        "speaker_source": "message_header",
+        "reply_to": null,
+        "audience": null,
+        "refs": [
+          [
+            "나",
+            "junho"
+          ],
+          [
+            "지현",
+            "jihyeon"
+          ],
+          [
+            "수빈",
+            "subin"
+          ]
+        ],
+        "ambiguous": []
+      }
+    },
+    {
+      "id": "c5",
+      "kind": "전언",
+      "speaker": "ta",
+      "reporter": "ta",
+      "original_source": null,
+      "content_subject": "prof",
+      "evidence": [
+        "u1",
+        "u5"
+      ],
+      "evidence_spans": [
+        [
+          "u1",
+          "MT"
+        ],
+        [
+          "u5",
+          "교수님"
+        ],
+        [
+          "u5",
+          "못 오신대요"
+        ]
+      ],
+      "stage1": "조교가 교수의 참석 불가 소식을 전한다. 교수가 직접 말했는지 밝히지 않았다.",
+      "stage2": "[전언] 조교는 교수가 MT1에 참석하지 못한다고 전한다. 원출처는 미상이다.",
+      "candidate_ast": {
+        "tag": "not",
+        "arg": {
+          "tag": "atom",
+          "key": "prof"
+        }
+      },
+      "export_policy": "only_if_report_assumed",
+      "interpretation_note": "계획 모형에서 참석 불가를 불참 예정으로 단순화한 내용식이다. 전언 자체와 내용의 참은 다르다.",
+      "lean_expr": "(¬ prof)",
+      "context": {
+        "event_id": "MT1",
+        "speaker_source": "message_header",
+        "reply_to": null,
+        "audience": null,
+        "refs": [
+          [
+            "교수님",
+            "prof"
+          ]
+        ],
+        "ambiguous": [
+          "전언 원출처 미상"
+        ],
+        "report_cue": "-대요"
+      }
+    }
+  ],
+  "profiles": {
+    "strict": {
+      "meaning": "의향을 계획 규칙으로 읽지만, 미확인 전언의 내용을 전제로 채택하지 않음",
+      "premise_ids": [
+        "c2",
+        "c3",
+        "c4"
+      ]
+    },
+    "demo_assume_report": {
+      "meaning": "strict와 동일하되 조교의 전언 내용을 가정으로 채택. 확인한 사실이 아님",
+      "premise_ids": [
+        "c2",
+        "c3",
+        "c4",
+        "c5"
+      ],
+      "additional_assumptions": [
+        "c5"
+      ]
+    }
+  }
+}
