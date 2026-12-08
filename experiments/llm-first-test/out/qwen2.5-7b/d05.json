@@ -1,0 +1,80 @@
+{
+  "items": [
+    {
+      "evidence": ["m1"],
+      "said_by": "yuna",
+      "kind": "질문",
+      "subject": "yuna",
+      "negated": false,
+      "conditions": [],
+      "join": "모두",
+      "cond_kind": "면",
+      "source": "yuna"
+    },
+    {
+      "evidence": ["m2"],
+      "said_by": "gunwoo",
+      "kind": "의향",
+      "subject": "gunwoo",
+      "negated": true,
+      "conditions": [],
+      "join": "모두",
+      "cond_kind": "면",
+      "source": "gunwoo"
+    },
+    {
+      "evidence": ["m3", "m4"],
+      "said_by": "daeun",
+      "kind": "의향",
+      "subject": "daeun",
+      "negated": false,
+      "conditions": [
+        {
+          "subject": "yuna",
+          "negated": false
+        }
+      ],
+      "join": "하나라도",
+      "cond_kind": "양방향",
+      "source": "daeun"
+    },
+    {
+      "evidence": ["m4"],
+      "said_by": "daeun",
+      "kind": "의향",
+      "subject": "daeun",
+      "negated": false,
+      "conditions": [],
+      "join": "모두",
+      "cond_kind": "면",
+      "source": "daeun"
+    },
+    {
+      "evidence": ["m5"],
+      "said_by": "gunwoo",
+      "kind": "가능",
+      "subject": "gunwoo",
+      "negated": false,
+      "conditions": [],
+      "join": "모두",
+      "cond_kind": "면",
+      "source": "gunwoo"
+    },
+    {
+      "evidence": ["m6"],
+      "said_by": "siwoo",
+      "kind": "의향",
+      "subject": "siwoo",
+      "negated": false,
+      "conditions": [
+        {
+          "subject": "gunwoo",
+          "negated": false
+        }
+      ],
+      "join": "모두",
+      "cond_kind": "면",
+      "source": "siwoo"
+    }
+  ]
+}

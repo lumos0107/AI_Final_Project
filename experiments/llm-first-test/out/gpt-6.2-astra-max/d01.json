@@ -1,0 +1,8 @@
+{
+  "items": [
+    {"evidence":["m1"],"said_by":"hajun","kind":"질문","subject":"hajun","negated":false,"conditions":[],"join":"모두","cond_kind":"면","source":"hajun"},
+    {"evidence":["m2"],"said_by":"seoyeon","kind":"의향","subject":"seoyeon","negated":false,"conditions":[],"join":"모두","cond_kind":"면","source":"seoyeon"},
+    {"evidence":["m3"],"said_by":"doyun","kind":"의향","subject":"doyun","negated":false,"conditions":[{"subject":"seoyeon","negated":false}],"join":"모두","cond_kind":"때만","source":"doyun"},
+    {"evidence":["m4"],"said_by":"jiwoo","kind":"의향","subject":"jiwoo","negated":false,"conditions":[{"subject":"doyun","negated":false}],"join":"모두","cond_kind":"면","source":"jiwoo"}
+  ]
+}

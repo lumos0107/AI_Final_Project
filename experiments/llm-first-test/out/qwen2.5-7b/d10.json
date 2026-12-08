@@ -1,0 +1,58 @@
+{
+  "items": [
+    {
+      "evidence": ["m1"],
+      "said_by": "eunwoo",
+      "kind": "질문",
+      "subject": "eunwoo",
+      "negated": false,
+      "conditions": [],
+      "join": "모두",
+      "cond_kind": "면",
+      "source": "eunwoo"
+    },
+    {
+      "evidence": ["m2"],
+      "said_by": "soyoon",
+      "kind": "의향",
+      "subject": "soyoon",
+      "negated": false,
+      "conditions": [
+        {
+          "subject": "prof",
+          "negated": false
+        }
+      ],
+      "join": "모두",
+      "cond_kind": "면",
+      "source": "soyoon"
+    },
+    {
+      "evidence": ["m3"],
+      "said_by": "jaemin",
+      "kind": "의향",
+      "subject": "jaemin",
+      "negated": false,
+      "conditions": [
+        {
+          "subject": "soyoon",
+          "negated": true
+        }
+      ],
+      "join": "하나라도",
+      "cond_kind": "면",
+      "source": "jaemin"
+    },
+    {
+      "evidence": ["m4"],
+      "said_by": "eunwoo",
+      "kind": "전언",
+      "subject": "prof",
+      "negated": true,
+      "conditions": [],
+      "join": "모두",
+      "cond_kind": "면",
+      "source": "미상"
+    }
+  ]
+}
