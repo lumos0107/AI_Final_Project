@@ -1,0 +1,1003 @@
+{
+ "id": "B4",
+ "sentence": "순이가 미아가 간다고 말했다",
+ "response": {
+  "ace_input": "순이가 미아가 간다고 말했다",
+  "analyzer": null,
+  "errors": [],
+  "input": "순이가 미아가 간다고 말했다",
+  "note": null,
+  "readings": 3,
+  "results": [
+   {
+    "derivation": {
+     "daughters": [
+      {
+       "daughters": [
+        {
+         "daughters": [
+          {
+           "daughters": [
+            {
+             "daughters": [
+              {
+               "end": 1,
+               "entity": "순이",
+               "form": "순이가",
+               "id": 5,
+               "score": 0.0,
+               "start": 0,
+               "type": "n-3rd-prop"
+              }
+             ],
+             "end": 1,
+             "entity": "n-non-p_irule",
+             "id": 856,
+             "score": 0.0,
+             "start": 0,
+             "type": "n-non-p"
+            }
+           ],
+           "end": 1,
+           "entity": "n-nom_irule",
+           "id": 857,
+           "score": 0.0,
+           "start": 0,
+           "type": "n-nom"
+          }
+         ],
+         "end": 1,
+         "entity": "bare-np",
+         "id": 858,
+         "score": 0.0,
+         "start": 0,
+         "type": "bare-np-phrase"
+        },
+        {
+         "daughters": [
+          {
+           "daughters": [
+            {
+             "daughters": [
+              {
+               "daughters": [
+                {
+                 "daughters": [
+                  {
+                   "end": 2,
+                   "entity": "미아-1",
+                   "form": "미아가",
+                   "id": 9,
+                   "score": 0.0,
+                   "start": 1,
+                   "type": "n-human-cn"
+                  }
+                 ],
+                 "end": 2,
+                 "entity": "n-non-p_irule",
+                 "id": 859,
+                 "score": 0.0,
+                 "start": 1,
+                 "type": "n-non-p"
+                }
+               ],
+               "end": 2,
+               "entity": "n-nom_irule",
+               "id": 860,
+               "score": 0.0,
+               "start": 1,
+               "type": "n-nom"
+              }
+             ],
+             "end": 2,
+             "entity": "bare-np",
+             "id": 861,
+             "score": 0.0,
+             "start": 1,
+             "type": "bare-np-phrase"
+            },
+            {
+             "daughters": [
+              {
+               "daughters": [
+                {
+                 "end": 3,
+                 "entity": "가",
+                 "form": "간다고",
+                 "id": 22,
+                 "score": 0.0,
+                 "start": 2,
+                 "type": "v-intr"
+                }
+               ],
+               "end": 3,
+               "entity": "v-nonst-pres_irule",
+               "id": 862,
+               "score": 0.0,
+               "start": 2,
+               "type": "v-nonst-pres"
+              }
+             ],
+             "end": 3,
+             "entity": "v-comp-ko4_irule",
+             "id": 863,
+             "score": 0.0,
+             "start": 2,
+             "type": "v-comp4"
+            }
+           ],
+           "end": 3,
+           "entity": "subj-head",
+           "id": 864,
+           "score": 0.0,
+           "start": 1,
+           "type": "subj-head-phrase"
+          },
+          {
+           "daughters": [
+            {
+             "daughters": [
+              {
+               "end": 4,
+               "entity": "말하-2",
+               "form": "말했다",
+               "id": 25,
+               "score": 0.0,
+               "start": 3,
+               "type": "v-s-ko4-tr"
+              }
+             ],
+             "end": 4,
+             "entity": "v-pst_irule",
+             "id": 869,
+             "score": 0.0,
+             "start": 3,
+             "type": "v-pst"
+            }
+           ],
+           "end": 4,
+           "entity": "v-decl-infm1_irule",
+           "id": 870,
+           "score": 0.0,
+           "start": 3,
+           "type": "v-decl-infm"
+          }
+         ],
+         "end": 4,
+         "entity": "comp-1st-head-agt",
+         "id": 871,
+         "score": 0.0,
+         "start": 1,
+         "type": "comp-1st-head-phrase"
+        }
+       ],
+       "end": 4,
+       "entity": "subj-head",
+       "id": 873,
+       "score": 0.0,
+       "start": 0,
+       "type": "subj-head-phrase"
+      }
+     ],
+     "entity": "root_robust"
+    },
+    "derivation_str": "(root_robust\n (873 subj-head@subj-head-phrase 0 0 4\n  (858 bare-np@bare-np-phrase 0 0 1\n   (857 n-nom_irule@n-nom 0 0 1\n    (856 n-non-p_irule@n-non-p 0 0 1\n     (5 순이@n-3rd-prop 0 0 1\n      (\"순이가\")))))\n  (871 comp-1st-head-agt@comp-1st-head-phrase 0 1 4\n   (864 subj-head@subj-head-phrase 0 1 3\n    (861 bare-np@bare-np-phrase 0 1 2\n     (860 n-nom_irule@n-nom 0 1 2\n      (859 n-non-p_irule@n-non-p 0 1 2\n       (9 미아-1@n-human-cn 0 1 2\n        (\"미아가\")))))\n    (863 v-comp-ko4_irule@v-comp4 0 2 3\n     (862 v-nonst-pres_irule@v-nonst-pres 0 2 3\n      (22 가@v-intr 0 2 3\n       (\"간다고\")))))\n   (870 v-decl-infm1_irule@v-decl-infm 0 3 4\n    (869 v-pst_irule@v-pst 0 3 4\n     (25 말하-2@v-s-ko4-tr 0 3 4\n      (\"말했다\")))))))",
+    "mrs": {
+     "constraints": [
+      {
+       "high": "h0",
+       "low": "h1",
+       "relation": "qeq"
+      },
+      {
+       "high": "h7",
+       "low": "h4",
+       "relation": "qeq"
+      },
+      {
+       "high": "h12",
+       "low": "h9",
+       "relation": "qeq"
+      },
+      {
+       "high": "h16",
+       "low": "h14",
+       "relation": "qeq"
+      }
+     ],
+     "index": "e2",
+     "relations": [
+      {
+       "arguments": {
+        "ARG0": "x3",
+        "CARG": "_순이_n_rel"
+       },
+       "label": "h4",
+       "predicate": "named"
+      },
+      {
+       "arguments": {
+        "ARG0": "x3",
+        "BODY": "h8",
+        "RSTR": "h7"
+       },
+       "label": "h6",
+       "predicate": "exist_q"
+      },
+      {
+       "arguments": {
+        "ARG0": "x10"
+       },
+       "label": "h9",
+       "predicate": "_미아_n_1"
+      },
+      {
+       "arguments": {
+        "ARG0": "x10",
+        "BODY": "h13",
+        "RSTR": "h12"
+       },
+       "label": "h11",
+       "predicate": "exist_q"
+      },
+      {
+       "arguments": {
+        "ARG0": "e15",
+        "ARG1": "x10"
+       },
+       "label": "h14",
+       "predicate": "_가_v_1"
+      },
+      {
+       "arguments": {
+        "ARG0": "e2",
+        "ARG1": "x3",
+        "ARG2": "h16"
+       },
+       "label": "h1",
+       "predicate": "_말하_v_2"
+      }
+     ],
+     "top": "h0",
+     "variables": {
+      "e15": {
+       "properties": {
+        "E.ASPECT": "aspect",
+        "E.MOOD": "mood",
+        "E.TENSE": "present",
+        "SF": "prop-or-ques"
+       },
+       "type": "e"
+      },
+      "e2": {
+       "properties": {
+        "E.ASPECT": "aspect",
+        "E.MOOD": "decl",
+        "E.TENSE": "past",
+        "SF": "prop-or-ques"
+       },
+       "type": "e"
+      },
+      "h0": {
+       "type": "h"
+      },
+      "h1": {
+       "type": "h"
+      },
+      "h11": {
+       "type": "h"
+      },
+      "h12": {
+       "type": "h"
+      },
+      "h13": {
+       "type": "h"
+      },
+      "h14": {
+       "type": "h"
+      },
+      "h16": {
+       "type": "h"
+      },
+      "h4": {
+       "type": "h"
+      },
+      "h6": {
+       "type": "h"
+      },
+      "h7": {
+       "type": "h"
+      },
+      "h8": {
+       "type": "h"
+      },
+      "h9": {
+       "type": "h"
+      },
+      "x10": {
+       "properties": {
+        "COG-ST": "cog-st",
+        "PNG.NUM": "number",
+        "PNG.PER": "3rd",
+        "SPECI": "bool"
+       },
+       "type": "x"
+      },
+      "x3": {
+       "properties": {
+        "COG-ST": "cog-st",
+        "PNG.NUM": "non-pl",
+        "PNG.PER": "3rd",
+        "SPECI": "bool"
+       },
+       "type": "x"
+      }
+     }
+    },
+    "mrs_raw": "[ LTOP: h0 INDEX: e2 [ e SF: prop-or-ques E.TENSE: past E.ASPECT: aspect E.MOOD: decl ] RELS: < [ \"named_rel\"<-1:-1> LBL: h4 CARG: \"_순이_n_rel\" ARG0: x3 [ x SPECI: bool COG-ST: cog-st PNG.PER: 3rd PNG.NUM: non-pl ] ]  [ \"exist_q_rel\"<-1:-1> LBL: h6 ARG0: x3 RSTR: h7 BODY: h8 ]  [ \"_미아_n_1_rel\"<-1:-1> LBL: h9 ARG0: x10 [ x SPECI: bool COG-ST: cog-st PNG.PER: 3rd PNG.NUM: number ] ]  [ \"exist_q_rel\"<-1:-1> LBL: h11 ARG0: x10 RSTR: h12 BODY: h13 ]  [ \"_가_v_1_rel\"<-1:-1> LBL: h14 ARG0: e15 [ e SF: prop-or-ques E.TENSE: present E.ASPECT: aspect E.MOOD: mood ] ARG1: x10 ]  [ \"_말하_v_2_rel\"<-1:-1> LBL: h1 ARG0: e2 ARG1: x3 ARG2: h16 ] > HCONS: < h0 qeq h1 h7 qeq h4 h12 qeq h9 h16 qeq h14 > ICONS: < > ]",
+    "mrs_str": "[ TOP: h0 INDEX: e2 [ e SF: prop-or-ques E.ASPECT: aspect E.MOOD: decl E.TENSE: past ] RELS: < [ named LBL: h4 ARG0: x3 [ x COG-ST: cog-st PNG.NUM: non-pl PNG.PER: 3rd SPECI: bool ] CARG: \"_순이_n_rel\" ] [ exist_q LBL: h6 ARG0: x3 RSTR: h7 BODY: h8 ] [ _미아_n_1 LBL: h9 ARG0: x10 [ x COG-ST: cog-st PNG.NUM: number PNG.PER: 3rd SPECI: bool ] ] [ exist_q LBL: h11 ARG0: x10 RSTR: h12 BODY: h13 ] [ _가_v_1 LBL: h14 ARG0: e15 [ e SF: prop-or-ques E.ASPECT: aspect E.MOOD: mood E.TENSE: present ] ARG1: x10 ] [ _말하_v_2 LBL: h1 ARG0: e2 ARG1: x3 ARG2: h16 ] > HCONS: < h0 qeq h1 h7 qeq h4 h12 qeq h9 h16 qeq h14 > ]",
+    "result-id": 0
+   },
+   {
+    "derivation": {
+     "daughters": [
+      {
+       "daughters": [
+        {
+         "daughters": [
+          {
+           "daughters": [
+            {
+             "daughters": [
+              {
+               "end": 1,
+               "entity": "순-40",
+               "form": "순이가",
+               "id": 7,
+               "score": 0.0,
+               "start": 0,
+               "type": "n-prop"
+              }
+             ],
+             "end": 1,
+             "entity": "n-person_irule",
+             "id": 874,
+             "score": 0.0,
+             "start": 0,
+             "type": "n-p-person"
+            }
+           ],
+           "end": 1,
+           "entity": "n-nom_irule",
+           "id": 875,
+           "score": 0.0,
+           "start": 0,
+           "type": "n-nom"
+          }
+         ],
+         "end": 1,
+         "entity": "bare-np",
+         "id": 876,
+         "score": 0.0,
+         "start": 0,
+         "type": "bare-np-phrase"
+        },
+        {
+         "daughters": [
+          {
+           "daughters": [
+            {
+             "daughters": [
+              {
+               "daughters": [
+                {
+                 "daughters": [
+                  {
+                   "end": 2,
+                   "entity": "미아-1",
+                   "form": "미아가",
+                   "id": 9,
+                   "score": 0.0,
+                   "start": 1,
+                   "type": "n-human-cn"
+                  }
+                 ],
+                 "end": 2,
+                 "entity": "n-non-p_irule",
+                 "id": 859,
+                 "score": 0.0,
+                 "start": 1,
+                 "type": "n-non-p"
+                }
+               ],
+               "end": 2,
+               "entity": "n-nom_irule",
+               "id": 860,
+               "score": 0.0,
+               "start": 1,
+               "type": "n-nom"
+              }
+             ],
+             "end": 2,
+             "entity": "bare-np",
+             "id": 861,
+             "score": 0.0,
+             "start": 1,
+             "type": "bare-np-phrase"
+            },
+            {
+             "daughters": [
+              {
+               "daughters": [
+                {
+                 "end": 3,
+                 "entity": "가",
+                 "form": "간다고",
+                 "id": 22,
+                 "score": 0.0,
+                 "start": 2,
+                 "type": "v-intr"
+                }
+               ],
+               "end": 3,
+               "entity": "v-nonst-pres_irule",
+               "id": 862,
+               "score": 0.0,
+               "start": 2,
+               "type": "v-nonst-pres"
+              }
+             ],
+             "end": 3,
+             "entity": "v-comp-ko4_irule",
+             "id": 863,
+             "score": 0.0,
+             "start": 2,
+             "type": "v-comp4"
+            }
+           ],
+           "end": 3,
+           "entity": "subj-head",
+           "id": 864,
+           "score": 0.0,
+           "start": 1,
+           "type": "subj-head-phrase"
+          },
+          {
+           "daughters": [
+            {
+             "daughters": [
+              {
+               "end": 4,
+               "entity": "말하-2",
+               "form": "말했다",
+               "id": 25,
+               "score": 0.0,
+               "start": 3,
+               "type": "v-s-ko4-tr"
+              }
+             ],
+             "end": 4,
+             "entity": "v-pst_irule",
+             "id": 869,
+             "score": 0.0,
+             "start": 3,
+             "type": "v-pst"
+            }
+           ],
+           "end": 4,
+           "entity": "v-decl-infm1_irule",
+           "id": 870,
+           "score": 0.0,
+           "start": 3,
+           "type": "v-decl-infm"
+          }
+         ],
+         "end": 4,
+         "entity": "comp-1st-head-agt",
+         "id": 871,
+         "score": 0.0,
+         "start": 1,
+         "type": "comp-1st-head-phrase"
+        }
+       ],
+       "end": 4,
+       "entity": "subj-head",
+       "id": 877,
+       "score": 0.0,
+       "start": 0,
+       "type": "subj-head-phrase"
+      }
+     ],
+     "entity": "root_robust"
+    },
+    "derivation_str": "(root_robust\n (877 subj-head@subj-head-phrase 0 0 4\n  (876 bare-np@bare-np-phrase 0 0 1\n   (875 n-nom_irule@n-nom 0 0 1\n    (874 n-person_irule@n-p-person 0 0 1\n     (7 순-40@n-prop 0 0 1\n      (\"순이가\")))))\n  (871 comp-1st-head-agt@comp-1st-head-phrase 0 1 4\n   (864 subj-head@subj-head-phrase 0 1 3\n    (861 bare-np@bare-np-phrase 0 1 2\n     (860 n-nom_irule@n-nom 0 1 2\n      (859 n-non-p_irule@n-non-p 0 1 2\n       (9 미아-1@n-human-cn 0 1 2\n        (\"미아가\")))))\n    (863 v-comp-ko4_irule@v-comp4 0 2 3\n     (862 v-nonst-pres_irule@v-nonst-pres 0 2 3\n      (22 가@v-intr 0 2 3\n       (\"간다고\")))))\n   (870 v-decl-infm1_irule@v-decl-infm 0 3 4\n    (869 v-pst_irule@v-pst 0 3 4\n     (25 말하-2@v-s-ko4-tr 0 3 4\n      (\"말했다\")))))))",
+    "mrs": {
+     "constraints": [
+      {
+       "high": "h0",
+       "low": "h1",
+       "relation": "qeq"
+      },
+      {
+       "high": "h7",
+       "low": "h4",
+       "relation": "qeq"
+      },
+      {
+       "high": "h12",
+       "low": "h9",
+       "relation": "qeq"
+      },
+      {
+       "high": "h16",
+       "low": "h14",
+       "relation": "qeq"
+      }
+     ],
+     "index": "e2",
+     "relations": [
+      {
+       "arguments": {
+        "ARG0": "x3",
+        "CARG": "_순_n_40_rel"
+       },
+       "label": "h4",
+       "predicate": "named"
+      },
+      {
+       "arguments": {
+        "ARG0": "x3",
+        "BODY": "h8",
+        "RSTR": "h7"
+       },
+       "label": "h6",
+       "predicate": "exist_q"
+      },
+      {
+       "arguments": {
+        "ARG0": "x10"
+       },
+       "label": "h9",
+       "predicate": "_미아_n_1"
+      },
+      {
+       "arguments": {
+        "ARG0": "x10",
+        "BODY": "h13",
+        "RSTR": "h12"
+       },
+       "label": "h11",
+       "predicate": "exist_q"
+      },
+      {
+       "arguments": {
+        "ARG0": "e15",
+        "ARG1": "x10"
+       },
+       "label": "h14",
+       "predicate": "_가_v_1"
+      },
+      {
+       "arguments": {
+        "ARG0": "e2",
+        "ARG1": "x3",
+        "ARG2": "h16"
+       },
+       "label": "h1",
+       "predicate": "_말하_v_2"
+      }
+     ],
+     "top": "h0",
+     "variables": {
+      "e15": {
+       "properties": {
+        "E.ASPECT": "aspect",
+        "E.MOOD": "mood",
+        "E.TENSE": "present",
+        "SF": "prop-or-ques"
+       },
+       "type": "e"
+      },
+      "e2": {
+       "properties": {
+        "E.ASPECT": "aspect",
+        "E.MOOD": "decl",
+        "E.TENSE": "past",
+        "SF": "prop-or-ques"
+       },
+       "type": "e"
+      },
+      "h0": {
+       "type": "h"
+      },
+      "h1": {
+       "type": "h"
+      },
+      "h11": {
+       "type": "h"
+      },
+      "h12": {
+       "type": "h"
+      },
+      "h13": {
+       "type": "h"
+      },
+      "h14": {
+       "type": "h"
+      },
+      "h16": {
+       "type": "h"
+      },
+      "h4": {
+       "type": "h"
+      },
+      "h6": {
+       "type": "h"
+      },
+      "h7": {
+       "type": "h"
+      },
+      "h8": {
+       "type": "h"
+      },
+      "h9": {
+       "type": "h"
+      },
+      "x10": {
+       "properties": {
+        "COG-ST": "cog-st",
+        "PNG.NUM": "number",
+        "PNG.PER": "3rd",
+        "SPECI": "bool"
+       },
+       "type": "x"
+      },
+      "x3": {
+       "properties": {
+        "COG-ST": "cog-st",
+        "PNG.NUM": "non-pl",
+        "PNG.PER": "3rd",
+        "SPECI": "bool"
+       },
+       "type": "x"
+      }
+     }
+    },
+    "mrs_raw": "[ LTOP: h0 INDEX: e2 [ e SF: prop-or-ques E.TENSE: past E.ASPECT: aspect E.MOOD: decl ] RELS: < [ \"named_rel\"<-1:-1> LBL: h4 CARG: \"_순_n_40_rel\" ARG0: x3 [ x SPECI: bool COG-ST: cog-st PNG.PER: 3rd PNG.NUM: non-pl ] ]  [ \"exist_q_rel\"<-1:-1> LBL: h6 ARG0: x3 RSTR: h7 BODY: h8 ]  [ \"_미아_n_1_rel\"<-1:-1> LBL: h9 ARG0: x10 [ x SPECI: bool COG-ST: cog-st PNG.PER: 3rd PNG.NUM: number ] ]  [ \"exist_q_rel\"<-1:-1> LBL: h11 ARG0: x10 RSTR: h12 BODY: h13 ]  [ \"_가_v_1_rel\"<-1:-1> LBL: h14 ARG0: e15 [ e SF: prop-or-ques E.TENSE: present E.ASPECT: aspect E.MOOD: mood ] ARG1: x10 ]  [ \"_말하_v_2_rel\"<-1:-1> LBL: h1 ARG0: e2 ARG1: x3 ARG2: h16 ] > HCONS: < h0 qeq h1 h7 qeq h4 h12 qeq h9 h16 qeq h14 > ICONS: < > ]",
+    "mrs_str": "[ TOP: h0 INDEX: e2 [ e SF: prop-or-ques E.ASPECT: aspect E.MOOD: decl E.TENSE: past ] RELS: < [ named LBL: h4 ARG0: x3 [ x COG-ST: cog-st PNG.NUM: non-pl PNG.PER: 3rd SPECI: bool ] CARG: \"_순_n_40_rel\" ] [ exist_q LBL: h6 ARG0: x3 RSTR: h7 BODY: h8 ] [ _미아_n_1 LBL: h9 ARG0: x10 [ x COG-ST: cog-st PNG.NUM: number PNG.PER: 3rd SPECI: bool ] ] [ exist_q LBL: h11 ARG0: x10 RSTR: h12 BODY: h13 ] [ _가_v_1 LBL: h14 ARG0: e15 [ e SF: prop-or-ques E.ASPECT: aspect E.MOOD: mood E.TENSE: present ] ARG1: x10 ] [ _말하_v_2 LBL: h1 ARG0: e2 ARG1: x3 ARG2: h16 ] > HCONS: < h0 qeq h1 h7 qeq h4 h12 qeq h9 h16 qeq h14 > ]",
+    "result-id": 1
+   },
+   {
+    "derivation": {
+     "daughters": [
+      {
+       "daughters": [
+        {
+         "daughters": [
+          {
+           "daughters": [
+            {
+             "daughters": [
+              {
+               "end": 1,
+               "entity": "순이",
+               "form": "순이가",
+               "id": 5,
+               "score": 0.0,
+               "start": 0,
+               "type": "n-3rd-prop"
+              }
+             ],
+             "end": 1,
+             "entity": "n-non-p_irule",
+             "id": 856,
+             "score": 0.0,
+             "start": 0,
+             "type": "n-non-p"
+            }
+           ],
+           "end": 1,
+           "entity": "n-nom_irule",
+           "id": 857,
+           "score": 0.0,
+           "start": 0,
+           "type": "n-nom"
+          }
+         ],
+         "end": 1,
+         "entity": "bare-np",
+         "id": 858,
+         "score": 0.0,
+         "start": 0,
+         "type": "bare-np-phrase"
+        },
+        {
+         "daughters": [
+          {
+           "daughters": [
+            {
+             "daughters": [
+              {
+               "daughters": [
+                {
+                 "daughters": [
+                  {
+                   "end": 2,
+                   "entity": "미아-2",
+                   "form": "미아가",
+                   "id": 10,
+                   "score": 0.0,
+                   "start": 1,
+                   "type": "n-3rd-prop"
+                  }
+                 ],
+                 "end": 2,
+                 "entity": "n-non-p_irule",
+                 "id": 865,
+                 "score": 0.0,
+                 "start": 1,
+                 "type": "n-non-p"
+                }
+               ],
+               "end": 2,
+               "entity": "n-nom_irule",
+               "id": 866,
+               "score": 0.0,
+               "start": 1,
+               "type": "n-nom"
+              }
+             ],
+             "end": 2,
+             "entity": "bare-np",
+             "id": 867,
+             "score": 0.0,
+             "start": 1,
+             "type": "bare-np-phrase"
+            },
+            {
+             "daughters": [
+              {
+               "daughters": [
+                {
+                 "end": 3,
+                 "entity": "가",
+                 "form": "간다고",
+                 "id": 22,
+                 "score": 0.0,
+                 "start": 2,
+                 "type": "v-intr"
+                }
+               ],
+               "end": 3,
+               "entity": "v-nonst-pres_irule",
+               "id": 862,
+               "score": 0.0,
+               "start": 2,
+               "type": "v-nonst-pres"
+              }
+             ],
+             "end": 3,
+             "entity": "v-comp-ko4_irule",
+             "id": 863,
+             "score": 0.0,
+             "start": 2,
+             "type": "v-comp4"
+            }
+           ],
+           "end": 3,
+           "entity": "subj-head",
+           "id": 868,
+           "score": 0.0,
+           "start": 1,
+           "type": "subj-head-phrase"
+          },
+          {
+           "daughters": [
+            {
+             "daughters": [
+              {
+               "end": 4,
+               "entity": "말하-2",
+               "form": "말했다",
+               "id": 25,
+               "score": 0.0,
+               "start": 3,
+               "type": "v-s-ko4-tr"
+              }
+             ],
+             "end": 4,
+             "entity": "v-pst_irule",
+             "id": 869,
+             "score": 0.0,
+             "start": 3,
+             "type": "v-pst"
+            }
+           ],
+           "end": 4,
+           "entity": "v-decl-infm1_irule",
+           "id": 870,
+           "score": 0.0,
+           "start": 3,
+           "type": "v-decl-infm"
+          }
+         ],
+         "end": 4,
+         "entity": "comp-1st-head-agt",
+         "id": 872,
+         "score": 0.0,
+         "start": 1,
+         "type": "comp-1st-head-phrase"
+        }
+       ],
+       "end": 4,
+       "entity": "subj-head",
+       "id": 878,
+       "score": 0.0,
+       "start": 0,
+       "type": "subj-head-phrase"
+      }
+     ],
+     "entity": "root_robust"
+    },
+    "derivation_str": "(root_robust\n (878 subj-head@subj-head-phrase 0 0 4\n  (858 bare-np@bare-np-phrase 0 0 1\n   (857 n-nom_irule@n-nom 0 0 1\n    (856 n-non-p_irule@n-non-p 0 0 1\n     (5 순이@n-3rd-prop 0 0 1\n      (\"순이가\")))))\n  (872 comp-1st-head-agt@comp-1st-head-phrase 0 1 4\n   (868 subj-head@subj-head-phrase 0 1 3\n    (867 bare-np@bare-np-phrase 0 1 2\n     (866 n-nom_irule@n-nom 0 1 2\n      (865 n-non-p_irule@n-non-p 0 1 2\n       (10 미아-2@n-3rd-prop 0 1 2\n        (\"미아가\")))))\n    (863 v-comp-ko4_irule@v-comp4 0 2 3\n     (862 v-nonst-pres_irule@v-nonst-pres 0 2 3\n      (22 가@v-intr 0 2 3\n       (\"간다고\")))))\n   (870 v-decl-infm1_irule@v-decl-infm 0 3 4\n    (869 v-pst_irule@v-pst 0 3 4\n     (25 말하-2@v-s-ko4-tr 0 3 4\n      (\"말했다\")))))))",
+    "mrs": {
+     "constraints": [
+      {
+       "high": "h0",
+       "low": "h1",
+       "relation": "qeq"
+      },
+      {
+       "high": "h7",
+       "low": "h4",
+       "relation": "qeq"
+      },
+      {
+       "high": "h13",
+       "low": "h9",
+       "relation": "qeq"
+      },
+      {
+       "high": "h17",
+       "low": "h15",
+       "relation": "qeq"
+      }
+     ],
+     "index": "e2",
+     "relations": [
+      {
+       "arguments": {
+        "ARG0": "x3",
+        "CARG": "_순이_n_rel"
+       },
+       "label": "h4",
+       "predicate": "named"
+      },
+      {
+       "arguments": {
+        "ARG0": "x3",
+        "BODY": "h8",
+        "RSTR": "h7"
+       },
+       "label": "h6",
+       "predicate": "exist_q"
+      },
+      {
+       "arguments": {
+        "ARG0": "x11",
+        "CARG": "_미아_n_2_rel"
+       },
+       "label": "h9",
+       "predicate": "named"
+      },
+      {
+       "arguments": {
+        "ARG0": "x11",
+        "BODY": "h14",
+        "RSTR": "h13"
+       },
+       "label": "h12",
+       "predicate": "exist_q"
+      },
+      {
+       "arguments": {
+        "ARG0": "e16",
+        "ARG1": "x11"
+       },
+       "label": "h15",
+       "predicate": "_가_v_1"
+      },
+      {
+       "arguments": {
+        "ARG0": "e2",
+        "ARG1": "x3",
+        "ARG2": "h17"
+       },
+       "label": "h1",
+       "predicate": "_말하_v_2"
+      }
+     ],
+     "top": "h0",
+     "variables": {
+      "e16": {
+       "properties": {
+        "E.ASPECT": "aspect",
+        "E.MOOD": "mood",
+        "E.TENSE": "present",
+        "SF": "prop-or-ques"
+       },
+       "type": "e"
+      },
+      "e2": {
+       "properties": {
+        "E.ASPECT": "aspect",
+        "E.MOOD": "decl",
+        "E.TENSE": "past",
+        "SF": "prop-or-ques"
+       },
+       "type": "e"
+      },
+      "h0": {
+       "type": "h"
+      },
+      "h1": {
+       "type": "h"
+      },
+      "h12": {
+       "type": "h"
+      },
+      "h13": {
+       "type": "h"
+      },
+      "h14": {
+       "type": "h"
+      },
+      "h15": {
+       "type": "h"
+      },
+      "h17": {
+       "type": "h"
+      },
+      "h4": {
+       "type": "h"
+      },
+      "h6": {
+       "type": "h"
+      },
+      "h7": {
+       "type": "h"
+      },
+      "h8": {
+       "type": "h"
+      },
+      "h9": {
+       "type": "h"
+      },
+      "x11": {
+       "properties": {
+        "COG-ST": "cog-st",
+        "PNG.NUM": "non-pl",
+        "PNG.PER": "3rd",
+        "SPECI": "bool"
+       },
+       "type": "x"
+      },
+      "x3": {
+       "properties": {
+        "COG-ST": "cog-st",
+        "PNG.NUM": "non-pl",
+        "PNG.PER": "3rd",
+        "SPECI": "bool"
+       },
+       "type": "x"
+      }
+     }
+    },
+    "mrs_raw": "[ LTOP: h0 INDEX: e2 [ e SF: prop-or-ques E.TENSE: past E.ASPECT: aspect E.MOOD: decl ] RELS: < [ \"named_rel\"<-1:-1> LBL: h4 CARG: \"_순이_n_rel\" ARG0: x3 [ x SPECI: bool COG-ST: cog-st PNG.PER: 3rd PNG.NUM: non-pl ] ]  [ \"exist_q_rel\"<-1:-1> LBL: h6 ARG0: x3 RSTR: h7 BODY: h8 ]  [ \"named_rel\"<-1:-1> LBL: h9 CARG: \"_미아_n_2_rel\" ARG0: x11 [ x SPECI: bool COG-ST: cog-st PNG.PER: 3rd PNG.NUM: non-pl ] ]  [ \"exist_q_rel\"<-1:-1> LBL: h12 ARG0: x11 RSTR: h13 BODY: h14 ]  [ \"_가_v_1_rel\"<-1:-1> LBL: h15 ARG0: e16 [ e SF: prop-or-ques E.TENSE: present E.ASPECT: aspect E.MOOD: mood ] ARG1: x11 ]  [ \"_말하_v_2_rel\"<-1:-1> LBL: h1 ARG0: e2 ARG1: x3 ARG2: h17 ] > HCONS: < h0 qeq h1 h7 qeq h4 h13 qeq h9 h17 qeq h15 > ICONS: < > ]",
+    "mrs_str": "[ TOP: h0 INDEX: e2 [ e SF: prop-or-ques E.ASPECT: aspect E.MOOD: decl E.TENSE: past ] RELS: < [ named LBL: h4 ARG0: x3 [ x COG-ST: cog-st PNG.NUM: non-pl PNG.PER: 3rd SPECI: bool ] CARG: \"_순이_n_rel\" ] [ exist_q LBL: h6 ARG0: x3 RSTR: h7 BODY: h8 ] [ named LBL: h9 ARG0: x11 [ x COG-ST: cog-st PNG.NUM: non-pl PNG.PER: 3rd SPECI: bool ] CARG: \"_미아_n_2_rel\" ] [ exist_q LBL: h12 ARG0: x11 RSTR: h13 BODY: h14 ] [ _가_v_1 LBL: h15 ARG0: e16 [ e SF: prop-or-ques E.ASPECT: aspect E.MOOD: mood E.TENSE: present ] ARG1: x11 ] [ _말하_v_2 LBL: h1 ARG0: e2 ARG1: x3 ARG2: h17 ] > HCONS: < h0 qeq h1 h7 qeq h4 h13 qeq h9 h17 qeq h15 > ]",
+    "result-id": 2
+   }
+  ],
+  "tokens": null
+ }
+}

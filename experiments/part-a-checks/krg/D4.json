@@ -1,0 +1,14 @@
+{
+ "id": "D4",
+ "sentence": "9시 이후면 가능해요",
+ "response": {
+  "ace_input": "9시 이후면 가능해요",
+  "analyzer": null,
+  "errors": [],
+  "input": "9시 이후면 가능해요",
+  "note": null,
+  "readings": 0,
+  "results": [],
+  "tokens": null
+ }
+}

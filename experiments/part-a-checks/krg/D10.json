@@ -1,0 +1,14 @@
+{
+ "id": "D10",
+ "sentence": "미아가 가면 나도 갈게요",
+ "response": {
+  "ace_input": "미아가 가면 나도 갈게요",
+  "analyzer": null,
+  "errors": [],
+  "input": "미아가 가면 나도 갈게요",
+  "note": null,
+  "readings": 0,
+  "results": [],
+  "tokens": null
+ }
+}

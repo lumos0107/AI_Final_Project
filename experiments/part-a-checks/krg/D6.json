@@ -1,0 +1,14 @@
+{
+ "id": "D6",
+ "sentence": "ㅇㅇ 선생님 안 오시면 ㄱㄱ",
+ "response": {
+  "ace_input": "ㅇㅇ 선생님 안 오시면 ㄱㄱ",
+  "analyzer": null,
+  "errors": [],
+  "input": "ㅇㅇ 선생님 안 오시면 ㄱㄱ",
+  "note": null,
+  "readings": 0,
+  "results": [],
+  "tokens": null
+ }
+}
