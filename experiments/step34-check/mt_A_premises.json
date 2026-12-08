@@ -1,0 +1,94 @@
+[
+ {
+  "id": "p1",
+  "utt": "m2",
+  "said_by": "jihyun",
+  "source": "jihyun",
+  "kind": "의향",
+  "evidence": [
+   "m2"
+  ],
+  "formula": {
+   "op": "imp",
+   "l": {
+    "op": "atom",
+    "name": "attend_subin_mt1"
+   },
+   "r": {
+    "op": "atom",
+    "name": "attend_jihyun_mt1"
+   }
+  }
+ },
+ {
+  "id": "p2",
+  "utt": "m3",
+  "said_by": "subin",
+  "source": "subin",
+  "kind": "의향",
+  "evidence": [
+   "m3"
+  ],
+  "formula": {
+   "op": "imp",
+   "l": {
+    "op": "not",
+    "arg": {
+     "op": "atom",
+     "name": "attend_prof_mt1"
+    }
+   },
+   "r": {
+    "op": "atom",
+    "name": "attend_subin_mt1"
+   }
+  }
+ },
+ {
+  "id": "p3",
+  "utt": "m4",
+  "said_by": "junho",
+  "source": "junho",
+  "kind": "의향",
+  "evidence": [
+   "m4"
+  ],
+  "formula": {
+   "op": "imp",
+   "l": {
+    "op": "and",
+    "args": [
+     {
+      "op": "atom",
+      "name": "attend_jihyun_mt1"
+     },
+     {
+      "op": "atom",
+      "name": "attend_subin_mt1"
+     }
+    ]
+   },
+   "r": {
+    "op": "atom",
+    "name": "attend_junho_mt1"
+   }
+  }
+ },
+ {
+  "id": "p4",
+  "utt": "m5",
+  "said_by": "ta",
+  "source": "미상",
+  "kind": "전언",
+  "evidence": [
+   "m5"
+  ],
+  "formula": {
+   "op": "not",
+   "arg": {
+    "op": "atom",
+    "name": "attend_prof_mt1"
+   }
+  }
+ }
+]
