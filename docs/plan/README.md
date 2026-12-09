@@ -4,7 +4,7 @@ lumos0107 판(`docs/plan/lumos0107/`, PR #39)과 lgosoup 판(`docs/plan/lgosoup/
 
 | 파일 | 내용 | 먼저 읽을 사람 |
 |---|---|---|
-| [merge_notes.md](merge_notes.md) | 어느 판에서 무엇을 가져왔는지, 뺀 것과 이유, 회의에서 확인할 것(4장) | 회의 전에 둘 다 |
+| [merge_notes.md](history/merge_notes.md) | 어느 판에서 무엇을 가져왔는지, 뺀 것과 이유, 회의에서 확인할 것(4장) | 회의 전에 둘 다 |
 | [prd.md](prd.md) | 합친 PRD(수업 템플릿 0~10번). 핵심 기능 5개 | 둘 다 |
 | [todo.md](todo.md) | 합친 Todo 6단계. 단계-순번, PRD 번호, P1~P3, 확인 방법, 단계별 목표일 | 둘 다 |
 
