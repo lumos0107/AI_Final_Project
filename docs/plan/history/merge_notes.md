@@ -1,6 +1,8 @@
 # 합친 근거: 두 판에서 가져온 것과 뺀 것
 
-[합친 PRD](prd.md)와 [합친 Todo](todo.md)를 만들 때 어느 판에서 무엇을 가져왔고, 무엇을 왜 뺐는지 적은 문서입니다. 12/7 회의에서는 4장 표를 보며 합의값을 정하면 됩니다. 두 판의 원본은 lumos0107 판 PR #39(`docs/plan/lumos0107/`), lgosoup 판 PR #37(`docs/plan/lgosoup/`)입니다. 12/7 PR #42가 lgosoup 판에서 고친 4곳(조건 찾기 이름, 대조군 문장, 셀 대상, 공동구매 답)은 이 문서의 해당 행에 반영했습니다.
+[합친 PRD](../prd.md)와 [합친 Todo](../todo.md)를 만들 때 어느 판에서 무엇을 가져왔고, 무엇을 왜 뺐는지 적은 문서입니다. 12/7 회의에서는 4장 표를 보며 합의값을 정하면 됩니다. 두 판의 원본은 lumos0107 판 PR #39(`docs/plan/lumos0107/`), lgosoup 판 PR #37(`docs/plan/lgosoup/`)입니다. 12/7 PR #42가 lgosoup 판에서 고친 4곳(조건 찾기 이름, 대조군 문장, 셀 대상, 공동구매 답)은 이 문서의 해당 행에 반영했습니다.
+
+> 12/9 확정: 4장의 "합친 판이 고른 값"을 그대로 확정했고, 정한 값은 [PRD 9장](../prd.md)에 있습니다. 이 문서는 그때의 기록이라 내용은 고치지 않았습니다. 문서 안의 `docs/plan/merged/`, `docs/plan/lumos0107/`, `docs/plan/lgosoup/`는 12/9에 각각 `docs/plan/`, `docs/plan/history/lumos0107/`, `docs/plan/history/lgosoup/`로 옮겼습니다.
 
 ## 1. 합친 원칙
 

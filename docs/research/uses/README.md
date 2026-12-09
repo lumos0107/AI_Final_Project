@@ -1,6 +1,6 @@
 # 활용처 조사: MCP, 서비스, 앱
 
-우리 도구(한국어 단톡 대화 → 칸 → 명제식 → 계산과 Lean 검증)를 어디에, 어떤 형태로 쓸 수 있는지 12/8에 조사한 결과입니다. 12/5 두 활용 문서(lumos0107 판 PR #39의 `docs/plan/lumos0107/uses.md`, lgosoup 판 [`docs/plan/lgosoup/uses.md`](../../plan/lgosoup/uses.md))에서 이어서 더 찾았습니다.
+우리 도구(한국어 단톡 대화 → 칸 → 명제식 → 계산과 Lean 검증)를 어디에, 어떤 형태로 쓸 수 있는지 12/8에 조사한 결과입니다. 12/5 두 활용 문서(lumos0107 판 PR #39의 `docs/plan/lumos0107/uses.md`, lgosoup 판 [`docs/plan/lgosoup/uses.md`](../../plan/history/lgosoup/uses.md))에서 이어서 더 찾았습니다.
 
 ## 1. 먼저 읽을 것
 
