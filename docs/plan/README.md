@@ -13,4 +13,5 @@
 1) 대표 시연은 전해 들은 말 켬·끔과 "확정되려면?" 조건 찾기 둘 다입니다(lgosoup 12/6 데일리의 절충안).
 2) 12/9 팀 결정으로 웹 화면과 함께 MCP 도구 `judge_case`를 P1로 만듭니다.
 3) 확정 뒤 고칠 일이 생기면 이슈와 PR로 고치고, 무엇을 왜 바꿨는지 PR에 남깁니다.
-4) `history/` 안의 문서는 그때의 기록이라 내용은 고치지 않습니다. 그 안에 나오는 `docs/plan/merged/`, `docs/plan/lumos0107/`, `docs/plan/lgosoup/`는 지금 각각 `docs/plan/`, `docs/plan/history/lumos0107/`, `docs/plan/history/lgosoup/`입니다.
+4) 12/9 오후에 범위를 넓혔습니다(이슈 #52). 참석만이 아니라 참·거짓으로 말할 수 있는 약속·주장 전반과 수량 조건(인원, 금액)을 다룹니다. 시연과 정답은 참석 예입니다.
+5) `history/` 안의 문서는 그때의 기록이라 내용은 고치지 않습니다. 그 안에 나오는 `docs/plan/merged/`, `docs/plan/lumos0107/`, `docs/plan/lgosoup/`는 지금 각각 `docs/plan/`, `docs/plan/history/lumos0107/`, `docs/plan/history/lgosoup/`입니다.
