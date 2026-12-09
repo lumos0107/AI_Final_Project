@@ -2,6 +2,8 @@
 
 [합친 PRD](../prd.md)와 [합친 Todo](../todo.md)를 만들 때 어느 판에서 무엇을 가져왔고, 무엇을 왜 뺐는지 적은 문서입니다. 12/7 회의에서는 4장 표를 보며 합의값을 정하면 됩니다. 두 판의 원본은 lumos0107 판 PR #39(`docs/plan/lumos0107/`), lgosoup 판 PR #37(`docs/plan/lgosoup/`)입니다. 12/7 PR #42가 lgosoup 판에서 고친 4곳(조건 찾기 이름, 대조군 문장, 셀 대상, 공동구매 답)은 이 문서의 해당 행에 반영했습니다.
 
+> 12/9 확정: 4장의 "합친 판이 고른 값"을 그대로 확정했고, 정한 값은 [PRD 9장](../prd.md)에 있습니다. 이 문서는 그때의 기록이라 내용은 고치지 않았습니다. 문서 안의 `docs/plan/merged/`, `docs/plan/lumos0107/`, `docs/plan/lgosoup/`는 12/9에 각각 `docs/plan/`, `docs/plan/history/lumos0107/`, `docs/plan/history/lgosoup/`로 옮겼습니다.
+
 ## 1. 합친 원칙
 
 1) 두 판에 같은 것은 그대로 둡니다(lumos0107 판 merge_points 2장 가의 8가지: 수업 템플릿 형식, LLM은 칸만, 조건문 방향, 나무 6연산자, 충돌이면 결론 대신 충돌 표시, 검사 실패면 한 번 다시 뒤 보류, Lean 통과·반례 시험, 1차 논리·로그인·모바일·최대 몇 명 제외).
