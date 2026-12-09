@@ -1,0 +1,14 @@
+{
+ "id": "N1",
+ "sentence": "수빈이 가면 지현이 간다",
+ "response": {
+  "ace_input": "수빈이 가면 지현이 간다",
+  "analyzer": null,
+  "errors": [],
+  "input": "수빈이 가면 지현이 간다",
+  "note": null,
+  "readings": 0,
+  "results": [],
+  "tokens": null
+ }
+}

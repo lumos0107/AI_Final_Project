@@ -1,0 +1,14 @@
+{
+ "id": "D8",
+ "sentence": "다른 회의가 있어서요",
+ "response": {
+  "ace_input": "다른 회의가 있어서요",
+  "analyzer": null,
+  "errors": [],
+  "input": "다른 회의가 있어서요",
+  "note": null,
+  "readings": 0,
+  "results": [],
+  "tokens": null
+ }
+}

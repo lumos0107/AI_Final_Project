@@ -1,0 +1,14 @@
+{
+ "id": "D3",
+ "sentence": "낼 저녁 어떠세요",
+ "response": {
+  "ace_input": "낼 저녁 어떠세요",
+  "analyzer": null,
+  "errors": [],
+  "input": "낼 저녁 어떠세요",
+  "note": null,
+  "readings": 0,
+  "results": [],
+  "tokens": null
+ }
+}

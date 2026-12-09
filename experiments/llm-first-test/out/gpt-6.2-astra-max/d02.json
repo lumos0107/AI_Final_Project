@@ -1,0 +1,9 @@
+{
+  "items": [
+    {"evidence":["m1"],"said_by":"minji","kind":"질문","subject":"minji","negated":false,"conditions":[],"join":"모두","cond_kind":"면","source":"minji"},
+    {"evidence":["m2"],"said_by":"seojun","kind":"의향","subject":"seojun","negated":false,"conditions":[],"join":"모두","cond_kind":"면","source":"seojun"},
+    {"evidence":["m3"],"said_by":"yerin","kind":"의향","subject":"yerin","negated":false,"conditions":[{"subject":"seojun","negated":false},{"subject":"minji","negated":false}],"join":"하나라도","cond_kind":"면","source":"yerin"},
+    {"evidence":["m4"],"said_by":"taeho","kind":"의향","subject":"taeho","negated":false,"conditions":[{"subject":"yerin","negated":false},{"subject":"seojun","negated":false}],"join":"모두","cond_kind":"면","source":"taeho"},
+    {"evidence":["m5"],"said_by":"minji","kind":"의향","subject":"minji","negated":true,"conditions":[],"join":"모두","cond_kind":"면","source":"minji"}
+  ]
+}

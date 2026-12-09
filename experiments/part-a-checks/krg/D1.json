@@ -1,0 +1,14 @@
+{
+ "id": "D1",
+ "sentence": "저녁 전이면 괜찮습니다",
+ "response": {
+  "ace_input": "저녁 전이면 괜찮습니다",
+  "analyzer": null,
+  "errors": [],
+  "input": "저녁 전이면 괜찮습니다",
+  "note": null,
+  "readings": 0,
+  "results": [],
+  "tokens": null
+ }
+}

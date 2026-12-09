@@ -1,0 +1,14 @@
+{
+ "id": "A1",
+ "sentence": "비가 오았다",
+ "response": {
+  "ace_input": "비가 오았다",
+  "analyzer": null,
+  "errors": [],
+  "input": "비가 오았다",
+  "note": null,
+  "readings": 0,
+  "results": [],
+  "tokens": null
+ }
+}

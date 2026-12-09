@@ -1,0 +1,9 @@
+{
+  "items": [
+    {"evidence":["m1"],"said_by":"jiho","kind":"질문","subject":"jiho","negated":false,"conditions":[],"join":"모두","cond_kind":"면","source":"jiho"},
+    {"evidence":["m2"],"said_by":"sua","kind":"가능","subject":"sua","negated":false,"conditions":[],"join":"모두","cond_kind":"면","source":"sua"},
+    {"evidence":["m3"],"said_by":"minjae","kind":"의향","subject":"minjae","negated":false,"conditions":[],"join":"모두","cond_kind":"면","source":"minjae"},
+    {"evidence":["m4"],"said_by":"harin","kind":"의향","subject":"harin","negated":true,"conditions":[],"join":"모두","cond_kind":"면","source":"harin"},
+    {"evidence":["m5"],"said_by":"jiho","kind":"의향","subject":"jiho","negated":false,"conditions":[],"join":"모두","cond_kind":"면","source":"jiho"}
+  ]
+}

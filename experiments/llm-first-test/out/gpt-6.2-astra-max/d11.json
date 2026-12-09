@@ -1,0 +1,48 @@
+{
+  "items": [
+    {
+      "evidence": ["m1"],
+      "said_by": "minjun",
+      "kind": "질문",
+      "subject": "minjun",
+      "negated": false,
+      "conditions": [],
+      "join": "모두",
+      "cond_kind": "면",
+      "source": "minjun"
+    },
+    {
+      "evidence": ["m2"],
+      "said_by": "yejun",
+      "kind": "의향",
+      "subject": "yejun",
+      "negated": false,
+      "conditions": [],
+      "join": "모두",
+      "cond_kind": "면",
+      "source": "yejun"
+    },
+    {
+      "evidence": ["m3"],
+      "said_by": "seoyun",
+      "kind": "의향",
+      "subject": "seoyun",
+      "negated": false,
+      "conditions": [{"subject": "yejun", "negated": false}],
+      "join": "모두",
+      "cond_kind": "면",
+      "source": "seoyun"
+    },
+    {
+      "evidence": ["m4"],
+      "said_by": "hayul",
+      "kind": "의향",
+      "subject": "hayul",
+      "negated": false,
+      "conditions": [],
+      "join": "모두",
+      "cond_kind": "면",
+      "source": "hayul"
+    }
+  ]
+}

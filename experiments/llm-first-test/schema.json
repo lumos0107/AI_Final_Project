@@ -1,0 +1,90 @@
+{
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "items"
+ ],
+ "properties": {
+  "items": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "evidence",
+     "said_by",
+     "kind",
+     "subject",
+     "negated",
+     "conditions",
+     "join",
+     "cond_kind",
+     "source"
+    ],
+    "properties": {
+     "evidence": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "said_by": {
+      "type": "string"
+     },
+     "kind": {
+      "type": "string",
+      "enum": [
+       "질문",
+       "의향",
+       "전언",
+       "가능"
+      ]
+     },
+     "subject": {
+      "type": "string"
+     },
+     "negated": {
+      "type": "boolean"
+     },
+     "conditions": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "subject",
+        "negated"
+       ],
+       "properties": {
+        "subject": {
+         "type": "string"
+        },
+        "negated": {
+         "type": "boolean"
+        }
+       }
+      }
+     },
+     "join": {
+      "type": "string",
+      "enum": [
+       "모두",
+       "하나라도"
+      ]
+     },
+     "cond_kind": {
+      "type": "string",
+      "enum": [
+       "면",
+       "때만",
+       "양방향"
+      ]
+     },
+     "source": {
+      "type": "string"
+     }
+    }
+   }
+  }
+ }
+}

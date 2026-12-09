@@ -1,0 +1,677 @@
+{
+ "id": "A1",
+ "sentence": "저 그림이 예쁘다",
+ "response": {
+  "ace_input": "저 그림이 예쁘다",
+  "analyzer": null,
+  "errors": [],
+  "input": "저 그림이 예쁘다",
+  "note": null,
+  "readings": 3,
+  "results": [
+   {
+    "derivation": {
+     "daughters": [
+      {
+       "daughters": [
+        {
+         "daughters": [
+          {
+           "end": 1,
+           "entity": "저-90",
+           "form": "저",
+           "id": 6,
+           "score": 0.0,
+           "start": 0,
+           "type": "idiom"
+          },
+          {
+           "daughters": [
+            {
+             "daughters": [
+              {
+               "daughters": [
+                {
+                 "end": 2,
+                 "entity": "그림-40",
+                 "form": "그림이",
+                 "id": 7,
+                 "score": 0.0,
+                 "start": 1,
+                 "type": "n-prop"
+                }
+               ],
+               "end": 2,
+               "entity": "n-person_irule",
+               "id": 823,
+               "score": 0.0,
+               "start": 1,
+               "type": "n-p-person"
+              }
+             ],
+             "end": 2,
+             "entity": "n-non-del1_irule",
+             "id": 824,
+             "score": 0.0,
+             "start": 1,
+             "type": "n-non-del"
+            }
+           ],
+           "end": 2,
+           "entity": "bare-np",
+           "id": 825,
+           "score": 0.0,
+           "start": 1,
+           "type": "bare-np-phrase"
+          }
+         ],
+         "end": 2,
+         "entity": "head-mod-app-rule",
+         "id": 826,
+         "score": 0.0,
+         "start": 0,
+         "type": "hd-mod-app-ph"
+        },
+        {
+         "daughters": [
+          {
+           "daughters": [
+            {
+             "end": 3,
+             "entity": "예쁘",
+             "form": "예쁘다",
+             "id": 12,
+             "score": 0.0,
+             "start": 2,
+             "type": "a-intr"
+            }
+           ],
+           "end": 3,
+           "entity": "v-st-pres_irule",
+           "id": 827,
+           "score": 0.0,
+           "start": 2,
+           "type": "v-st-pres"
+          }
+         ],
+         "end": 3,
+         "entity": "v-decl-infm1_irule",
+         "id": 828,
+         "score": 0.0,
+         "start": 2,
+         "type": "v-decl-infm"
+        }
+       ],
+       "end": 3,
+       "entity": "subj-head-robust-rs",
+       "id": 829,
+       "score": 0.0,
+       "start": 0,
+       "type": "subj-head-phrase-robust-rs"
+      }
+     ],
+     "entity": "root_robust"
+    },
+    "derivation_str": "(root_robust\n (829 subj-head-robust-rs@subj-head-phrase-robust-rs 0 0 3\n  (826 head-mod-app-rule@hd-mod-app-ph 0 0 2\n   (6 저-90@idiom 0 0 1\n    (\"저\"))\n   (825 bare-np@bare-np-phrase 0 1 2\n    (824 n-non-del1_irule@n-non-del 0 1 2\n     (823 n-person_irule@n-p-person 0 1 2\n      (7 그림-40@n-prop 0 1 2\n       (\"그림이\"))))))\n  (828 v-decl-infm1_irule@v-decl-infm 0 2 3\n   (827 v-st-pres_irule@v-st-pres 0 2 3\n    (12 예쁘@a-intr 0 2 3\n     (\"예쁘다\"))))))",
+    "mrs": {
+     "constraints": [
+      {
+       "high": "h0",
+       "low": "h1",
+       "relation": "qeq"
+      }
+     ],
+     "index": "e2",
+     "relations": [
+      {
+       "arguments": {
+        "ARG0": "e5"
+       },
+       "label": "h4",
+       "predicate": "_저_i"
+      },
+      {
+       "arguments": {
+        "ARG0": "x3",
+        "CARG": "_그림_n_40_rel"
+       },
+       "label": "h6",
+       "predicate": "named"
+      },
+      {
+       "arguments": {
+        "ARG0": "x3",
+        "BODY": "h9",
+        "RSTR": "h8"
+       },
+       "label": "h4",
+       "predicate": "exist_q"
+      },
+      {
+       "arguments": {
+        "ARG0": "e2",
+        "ARG1": "x3"
+       },
+       "label": "h1",
+       "predicate": "_예쁘_v_1"
+      }
+     ],
+     "top": "h0",
+     "variables": {
+      "e2": {
+       "properties": {
+        "E.ASPECT": "aspect",
+        "E.MOOD": "decl",
+        "E.TENSE": "present",
+        "SF": "prop-or-ques"
+       },
+       "type": "e"
+      },
+      "e5": {
+       "properties": {
+        "E.ASPECT": "aspect",
+        "E.MOOD": "mood",
+        "E.TENSE": "tense",
+        "SF": "iforce"
+       },
+       "type": "e"
+      },
+      "h0": {
+       "type": "h"
+      },
+      "h1": {
+       "type": "h"
+      },
+      "h4": {
+       "type": "h"
+      },
+      "h6": {
+       "type": "h"
+      },
+      "h8": {
+       "type": "h"
+      },
+      "h9": {
+       "type": "h"
+      },
+      "x3": {
+       "properties": {
+        "COG-ST": "cog-st",
+        "PNG.NUM": "non-pl",
+        "PNG.PER": "3rd",
+        "SPECI": "bool"
+       },
+       "type": "x"
+      }
+     }
+    },
+    "mrs_raw": "[ LTOP: h0 INDEX: e2 [ e SF: prop-or-ques E.TENSE: present E.ASPECT: aspect E.MOOD: decl ] RELS: < [ \"_저_i_rel\"<-1:-1> LBL: h4 ARG0: e5 [ e SF: iforce E.TENSE: tense E.ASPECT: aspect E.MOOD: mood ] ]  [ \"named_rel\"<-1:-1> LBL: h6 CARG: \"_그림_n_40_rel\" ARG0: x3 [ x SPECI: bool COG-ST: cog-st PNG.PER: 3rd PNG.NUM: non-pl ] ]  [ \"exist_q_rel\"<-1:-1> LBL: h4 ARG0: x3 RSTR: h8 BODY: h9 ]  [ \"_예쁘_v_1_rel\"<-1:-1> LBL: h1 ARG0: e2 ARG1: x3 ] > HCONS: < h0 qeq h1 > ICONS: < > ]",
+    "mrs_str": "[ TOP: h0 INDEX: e2 [ e SF: prop-or-ques E.ASPECT: aspect E.MOOD: decl E.TENSE: present ] RELS: < [ _저_i LBL: h4 ARG0: e5 [ e SF: iforce E.ASPECT: aspect E.MOOD: mood E.TENSE: tense ] ] [ named LBL: h6 ARG0: x3 [ x COG-ST: cog-st PNG.NUM: non-pl PNG.PER: 3rd SPECI: bool ] CARG: \"_그림_n_40_rel\" ] [ exist_q LBL: h4 ARG0: x3 RSTR: h8 BODY: h9 ] [ _예쁘_v_1 LBL: h1 ARG0: e2 ARG1: x3 ] > HCONS: < h0 qeq h1 > ]",
+    "result-id": 0
+   },
+   {
+    "derivation": {
+     "daughters": [
+      {
+       "daughters": [
+        {
+         "daughters": [
+          {
+           "end": 1,
+           "entity": "저-2",
+           "form": "저",
+           "id": 5,
+           "score": 0.0,
+           "start": 0,
+           "type": "det-ind"
+          },
+          {
+           "daughters": [
+            {
+             "daughters": [
+              {
+               "end": 2,
+               "entity": "그림",
+               "form": "그림이",
+               "id": 8,
+               "score": 0.0,
+               "start": 1,
+               "type": "n-obj-cn"
+              }
+             ],
+             "end": 2,
+             "entity": "n-non-p_irule",
+             "id": 839,
+             "score": 0.0,
+             "start": 1,
+             "type": "n-non-p"
+            }
+           ],
+           "end": 2,
+           "entity": "n-nom_irule",
+           "id": 840,
+           "score": 0.0,
+           "start": 1,
+           "type": "n-nom"
+          }
+         ],
+         "end": 2,
+         "entity": "head-spec",
+         "id": 841,
+         "score": 0.0,
+         "start": 0,
+         "type": "head-spec-phrase"
+        },
+        {
+         "daughters": [
+          {
+           "daughters": [
+            {
+             "end": 3,
+             "entity": "예쁘",
+             "form": "예쁘다",
+             "id": 12,
+             "score": 0.0,
+             "start": 2,
+             "type": "a-intr"
+            }
+           ],
+           "end": 3,
+           "entity": "v-st-pres_irule",
+           "id": 827,
+           "score": 0.0,
+           "start": 2,
+           "type": "v-st-pres"
+          }
+         ],
+         "end": 3,
+         "entity": "v-decl-infm1_irule",
+         "id": 828,
+         "score": 0.0,
+         "start": 2,
+         "type": "v-decl-infm"
+        }
+       ],
+       "end": 3,
+       "entity": "subj-head-robust-rs",
+       "id": 842,
+       "score": 0.0,
+       "start": 0,
+       "type": "subj-head-phrase-robust-rs"
+      }
+     ],
+     "entity": "root_robust"
+    },
+    "derivation_str": "(root_robust\n (842 subj-head-robust-rs@subj-head-phrase-robust-rs 0 0 3\n  (841 head-spec@head-spec-phrase 0 0 2\n   (5 저-2@det-ind 0 0 1\n    (\"저\"))\n   (840 n-nom_irule@n-nom 0 1 2\n    (839 n-non-p_irule@n-non-p 0 1 2\n     (8 그림@n-obj-cn 0 1 2\n      (\"그림이\")))))\n  (828 v-decl-infm1_irule@v-decl-infm 0 2 3\n   (827 v-st-pres_irule@v-st-pres 0 2 3\n    (12 예쁘@a-intr 0 2 3\n     (\"예쁘다\"))))))",
+    "mrs": {
+     "constraints": [
+      {
+       "high": "h0",
+       "low": "h1",
+       "relation": "qeq"
+      },
+      {
+       "high": "h5",
+       "low": "h7",
+       "relation": "qeq"
+      }
+     ],
+     "index": "e2",
+     "relations": [
+      {
+       "arguments": {
+        "ARG0": "x3",
+        "BODY": "h6",
+        "RSTR": "h5"
+       },
+       "label": "h4",
+       "predicate": "_저_q"
+      },
+      {
+       "arguments": {
+        "ARG0": "x3"
+       },
+       "label": "h7",
+       "predicate": "_그림_n"
+      },
+      {
+       "arguments": {
+        "ARG0": "e2",
+        "ARG1": "x3"
+       },
+       "label": "h1",
+       "predicate": "_예쁘_v_1"
+      }
+     ],
+     "top": "h0",
+     "variables": {
+      "e2": {
+       "properties": {
+        "E.ASPECT": "aspect",
+        "E.MOOD": "decl",
+        "E.TENSE": "present",
+        "SF": "prop-or-ques"
+       },
+       "type": "e"
+      },
+      "h0": {
+       "type": "h"
+      },
+      "h1": {
+       "type": "h"
+      },
+      "h4": {
+       "type": "h"
+      },
+      "h5": {
+       "type": "h"
+      },
+      "h6": {
+       "type": "h"
+      },
+      "h7": {
+       "type": "h"
+      },
+      "x3": {
+       "properties": {
+        "COG-ST": "cog-st",
+        "PNG.NUM": "non-pl",
+        "PNG.PER": "obj",
+        "SPECI": "bool"
+       },
+       "type": "x"
+      }
+     }
+    },
+    "mrs_raw": "[ LTOP: h0 INDEX: e2 [ e SF: prop-or-ques E.TENSE: present E.ASPECT: aspect E.MOOD: decl ] RELS: < [ \"_저_q_rel\"<-1:-1> LBL: h4 ARG0: x3 [ x SPECI: bool COG-ST: cog-st PNG.PER: obj PNG.NUM: non-pl ] RSTR: h5 BODY: h6 ]  [ \"_그림_n_rel\"<-1:-1> LBL: h7 ARG0: x3 ]  [ \"_예쁘_v_1_rel\"<-1:-1> LBL: h1 ARG0: e2 ARG1: x3 ] > HCONS: < h0 qeq h1 h5 qeq h7 > ICONS: < > ]",
+    "mrs_str": "[ TOP: h0 INDEX: e2 [ e SF: prop-or-ques E.ASPECT: aspect E.MOOD: decl E.TENSE: present ] RELS: < [ _저_q LBL: h4 ARG0: x3 [ x COG-ST: cog-st PNG.NUM: non-pl PNG.PER: obj SPECI: bool ] RSTR: h5 BODY: h6 ] [ _그림_n LBL: h7 ARG0: x3 ] [ _예쁘_v_1 LBL: h1 ARG0: e2 ARG1: x3 ] > HCONS: < h0 qeq h1 h5 qeq h7 > ]",
+    "result-id": 1
+   },
+   {
+    "derivation": {
+     "daughters": [
+      {
+       "daughters": [
+        {
+         "daughters": [
+          {
+           "daughters": [
+            {
+             "daughters": [
+              {
+               "end": 1,
+               "entity": "저-1",
+               "form": "저",
+               "id": 4,
+               "score": 0.0,
+               "start": 0,
+               "type": "n-pn-1st-non-pl-non-hon"
+              }
+             ],
+             "end": 1,
+             "entity": "n-non-p_irule",
+             "id": 868,
+             "score": 0.0,
+             "start": 0,
+             "type": "n-non-p"
+            }
+           ],
+           "end": 1,
+           "entity": "n2-bottom-coord-1",
+           "id": 869,
+           "score": 0.0,
+           "start": 0,
+           "type": "n2-bottom-coord-rule-1"
+          },
+          {
+           "daughters": [
+            {
+             "daughters": [
+              {
+               "daughters": [
+                {
+                 "end": 2,
+                 "entity": "그림-40",
+                 "form": "그림이",
+                 "id": 7,
+                 "score": 0.0,
+                 "start": 1,
+                 "type": "n-prop"
+                }
+               ],
+               "end": 2,
+               "entity": "n-person_irule",
+               "id": 870,
+               "score": 0.0,
+               "start": 1,
+               "type": "n-p-person"
+              }
+             ],
+             "end": 2,
+             "entity": "n-non-del1_irule",
+             "id": 871,
+             "score": 0.0,
+             "start": 1,
+             "type": "n-non-del"
+            }
+           ],
+           "end": 2,
+           "entity": "bare-np",
+           "id": 872,
+           "score": 0.0,
+           "start": 1,
+           "type": "bare-np-phrase"
+          }
+         ],
+         "end": 2,
+         "entity": "n2-top-coord",
+         "id": 873,
+         "score": 0.0,
+         "start": 0,
+         "type": "n2-top-coord-rule"
+        },
+        {
+         "daughters": [
+          {
+           "daughters": [
+            {
+             "end": 3,
+             "entity": "예쁘",
+             "form": "예쁘다",
+             "id": 12,
+             "score": 0.0,
+             "start": 2,
+             "type": "a-intr"
+            }
+           ],
+           "end": 3,
+           "entity": "v-st-pres_irule",
+           "id": 827,
+           "score": 0.0,
+           "start": 2,
+           "type": "v-st-pres"
+          }
+         ],
+         "end": 3,
+         "entity": "v-decl-infm1_irule",
+         "id": 828,
+         "score": 0.0,
+         "start": 2,
+         "type": "v-decl-infm"
+        }
+       ],
+       "end": 3,
+       "entity": "subj-head-robust-rs",
+       "id": 874,
+       "score": 0.0,
+       "start": 0,
+       "type": "subj-head-phrase-robust-rs"
+      }
+     ],
+     "entity": "root_robust"
+    },
+    "derivation_str": "(root_robust\n (874 subj-head-robust-rs@subj-head-phrase-robust-rs 0 0 3\n  (873 n2-top-coord@n2-top-coord-rule 0 0 2\n   (869 n2-bottom-coord-1@n2-bottom-coord-rule-1 0 0 1\n    (868 n-non-p_irule@n-non-p 0 0 1\n     (4 저-1@n-pn-1st-non-pl-non-hon 0 0 1\n      (\"저\"))))\n   (872 bare-np@bare-np-phrase 0 1 2\n    (871 n-non-del1_irule@n-non-del 0 1 2\n     (870 n-person_irule@n-p-person 0 1 2\n      (7 그림-40@n-prop 0 1 2\n       (\"그림이\"))))))\n  (828 v-decl-infm1_irule@v-decl-infm 0 2 3\n   (827 v-st-pres_irule@v-st-pres 0 2 3\n    (12 예쁘@a-intr 0 2 3\n     (\"예쁘다\"))))))",
+    "mrs": {
+     "constraints": [
+      {
+       "high": "h0",
+       "low": "h1",
+       "relation": "qeq"
+      },
+      {
+       "high": "h16",
+       "low": "h12",
+       "relation": "qeq"
+      }
+     ],
+     "index": "e2",
+     "relations": [
+      {
+       "arguments": {
+        "ARG0": "x5"
+       },
+       "label": "h4",
+       "predicate": "person"
+      },
+      {
+       "arguments": {
+        "C-ARG": "i9",
+        "L-HNDL": "h7",
+        "L-INDEX": "i10",
+        "R-HNDL": "h8",
+        "R-INDEX": "i11"
+       },
+       "label": "h6",
+       "predicate": "_and_coord"
+      },
+      {
+       "arguments": {
+        "ARG0": "x14",
+        "CARG": "_그림_n_40_rel"
+       },
+       "label": "h12",
+       "predicate": "named"
+      },
+      {
+       "arguments": {
+        "ARG0": "x14",
+        "BODY": "h17",
+        "RSTR": "h16"
+       },
+       "label": "h15",
+       "predicate": "exist_q"
+      },
+      {
+       "arguments": {
+        "ARG0": "x3",
+        "BODY": "h20",
+        "RSTR": "h19"
+       },
+       "label": "h18",
+       "predicate": "exist_q"
+      },
+      {
+       "arguments": {
+        "ARG0": "e2",
+        "ARG1": "x3"
+       },
+       "label": "h1",
+       "predicate": "_예쁘_v_1"
+      }
+     ],
+     "top": "h0",
+     "variables": {
+      "e2": {
+       "properties": {
+        "E.ASPECT": "aspect",
+        "E.MOOD": "decl",
+        "E.TENSE": "present",
+        "SF": "prop-or-ques"
+       },
+       "type": "e"
+      },
+      "h0": {
+       "type": "h"
+      },
+      "h1": {
+       "type": "h"
+      },
+      "h12": {
+       "type": "h"
+      },
+      "h15": {
+       "type": "h"
+      },
+      "h16": {
+       "type": "h"
+      },
+      "h17": {
+       "type": "h"
+      },
+      "h18": {
+       "type": "h"
+      },
+      "h19": {
+       "type": "h"
+      },
+      "h20": {
+       "type": "h"
+      },
+      "h4": {
+       "type": "h"
+      },
+      "h6": {
+       "type": "h"
+      },
+      "h7": {
+       "type": "h"
+      },
+      "h8": {
+       "type": "h"
+      },
+      "i10": {
+       "type": "i"
+      },
+      "i11": {
+       "type": "i"
+      },
+      "i9": {
+       "type": "i"
+      },
+      "x14": {
+       "properties": {
+        "COG-ST": "cog-st",
+        "PNG.NUM": "non-pl",
+        "PNG.PER": "3rd",
+        "SPECI": "bool"
+       },
+       "type": "x"
+      },
+      "x3": {
+       "properties": {
+        "COG-ST": "cog-st",
+        "PNG.NUM": "number",
+        "PNG.PER": "person",
+        "SPECI": "bool"
+       },
+       "type": "x"
+      },
+      "x5": {
+       "properties": {
+        "COG-ST": "cog-st",
+        "PNG.NUM": "non-pl",
+        "PNG.PER": "1st",
+        "SPECI": "bool"
+       },
+       "type": "x"
+      }
+     }
+    },
+    "mrs_raw": "[ LTOP: h0 INDEX: e2 [ e SF: prop-or-ques E.TENSE: present E.ASPECT: aspect E.MOOD: decl ] RELS: < [ \"person_rel\"<-1:-1> LBL: h4 ARG0: x5 [ x SPECI: bool COG-ST: cog-st PNG.PER: 1st PNG.NUM: non-pl ] ]  [ \"_and_coord_rel\"<-1:-1> LBL: h6 L-HNDL: h7 R-HNDL: h8 C-ARG: i9 L-INDEX: i10 R-INDEX: i11 ]  [ \"named_rel\"<-1:-1> LBL: h12 CARG: \"_그림_n_40_rel\" ARG0: x14 [ x SPECI: bool COG-ST: cog-st PNG.PER: 3rd PNG.NUM: non-pl ] ]  [ \"exist_q_rel\"<-1:-1> LBL: h15 ARG0: x14 RSTR: h16 BODY: h17 ]  [ \"exist_q_rel\"<-1:-1> LBL: h18 ARG0: x3 [ x SPECI: bool COG-ST: cog-st PNG.PER: person PNG.NUM: number ] RSTR: h19 BODY: h20 ]  [ \"_예쁘_v_1_rel\"<-1:-1> LBL: h1 ARG0: e2 ARG1: x3 ] > HCONS: < h0 qeq h1 h16 qeq h12 > ICONS: < > ]",
+    "mrs_str": "[ TOP: h0 INDEX: e2 [ e SF: prop-or-ques E.ASPECT: aspect E.MOOD: decl E.TENSE: present ] RELS: < [ person LBL: h4 ARG0: x5 [ x COG-ST: cog-st PNG.NUM: non-pl PNG.PER: 1st SPECI: bool ] ] [ _and_coord LBL: h6 C-ARG: i9 L-HNDL: h7 L-INDEX: i10 R-HNDL: h8 R-INDEX: i11 ] [ named LBL: h12 ARG0: x14 [ x COG-ST: cog-st PNG.NUM: non-pl PNG.PER: 3rd SPECI: bool ] CARG: \"_그림_n_40_rel\" ] [ exist_q LBL: h15 ARG0: x14 RSTR: h16 BODY: h17 ] [ exist_q LBL: h18 ARG0: x3 [ x COG-ST: cog-st PNG.NUM: number PNG.PER: person SPECI: bool ] RSTR: h19 BODY: h20 ] [ _예쁘_v_1 LBL: h1 ARG0: e2 ARG1: x3 ] > HCONS: < h0 qeq h1 h16 qeq h12 > ]",
+    "result-id": 2
+   }
+  ],
+  "tokens": null
+ }
+}

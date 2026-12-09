@@ -1,0 +1,48 @@
+{
+  "items": [
+    {
+      "evidence": ["m1"],
+      "said_by": "jihoon",
+      "kind": "질문",
+      "subject": "jihoon",
+      "negated": false,
+      "conditions": [],
+      "join": "모두",
+      "cond_kind": "면",
+      "source": "jihoon"
+    },
+    {
+      "evidence": ["m4"],
+      "said_by": "taemin",
+      "kind": "의향",
+      "subject": "taemin",
+      "negated": false,
+      "conditions": [{"subject": "naeun", "negated": false}],
+      "join": "모두",
+      "cond_kind": "면",
+      "source": "taemin"
+    },
+    {
+      "evidence": ["m5"],
+      "said_by": "naeun",
+      "kind": "의향",
+      "subject": "naeun",
+      "negated": false,
+      "conditions": [{"subject": "sihyun", "negated": false}],
+      "join": "모두",
+      "cond_kind": "면",
+      "source": "naeun"
+    },
+    {
+      "evidence": ["m6"],
+      "said_by": "sihyun",
+      "kind": "의향",
+      "subject": "sihyun",
+      "negated": true,
+      "conditions": [],
+      "join": "모두",
+      "cond_kind": "면",
+      "source": "sihyun"
+    }
+  ]
+}
