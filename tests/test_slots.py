@@ -118,6 +118,16 @@ def test_shapes_and_stable_json(slot):
     assert slots_to_json(parse_slots(reordered)) == encoded
 
 
+def test_header_tables_sort_multiple_ids():
+    data = bundle(item())
+    data["predicates"]["pay"] = {**data["predicates"]["attend"], "statement": "낸다"}
+    data["event_names"]["trip"] = "여행"
+    reverse = deepcopy(data)
+    for field in ("predicates", "event_names"):
+        reverse[field] = dict(reversed(reverse[field].items()))
+    assert slots_to_json(parse_slots(reverse)) == slots_to_json(parse_slots(data))
+
+
 @pytest.mark.parametrize(
     ("slot", "field"),
     [
@@ -490,7 +500,12 @@ def test_who_can_correct_a_report(mt, speaker, kind, valid):
         id="m2.s1",
         said_by=speaker,
         source=speaker,
-        evidence=[{"message": "m2", "fragments": ["취소" if kind == "correct" else "나도 감"]}],
+        evidence=[
+            {
+                "message": "m2",
+                "fragments": ["아니다, 방금 말 취소" if kind == "correct" else "거기에 나도 갈게"],
+            }
+        ],
         relation={"kind": kind, "item": "m1.s1"},
     )
     if kind == "correct":
@@ -521,15 +536,88 @@ def test_split_clauses_share_verbatim_fragments(mt):
         evidence=[{"message": "m1", "fragments": ["교수님 안 오시면", "나도 가고"]}],
     )
     second = deepcopy(first)
-    second.update(id="m1.s2", results=[fact("jihyun", predicate="bring")])
+    second.update(id="m1.s2", results=[fact("jihyun")])
     second["evidence"][0]["fragments"] = ["교수님 안 오시면", "지현이도 데려감"]
     data, case = one_message(mt, first, "교수님 안 오시면 나도 가고 지현이도 데려감")
     data["messages"][0]["items"].append(second)
-    data["predicates"]["bring"] = {
-        "statement": "데려간다",
-        "if_form": "데려가면",
-        "only_if_form": "데려갈 때만",
-        "noun": "동행",
-        "event_particle": "에",
-    }
+    parsed = validate(data, case).messages[0].items
+    assert [(p.results[0].predicate, p.results[0].subject) for p in parsed] == [
+        ("attend", "subin"),
+        ("attend", "jihyun"),
+    ]
+
+
+def test_even_if_count_accepts_result_alternatives(mt):
+    entry = conditional(
+        COUNT,
+        results=[fact("subin"), fact("junho")],
+        condition_kind="even_if",
+        said_by="ta",
+        source="ta",
+    )
+    data, case = one_message(mt, entry)
+    validate(data, case)
+    entry["condition_kind"] = "if"
+    with pytest.raises(FormatError) as error:
+        parse_slots(data)
+    assert error.value.path.endswith(".results")
+
+
+def test_merge_leaves_earlier_independent_statement(joined):
+    data, case = joined
+    _, m2, _ = case.messages
+    msg = replace(m2, text="나는 갈게. 지현이 가면")
+    case = replace(case, messages=(case.messages[0], msg, case.messages[2]))
+    own = item(id="m2.s1", evidence=[{"message": "m2", "fragments": ["나는 갈게"]}])
+    data["messages"][1].update(items=[own], empty=None)
+    parsed = validate(data, case)
+    assert [p.id for row in parsed.messages for p in row.items] == ["m2.s1", "m3.s1"]
+
+
+def test_merge_requires_condition(joined):
+    data, case = joined
+    entry = data["messages"][2]["items"][0]
+    entry.update(conditions=[], condition_kind=None, join=None)
+    msgs = (
+        case.messages[0],
+        Message("m2", "subin", "나 갈게"),
+        Message("m3", "subin", "회비도 낼게"),
+    )
+    for evidence, msg in zip(entry["evidence"], msgs[1:], strict=True):
+        evidence["fragments"] = [msg.text]
+    with pytest.raises(FormatError) as error:
+        validate(data, replace(case, messages=msgs))
+    assert error.value.path == "slots.messages[2].items[0].conditions"
+
+
+def test_fragment_position_and_number(mt):
+    text = "MT는 갈게. 등산도 갈게."
+    first = item(evidence=[{"message": "m1", "fragments": ["MT는 갈게"]}])
+    second = item(id="m1.s2", evidence=[{"message": "m1", "fragments": ["등산도 갈게"]}])
+    data, case = one_message(mt, first, text)
+    data["messages"][0]["items"] = [second, first]
+    validate(data, case)
+    second["evidence"][0]["fragments"] = ["갈게"]
+    with pytest.raises(FormatError, match="길게") as error:
+        validate(data, case)
+    assert error.value.path.endswith("items[0].evidence[0].fragments[0]")
+    second["evidence"][0]["fragments"] = ["MT는 갈게"]
+    first["evidence"][0]["fragments"] = ["등산도 갈게"]
+    with pytest.raises(FormatError) as error:
+        validate(data, case)
+    assert error.value.path == "slots.messages[0].items[0].id"
+
+
+def test_fragment_requires_alphanumeric(mt):
+    data, case = one_message(mt, item(), "나도 감")
+    msg = Message("m2", "subin", "아 아니다, 2번은 취소.")
+    correction = item(
+        id="m2.s1", relation=CORRECT, evidence=[{"message": "m2", "fragments": ["."]}]
+    )
+    data["messages"].append({"message": "m2", "items": [correction], "empty": None})
+    case = replace(case, messages=(*case.messages, msg))
+    with pytest.raises(FormatError) as error:
+        validate(data, case)
+    assert error.value.path == "slots.messages[1].items[0].evidence[0].fragments[0]"
+    correction["evidence"][0]["fragments"] = ["2", "취소"]
     validate(data, case)

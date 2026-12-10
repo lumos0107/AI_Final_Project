@@ -136,6 +136,13 @@ def _bool(value, path):
     return value
 
 
+def _fragment(value, path):
+    text = _text(value, path)
+    if not any(char.isalnum() for char in text):
+        raise FormatError(path, "근거 조각에 글자나 숫자가 하나 이상 필요합니다")
+    return text
+
+
 def _particle(value, path):
     return "" if value == "" else _text(value, path)
 
@@ -272,7 +279,7 @@ _read_item = _record(
     id=_item_id,
     status=_choice("proposition", "held", "correction_only"),
     evidence=_items(
-        _record(Evidence, message=_message_id, fragments=_items(_text, required=True)),
+        _record(Evidence, message=_message_id, fragments=_items(_fragment, required=True)),
         required=True,
     ),
     said_by=english_id,
@@ -313,12 +320,18 @@ def _parse_item(value, path):
     if any(isinstance(fact, AmountValue) for fact in item.results):
         if len(item.results) != 1 or item.conditions:
             raise FormatError(f"{path}.results", "금액 단정은 조건 없는 유일한 결과여야 합니다")
-    if any(isinstance(fact, CountCondition) for fact in item.conditions):
+    if _uses_count(item):
         if len(item.results) != 1 or not isinstance(item.results[0], PredicateFact):
             raise FormatError(f"{path}.results", "인원 조건에는 일반 사실 결과 하나가 필요합니다")
         if item.results[0].subject is None:
             raise FormatError(f"{path}.results[0].subject", "인원 조건 결과의 주체가 필요합니다")
     return item
+
+
+def _uses_count(item):
+    return item.condition_kind != "even_if" and any(
+        isinstance(fact, CountCondition) for fact in item.conditions
+    )
 
 
 _read_message = _record(
@@ -409,17 +422,26 @@ def _index_slots(slots, messages):
 
 
 def _check_evidence(item, path, owner, messages, order, rows):
-    """한 항목의 근거 범위를 검사하고 채움 검사에 쓸 첫 메시지 순번을 돌려준다."""
+    """첫 근거의 메시지 순번과 마지막 근거 안의 첫 글자 위치를 돌려준다."""
     positions = []
+    if len(item.evidence) > 1 and not item.conditions:
+        raise FormatError(f"{path}.conditions", "여러 메시지를 묶으려면 조건 조각이 필요합니다")
     for i, evidence in enumerate(item.evidence):
         evidence_path = f"{path}.evidence[{i}]"
         _known(evidence.message, messages, f"{evidence_path}.message")
         msg = messages[evidence.message]
         if item.said_by != msg.said_by:
             raise FormatError(f"{path}.said_by", "근거 메시지의 말한 사람과 다릅니다")
+        offsets = []
         for j, fragment in enumerate(evidence.fragments):
-            if fragment not in msg.text:
-                raise FormatError(f"{evidence_path}.fragments[{j}]", "원문에 없는 조각입니다")
+            field = f"{evidence_path}.fragments[{j}]"
+            _fragment(fragment, field)
+            offset = msg.text.find(fragment)
+            if offset < 0:
+                raise FormatError(field, "원문에 없는 조각입니다")
+            if msg.text.find(fragment, offset + 1) >= 0:
+                raise FormatError(field, "조각이 여러 번 나옵니다. 원문을 더 길게 인용해 주세요")
+            offsets.append(offset)
         position = order[msg.id]
         if positions and position != positions[-1] + 1:
             raise FormatError(f"{evidence_path}.message", "근거는 원문 순서로 이어져야 합니다")
@@ -430,11 +452,11 @@ def _check_evidence(item, path, owner, messages, order, rows):
         raise FormatError(f"{path}.id", "마지막 근거 메시지의 줄과 ID를 써야 합니다")
     for evidence in item.evidence[:-1]:
         row, row_path = rows[evidence.message]
-        if row.empty is None or row.empty.merged_into != item.id:
+        if not row.items and (row.empty is None or row.empty.merged_into != item.id):
             raise FormatError(
                 f"{row_path}.empty", f"앞 메시지에 {item.id}로 묶였다고 적어야 합니다"
             )
-    return positions[0]
+    return positions[0], min(offsets)
 
 
 def _check_relation(item, path, items, order):
@@ -472,7 +494,7 @@ def _check_facts(item, path, slots, people, events):
             else:
                 _known(fact.amount, slots.amount_names, f"{fact_path}.amount")
 
-    if any(isinstance(fact, CountCondition) for fact in item.conditions):
+    if _uses_count(item):
         # 모양 검사에서 주체가 있는 일반 사실 결과 하나임을 확인했다.
         subject = item.results[0].subject
         subject_path = f"{path}.results[0].subject"
@@ -504,18 +526,27 @@ def validate_slot_links(
             _known(dest, items, ref_path)
             if not any(ev.message == row.message for ev in items[dest].evidence[:-1]):
                 raise FormatError(ref_path, "묶은 항목의 앞 근거에 이 메시지가 없습니다")
+        anchors = []
         for j, item in enumerate(row.items):
             item_path = f"{path}.items[{j}]"
             _known(item.said_by, person_by_id, f"{item_path}.said_by")
             if item.source != "unknown":
                 _known(item.source, person_by_id, f"{item_path}.source")
-            first = _check_evidence(item, item_path, row.message, message_by_id, order, rows)
+            first, offset = _check_evidence(
+                item, item_path, row.message, message_by_id, order, rows
+            )
+            anchors.append((int(item.id.split(".s")[1]), offset, item_path))
             for n, fill in enumerate(item.fills):
                 ref_path = f"{item_path}.fills[{n}].message"
                 _known(fill.message, order, ref_path)
                 if order[fill.message] >= first:
                     raise FormatError(ref_path, "채움은 첫 근거보다 앞선 메시지만 가리킵니다")
             _check_facts(item, item_path, slots, person_by_id, event_ids)
+        previous = -1
+        for _, offset, item_path in sorted(anchors):
+            if offset < previous:
+                raise FormatError(f"{item_path}.id", "항목 번호와 원문 조각의 순서가 다릅니다")
+            previous = offset
 
     # 모든 항목 ID가 원문 메시지와 맞는지 확인한 뒤 정정·더함의 선후를 비교한다.
     for row, path in rows.values():
