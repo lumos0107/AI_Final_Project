@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "case_id": "d08",
   "chat_text": "가은: 다음 주 화요일 동아리 MT 신청받아요\n도현: 연우 가면 나도 갈게\n연우: 도현이 가면 갈게ㅋㅋ\n세아: 저는 연우 갈 때만요\n연우: 아 근데 나 그 주에 시험이라 안 될 것 같아",
   "people": [
@@ -32,14 +32,8 @@
       "external": false
     }
   ],
-  "model_id": "qwen2.5:7b",
+  "requested_model_id": "qwen2.5:7b",
   "prompt_version": "v1",
-  "events": [
-    {
-      "id": "mt",
-      "name": "동아리 MT"
-    }
-  ],
   "attempts": [
     {
       "model_id": "qwen2.5:7b",
@@ -52,7 +46,13 @@
       "error": null
     }
   ],
-  "validation_held_ids": [],
+  "model_id": "qwen2.5:7b",
+  "events": [
+    {
+      "id": "mt",
+      "name": "동아리 MT"
+    }
+  ],
   "final_slots": {
     "origin": "model",
     "predicates": {
@@ -259,6 +259,7 @@
       }
     ]
   },
+  "validation_held_ids": [],
   "counts": {
     "first_validation_failed": 0,
     "retry_count": 0,

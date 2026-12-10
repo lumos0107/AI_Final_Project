@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "case_id": "fee",
   "chat_text": "수민: 토요일 도예 체험에 누가 갈래?\n아루: 1인당 참가비가 2만 원 이하면 갈게.\n수민: 1인당 참가비는 1만 8천 원으로 확정됐어.\n미소: 버스비가 6천 원 이하면 갈게. 그게 한 사람 몫인지 버스 한 대 값인지는 아직 못 정했어.",
   "people": [
@@ -25,14 +25,8 @@
       "external": false
     }
   ],
-  "model_id": "qwen2.5:7b",
+  "requested_model_id": "qwen2.5:7b",
   "prompt_version": "v1",
-  "events": [
-    {
-      "id": "ceramics",
-      "name": "토요일 도예 체험"
-    }
-  ],
   "attempts": [
     {
       "model_id": "qwen2.5:7b",
@@ -65,8 +59,12 @@
       }
     }
   ],
-  "validation_held_ids": [
-    "m3.s1"
+  "model_id": "qwen2.5:7b",
+  "events": [
+    {
+      "id": "ceramics",
+      "name": "토요일 도예 체험"
+    }
   ],
   "final_slots": {
     "origin": "model",
@@ -222,6 +220,9 @@
       }
     ]
   },
+  "validation_held_ids": [
+    "m3.s1"
+  ],
   "counts": {
     "first_validation_failed": 1,
     "retry_count": 1,

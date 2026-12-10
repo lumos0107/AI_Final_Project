@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "case_id": "d04",
   "chat_text": "지호: 일요일 스터디 할 사람?\n수아: 나 그날 시간은 돼\n민재: ㅇㅇ 나 감\n하린: ㄴㄴ 난 못 감\n지호: 그럼 나도 ㄱㄱ",
   "people": [
@@ -32,14 +32,8 @@
       "external": false
     }
   ],
-  "model_id": "qwen2.5:7b",
+  "requested_model_id": "qwen2.5:7b",
   "prompt_version": "v1",
-  "events": [
-    {
-      "id": "study",
-      "name": "일요일 스터디"
-    }
-  ],
   "attempts": [
     {
       "model_id": "qwen2.5:7b",
@@ -52,7 +46,13 @@
       "error": null
     }
   ],
-  "validation_held_ids": [],
+  "model_id": "qwen2.5:7b",
+  "events": [
+    {
+      "id": "study",
+      "name": "일요일 스터디"
+    }
+  ],
   "final_slots": {
     "origin": "model",
     "predicates": {
@@ -258,6 +258,7 @@
       }
     ]
   },
+  "validation_held_ids": [],
   "counts": {
     "first_validation_failed": 0,
     "retry_count": 0,

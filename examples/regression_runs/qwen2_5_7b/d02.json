@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "case_id": "d02",
   "chat_text": "민지: 이번 주 목요일 회식 다들 올 수 있어?\n서준: 난 가\n예린: 서준이나 민지 중에 한 명이라도 오면 나도 갈게\n태호: 예린이랑 서준이 둘 다 오면 나도\n민지: 나는 이번엔 빠질게ㅠ",
   "people": [
@@ -32,14 +32,8 @@
       "external": false
     }
   ],
-  "model_id": "qwen2.5:7b",
+  "requested_model_id": "qwen2.5:7b",
   "prompt_version": "v1",
-  "events": [
-    {
-      "id": "dinner",
-      "name": "회식"
-    }
-  ],
   "attempts": [
     {
       "model_id": "qwen2.5:7b",
@@ -52,7 +46,13 @@
       "error": null
     }
   ],
-  "validation_held_ids": [],
+  "model_id": "qwen2.5:7b",
+  "events": [
+    {
+      "id": "dinner",
+      "name": "회식"
+    }
+  ],
   "final_slots": {
     "origin": "model",
     "predicates": {
@@ -256,6 +256,7 @@
       }
     ]
   },
+  "validation_held_ids": [],
   "counts": {
     "first_validation_failed": 0,
     "retry_count": 0,

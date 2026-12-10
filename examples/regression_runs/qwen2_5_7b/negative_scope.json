@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "case_id": "negative_scope",
   "chat_text": "진: 금요일 답사에 누가 갈래?\n영진: 교수님 안 오시면 갈게요.\n다솜: 교수님 오시면 저는 안 갈게요.",
   "people": [
@@ -34,14 +34,8 @@
       "external": true
     }
   ],
-  "model_id": "qwen2.5:7b",
+  "requested_model_id": "qwen2.5:7b",
   "prompt_version": "v1",
-  "events": [
-    {
-      "id": "field_trip",
-      "name": "금요일 답사"
-    }
-  ],
   "attempts": [
     {
       "model_id": "qwen2.5:7b",
@@ -54,7 +48,13 @@
       "error": null
     }
   ],
-  "validation_held_ids": [],
+  "model_id": "qwen2.5:7b",
+  "events": [
+    {
+      "id": "field_trip",
+      "name": "금요일 답사"
+    }
+  ],
   "final_slots": {
     "origin": "model",
     "predicates": {
@@ -178,6 +178,7 @@
       }
     ]
   },
+  "validation_held_ids": [],
   "counts": {
     "first_validation_failed": 0,
     "retry_count": 0,

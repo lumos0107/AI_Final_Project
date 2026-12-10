@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "case_id": "shipping",
   "chat_text": "구매자: 17번 주문은 언제 발송하나요?\n판매자: 입금 확인되면 바로 발송할게요.\n경리: 17번 주문 입금이 확인됐습니다.",
   "people": [
@@ -25,14 +25,8 @@
       "external": false
     }
   ],
-  "model_id": "qwen2.5:7b",
+  "requested_model_id": "qwen2.5:7b",
   "prompt_version": "v1",
-  "events": [
-    {
-      "id": "shipping",
-      "name": "주문 발송"
-    }
-  ],
   "attempts": [
     {
       "model_id": "qwen2.5:7b",
@@ -65,9 +59,12 @@
       }
     }
   ],
-  "validation_held_ids": [
-    "m3.s1",
-    "m2.s1"
+  "model_id": "qwen2.5:7b",
+  "events": [
+    {
+      "id": "shipping",
+      "name": "주문 발송"
+    }
   ],
   "final_slots": {
     "origin": "model",
@@ -156,6 +153,10 @@
       }
     ]
   },
+  "validation_held_ids": [
+    "m3.s1",
+    "m2.s1"
+  ],
   "counts": {
     "first_validation_failed": 1,
     "retry_count": 1,

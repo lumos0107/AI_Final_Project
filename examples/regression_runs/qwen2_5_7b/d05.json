@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "case_id": "d05",
   "chat_text": "유나: 금요일 저녁에 영화 볼 사람\n건우: 나 그날 못 갈 듯\n다은: 혹시 유나 가면\n다은: 나도 갈래\n건우: 아 알바 바뀌었다 나 갈 수 있어 갈게\n시우: 건우 가면 나도",
   "people": [
@@ -32,14 +32,8 @@
       "external": false
     }
   ],
-  "model_id": "qwen2.5:7b",
+  "requested_model_id": "qwen2.5:7b",
   "prompt_version": "v1",
-  "events": [
-    {
-      "id": "movie",
-      "name": "금요일 저녁 영화"
-    }
-  ],
   "attempts": [
     {
       "model_id": "qwen2.5:7b",
@@ -72,8 +66,12 @@
       }
     }
   ],
-  "validation_held_ids": [
-    "m2.s1"
+  "model_id": "qwen2.5:7b",
+  "events": [
+    {
+      "id": "movie",
+      "name": "금요일 저녁 영화"
+    }
   ],
   "final_slots": {
     "origin": "model",
@@ -300,6 +298,9 @@
       }
     ]
   },
+  "validation_held_ids": [
+    "m2.s1"
+  ],
   "counts": {
     "first_validation_failed": 1,
     "retry_count": 1,

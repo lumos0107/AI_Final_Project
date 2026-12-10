@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "case_id": "two_directions",
   "chat_text": "누리: 토요일 전시 해설회에 누가 갈래?\n별: 강이가 가면 나도 가고, 강이가 안 가면 나도 안 가. 우리 둘은 꼭 같이 움직여.\n강: 비가 와도 나는 갈게.\n강: 하나 더, 끝나고 의자도 정리할게.",
   "people": [
@@ -25,14 +25,8 @@
       "external": false
     }
   ],
-  "model_id": "qwen2.5:7b",
+  "requested_model_id": "qwen2.5:7b",
   "prompt_version": "v1",
-  "events": [
-    {
-      "id": "exhibition",
-      "name": "토요일 전시 해설"
-    }
-  ],
   "attempts": [
     {
       "model_id": "qwen2.5:7b",
@@ -65,8 +59,12 @@
       }
     }
   ],
-  "validation_held_ids": [
-    "m4.s1"
+  "model_id": "qwen2.5:7b",
+  "events": [
+    {
+      "id": "exhibition",
+      "name": "토요일 전시 해설"
+    }
   ],
   "final_slots": {
     "origin": "model",
@@ -220,6 +218,9 @@
       }
     ]
   },
+  "validation_held_ids": [
+    "m4.s1"
+  ],
   "counts": {
     "first_validation_failed": 1,
     "retry_count": 1,

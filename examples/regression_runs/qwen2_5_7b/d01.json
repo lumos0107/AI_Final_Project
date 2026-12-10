@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "case_id": "d01",
   "chat_text": "하준: 토요일 등산 갈 사람 손\n서연: 나 감\n도윤: 서연이 갈 때만 갈래\n지우: 도윤이 가면 나도 ㄱㄱ",
   "people": [
@@ -32,14 +32,8 @@
       "external": false
     }
   ],
-  "model_id": "qwen2.5:7b",
+  "requested_model_id": "qwen2.5:7b",
   "prompt_version": "v1",
-  "events": [
-    {
-      "id": "hiking",
-      "name": "토요일 등산"
-    }
-  ],
   "attempts": [
     {
       "model_id": "qwen2.5:7b",
@@ -52,7 +46,13 @@
       "error": null
     }
   ],
-  "validation_held_ids": [],
+  "model_id": "qwen2.5:7b",
+  "events": [
+    {
+      "id": "hiking",
+      "name": "토요일 등산"
+    }
+  ],
   "final_slots": {
     "origin": "model",
     "predicates": {
@@ -213,6 +213,7 @@
       }
     ]
   },
+  "validation_held_ids": [],
   "counts": {
     "first_validation_failed": 0,
     "retry_count": 0,

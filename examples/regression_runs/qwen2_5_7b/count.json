@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "case_id": "count",
   "chat_text": "호수: 토요일 별 관측 모임에 누가 갈래?\n소리: 나는 갈게.\n산: 나도 가.\n해: 나도 참석할게.\n호수: 나 빼고 세 명 이상 가면 나도 갈게.",
   "people": [
@@ -32,14 +32,8 @@
       "external": false
     }
   ],
-  "model_id": "qwen2.5:7b",
+  "requested_model_id": "qwen2.5:7b",
   "prompt_version": "v1",
-  "events": [
-    {
-      "id": "observation",
-      "name": "토요일 별 관측 모임"
-    }
-  ],
   "attempts": [
     {
       "model_id": "qwen2.5:7b",
@@ -52,7 +46,13 @@
       "error": null
     }
   ],
-  "validation_held_ids": [],
+  "model_id": "qwen2.5:7b",
+  "events": [
+    {
+      "id": "observation",
+      "name": "토요일 별 관측 모임"
+    }
+  ],
   "final_slots": {
     "origin": "model",
     "predicates": {
@@ -239,6 +239,7 @@
       }
     ]
   },
+  "validation_held_ids": [],
   "counts": {
     "first_validation_failed": 0,
     "retry_count": 0,

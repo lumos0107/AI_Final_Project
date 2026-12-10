@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "case_id": "d09",
   "chat_text": "우진: 토요일 하윤이 생일파티 올 사람~\n시은: 동하 못 온대 아까 동하가 말해줌\n동하: 아냐 나 갈 수 있어! 갈게\n하윤: 고마워 나는 당연히 가지\n시은: 동하 오면 나도 감",
   "people": [
@@ -32,14 +32,8 @@
       "external": false
     }
   ],
-  "model_id": "qwen2.5:7b",
+  "requested_model_id": "qwen2.5:7b",
   "prompt_version": "v1",
-  "events": [
-    {
-      "id": "party",
-      "name": "토요일 생일파티"
-    }
-  ],
   "attempts": [
     {
       "model_id": "qwen2.5:7b",
@@ -72,8 +66,12 @@
       }
     }
   ],
-  "validation_held_ids": [
-    "m2.s1"
+  "model_id": "qwen2.5:7b",
+  "events": [
+    {
+      "id": "party",
+      "name": "토요일 생일파티"
+    }
   ],
   "final_slots": {
     "origin": "model",
@@ -254,6 +252,9 @@
       }
     ]
   },
+  "validation_held_ids": [
+    "m2.s1"
+  ],
   "counts": {
     "first_validation_failed": 1,
     "retry_count": 1,

@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "case_id": "d06",
   "chat_text": "준서: 내일 3시 팀플 회의 대면으로 하려는데 다들 되세요?\n채원: 아 저 그 시간에 다른 팀플 회의가ㅠ\n승민: 넵 참석하겠습니다\n나연: 저도요\n승민: 교수님도 오신대요",
   "people": [
@@ -41,14 +41,8 @@
       "external": true
     }
   ],
-  "model_id": "qwen2.5:7b",
+  "requested_model_id": "qwen2.5:7b",
   "prompt_version": "v1",
-  "events": [
-    {
-      "id": "meeting",
-      "name": "팀플 회의"
-    }
-  ],
   "attempts": [
     {
       "model_id": "qwen2.5:7b",
@@ -81,8 +75,12 @@
       }
     }
   ],
-  "validation_held_ids": [
-    "m3.s1"
+  "model_id": "qwen2.5:7b",
+  "events": [
+    {
+      "id": "meeting",
+      "name": "팀플 회의"
+    }
   ],
   "final_slots": {
     "origin": "model",
@@ -236,6 +234,9 @@
       }
     ]
   },
+  "validation_held_ids": [
+    "m3.s1"
+  ],
   "counts": {
     "first_validation_failed": 1,
     "retry_count": 1,
