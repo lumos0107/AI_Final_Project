@@ -6,8 +6,10 @@ from pathlib import Path
 import pytest
 
 from src.extract.slots import parse_slots
+from src.formula import build
 from src.formula.build import build_case
 from src.formula.case import Event, Held, Message, case_to_data, case_to_json, parse_case
+from src.formula.sentences import simple_sentence
 from src.formula.tree import Atom, Count, FormatError, Operation, evaluate
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -193,14 +195,23 @@ def test_atom_id_collision_reports_slot():
     assert error.value.path == "slots.messages[0].items[0].results[0]"
 
 
-def test_direction_by_assignment():
-    values = {S.id: False, H.id: True}
+@pytest.mark.parametrize(
+    ("s", "h", "expected"),
+    [
+        (False, False, [True, True, True]),
+        (False, True, [True, False, False]),
+        (True, False, [False, True, False]),
+        (True, True, [True, True, True]),
+    ],
+)
+def test_direction_by_assignment(s, h, expected):
+    values = {S.id: s, H.id: h}
     outcomes = []
     for kind in ("if", "only_if", "iff"):
         entry = proposition(fact("junho"), conditions=[fact("subin")], kind=kind)
         case = build_case(*inputs(("junho", "수빈과 나의 참석 조건", entry)))
         outcomes.append(evaluate(case.premises[0].formula, values))
-    assert outcomes == [True, False, False]
+    assert outcomes == expected
 
 
 def test_hearsay_count_excludes_result_subject():
@@ -221,6 +232,224 @@ def test_impossible_count_is_held(condition):
     assert not case.premises
     (held,) = case.held
     assert held.message == "m1" and "늘 거짓" in held.reason
+
+
+def test_any_drops_only_impossible_count():
+    data = inputs(
+        ("subin", "나 갈게", proposition(fact("subin"))),
+        (
+            "junho",
+            "네 명 이상이거나 수빈이 가면 감",
+            proposition(fact("junho"), conditions=[count("ge", 4), fact("subin")], join="any"),
+        ),
+    )
+    case = build_case(*data)
+    assert [p.id for p in case.premises] == ["m1.s1", "m2.s1"] and not case.held
+    assert case.premises[1].formula == Operation("imp", (S, H))
+    assert case.premises[1].sentence == "수빈이 MT에 가면 준호가 MT에 간다"
+
+
+@pytest.mark.parametrize("join", ["all", "any"])
+def test_amount_threshold_after_pruning_count(join):
+    entry = proposition(
+        fact("junho"), conditions=[count("ge", 4), fee(), fact("subin")], kind="only_if", join=join
+    )
+    case = build_case(
+        *inputs(
+            ("minsu", "회비 15,000원", proposition(price(15000))),
+            ("junho", "인원과 회비에 따라 갈게", entry),
+        )
+    )
+    if join == "all":
+        assert [p.formula for p in case.premises] == [Operation("not", (H,))]
+        assert F.id not in [a.id for a in case.atoms]
+    else:
+        assert [p.formula for p in case.premises] == [
+            F,
+            Operation("imp", (H, Operation("or", (F, S)))),
+        ]
+
+
+@pytest.mark.parametrize(
+    ("join", "conditions"),
+    [
+        ("all", [fact("subin"), count("ge", 4)]),
+        ("any", [count("ge", 4), count("lt", 0)]),
+    ],
+)
+@pytest.mark.parametrize("kind", ["if", "only_if", "iff"])
+def test_impossible_condition_by_direction(kind, join, conditions):
+    entry = proposition(fact("junho"), conditions=conditions, join=join, kind=kind)
+    case = build_case(*inputs(("junho", "참석 인원 조건", entry)))
+    if kind == "if":
+        assert not case.premises and "늘 거짓" in case.held[0].reason
+    else:
+        assert not case.held
+        (p,) = case.premises
+        assert p.formula == Operation("not", (H,))
+        assert p.sentence == "‘준호가 MT에 간다’라는 말이 사실이 아니다"
+
+
+def test_negation_covers_all_results():
+    # 인원 칸의 단일 주체 제약과 별개로, 조건 정리 뒤의 결과 변환을 검사한다.
+    slots, _, people, _ = inputs(
+        ("subin", "나나 준호가 감", proposition(fact("subin"), fact("junho")))
+    )
+    item = slots.messages[0].items[0]
+    prepared = build._PreparedItem(item, "slots.messages[0].items[0]", (), negate_result=True)
+    atoms = build._AtomTable(slots, people)
+    assert build._formula(prepared, atoms, [], {}) == Operation("not", (Operation("or", (S, H)),))
+    assert simple_sentence(slots, atoms.names, item, negate_result=True) == (
+        "‘수빈이 MT에 간다’, ‘준호가 MT에 간다’ 중 어느 것도 성립하지 않는다"
+    )
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        proposition(price(20000)),
+        proposition(status="held", hold_reason="금액 기준 모름"),
+        proposition(fact("subin"), conditions=[count("lt", 0)]),
+    ],
+)
+def test_new_correction_requires_premise(change):
+    data = inputs(
+        ("subin", "나 갈게", proposition(fact("subin"))),
+        ("subin", "아까 말 고칠게", {**change, "relation": {"kind": "correct", "item": "m1.s1"}}),
+    )
+    with pytest.raises(FormatError) as error:
+        build_case(*data)
+    assert error.value.path == "slots.messages[1].items[0].relation"
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [("join", None), ("join", "both"), ("condition_kind", None), ("condition_kind", "unless")],
+)
+def test_invalid_rule_on_parsed_slots(field, value):
+    data = mt_data()
+    slots = parse_slots(data["slots"])
+    case = parse_case(data["case"])
+    row = slots.messages[3]
+    row = replace(row, items=(replace(row.items[0], **{field: value}),))
+    slots = replace(slots, messages=(*slots.messages[:3], row, slots.messages[4]))
+    with pytest.raises(FormatError) as error:
+        build_case(slots, case.messages, case.people, case.events)
+    assert error.value.path == f"slots.messages[3].items[0].{field}"
+
+
+def test_even_if_count_with_two_results():
+    entry = proposition(fact("subin"), fact("junho"), conditions=[count("ge", 2)], kind="even_if")
+    case = build_case(*inputs(("subin", "몇 명이 가더라도 수빈이나 준호 중 한 명은 간다", entry)))
+    (p,) = case.premises
+    assert p.formula == Operation("or", (S, H))
+    assert p.sentence == "수빈과 준호 중 한 명 이상이 MT에 간다"
+
+
+@pytest.mark.parametrize(
+    ("stored", "name", "printed"),
+    [
+        ("을", "회비", "를"),
+        ("를", "대금", "을"),
+        ("은", "회비", "는"),
+        ("는", "대금", "은"),
+        ("이", "회비", "가"),
+        ("가", "대금", "이"),
+        ("과", "회비", "와"),
+        ("와", "대금", "과"),
+        ("을", "MT", "를"),
+    ],
+)
+def test_event_particle_pair(stored, name, printed):
+    pred = {
+        **mt_data()["slots"]["predicates"]["attend"],
+        "statement": "낸다",
+        "event_particle": stored,
+    }
+    case = build_case(
+        *inputs(
+            ("minsu", "민수가 낸다", proposition(fact("minsu", "pay", "bill"))),
+            predicates={"pay": pred},
+            event_names={"bill": name},
+        )
+    )
+    assert case.premises[0].sentence == f"민수가 {name}{printed} 낸다"
+
+
+@pytest.mark.parametrize(
+    ("statement", "particle"), [("납부함", "과"), ("낸다", "와"), ("OK", "와")]
+)
+def test_iff_particle_after_quoted_statement(statement, particle):
+    pred = {
+        **mt_data()["slots"]["predicates"]["attend"],
+        "statement": statement,
+        "event_particle": "을",
+    }
+    entry = proposition(fact("junho"), conditions=[fact("minsu", "pay", "bill")], kind="iff")
+    case = build_case(
+        *inputs(
+            ("junho", "회비 납부와 내 참석은 같은 조건", entry),
+            predicates={"pay": pred},
+            event_names={"bill": "회비"},
+        )
+    )
+    assert (
+        case.premises[0].sentence
+        == f"‘민수가 회비를 {statement}’{particle} ‘준호가 MT에 간다’의 참·거짓이 같다"
+    )
+
+
+def test_split_shared_condition_builds_two_attendance_premises():
+    def clause(subject, fragment):
+        evidence = [{"message": "m1", "fragments": ["교수님 안 오시면", fragment]}]
+        return proposition(
+            fact(subject), conditions=[fact("prof", negation="안")], evidence=evidence
+        )
+
+    case = build_case(
+        *inputs(
+            (
+                "subin",
+                "교수님 안 오시면 나도 가고 지현이도 데려감",
+                clause("subin", "나도 가고"),
+                clause("jihyun", "지현이도 데려감"),
+            )
+        )
+    )
+    condition = Operation("not", (P,))
+    assert [(p.id, p.sentence, p.formula) for p in case.premises] == [
+        ("m1.s1", "교수가 MT에 안 가면 수빈이 MT에 간다", Operation("imp", (condition, S))),
+        ("m1.s2", "교수가 MT에 안 가면 지현이 MT에 간다", Operation("imp", (condition, J))),
+    ]
+
+
+def test_total_amount_and_three_person_group():
+    case = build_case(
+        *inputs(
+            ("minsu", "회비 총액은 1만 5천 원", proposition(price(15000, basis="total"))),
+            (
+                "subin",
+                "총액이 2만 원 이하면 감",
+                proposition(fact("subin"), conditions=[fee(basis="total")]),
+            ),
+            (
+                "junho",
+                "민수랑 지현이랑 수빈이 모두 가면 나도",
+                proposition(
+                    fact("junho"), conditions=[fact("minsu"), fact("jihyun"), fact("subin")]
+                ),
+            ),
+        )
+    )
+    total = Atom("fee_total_le_20000_mt1")
+    assert [(p.sentence, p.formula) for p in case.premises] == [
+        ("MT의 회비 총액이 15,000원이다", total),
+        ("MT의 회비 총액이 20,000원 이하이면 수빈이 MT에 간다", Operation("imp", (total, S))),
+        (
+            "민수, 지현과 수빈이 모두 MT에 가면 준호가 MT에 간다",
+            Operation("imp", (Operation("and", (M, J, S)), H)),
+        ),
+    ]
 
 
 def test_even_if_discards_conditions_before_count_and_amount():
@@ -277,20 +506,24 @@ def test_unmatched_amount_is_neither_premise_nor_held(other):
     assert not case.held
 
 
-@pytest.mark.parametrize(("relation", "expected"), [("correct", "m1.s1"), ("add", None)])
-def test_relations_preserve_both_premises(relation, expected):
+@pytest.mark.parametrize(
+    ("relation", "text", "expected"),
+    [
+        ("correct", "아 아니다, 나 못 가", "m1.s1"),
+        ("add", "교수님이 가시면 지현이도 간대", None),
+    ],
+)
+def test_relations_preserve_both_premises(relation, text, expected):
+    change = (
+        proposition(fact("subin", negation="못"))
+        if relation == "correct"
+        else proposition(fact("jihyun"), conditions=[fact("prof")], hearsay=True, source="unknown")
+    )
+    change["relation"] = {"kind": relation, "item": "m1.s1"}
     case = build_case(
         *inputs(
             ("subin", "나 감", proposition(fact("subin"))),
-            (
-                "subin",
-                "교수님 오시면 감",
-                proposition(
-                    fact("subin"),
-                    conditions=[fact("prof")],
-                    relation={"kind": relation, "item": "m1.s1"},
-                ),
-            ),
+            ("subin", text, change),
         )
     )
     assert [p.replaces for p in case.premises] == [None, expected]

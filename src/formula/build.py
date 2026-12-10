@@ -1,19 +1,26 @@
 """대화의 칸에서 판정 원자와 전제의 논리식 나무를 만든다."""
 
 from collections.abc import Sequence
-from dataclasses import replace
+from dataclasses import dataclass, replace
 
 from src.extract.slots import (
     AmountCondition,
     AmountValue,
     CountCondition,
     PredicateFact,
+    SlotItem,
     Slots,
     validate_slot_links,
 )
 
 from .case import Case, CaseAtom, Event, Held, Message, Person, Premise, case_to_data, parse_case
-from .sentences import amount_name, simple_sentence
+from .sentences import (
+    CONDITION_RULES,
+    JOIN_OPERATORS,
+    amount_name,
+    simple_sentence,
+    validate_condition_rules,
+)
 from .tree import Atom, Count, FormatError, Operation
 
 
@@ -42,15 +49,36 @@ def _count_bound(condition):
     return condition.cmp, condition.k
 
 
-def _held_reason(item, target_count):
-    if item.condition_kind != "even_if":
-        for condition in item.conditions:
-            if isinstance(condition, CountCondition):
-                cmp, k = _count_bound(condition)
-                available = target_count if condition.include_subject else target_count - 1
-                if k < 0 or (cmp == "ge" and k > available):
-                    return f"셀 수 있는 인원은 0~{available}명이라 인원 조건이 늘 거짓입니다"
-    return item.hold_reason
+def _select_conditions(item, target_count):
+    """남은 조건의 원래 인덱스와, 조건 전체가 늘 거짓이면 그 이유를 돌려준다."""
+    if item.condition_kind == "even_if":
+        return (), None
+    indices = []
+    reason = None
+    for i, condition in enumerate(item.conditions):
+        if isinstance(condition, CountCondition):
+            cmp, k = _count_bound(condition)
+            available = target_count if condition.include_subject else target_count - 1
+            if k < 0 or (cmp == "ge" and k > available):
+                reason = f"셀 수 있는 인원은 0~{available}명이라 인원 조건이 늘 거짓입니다"
+                if item.join == "all":
+                    return (), reason
+                continue
+        indices.append(i)
+    return tuple(indices), None if indices else reason
+
+
+@dataclass(frozen=True)
+class _PreparedItem:
+    item: SlotItem
+    path: str
+    condition_indices: tuple[int, ...]
+    negate_result: bool
+
+
+def _check_omitted_correction(item, path):
+    if item.relation and item.relation.kind == "correct":
+        raise FormatError(f"{path}.relation", "새 전제가 없는 고침을 계산 입력에 옮길 수 없습니다")
 
 
 def _threshold(condition):
@@ -62,10 +90,8 @@ def _threshold(condition):
 def _amount_thresholds(items):
     by_amount = {}
     seen = set()
-    for item, _ in items:
-        if item.condition_kind == "even_if":
-            continue
-        for fact in item.conditions:
+    for prepared in items:
+        for fact in prepared.item.conditions:
             if isinstance(fact, AmountCondition):
                 threshold = _threshold(fact)
                 if threshold not in seen:
@@ -133,28 +159,33 @@ def _amount_value(value, thresholds, atoms, path):
     return _group("and", comparisons) if comparisons else None
 
 
-def _formula(item, path, atoms, targets, thresholds):
+def _formula(prepared, atoms, targets, thresholds):
+    item, path = prepared.item, prepared.path
     first = item.results[0]
     if isinstance(first, AmountValue):
         return _amount_value(first, thresholds, atoms, f"{path}.results[0]")
 
-    conditions = []
-    if item.condition_kind != "even_if":
-        for i, fact in enumerate(item.conditions):
-            conditions.append(
-                _condition(fact, first.subject, targets, atoms, f"{path}.conditions[{i}]")
-            )
+    conditions = [
+        _condition(fact, first.subject, targets, atoms, f"{path}.conditions[{i}]")
+        for i, fact in zip(prepared.condition_indices, item.conditions, strict=True)
+    ]
     results = [atoms.fact(fact, f"{path}.results[{i}]") for i, fact in enumerate(item.results)]
     result = _group("or", results)
     if not conditions:
-        return result
-    condition = _group("and" if item.join == "all" else "or", conditions)
-    if item.condition_kind == "only_if":
-        return Operation("imp", (result, condition))
-    return Operation("iff" if item.condition_kind == "iff" else "imp", (condition, result))
+        return _signed(result, prepared.negate_result)
+    condition = _group(JOIN_OPERATORS[item.join], conditions)
+    _, op = CONDITION_RULES[item.condition_kind]
+    args = (result, condition) if item.condition_kind == "only_if" else (condition, result)
+    return Operation(op, args)
 
 
-def _build_formulas(slots, messages, people, events):
+def build_case(
+    slots: Slots, messages: Sequence[Message], people: Sequence[Person], events: Sequence[Event]
+) -> Case:
+    """검사한 칸과 대화 앞부분에서 형식 판 1의 계산 입력을 만든다."""
+    for i, row in enumerate(slots.messages):
+        for j, item in enumerate(row.items):
+            validate_condition_rules(item, f"slots.messages[{i}].items[{j}]")
     validate_slot_links(slots, messages, people, events)
     atoms = _AtomTable(slots, people)
     targets = []
@@ -175,31 +206,31 @@ def _build_formulas(slots, messages, people, events):
     for item, path in _ordered_items(slots, messages):
         if item.status == "correction_only":
             raise FormatError(f"{path}.status", "정정만 하는 항목을 계산 입력에 옮길 수 없습니다")
-        reason = _held_reason(item, len(targets))
-        if reason is None:
-            items.append((item, path))
-        else:
-            held.append(Held(item.evidence[-1].message, reason))
+        indices, impossible = _select_conditions(item, len(targets))
+        hold_reason = item.hold_reason or (impossible if item.condition_kind == "if" else None)
+        if hold_reason:
+            _check_omitted_correction(item, path)
+            held.append(Held(item.evidence[-1].message, hold_reason))
+            continue
+        if len(indices) != len(item.conditions):
+            item = replace(
+                item,
+                conditions=tuple(item.conditions[i] for i in indices),
+                condition_kind=item.condition_kind if indices else None,
+                join=item.join if indices else None,
+            )
+        items.append(_PreparedItem(item, path, indices, negate_result=impossible is not None))
 
     # 문턱을 먼저 찾되 원자 등록은 원문 순회에서 처음 쓸 때 한다.
     thresholds = _amount_thresholds(items)
-    formulas = []
-    for item, path in items:
-        tree = _formula(item, path, atoms, targets, thresholds)
-        if tree is not None:
-            formulas.append((item, tree))
-    return tuple(case_people), tuple(atoms.rows), formulas, tuple(held)
-
-
-def build_case(
-    slots: Slots, messages: Sequence[Message], people: Sequence[Person], events: Sequence[Event]
-) -> Case:
-    """검사한 칸과 대화 앞부분에서 형식 판 1의 계산 입력을 만든다."""
-    case_people, atoms, formulas, held = _build_formulas(slots, messages, people, events)
-    names = {person.id: person.name for person in case_people}
     premises = []
     emitted = set()
-    for item, tree in formulas:
+    for prepared in items:
+        item = prepared.item
+        tree = _formula(prepared, atoms, targets, thresholds)
+        if tree is None:
+            _check_omitted_correction(item, prepared.path)
+            continue
         relation = item.relation
         replaces = None
         if relation and relation.kind == "correct" and relation.item in emitted:
@@ -207,7 +238,9 @@ def build_case(
         premises.append(
             Premise(
                 id=item.id,
-                sentence=simple_sentence(slots, names, item),
+                sentence=simple_sentence(
+                    slots, atoms.names, item, negate_result=prepared.negate_result
+                ),
                 formula=tree,
                 evidence=tuple(entry.message for entry in item.evidence),
                 said_by=item.said_by,
@@ -217,5 +250,13 @@ def build_case(
             )
         )
         emitted.add(item.id)
-    case = Case(1, tuple(events), case_people, atoms, tuple(messages), tuple(premises), held)
+    case = Case(
+        1,
+        tuple(events),
+        tuple(case_people),
+        tuple(atoms.rows),
+        tuple(messages),
+        tuple(premises),
+        tuple(held),
+    )
     return parse_case(case_to_data(case))

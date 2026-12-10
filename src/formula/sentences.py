@@ -4,8 +4,31 @@ from dataclasses import replace
 
 from src.extract.slots import AmountCondition, AmountValue, CountCondition, PredicateFact
 
+from .tree import FormatError
+
 _COPULA = {"statement": "이다", "if_form": "이면", "only_if_form": "일 때만"}
 _COMPARE = {"ge": "이상", "le": "이하", "gt": "초과", "lt": "미만"}
+JOIN_OPERATORS = {"all": "and", "any": "or"}
+# 같은 조건 종류에서 문장에 넣을 활용형과 나무 연산자를 고른다.
+CONDITION_RULES = {
+    "if": ("if_form", "imp"),
+    "only_if": ("only_if_form", "imp"),
+    "iff": ("statement", "iff"),
+    "even_if": (None, None),
+}
+_PARTICLE_PAIRS = {
+    word: pair for pair in (("을", "를"), ("은", "는"), ("이", "가"), ("과", "와")) for word in pair
+}
+
+
+def validate_condition_rules(item, path):
+    for field, table in (("condition_kind", CONDITION_RULES), ("join", JOIN_OPERATORS)):
+        value = getattr(item, field)
+        if item.conditions:
+            if not isinstance(value, str) or value not in table:
+                raise FormatError(f"{path}.{field}", "조건에 쓸 수 없는 값입니다")
+        elif value is not None:
+            raise FormatError(f"{path}.{field}", "조건이 없으면 비워야 합니다")
 
 
 def _particle(name, consonant, vowel):
@@ -21,13 +44,19 @@ def amount_name(slots, fact):
     return f"{event}의 {amount} 총액"
 
 
+def _quoted_negation(statement, form):
+    ending = {"statement": "아니다", "if_form": "아니면", "only_if_form": "아닐 때만"}
+    return f"‘{statement}’라는 말이 사실이 {ending[form]}"
+
+
 def _predicate(slots, fact, subject, form):
     pred = slots.predicates[fact.predicate]
-    event = slots.event_names[fact.event] + pred.event_particle
+    name = slots.event_names[fact.event]
+    pair = _PARTICLE_PAIRS.get(pred.event_particle)
+    event = name + (_particle(name, *pair) if pair else pred.event_particle)
     prefix = f"{subject} " if subject else ""
     if fact.negated and fact.negation not in ("안", "못"):
-        ending = {"statement": "아니다", "if_form": "아니면", "only_if_form": "아닐 때만"}
-        return f"‘{prefix}{event} {pred.statement}’라는 말이 사실이 {ending[form]}"
+        return _quoted_negation(f"{prefix}{event} {pred.statement}", form)
     negation = f"{fact.negation} " if fact.negated else ""
     return f"{prefix}{event} {negation}{getattr(pred, form)}"
 
@@ -84,16 +113,22 @@ def _clauses(slots, names, facts, join, form, result_subject=None):
     return f"{quoted} {quantifier} {ending[form]}"
 
 
-def simple_sentence(slots, names, item):
+def simple_sentence(slots, names, item, *, negate_result=False):
+    validate_condition_rules(item, "item")
     first = item.results[0]
+    if negate_result:
+        clauses = [_clause(slots, names, fact, "statement", None) for fact in item.results]
+        if len(clauses) == 1:
+            return _quoted_negation(clauses[0], "statement")
+        return ", ".join(f"‘{clause}’" for clause in clauses) + " 중 어느 것도 성립하지 않는다"
     if isinstance(first, AmountValue):
         return _clause(slots, names, first, "statement", None)
     result = _clauses(slots, names, item.results, "any", "statement")
     if not item.conditions or item.condition_kind == "even_if":
         return result
-    if item.condition_kind == "iff":
-        condition = _clauses(slots, names, item.conditions, item.join, "statement", first.subject)
-        return f"‘{condition}’와 ‘{result}’의 참·거짓이 같다"
-    form = "only_if_form" if item.condition_kind == "only_if" else "if_form"
+    form, _ = CONDITION_RULES[item.condition_kind]
     condition = _clauses(slots, names, item.conditions, item.join, form, first.subject)
+    if item.condition_kind == "iff":
+        particle = _particle(condition, "과", "와")
+        return f"‘{condition}’{particle} ‘{result}’의 참·거짓이 같다"
     return f"{condition} {result}"
