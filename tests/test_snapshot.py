@@ -60,7 +60,7 @@ def test_round_trip(
         assert case_to_json(replay.case) == case_to_json(live.case)
 
 
-def test_preserve_known_events_on_second_call_error(
+def test_no_events_on_second_call_error(
     tmp_path, mt_inputs, mt_dialogue, mt_output, scripted_client
 ):
     mt_output["events"].append({"id": "meeting", "name": "준비 회의", "short_name": "회의"})
@@ -69,7 +69,7 @@ def test_preserve_known_events_on_second_call_error(
     path = tmp_path / "실패.json"
     save_snapshot(path, result=run, **mt_inputs)
     replay = replay_snapshot(path)
-    assert [e.id for e in replay.events] == ["mt1", "meeting"]
+    assert replay.events is None
     assert replay.failure == run.failure and replay.failure.path == "attempts[1]"
     assert replay.counts["retry_count"] == replay.counts["first_validation_failed"] == 1
 
@@ -77,7 +77,7 @@ def test_preserve_known_events_on_second_call_error(
 @pytest.mark.parametrize(
     ("key", "bad"),
     [
-        ("version", 2),
+        ("version", 3),
         ("counts", {}),
         ("events", None),
         ("attempts", []),
@@ -108,3 +108,80 @@ def test_public_mt_replays_offline(monkeypatch):
     assert run.validation_held_ids == ("m3.s1",)
     digest = sha256(case_to_json(run.case).encode("utf-8")).hexdigest()
     assert digest == "461574320f4f1a45a50990064d5d3d241bf17e088542d8bde5ff0647a16122c5"
+
+
+@pytest.mark.parametrize("success", [True, False])
+@pytest.mark.parametrize("field", ["chat_text", "people"])
+def test_execution_bound_to_exact_input(
+    mt_dialogue, mt_inputs, mt_output, scripted_client, tmp_path, success, field
+):
+    run = run_slot_filling(
+        mt_dialogue, scripted_client(mt_output if success else ModelCallError("실패"))
+    )
+    if field == "chat_text":
+        mt_inputs["chat_text"] += "\n"
+    else:
+        mt_inputs["people_data"]["people"][0]["aliases"].append("다른 별명")
+    with pytest.raises(FormatError) as exc:
+        save_snapshot(tmp_path / "other.json", result=run, **mt_inputs)
+    assert exc.value.path == field
+
+
+@pytest.mark.parametrize(
+    "field", ["final_slots", "events", "attempts", "counts", "validation_held_ids", "failure"]
+)
+def test_replay_checks_original_reply(
+    tmp_path, mt_inputs, mt_output, mt_dialogue, scripted_client, field
+):
+    run = run_slot_filling(mt_dialogue, scripted_client("?", mt_output))
+    path = tmp_path / "changed.json"
+    save_snapshot(path, result=run, **mt_inputs)
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if field == "final_slots":
+        data[field]["messages"][1]["items"][0]["results"][0].update(negated=True, negation="안")
+    elif field == "events":
+        data[field][0]["name"] += " 변경"
+    elif field == "attempts":
+        data[field][0]["error"]["reason"] += " 변경"
+    elif field == "counts":
+        data[field]["retry_count"] = 0
+    elif field == "validation_held_ids":
+        data[field].append("m2.s1")
+    else:
+        data[field] = data["attempts"][0]["error"]
+    path.write_text(json.dumps(data), encoding="utf-8")
+    with pytest.raises(FormatError) as exc:
+        replay_snapshot(path)
+    assert exc.value.path.startswith(field)
+
+
+def test_migrate_v1_rederives_changed_result(
+    tmp_path, mt_inputs, mt_output, mt_dialogue, scripted_client, monkeypatch
+):
+    from src.extract.snapshot import migrate_snapshot
+
+    def offline(*args, **kwargs):
+        pytest.fail("이관 중 네트워크 연결")
+
+    monkeypatch.setattr("urllib.request.urlopen", offline)
+    mt_output["messages"][1]["empty"] = {"reason": "question", "merged_into": None, "note": None}
+    run = run_slot_filling(mt_dialogue, scripted_client("?", mt_output))
+    path = tmp_path / "legacy.json"
+    save_snapshot(path, result=run, **mt_inputs)
+    legacy = json.loads(path.read_text(encoding="utf-8"))
+    legacy.pop("requested_model_id")
+    legacy.update(version=1, failure=None, validation_held_ids=["m2.s1"])
+    path.write_text(json.dumps(legacy), encoding="utf-8")
+    new = migrate_snapshot(path)
+    saved = json.loads(path.read_text(encoding="utf-8"))
+    assert saved["version"] == 2 and new.requested_model_id is None
+    assert new.failure.code == "unmapped" and saved["final_slots"] is None
+    assert saved["attempts"] == legacy["attempts"]
+    assert replay_snapshot(path).failure == run.failure
+
+
+def test_snapshot_rejects_duplicate_key(tmp_path):
+    path = tmp_path / "duplicate.json"
+    path.write_text('{"version": 1, "version": 2}', encoding="utf-8")
+    with pytest.raises(FormatError, match="중복 JSON 키"):
+        replay_snapshot(path)

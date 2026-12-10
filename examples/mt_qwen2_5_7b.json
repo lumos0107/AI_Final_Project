@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "case_id": "mt",
   "chat_text": "민수: 이번 주 금요일 MT 갈 사람?\n지현: 수빈이 가면 나도 감\n수빈: ㅇㅇ 교수님 안 오시면 ㄱㄱ\n준호: 지현이랑 수빈이 둘 다 가면 나도\n조교: 교수님 이번엔 못 오신대요\n",
   "people": [
@@ -48,14 +48,8 @@
       "external": true
     }
   ],
-  "model_id": "qwen2.5:7b",
+  "requested_model_id": "qwen2.5:7b",
   "prompt_version": "v1",
-  "events": [
-    {
-      "id": "mt",
-      "name": " 이번 주 금요일 MT"
-    }
-  ],
   "attempts": [
     {
       "model_id": "qwen2.5:7b",
@@ -88,8 +82,12 @@
       }
     }
   ],
-  "validation_held_ids": [
-    "m3.s1"
+  "model_id": "qwen2.5:7b",
+  "events": [
+    {
+      "id": "mt",
+      "name": " 이번 주 금요일 MT"
+    }
   ],
   "final_slots": {
     "origin": "model",
@@ -282,6 +280,9 @@
       }
     ]
   },
+  "validation_held_ids": [
+    "m3.s1"
+  ],
   "counts": {
     "first_validation_failed": 1,
     "retry_count": 1,

@@ -2,16 +2,15 @@
 
 import json
 import math
-from dataclasses import asdict, fields
+from dataclasses import asdict, fields, replace
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
+from src.extract.client import ModelAttempt, ModelCallError
 from src.extract.dialogue import read_dialogue
-from src.extract.retry import Attempt, Issue, RunResult
-from src.extract.slots import parse_slots
-from src.formula.build import build_case
-from src.formula.case import Event
-from src.formula.tree import FormatError, english_id, require_fields
+from src.extract.json_input import read_json
+from src.extract.retry import Attempt, Issue, RunResult, run_slot_filling
+from src.formula.tree import FormatError, require_fields
 
 
 def _text(value, path):
@@ -53,116 +52,127 @@ def _attempt(value, i):
     return Attempt(row["model_id"], raw, elapsed, row["usage"], error)
 
 
-def _events(rows):
-    if rows is None:
-        return None
-    if not isinstance(rows, list):
-        raise FormatError("events", "사건 행 배열이 필요합니다")
-    events = {}
-    for i, value in enumerate(rows):
-        path = f"events[{i}]"
-        row = _record(Event, value, path)
-        key = english_id(row["id"], f"{path}.id")
-        if key in events:
-            raise FormatError(f"{path}.id", "사건 ID가 중복되었습니다")
-        events[key] = Event(key, _text(row["name"], f"{path}.name"))
-    return tuple(events.values())
+def _compare(expected, observed, path):
+    if type(expected) is not type(observed):
+        raise FormatError(path, "원응답 재검사와 자료형이 다릅니다")
+    if isinstance(expected, dict):
+        require_fields(observed, tuple(expected), path)
+        for key, value in expected.items():
+            _compare(value, observed[key], f"{path}.{key}")
+    elif isinstance(expected, list):
+        if len(expected) != len(observed):
+            raise FormatError(path, "원응답 재검사와 목록 길이가 다릅니다")
+        for i, value in enumerate(expected):
+            _compare(value, observed[i], f"{path}[{i}]")
+    elif expected != observed:
+        raise FormatError(path, "원응답 재검사 결과와 다릅니다")
 
 
-def _restore(data):
-    require_fields(
-        data,
-        (
-            "version",
-            "case_id",
-            "chat_text",
-            "people",
-            "model_id",
-            "prompt_version",
-            "events",
-            "attempts",
-            "validation_held_ids",
-            "final_slots",
-            "counts",
-            "failure",
-        ),
-        "snapshot",
+class _RecordedClient:
+    def __init__(self, model, attempts):
+        self.model = model
+        self.attempts = iter(attempts)
+        self.used = 0
+
+    def call(self, *, messages, schema):
+        attempt = next(self.attempts, None)
+        if attempt is None:
+            raise FormatError("attempts", "재검사에 필요한 시도가 없습니다")
+        self.used += 1
+        if attempt.raw_text is None:
+            raise ModelCallError(attempt.error.reason)
+        return ModelAttempt(
+            attempt.raw_text, attempt.model_id, attempt.elapsed_seconds, attempt.usage
+        )
+
+
+def _derived(run):
+    return {
+        "model_id": run.model_id,
+        "events": [asdict(e) for e in run.events] if run.events is not None else None,
+        "final_slots": asdict(run.final_slots) if run.final_slots is not None else None,
+        "validation_held_ids": list(run.validation_held_ids),
+        "counts": run.counts,
+        "failure": asdict(run.failure) if run.failure else None,
+    }
+
+
+def _restore(data, *, migrate=False, requested_model_id=None):
+    version = data.get("version") if isinstance(data, dict) else None
+    if type(version) is not int or version not in (1, 2):
+        raise FormatError("version", "지원하는 저장본 형식 판은 1과 2입니다")
+    columns = (
+        "version",
+        "case_id",
+        "chat_text",
+        "people",
+        "model_id",
+        "prompt_version",
+        "events",
+        "attempts",
+        "validation_held_ids",
+        "final_slots",
+        "counts",
+        "failure",
     )
-    if type(data["version"]) is not int or data["version"] != 1:
-        raise FormatError("version", "지원하는 저장본 형식 판은 1입니다")
+    require_fields(data, (*columns, "requested_model_id") if version == 2 else columns, "snapshot")
     _text(data["case_id"], "case_id")
     dialogue = read_dialogue(_text(data["chat_text"], "chat_text"), {"people": data["people"]})
-    attempts = data["attempts"]
-    if not isinstance(attempts, list) or len(attempts) not in (1, 2):
+    requested = data.get("requested_model_id", requested_model_id)
+    if requested is not None:
+        _text(requested, "requested_model_id")
+    rows = data["attempts"]
+    if not isinstance(rows, list) or len(rows) not in (1, 2):
         raise FormatError("attempts", "한 번 또는 두 번의 시도가 필요합니다")
-    run = RunResult(
-        data["model_id"],
-        _text(data["prompt_version"], "prompt_version"),
-        source="saved",
-        events=_events(data["events"]),
-        failure=_issue(data["failure"], "failure"),
-        attempts=[_attempt(value, i) for i, value in enumerate(attempts)],
-    )
-    if run.model_id != run.attempts[-1].model_id:
-        raise FormatError("model_id", "마지막으로 부른 모델과 다릅니다")
-    if len(attempts) == 2 and not run.counts["first_validation_failed"]:
-        raise FormatError("attempts[1]", "첫 응답이 검사에 실패한 경우에만 다시 부릅니다")
-    ids = data["validation_held_ids"]
-    if (
-        not isinstance(ids, list)
-        or not all(isinstance(v, str) for v in ids)
-        or len(set(ids)) != len(ids)
-    ):
-        raise FormatError("validation_held_ids", "중복 없는 보류 항목 ID 목록이 필요합니다")
-    last = run.attempts[-1].error
-    if run.failure:
-        if data["final_slots"] is not None or ids or last is None:
-            raise FormatError("failure", "처리 실패에는 최종 칸과 최종 보류 항목이 없습니다")
-        if last.code == "call_failed" and run.failure != last:
-            raise FormatError("failure", "응답 전 실패의 위치와 사유가 시도 기록과 다릅니다")
-        if last.code == "validation" and len(attempts) != 2:
-            raise FormatError("attempts", "검사 실패 뒤에 다시 시킨 기록이 필요합니다")
-    else:
-        if run.events is None or data["final_slots"] is None:
-            raise FormatError("final_slots", "성공본에는 사건 표와 최종 칸이 필요합니다")
-        if bool(ids) != bool(last) or (last and (len(attempts) != 2 or last.code != "validation")):
-            raise FormatError("validation_held_ids", "보류 변환과 마지막 시도의 결과가 다릅니다")
-        slots = parse_slots(data["final_slots"])
-        if slots.origin != "model":
-            raise FormatError("slots.origin", "저장한 모델 칸에는 model을 씁니다")
-        held = {item.id for row in slots.messages for item in row.items if item.status == "held"}
-        if not held.issuperset(ids):
-            raise FormatError("validation_held_ids", "최종 칸에서 찾을 수 없는 보류 항목입니다")
-        run.case = build_case(slots, dialogue.messages, dialogue.people, run.events)
-        run.final_slots = slots
-        run.validation_held_ids = tuple(ids)
-    counts = require_fields(data["counts"], tuple(run.counts), "counts")
-    for key, expected in run.counts.items():
-        if type(counts[key]) is not int or counts[key] != expected:
-            raise FormatError(f"counts.{key}", "시도 기록 및 최종 칸과 집계가 다릅니다")
+    attempts = []
+    for i, row in enumerate(rows):
+        attempt = _attempt(row, i)
+        if attempt.raw_text is None:
+            if version == 2 and attempt.model_id is not None:
+                raise FormatError(
+                    f"attempts[{i}].model_id", "응답 전 실패에는 응답 모델 ID가 없습니다"
+                )
+            attempt = replace(attempt, model_id=None)
+        attempts.append(attempt)
+    client = _RecordedClient(requested, attempts)
+    run = run_slot_filling(dialogue, client)
+    if client.used != len(attempts):
+        raise FormatError("attempts", "기록된 시도 수와 재검사 결과가 다릅니다")
+    run.prompt_version = _text(data["prompt_version"], "prompt_version")
+    run.source = "saved"
+    for i, (saved, replayed) in enumerate(zip(attempts, run.attempts, strict=True)):
+        if not migrate:
+            actual = asdict(replayed.error) if replayed.error else None
+            _compare(actual, rows[i]["error"], f"attempts[{i}].error")
+        run.attempts[i] = replace(saved, error=replayed.error)
+    if not migrate:
+        for key, value in _derived(run).items():
+            if version == 1 and key == "model_id" and attempts[-1].raw_text is None:
+                continue
+            _compare(json.loads(json.dumps(value)), data[key], key)
     return run
 
 
 def save_snapshot(
     path: Path, *, case_id: str, chat_text: str, people_data: dict, result: RunResult
 ) -> None:
+    if chat_text != result.dialogue.source_text:
+        raise FormatError("chat_text", "실행 때의 원문과 다릅니다")
+    if read_dialogue(chat_text, people_data) != result.dialogue:
+        raise FormatError("people", "실행 때의 사람 목록이나 메시지와 다릅니다")
     data = {
-        "version": 1,
+        "version": 2,
         "case_id": case_id,
         "chat_text": chat_text,
         "people": people_data["people"],
-        "model_id": result.model_id,
+        "requested_model_id": result.requested_model_id,
         "prompt_version": result.prompt_version,
-        "events": [asdict(e) for e in result.events] if result.events is not None else None,
         "attempts": [asdict(a) for a in result.attempts],
-        "validation_held_ids": list(result.validation_held_ids),
-        "final_slots": asdict(result.final_slots) if result.final_slots is not None else None,
-        "counts": result.counts,
-        "failure": asdict(result.failure) if result.failure else None,
+        **_derived(result),
     }
     serialized = json.dumps(data, ensure_ascii=False, indent=2, allow_nan=False) + "\n"
-    if _restore(json.loads(serialized)).case != result.case:
-        raise FormatError("chat_text", "입력과 최종 칸에서 만든 계산 결과가 실행 당시와 다릅니다")
+    if _restore(read_json(serialized, "snapshot")).case != result.case:
+        raise FormatError("case", "원응답에서 얻은 계산 결과가 실행 당시와 다릅니다")
     temp = NamedTemporaryFile(dir=path.parent, mode="w", encoding="utf-8", delete=False)
     temp_path = Path(temp.name)
     try:
@@ -174,10 +184,21 @@ def save_snapshot(
 
 
 def replay_snapshot(path: Path) -> RunResult:
-    try:
-        data = json.loads(path.read_text(encoding="utf-8"))
-    except json.JSONDecodeError as error:
-        raise FormatError(
-            "snapshot", f"JSON {error.lineno}행 {error.colno}열: {error.msg}"
-        ) from error
+    data = read_json(path.read_text(encoding="utf-8"), "snapshot")
     return _restore(data)
+
+
+def migrate_snapshot(path: Path, *, requested_model_id: str | None = None) -> RunResult:
+    """기존 시도 기록으로 v1을 재검사해 v2로 옮긴다. 요청 ID는 실행 기록에서 받는다."""
+    data = read_json(path.read_text(encoding="utf-8"), "snapshot")
+    if isinstance(data, dict) and data.get("version") == 2:
+        return _restore(data)
+    run = _restore(data, migrate=True, requested_model_id=requested_model_id)
+    save_snapshot(
+        path,
+        case_id=data["case_id"],
+        chat_text=data["chat_text"],
+        people_data={"people": data["people"]},
+        result=run,
+    )
+    return run
