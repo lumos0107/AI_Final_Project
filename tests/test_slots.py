@@ -1,9 +1,12 @@
 import json
 from copy import deepcopy
+from dataclasses import replace
+from pathlib import Path
 
 import pytest
 
-from src.extract.slots import parse_slots, slots_from_json, slots_to_json
+from src.extract.slots import parse_slots, slots_from_json, slots_to_json, validate_slot_links
+from src.formula.case import Message, parse_case
 from src.formula.tree import FormatError
 
 
@@ -190,3 +193,343 @@ def test_header_and_malformed_json():
     assert error.value.path == "slots.predicates.attend.if_form"
     with pytest.raises(FormatError, match="JSON 1행"):
         slots_from_json("{")
+
+
+@pytest.fixture
+def mt():
+    path = Path(__file__).resolve().parents[1] / "examples" / "mt.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    return data["slots"], parse_case(data["case"])
+
+
+def validate(data, case):
+    slots = parse_slots(data)
+    validate_slot_links(slots, case.messages, case.people, case.events)
+    return slots
+
+
+def test_mt_handwritten_slots(mt):
+    data, case = mt
+    slots = validate(data, case)
+    assert slots.origin == "manual"
+    assert (slots.target.predicate, slots.target.event) == ("attend", "mt1")
+    assert slots.event_names == {"mt1": "MT"}
+    assert slots.messages[0].empty.reason == "question"
+    assert not slots.messages[0].items
+    items = [row.items[0] for row in slots.messages[1:]]
+    assert [p.id for p in items] == [p.id for p in case.premises]
+    assert [p.results[0].subject for p in items] == ["jihyun", "subin", "junho", "prof"]
+    assert [[f.subject for f in p.conditions] for p in items] == [
+        ["subin"],
+        ["prof"],
+        ["jihyun", "subin"],
+        [],
+    ]
+    assert [p.condition_kind for p in items] == ["if", "if", "if", None]
+    assert [p.join for p in items] == ["all", "all", "all", None]
+    for p, premise in zip(items, case.premises, strict=True):
+        assert [(f.message, f.field) for f in p.fills] == [("m1", "event")]
+        assert (p.said_by, p.source, p.hearsay) == (
+            premise.said_by,
+            premise.source,
+            premise.hearsay,
+        )
+        assert tuple(e.message for e in p.evidence) == premise.evidence
+        for f in (*p.results, *p.conditions):
+            assert (f.predicate, f.event) == ("attend", "mt1")
+    assert items[1].evidence[0].fragments == ("교수님 안 오시면 ㄱㄱ",)
+    assert items[1].conditions[0].negation == "안"
+    assert items[3].results[0].negation == "못"
+    assert json.loads(slots_to_json(slots)) == data
+
+
+# 각 사본에서 한 곳을 바꾼다. 경로는 원문 순번이 아니라 실제 JSON 배열 위치이다.
+@pytest.mark.parametrize(
+    ("keys", "value", "path"),
+    [
+        (("messages", 0, "message"), "m2", "slots.messages[1].message"),
+        (("messages", 1, "items", 0, "id"), "m3.s1", "slots.messages[2].items[0].id"),
+        (("messages", 1, "items", 0, "id"), "m1.s1", "slots.messages[1].items[0].id"),
+        (
+            ("messages", 1, "items", 0, "evidence", 0, "message"),
+            "m99",
+            "slots.messages[1].items[0].evidence[0].message",
+        ),
+        (
+            ("messages", 2, "items", 0, "evidence", 0, "fragments"),
+            ["교수가 오면"],
+            "slots.messages[2].items[0].evidence[0].fragments[0]",
+        ),
+        (("messages", 4, "items", 0, "said_by"), "junho", "slots.messages[4].items[0].said_by"),
+        (("messages", 4, "items", 0, "source"), "ghost", "slots.messages[4].items[0].source"),
+        (
+            ("messages", 1, "items", 0, "results", 0, "subject"),
+            "ghost",
+            "slots.messages[1].items[0].results[0].subject",
+        ),
+        (
+            ("messages", 1, "items", 0, "conditions", 0, "predicate"),
+            "sing",
+            "slots.messages[1].items[0].conditions[0].predicate",
+        ),
+        (
+            ("messages", 1, "items", 0, "conditions", 0, "event"),
+            "hike",
+            "slots.messages[1].items[0].conditions[0].event",
+        ),
+        (("target", "predicate"), "bad", "slots.target.predicate"),
+        (("target", "event"), "hike", "slots.target.event"),
+        (("event_names",), {}, "slots.target.event"),
+        (("event_names", "hike"), "등산", "slots.event_names.hike"),
+        (
+            ("messages", 1, "items", 0, "fills", 0, "message"),
+            "m2",
+            "slots.messages[1].items[0].fills[0].message",
+        ),
+        (
+            ("messages", 1, "items", 0, "fills", 0, "message"),
+            "m3",
+            "slots.messages[1].items[0].fills[0].message",
+        ),
+        (
+            ("messages", 1, "items", 0, "relation"),
+            {"kind": "add", "item": "m4.s1"},
+            "slots.messages[1].items[0].relation.item",
+        ),
+        (
+            ("messages", 1, "items", 0, "relation"),
+            {"kind": "correct", "item": "m1.s9"},
+            "slots.messages[1].items[0].relation.item",
+        ),
+        (
+            ("messages", 3, "items", 0, "relation"),
+            {"kind": "correct", "item": "m2.s1"},
+            "slots.messages[3].items[0].relation.item",
+        ),
+    ],
+)
+def test_broken_reference_from_mt(mt, keys, value, path):
+    data, case = mt
+    owner = data
+    for key in keys[:-1]:
+        owner = owner[key]
+    owner[keys[-1]] = value
+    with pytest.raises(FormatError) as error:
+        validate(data, case)
+    assert error.value.path == path
+
+
+def test_missing_message(mt):
+    data, case = mt
+    del data["messages"][0]
+    with pytest.raises(FormatError, match="m1") as error:
+        validate(data, case)
+    assert error.value.path == "slots.messages"
+
+
+def one_message(mt, slot, text="나도 감"):
+    _, case = mt
+    return bundle(slot), replace(case, messages=(Message("m1", slot["said_by"], text),))
+
+
+@pytest.mark.parametrize(
+    ("speaker", "subject", "hearsay", "valid"),
+    [
+        ("junho", "junho", False, True),
+        ("ta", "junho", True, True),
+        ("ta", "ta", True, False),
+        ("jihyun", "junho", False, False),
+    ],
+)
+def test_count_uses_subject_not_reporter(mt, speaker, subject, hearsay, valid):
+    data, case = one_message(
+        mt,
+        conditional(
+            COUNT,
+            results=[fact(subject)],
+            said_by=speaker,
+            hearsay=hearsay,
+            source="unknown" if hearsay else speaker,
+        ),
+    )
+    if valid:
+        validate(data, case)
+    else:
+        with pytest.raises(FormatError) as error:
+            validate(data, case)
+        assert error.value.path == "slots.messages[0].items[0].results[0].subject"
+
+
+@pytest.fixture
+def joined(mt):
+    _, case = mt
+    messages = (
+        Message("m1", "minsu", "MT?"),
+        Message("m2", "subin", "지현이 가면"),
+        Message("m3", "subin", "나도 갈게"),
+    )
+    case = replace(case, messages=messages)
+    slot = conditional(
+        fact("jihyun"),
+        id="m3.s1",
+        evidence=[
+            {"message": "m2", "fragments": ["지현이 가면"]},
+            {"message": "m3", "fragments": ["나도 갈게"]},
+        ],
+        fills=[{"message": "m1", "field": "event"}],
+    )
+    data = bundle(slot)
+    data["messages"] = [
+        {
+            "message": "m1",
+            "items": [],
+            "empty": {"reason": "question", "note": None, "merged_into": None},
+        },
+        {
+            "message": "m2",
+            "items": [],
+            "empty": {"reason": "merged", "note": None, "merged_into": "m3.s1"},
+        },
+        {"message": "m3", "items": [slot], "empty": None},
+    ]
+    return data, case
+
+
+def test_joined_and_anchor(joined):
+    data, case = joined
+    validate(data, case)
+
+    data["messages"].reverse()  # 판단 기준은 slots의 줄 순서가 아니라 원문 순서이다.
+    validate(data, case)
+    data["messages"][0]["items"][0]["fills"][0]["message"] = "m2"
+    with pytest.raises(FormatError) as error:
+        validate(data, case)
+    assert error.value.path == "slots.messages[0].items[0].fills[0].message"
+
+
+def test_join_requires_adjacent_messages_by_one_speaker(joined):
+    data, case = joined
+    one, two, three = case.messages
+    middle = Message("m4", "subin", "잠깐")
+    data["messages"].append(
+        {
+            "message": "m4",
+            "items": [],
+            "empty": {"reason": "other", "note": None, "merged_into": None},
+        }
+    )
+    with pytest.raises(FormatError) as error:
+        validate(data, replace(case, messages=(one, two, middle, three)))
+    assert error.value.path == "slots.messages[2].items[0].evidence[1].message"
+    data["messages"].pop()
+    with pytest.raises(FormatError) as error:
+        validate(data, replace(case, messages=(one, replace(two, said_by="ta"), three)))
+    assert error.value.path == "slots.messages[2].items[0].said_by"
+
+
+def test_join_link_checked_in_both_directions(joined):
+    data, case = joined
+    data["messages"][1]["empty"].update(reason="other", merged_into=None)
+    with pytest.raises(FormatError) as error:
+        validate(data, case)
+    assert error.value.path == "slots.messages[1].empty"
+    data["messages"][0]["empty"].update(reason="merged", merged_into="m3.s1")
+    with pytest.raises(FormatError) as error:
+        validate(data, case)
+    assert error.value.path == "slots.messages[0].empty.merged_into"
+
+
+def test_joined_item_id_uses_last_evidence(joined):
+    data, case = joined
+    data["messages"][1]["empty"]["merged_into"] = "m2.s1"
+    data["messages"][2]["items"][0]["id"] = "m2.s1"
+    with pytest.raises(FormatError) as error:
+        validate(data, case)
+    assert error.value.path == "slots.messages[2].items[0].id"
+
+
+@pytest.mark.parametrize(
+    ("text", "reason"),
+    [
+        ("회비 2만 원이에요", "1인당인지 총액인지 모름"),
+        ("수빈이 안 가도 교수님이 부르면 갈 거야", "어도와 면이 한 항목에 섞임"),
+    ],
+)
+def test_held_item_keeps_source_text_only_as_evidence(mt, text, reason):
+    held = item(
+        status="held",
+        results=[],
+        hold_reason=reason,
+        evidence=[{"message": "m1", "fragments": [text]}],
+    )
+    data, case = one_message(mt, held, text)
+    parsed = validate(data, case).messages[0].items[0]
+    assert parsed.hold_reason == reason
+    assert parsed.results == parsed.conditions == ()
+
+
+@pytest.mark.parametrize(
+    ("speaker", "kind", "valid"),
+    [
+        ("subin", "correct", True),
+        ("ta", "correct", True),
+        ("jihyun", "correct", False),
+        ("subin", "add", True),
+    ],
+)
+def test_who_can_correct_a_report(mt, speaker, kind, valid):
+    text = "수빈이 간대"
+    first = item(
+        said_by="ta",
+        source="unknown",
+        hearsay=True,
+        evidence=[{"message": "m1", "fragments": [text]}],
+    )
+    data, case = one_message(mt, first, text)
+    second = item(
+        id="m2.s1",
+        said_by=speaker,
+        source=speaker,
+        evidence=[{"message": "m2", "fragments": ["취소" if kind == "correct" else "나도 감"]}],
+        relation={"kind": kind, "item": "m1.s1"},
+    )
+    if kind == "correct":
+        second.update(status="correction_only", results=[])
+    msg2 = Message("m2", speaker, second["evidence"][0]["fragments"][0])
+    data["messages"].append({"message": "m2", "items": [second], "empty": None})
+    case = replace(case, messages=(*case.messages, msg2))
+    if valid:
+        validate(data, case)
+    else:
+        with pytest.raises(FormatError) as error:
+            validate(data, case)
+        assert error.value.path == "slots.messages[1].items[0].relation.item"
+
+
+def test_amount_names_and_subjectless_fact(mt):
+    data, case = one_message(mt, conditional(FEE, fact(None), results=[fact()]))
+    validate(data, case)
+    del data["amount_names"]["fee"]
+    with pytest.raises(FormatError) as error:
+        validate(data, case)
+    assert error.value.path == "slots.messages[0].items[0].conditions[0].amount"
+
+
+def test_split_clauses_share_verbatim_fragments(mt):
+    first = conditional(
+        fact("prof", negated=True, negation="안"),
+        evidence=[{"message": "m1", "fragments": ["교수님 안 오시면", "나도 가고"]}],
+    )
+    second = deepcopy(first)
+    second.update(id="m1.s2", results=[fact("jihyun", predicate="bring")])
+    second["evidence"][0]["fragments"] = ["교수님 안 오시면", "지현이도 데려감"]
+    data, case = one_message(mt, first, "교수님 안 오시면 나도 가고 지현이도 데려감")
+    data["messages"][0]["items"].append(second)
+    data["predicates"]["bring"] = {
+        "statement": "데려간다",
+        "if_form": "데려가면",
+        "only_if_form": "데려갈 때만",
+        "noun": "동행",
+        "event_particle": "에",
+    }
+    validate(data, case)

@@ -2,8 +2,10 @@
 
 import json
 import re
+from collections.abc import Sequence
 from dataclasses import asdict, dataclass
 
+from src.formula.case import Event, Message, Person
 from src.formula.tree import FormatError, english_id, require_fields
 
 
@@ -379,3 +381,143 @@ def slots_from_json(text: str) -> Slots:
 def slots_to_json(slots: Slots) -> str:
     """표 키를 정렬하고, 원문·조건·결과·조각 배열의 순서를 보존한다."""
     return json.dumps(asdict(slots), ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+
+
+def _known(key, table, path):
+    if key not in table:
+        raise FormatError(path, f"목록에 없는 ID {key!r}입니다")
+
+
+def _index_slots(slots, messages):
+    rows = {}
+    items = {}
+    for i, row in enumerate(slots.messages):
+        path = f"slots.messages[{i}]"
+        _known(row.message, messages, f"{path}.message")
+        if row.message in rows:
+            raise FormatError(f"{path}.message", "메시지 줄이 중복되었습니다")
+        rows[row.message] = (row, path)
+        for j, item in enumerate(row.items):
+            item_path = f"{path}.items[{j}]"
+            if item.id in items:
+                raise FormatError(f"{item_path}.id", "항목 ID가 중복되었습니다")
+            items[item.id] = item
+    for message_id in messages:
+        if message_id not in rows:
+            raise FormatError("slots.messages", f"{message_id}의 메시지 줄이 빠졌습니다")
+    return rows, items
+
+
+def _check_evidence(item, path, owner, messages, order, rows):
+    """한 항목의 근거 범위를 검사하고 채움 검사에 쓸 첫 메시지 순번을 돌려준다."""
+    positions = []
+    for i, evidence in enumerate(item.evidence):
+        evidence_path = f"{path}.evidence[{i}]"
+        _known(evidence.message, messages, f"{evidence_path}.message")
+        msg = messages[evidence.message]
+        if item.said_by != msg.said_by:
+            raise FormatError(f"{path}.said_by", "근거 메시지의 말한 사람과 다릅니다")
+        for j, fragment in enumerate(evidence.fragments):
+            if fragment not in msg.text:
+                raise FormatError(f"{evidence_path}.fragments[{j}]", "원문에 없는 조각입니다")
+        position = order[msg.id]
+        if positions and position != positions[-1] + 1:
+            raise FormatError(f"{evidence_path}.message", "근거는 원문 순서로 이어져야 합니다")
+        positions.append(position)
+
+    last = item.evidence[-1].message
+    if item.id.partition(".")[0] != last or owner != last:
+        raise FormatError(f"{path}.id", "마지막 근거 메시지의 줄과 ID를 써야 합니다")
+    for evidence in item.evidence[:-1]:
+        row, row_path = rows[evidence.message]
+        if row.empty is None or row.empty.merged_into != item.id:
+            raise FormatError(
+                f"{row_path}.empty", f"앞 메시지에 {item.id}로 묶였다고 적어야 합니다"
+            )
+    return positions[0]
+
+
+def _check_relation(item, path, items, order):
+    relation = item.relation
+    if relation is None:
+        return
+    ref_path = f"{path}.relation.item"
+    _known(relation.item, items, ref_path)
+    before = items[relation.item]
+
+    def position(item_id):
+        message, number = item_id.split(".s")
+        return order[message], int(number)
+
+    if position(before.id) >= position(item.id):
+        raise FormatError(ref_path, "앞 항목만 가리킬 수 있습니다")
+    if relation.kind == "correct" and item.said_by != before.said_by:
+        subjects = {f.subject for f in before.results if isinstance(f, PredicateFact)}
+        if not before.hearsay or item.said_by not in subjects:
+            raise FormatError(ref_path, "자기 앞말이나 자신에 대한 전언만 고칠 수 있습니다")
+
+
+def _check_facts(item, path, slots, people, events):
+    for field, facts in (("results", item.results), ("conditions", item.conditions)):
+        for i, fact in enumerate(facts):
+            fact_path = f"{path}.{field}[{i}]"
+            if isinstance(fact, CountCondition):
+                continue  # 인원 조건은 묶음 머리의 target을 사용한다.
+            _known(fact.event, events, f"{fact_path}.event")
+            _known(fact.event, slots.event_names, f"{fact_path}.event")
+            if isinstance(fact, PredicateFact):
+                _known(fact.predicate, slots.predicates, f"{fact_path}.predicate")
+                if fact.subject is not None:
+                    _known(fact.subject, people, f"{fact_path}.subject")
+            else:
+                _known(fact.amount, slots.amount_names, f"{fact_path}.amount")
+
+    if any(isinstance(fact, CountCondition) for fact in item.conditions):
+        # 모양 검사에서 주체가 있는 일반 사실 결과 하나임을 확인했다.
+        subject = item.results[0].subject
+        subject_path = f"{path}.results[0].subject"
+        if not people[subject].target:
+            raise FormatError(subject_path, "인원 조건 결과의 주체는 판정할 사람이어야 합니다")
+        if not item.hearsay and item.said_by != subject:
+            raise FormatError(subject_path, "직접 발언의 인원 조건 주체는 말한 사람입니다")
+
+
+def validate_slot_links(
+    slots: Slots, messages: Sequence[Message], people: Sequence[Person], events: Sequence[Event]
+) -> None:
+    """읽은 칸을 원문·사람·행사 표와 대조한다. 계산 결과나 전제는 필요하지 않다."""
+    message_by_id = {msg.id: msg for msg in messages}
+    order = {msg.id: i for i, msg in enumerate(messages)}
+    person_by_id = {person.id: person for person in people}
+    event_ids = {event.id for event in events}
+    for key in slots.event_names:
+        _known(key, event_ids, f"slots.event_names.{key}")
+    _known(slots.target.predicate, slots.predicates, "slots.target.predicate")
+    _known(slots.target.event, event_ids, "slots.target.event")
+    _known(slots.target.event, slots.event_names, "slots.target.event")
+
+    rows, items = _index_slots(slots, message_by_id)
+    for row, path in rows.values():
+        if row.empty and row.empty.merged_into is not None:
+            dest = row.empty.merged_into
+            ref_path = f"{path}.empty.merged_into"
+            _known(dest, items, ref_path)
+            if not any(ev.message == row.message for ev in items[dest].evidence[:-1]):
+                raise FormatError(ref_path, "묶은 항목의 앞 근거에 이 메시지가 없습니다")
+        for j, item in enumerate(row.items):
+            item_path = f"{path}.items[{j}]"
+            _known(item.said_by, person_by_id, f"{item_path}.said_by")
+            if item.source != "unknown":
+                _known(item.source, person_by_id, f"{item_path}.source")
+            first = _check_evidence(item, item_path, row.message, message_by_id, order, rows)
+            for n, fill in enumerate(item.fills):
+                ref_path = f"{item_path}.fills[{n}].message"
+                _known(fill.message, order, ref_path)
+                if order[fill.message] >= first:
+                    raise FormatError(ref_path, "채움은 첫 근거보다 앞선 메시지만 가리킵니다")
+            _check_facts(item, item_path, slots, person_by_id, event_ids)
+
+    # 모든 항목 ID가 원문 메시지와 맞는지 확인한 뒤 정정·더함의 선후를 비교한다.
+    for row, path in rows.values():
+        for j, item in enumerate(row.items):
+            _check_relation(item, f"{path}.items[{j}]", items, order)

@@ -1,5 +1,172 @@
 {
   "case_id": "mt",
+  "slots": {
+    "origin": "manual",
+    "predicates": {
+      "attend": {"statement": "간다", "if_form": "가면", "only_if_form": "갈 때만", "noun": "참석", "event_particle": "에"}
+    },
+    "amount_names": {},
+    "event_names": {"mt1": "MT"},
+    "target": {"predicate": "attend", "event": "mt1"},
+    "messages": [
+      {"message": "m1", "items": [], "empty": {"reason": "question", "note": null, "merged_into": null}},
+      {
+        "message": "m2",
+        "items": [
+          {
+            "id": "m2.s1",
+            "status": "proposition",
+            "evidence": [{"message": "m2", "fragments": ["수빈이 가면 나도 감"]}],
+            "said_by": "jihyun",
+            "hearsay": false,
+            "source": "jihyun",
+            "results": [
+              {
+                "kind": "fact",
+                "subject": "jihyun",
+                "predicate": "attend",
+                "event": "mt1",
+                "negated": false,
+                "negation": null
+              }
+            ],
+            "conditions": [
+              {
+                "kind": "fact",
+                "subject": "subin",
+                "predicate": "attend",
+                "event": "mt1",
+                "negated": false,
+                "negation": null
+              }
+            ],
+            "condition_kind": "if",
+            "join": "all",
+            "fills": [{"message": "m1", "field": "event"}],
+            "relation": null,
+            "hold_reason": null
+          }
+        ],
+        "empty": null
+      },
+      {
+        "message": "m3",
+        "items": [
+          {
+            "id": "m3.s1",
+            "status": "proposition",
+            "evidence": [{"message": "m3", "fragments": ["교수님 안 오시면 ㄱㄱ"]}],
+            "said_by": "subin",
+            "hearsay": false,
+            "source": "subin",
+            "results": [
+              {
+                "kind": "fact",
+                "subject": "subin",
+                "predicate": "attend",
+                "event": "mt1",
+                "negated": false,
+                "negation": null
+              }
+            ],
+            "conditions": [
+              {
+                "kind": "fact",
+                "subject": "prof",
+                "predicate": "attend",
+                "event": "mt1",
+                "negated": true,
+                "negation": "안"
+              }
+            ],
+            "condition_kind": "if",
+            "join": "all",
+            "fills": [{"message": "m1", "field": "event"}],
+            "relation": null,
+            "hold_reason": null
+          }
+        ],
+        "empty": null
+      },
+      {
+        "message": "m4",
+        "items": [
+          {
+            "id": "m4.s1",
+            "status": "proposition",
+            "evidence": [{"message": "m4", "fragments": ["지현이랑 수빈이 둘 다 가면 나도"]}],
+            "said_by": "junho",
+            "hearsay": false,
+            "source": "junho",
+            "results": [
+              {
+                "kind": "fact",
+                "subject": "junho",
+                "predicate": "attend",
+                "event": "mt1",
+                "negated": false,
+                "negation": null
+              }
+            ],
+            "conditions": [
+              {
+                "kind": "fact",
+                "subject": "jihyun",
+                "predicate": "attend",
+                "event": "mt1",
+                "negated": false,
+                "negation": null
+              },
+              {
+                "kind": "fact",
+                "subject": "subin",
+                "predicate": "attend",
+                "event": "mt1",
+                "negated": false,
+                "negation": null
+              }
+            ],
+            "condition_kind": "if",
+            "join": "all",
+            "fills": [{"message": "m1", "field": "event"}],
+            "relation": null,
+            "hold_reason": null
+          }
+        ],
+        "empty": null
+      },
+      {
+        "message": "m5",
+        "items": [
+          {
+            "id": "m5.s1",
+            "status": "proposition",
+            "evidence": [{"message": "m5", "fragments": ["교수님 이번엔 못 오신대요"]}],
+            "said_by": "ta",
+            "hearsay": true,
+            "source": "unknown",
+            "results": [
+              {
+                "kind": "fact",
+                "subject": "prof",
+                "predicate": "attend",
+                "event": "mt1",
+                "negated": true,
+                "negation": "못"
+              }
+            ],
+            "conditions": [],
+            "condition_kind": null,
+            "join": null,
+            "fills": [{"message": "m1", "field": "event"}],
+            "relation": null,
+            "hold_reason": null
+          }
+        ],
+        "empty": null
+      }
+    ]
+  },
   "case": {
     "version": 1,
     "events": [{"id": "mt1", "name": "이번 주 금요일 MT"}],
