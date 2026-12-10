@@ -3,7 +3,29 @@ from pathlib import Path
 
 import pytest
 
+from src.extract.client import ModelAttempt, ModelCallError
 from src.extract.dialogue import read_dialogue
+
+
+class ScriptedClient:
+    model = "test-model"
+
+    def __init__(self, *replies):
+        self.replies = iter(replies)
+        self.calls = []
+
+    def call(self, *, messages, schema):
+        self.calls.append((messages, schema))
+        reply = next(self.replies)
+        if isinstance(reply, ModelCallError):
+            raise reply
+        raw = reply if isinstance(reply, str) else json.dumps(reply, ensure_ascii=False)
+        return ModelAttempt(raw, self.model, 0.5, {"eval_count": 12})
+
+
+@pytest.fixture
+def scripted_client():
+    return ScriptedClient
 
 
 @pytest.fixture
