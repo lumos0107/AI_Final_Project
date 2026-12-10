@@ -1,6 +1,7 @@
 """공개 MT 예의 손정답을 대조한다. 이 모듈의 전수 검사는 테스트 전용이다."""
 
 import json
+import re
 from itertools import product
 from pathlib import Path
 
@@ -32,9 +33,10 @@ def matching(assignments, premises):
     return [row for row in assignments if all(evaluate(p.formula, row) for p in premises)]
 
 
-def assert_support(rows, active, evidence, atom, value):
+def assert_support(rows, active, evidence, atom, value, messages):
     subset = [p for p in active if set(p.evidence) <= set(evidence)]
-    assert {msg for p in subset for msg in p.evidence} == set(evidence)
+    used = {msg for p in subset for msg in p.evidence}
+    assert evidence == [msg.id for msg in messages if msg.id in used]
     models = matching(rows, subset)
     assert models and all(row[atom] is value for row in models)
     # 이 MT 손정답의 각 근거가 실제로 쓰였는지도 확인한다.
@@ -83,7 +85,7 @@ def test_status_people_external_and_evidence(mt, mode, model_count):
             assert answer["evidence"] == []
         else:
             assert type(value) is bool and possible == {value}
-            assert_support(rows, active, answer["evidence"], atom, value)
+            assert_support(rows, active, answer["evidence"], atom, value, case.messages)
 
 
 def test_changed_people(mt):
@@ -91,6 +93,7 @@ def test_changed_people(mt):
     on, off = expected["on"]["people"], expected["off"]["people"]
     changed = {person for person in on if on[person]["value"] != off[person]["value"]}
     assert changed == set(expected["changed_people"]) == {"subin", "jihyun", "junho"}
+    assert len(changed) == len(expected["changed_people"])
 
 
 def test_junho_conditions_in_each_scope(mt):
@@ -107,6 +110,7 @@ def test_junho_conditions_in_each_scope(mt):
         targets | {"attend_prof_mt1"},
     ]
     for scope in scopes:
+        assert len(scope["allowed_atoms"]) == len(set(scope["allowed_atoms"]))
         sufficient = set()
         for atom in scope["allowed_atoms"]:
             for value in (False, True):
@@ -118,7 +122,31 @@ def test_junho_conditions_in_each_scope(mt):
         assert len(answers) == len(sufficient)
         for answer in answers:
             assumed = [row for row in rows if row[answer["atom"]] is answer["value"]]
-            assert_support(assumed, active, answer["evidence"], goal, True)
+            assert_support(assumed, active, answer["evidence"], goal, True, case.messages)
+
+
+def test_readme_result_table(mt):
+    case, expected, _ = mt
+    readme = (MT.parents[1] / "README.md").read_text(encoding="utf-8")
+    section = readme.split("## 2.", 1)[1].split("## 3.", 1)[0]
+    rows = re.findall(r"^\| (켬|끔) \| ([^|]+) \| ([^|]+) \|$", section, re.MULTILINE)
+    assert [row[0] for row in rows] == ["켬", "끔"]
+    for setting, attending, undecided in rows:
+        answers = expected[{"켬": "on", "끔": "off"}[setting]]["people"]
+        people = {p.name: answers[p.id] for p in case.people if p.target}
+        observed = {}
+        if attending != "없음":
+            for cell in attending.split(", "):
+                match = re.fullmatch(r"([^()]+)\((m\d+(?:·m\d+)*)\)", cell)
+                assert match
+                name, evidence = match.groups()
+                assert name not in observed
+                observed[name] = {"value": True, "evidence": evidence.split("·")}
+        if undecided != "없음":
+            for name in undecided.split(", "):
+                assert name not in observed
+                observed[name] = {"value": None, "evidence": []}
+        assert observed == people
 
 
 def test_counterexample_for_wrong_goal(mt):

@@ -8,6 +8,7 @@ from .tree import (
     Count,
     FormatError,
     Tree,
+    atom_ids,
     english_id,
     parse_tree,
     require_fields,
@@ -196,17 +197,39 @@ def _lookup(table, key, path):
 
 
 def _check_formula(tree, atoms, targets, path):
-    if isinstance(tree, Atom):
-        _lookup(atoms, tree.id, f"{path}.id")
-        return
-    for i, arg in enumerate(tree.args):
-        child_path = f"{path}.args[{i}]"
-        _check_formula(arg, atoms, targets, child_path)
-        if isinstance(tree, Count) and arg.id not in targets:
-            raise FormatError(f"{child_path}.id", "인원은 판정할 사람의 원자만 셉니다")
+    counts = []
+    outside_people = set()
+
+    def visit(node, location):
+        if isinstance(node, Atom):
+            outside_people.add(_lookup(atoms, node.id, f"{location}.id").person)
+        elif isinstance(node, Count):
+            counts.append((node, location))
+        else:
+            for i, arg in enumerate(node.args):
+                visit(arg, f"{location}.args[{i}]")
+
+    visit(tree, path)
+    for count, location in counts:
+        members = tuple(arg.id for arg in count.args)
+        for i, member in enumerate(members):
+            if member not in targets:
+                raise FormatError(f"{location}.args[{i}].id", "판정할 사람의 원자가 필요합니다")
+        if members == targets:
+            continue
+        missing = set(targets).difference(members)
+        if len(missing) == 1:
+            omitted = next(iter(missing))
+            if atoms[omitted].person in outside_people and members == tuple(
+                target for target in targets if target != omitted
+            ):
+                continue
+        raise FormatError(
+            f"{location}.args", "판정 대상 순서로 모두 세거나 식에 나온 한 명만 뺍니다"
+        )
 
 
-def _validate_replacements(premises, by_id, message_order):
+def _validate_replacements(premises, by_id, message_order, atoms):
     """각 정정이 끝나는지 먼저 보고, 고치는 문장이 실제로 뒤에 있는지 확인한다."""
     checked = set()
     positions = {p.id: i for i, p in enumerate(premises)}
@@ -226,8 +249,17 @@ def _validate_replacements(premises, by_id, message_order):
         return message_order[message], int(number)
 
     for i, premise in enumerate(premises):
-        if premise.replaces is not None and order(premise.replaces) >= order(premise.id):
-            raise FormatError(f"premises[{i}].replaces", "정정은 앞선 전제를 가리켜야 합니다")
+        if premise.replaces is None:
+            continue
+        path = f"premises[{i}].replaces"
+        before = by_id[premise.replaces]
+        if order(before.id) >= order(premise.id):
+            raise FormatError(path, "정정은 앞선 전제를 가리켜야 합니다")
+        if premise.said_by != before.said_by and (
+            not before.hearsay
+            or premise.said_by not in {atoms[key].person for key in atom_ids(before.formula)}
+        ):
+            raise FormatError(path, "자기 앞말이나 자신에 대한 전언만 고칠 수 있습니다")
 
 
 def validate_links(case: Case) -> None:
@@ -238,13 +270,20 @@ def validate_links(case: Case) -> None:
     messages = _index(case.messages, "messages")
     premises = _index(case.premises, "premises")
 
+    meanings = set()
     for i, atom in enumerate(case.atoms):
         _lookup(events, atom.event, f"atoms[{i}].event")
         if atom.person is not None:
             _lookup(people, atom.person, f"atoms[{i}].person")
+        meaning = (atom.person, atom.event, atom.label)
+        if meaning in meanings:
+            raise FormatError(f"atoms[{i}].label", "주체·사건·이름이 같은 원자가 이미 있습니다")
+        meanings.add(meaning)
 
     for i, person in enumerate(case.people):
         path = f"people[{i}].target_atom_id"
+        if person.target and person.external:
+            raise FormatError(f"people[{i}].target", "판정 대상과 외부 사실은 겹칠 수 없습니다")
         if person.id == "unknown":
             raise FormatError(f"people[{i}].id", "unknown은 원래 출처 모름을 나타냅니다")
         if person.target != (person.target_atom_id is not None):
@@ -259,7 +298,8 @@ def validate_links(case: Case) -> None:
         if not _lookup(people, msg.said_by, path).speaker:
             raise FormatError(path, "말한 사람 표시가 필요합니다")
 
-    targets = {person.target_atom_id for person in case.people if person.target}
+    targets = tuple(person.target_atom_id for person in case.people if person.target)
+    message_order = {msg.id: i for i, msg in enumerate(case.messages)}
     for i, p in enumerate(case.premises):
         path = f"premises[{i}]"
         _check_formula(p.formula, atoms, targets, f"{path}.formula")
@@ -269,18 +309,20 @@ def validate_links(case: Case) -> None:
             _lookup(messages, message_id, f"{path}.evidence[{j}]")
         owner_id = p.id.split(".")[0]
         owner = _lookup(messages, owner_id, f"{path}.id")
-        if owner_id not in p.evidence:
-            raise FormatError(f"{path}.evidence", "전제 ID의 메시지가 근거에 있어야 합니다")
+        if owner_id != p.evidence[-1]:
+            raise FormatError(f"{path}.evidence", "마지막 근거는 전제 ID의 메시지여야 합니다")
         _lookup(people, p.said_by, f"{path}.said_by")
         if owner.said_by != p.said_by:
             raise FormatError(f"{path}.said_by", "원문 메시지의 말한 사람과 다릅니다")
+        start = message_order[owner_id] - len(p.evidence) + 1
+        for j, message_id in enumerate(p.evidence):
+            if message_order[message_id] != start + j or messages[message_id].said_by != p.said_by:
+                raise FormatError(f"{path}.evidence[{j}]", "근거는 같은 화자의 연속 메시지입니다")
         if p.source != "unknown":
             _lookup(people, p.source, f"{path}.source")
         if not p.hearsay and p.source != p.said_by:
             raise FormatError(f"{path}.source", "직접 발언의 원래 출처는 말한 사람입니다")
 
-    _validate_replacements(
-        case.premises, premises, {msg.id: i for i, msg in enumerate(case.messages)}
-    )
+    _validate_replacements(case.premises, premises, message_order, atoms)
     for i, held in enumerate(case.held):
         _lookup(messages, held.message, f"held[{i}].message")

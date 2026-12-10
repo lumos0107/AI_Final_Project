@@ -145,10 +145,110 @@ def test_invalid_held(case_data, item, path):
 
 
 def test_count_members_are_target_atoms(case_data):
-    args = [{"op": "atom", "id": "attend_subin_mt1"}]
+    args = [{"op": "atom", "id": p["target_atom_id"]} for p in case_data["people"] if p["target"]]
     case_data["premises"][0]["formula"] = {"op": "count", "args": args, "cmp": "ge", "k": 1}
     parse_case(case_data)
     args[0]["id"] = "attend_prof_mt1"
     with pytest.raises(FormatError) as error:
         parse_case(case_data)
     assert error.value.path == "premises[0].formula.args[0].id"
+
+
+@pytest.mark.parametrize(
+    ("members", "valid"),
+    [
+        (["minsu", "jihyun", "subin", "junho"], True),
+        (["minsu", "jihyun", "subin"], True),
+        (["minsu", "jihyun"], False),
+        (["jihyun", "minsu", "subin"], False),
+        (["jihyun", "subin", "junho"], False),
+    ],
+)
+def test_count_population_and_order(case_data, members, valid):
+    p = case_data["premises"][2]
+    p["formula"]["args"][0] = {
+        "op": "count",
+        "cmp": "ge",
+        "k": 2,
+        "args": [{"op": "atom", "id": f"attend_{name}_mt1"} for name in members],
+    }
+    if valid:
+        parse_case(case_data)
+    else:
+        with pytest.raises(FormatError) as error:
+            parse_case(case_data)
+        assert error.value.path == "premises[2].formula.args[0].args"
+
+
+@pytest.mark.parametrize(
+    ("speaker", "earlier", "valid"),
+    [
+        ("subin", "m2.s1", False),
+        ("jihyun", "m2.s1", True),
+        ("ta", "m5.s1", True),
+        ("prof", "m5.s1", True),
+        ("subin", "m5.s1", False),
+    ],
+)
+def test_who_can_replace_premise(case_data, speaker, earlier, valid):
+    next(p for p in case_data["people"] if p["id"] == speaker)["speaker"] = True
+    case_data["messages"].append(dict(id="m6", said_by=speaker, text="아니다, 방금 말 취소"))
+    case_data["premises"].append(
+        {
+            **case_data["premises"][0],
+            "id": "m6.s1",
+            "said_by": speaker,
+            "source": speaker,
+            "evidence": ["m6"],
+            "replaces": earlier,
+        }
+    )
+    if valid:
+        parse_case(case_data)
+    else:
+        with pytest.raises(FormatError) as error:
+            parse_case(case_data)
+        assert error.value.path == "premises[4].replaces"
+
+
+@pytest.mark.parametrize(
+    ("evidence", "valid"),
+    [
+        (["m6", "m7", "m8"], True),
+        (["m8", "m9"], False),
+        (["m8", "m8"], False),
+        (["m6", "m8"], False),
+        (["m7", "m6", "m8"], False),
+        (["m5", "m6", "m7", "m8"], False),
+    ],
+)
+def test_evidence_is_contiguous_and_same_speaker(case_data, evidence, valid):
+    for n in range(6, 10):
+        case_data["messages"].append(dict(id=f"m{n}", said_by="jihyun", text="이어 보낸 말"))
+    case_data["premises"].append({**case_data["premises"][0], "id": "m8.s1", "evidence": evidence})
+    if valid:
+        parse_case(case_data)
+    else:
+        with pytest.raises(FormatError) as error:
+            parse_case(case_data)
+        assert error.value.path.startswith("premises[4].evidence")
+
+
+def test_target_and_external_roles(case_data):
+    parse_case(case_data)
+    prof = next(p for p in case_data["people"] if p["id"] == "prof")
+    prof.update(target=True, target_atom_id="attend_prof_mt1")
+    with pytest.raises(FormatError) as error:
+        parse_case(case_data)
+    assert error.value.path == "people[5].target"
+
+
+def test_duplicate_atom_meaning(case_data):
+    copy = {**case_data["atoms"][2], "id": "s_copy"}
+    case_data["atoms"].append(copy)
+    case_data["premises"][1]["formula"]["args"][1]["id"] = "s_copy"
+    with pytest.raises(FormatError) as error:
+        parse_case(case_data)
+    assert error.value.path == "atoms[5].label"
+    copy["label"] = "수빈의 MT 회비 납부"
+    parse_case(case_data)
