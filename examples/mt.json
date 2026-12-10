@@ -256,7 +256,7 @@
       },
       {
         "id": "m3.s1",
-        "sentence": "교수가 MT에 안 오면 수빈이 MT에 간다",
+        "sentence": "교수가 MT에 안 가면 수빈이 MT에 간다",
         "formula": {
           "op": "imp",
           "args": [
@@ -294,7 +294,7 @@
       },
       {
         "id": "m5.s1",
-        "sentence": "교수가 MT에 못 온다",
+        "sentence": "교수가 MT에 못 간다",
         "formula": {"op": "not", "args": [{"op": "atom", "id": "attend_prof_mt1"}]},
         "said_by": "ta",
         "source": "unknown",

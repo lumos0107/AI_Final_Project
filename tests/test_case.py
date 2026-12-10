@@ -31,9 +31,9 @@ def test_mt_structure_and_readme(case_data):
     assert not any(p.id.startswith("m1.") for p in case.premises)
     assert [p.sentence for p in case.premises] == [
         "수빈이 MT에 가면 지현이 MT에 간다",
-        "교수가 MT에 안 오면 수빈이 MT에 간다",
+        "교수가 MT에 안 가면 수빈이 MT에 간다",
         "지현과 수빈이 둘 다 MT에 가면 준호가 MT에 간다",
-        "교수가 MT에 못 온다",
+        "교수가 MT에 못 간다",
     ]
     assert (case.premises[-1].hearsay, case.premises[-1].source) == (True, "unknown")
 
