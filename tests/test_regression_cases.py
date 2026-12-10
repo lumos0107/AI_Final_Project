@@ -231,3 +231,25 @@ def test_coverage_points_to_the_claimed_slots():
         else:
             item = next(i for i in row.items if i.id == ref)
             assert checks[label](item), (label, key, ref)
+
+
+@pytest.mark.parametrize("mode", ["iff", "even_if"])
+def test_two_directions_hand_formula(mode):
+    _, _, case = load("two_directions")
+    premise = next(p for p in case.premises if p.id == ("m2.s1" if mode == "iff" else "m3.s1"))
+    for a, b in product((False, True), repeat=2):
+        values = {"attend_gang_tour": a, "attend_byeol_tour": b, "rain_tour": b}
+        assert evaluate(premise.formula, values) == ((a == b) if mode == "iff" else a)
+
+
+def test_conflict_wording_and_tidy_statement():
+    direct, _, case = load("direct_conflict")
+    assert (
+        case.messages[0].said_by == "daon"
+        and not next(p for p in case.people if p.id == "daon").target
+    )
+    assert case.messages[1].said_by == "sol"
+    hearsay, _, case = load("hearsay_conflict")
+    assert case.messages[2].text == "가람이는 못 간다던데."
+    assert direct["review"] == hearsay["review"] == "unreviewed"
+    assert load("two_directions")[1].predicates["tidy"].statement == "행사가 끝나고 의자를 정리한다"
