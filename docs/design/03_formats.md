@@ -383,6 +383,6 @@ m3의 대답 표지 “ㅇㅇ”는 건너뛰고 “ㄱㄱ”는 참석으로 �
 `src.extract.openai_client.OpenAIClient(model=...)`에 사용할 모델 ID를 문자열로 지정하고, `run_slot_filling`에 클라이언트를 전달합니다. 본 실험 모델의 실제 접근 권한·응답 모델 ID·스키마 수락·토큰 수는 공개 MT를 실제로 호출할 때 확인할 사항입니다.
 
 1) 키 항목 이름은 `OPENAI_API_KEY`입니다. 저장소 루트의 Git 제외 파일 `.env`에서 `이름=값` 한 줄을 호출 시점에만 읽습니다. 파일이나 값이 없으면 HTTP 전송 전에 오류가 납니다. 오류에는 키 값이나 서버가 보낸 오류 본문을 담지 않습니다.
-2) 표준 라이브러리로 Responses API에 기존 대화 메시지와 대화별 스키마를 보냅니다. `text.format`은 `type="json_schema"`, `name="slots"`, `strict=true`이고 `store=false`입니다. 완료된 어시스턴트 메시지의 출력 글자를 검사 단계로 넘깁니다. 거절·미완료·전송 실패는 호출 오류입니다. [구조화 출력 명세](https://developers.openai.com/api/docs/guides/structured-outputs)
+2) 표준 라이브러리로 Responses API에 기존 대화 메시지와 대화별 스키마를 보냅니다. `text.format`은 `type="json_schema"`, `name="slots"`, `strict=true`이고 `store=false`입니다. 어시스턴트 메시지는 하나여야 하며, 상태를 밝히면 완료여야 합니다. 그 메시지 안의 문자열 조각을 모두 확인해 검사 단계로 넘깁니다. 전송 전에 전체 속성 5,000개, 중첩 10단계, 이름과 열거·상수 문자열 합계 120,000자, 열거 값 합계 1,000개 한도를 확인합니다. 한 열거에 값이 250개를 넘으면 그 문자열 합계 한도는 15,000자입니다. 모델 ID가 인증 키와 같으면 값을 남기지 않고 종료합니다. 설정 파일에서 따옴표로 연 값은 같은 줄의 같은 따옴표로 닫습니다. 거절·미완료·전송 실패는 호출 오류입니다. [구조화 출력 명세](https://developers.openai.com/api/docs/guides/structured-outputs)
 3) 반환값은 기존 `ModelAttempt`입니다. 응답 모델 ID, 경과 초, 출력 원문과 함께 `usage.input_tokens`, `usage.output_tokens` 중 제공된 값을 담습니다. 사용량 누락은 해당 키의 부재이고 실제 0은 숫자 0입니다. [응답 형식](https://developers.openai.com/api/reference/resources/responses/methods/create)
 4) 오프라인 시험은 대표 대화의 스키마에서 최상위 객체, 최상위 `anyOf` 금지, 모든 객체의 추가 키 금지 및 모든 속성의 필수 지정, 프로젝트에서 쓰는 공식 지원 키워드를 검사합니다. 별도 시험에서 가짜 HTTP 응답으로 요청 형식·오류·사용량을 확인합니다.

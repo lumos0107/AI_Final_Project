@@ -29,6 +29,10 @@ class ModelCallError(RuntimeError):
     """검사에 넘길 모델 응답을 받지 못했다."""
 
 
+class InvalidModelCredential(ModelCallError):
+    """모델 ID에 인증 정보가 들어 있어 요청 기록에서도 제거해야 한다."""
+
+
 class SlotClient(Protocol):
     def call(self, *, messages: list[dict[str, str]], schema: dict) -> ModelAttempt: ...
 

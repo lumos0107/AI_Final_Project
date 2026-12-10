@@ -4,7 +4,7 @@ import json
 from dataclasses import asdict, dataclass, field
 from time import perf_counter
 
-from src.extract.client import ModelCallError, SlotClient
+from src.extract.client import InvalidModelCredential, ModelCallError, SlotClient
 from src.extract.dialogue import Dialogue
 from src.extract.fill import validate_output
 from src.extract.json_input import read_json
@@ -163,6 +163,8 @@ def run_slot_filling(dialogue: Dialogue, client: SlotClient) -> RunResult:
         try:
             reply = client.call(messages=messages, schema=schema)
         except ModelCallError as error:
+            if isinstance(error, InvalidModelCredential):
+                run.requested_model_id = None
             issue = Issue("call_failed", "call", f"attempts[{number - 1}]", str(error))
             run.model_id = None
             run.attempts.append(Attempt(None, None, perf_counter() - start, None, issue))

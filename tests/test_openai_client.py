@@ -30,6 +30,22 @@ def check_strict_schema(node, path="$"):
     types = types if isinstance(types, list) else [types]
     assert types or node.get("anyOf"), path
     assert set(types) <= {"object", "array", "string", "integer", "number", "boolean", "null"}, path
+    if "enum" in node:
+        values = node["enum"]
+        assert isinstance(values, list) and values, path
+        assert len({json.dumps(v, sort_keys=True) for v in values}) == len(values), path
+        names = {
+            str: "string",
+            bool: "boolean",
+            int: "integer",
+            float: "number",
+            type(None): "null",
+            dict: "object",
+            list: "array",
+        }
+        for value in values:
+            kind = names[type(value)]
+            assert kind in types or (kind == "integer" and "number" in types), path
     if "object" in types:
         assert node.get("additionalProperties") is False, path
         props = node["properties"]
@@ -239,3 +255,108 @@ def test_abnormal_reply(monkeypatch, credential, bad, reason):
     with pytest.raises(ModelCallError, match=reason) as caught:
         OpenAIClient("test").call(messages=[], schema={})
     assert credential not in str(caught.value)
+
+
+@pytest.mark.parametrize("value", ["wrong", [], ["same", "same"], [123], [None]])
+def test_strict_checker_rejects_invalid_enum(value):
+    node = {
+        "type": "object",
+        "properties": {"x": {"type": "string", "enum": value}},
+        "required": ["x"],
+        "additionalProperties": False,
+    }
+    with pytest.raises(AssertionError):
+        check_strict_schema(node)
+
+
+@pytest.mark.parametrize("bad", ["two", "partial", "non_string", "unknown", "non_object"])
+def test_rejects_ambiguous_or_partial_assistant_content(monkeypatch, credential, bad):
+    payload = response_body("{}")
+    message = payload["output"][-1]
+    if bad == "two":
+        payload["output"].append(message.copy())
+    elif bad == "partial":
+        message["status"] = "in_progress"
+    else:
+        message["content"].append(
+            {
+                "non_string": {"type": "output_text", "text": 3},
+                "unknown": {"type": "other"},
+                "non_object": None,
+            }[bad]
+        )
+    fake_http(monkeypatch, payload)
+    with pytest.raises(ModelCallError):
+        OpenAIClient("test").call(messages=[], schema={})
+
+
+def test_completed_message_can_have_multiple_text_parts(monkeypatch, credential):
+    payload = response_body("{")
+    payload["output"][-1]["status"] = "completed"
+    payload["output"][-1]["content"].append({"type": "output_text", "text": "}"})
+    fake_http(monkeypatch, payload)
+    assert OpenAIClient("test").call(messages=[], schema={}).raw_text == "{}"
+
+
+@pytest.mark.parametrize("quote,end", [("'", ""), ('"', "'"), ("'", '"')])
+def test_env_quote_must_close_on_same_line(tmp_path, quote, end):
+    path = tmp_path / ".env"
+    value = uuid4().hex
+    path.write_text("OPENAI_API_KEY" + "=" + quote + value + end + "\n" + quote, encoding="utf-8")
+    with pytest.raises(ModelCallError) as error:
+        openai_client._read_api_key(path)
+    assert value not in str(error.value)
+
+
+def test_credential_as_model_stops_before_request_and_is_never_saved(
+    monkeypatch, credential, tmp_path, mt_dialogue
+):
+    calls = fake_http(monkeypatch, response_body("{}"))
+    run = run_slot_filling(mt_dialogue, OpenAIClient(credential))
+    assert not calls
+    assert run.failure.code == "call_failed" and run.requested_model_id is None
+    people = json.loads((EXAMPLES / "mt_people.json").read_text(encoding="utf-8"))
+    path = tmp_path / "saved.json"
+    save_snapshot(
+        path, case_id="mt", chat_text=mt_dialogue.source_text, people_data=people, result=run
+    )
+    assert credential not in repr(run) + path.read_text(encoding="utf-8")
+
+
+def test_long_dialogue_hits_strict_limit_before_transport(monkeypatch, credential):
+    people = json.loads((EXAMPLES / "mt_people.json").read_text(encoding="utf-8"))
+    dialogue = read_dialogue("\n".join(f"민수: 발언 {i}" for i in range(400)), people)
+    calls = fake_http(monkeypatch, response_body("{}"))
+    with pytest.raises(ModelCallError, match="enum"):
+        OpenAIClient("test").call(messages=[], schema=make_output_schema(dialogue))
+    assert not calls
+
+
+@pytest.mark.parametrize(
+    "limit", ["properties", "depth", "string_length", "enum_total", "enum_length"]
+)
+def test_schema_size_boundaries(monkeypatch, credential, limit):
+    def schema(over):
+        if limit == "properties":
+            return {
+                "type": "object",
+                "properties": {str(i): {"type": "integer"} for i in range(5000 + over)},
+            }
+        if limit == "depth":
+            node = {"type": "string"}
+            for _ in range(10 + over):
+                node = {"type": "object", "properties": {"x": node}}
+            return node
+        if limit == "string_length":
+            return {"type": "object", "properties": {"p": {"const": "a" * (119999 + over)}}}
+        if limit == "enum_total":
+            return {"type": "integer", "enum": list(range(1000 + over))}
+        values = [str(i) for i in range(250)]
+        return {"type": "string", "enum": [*values, "x" * (15000 - sum(map(len, values)) + over)]}
+
+    calls = fake_http(monkeypatch, response_body("{}"))
+    client = OpenAIClient("test")
+    client.call(messages=[], schema=schema(0))
+    with pytest.raises(ModelCallError, match="한도"):
+        client.call(messages=[], schema=schema(1))
+    assert len(calls) == 1
