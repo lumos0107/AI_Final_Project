@@ -1,7 +1,7 @@
 {
-  "version": 1,
+  "version": 2,
   "case_id": "hearsay_conflict",
-  "chat_text": "윤: 일요일 산책 모임에 누가 갈래?\n가람: 나 갈게.\n봄: 가람이는 못 간대. 누가 전했는지는 모르겠어.",
+  "chat_text": "윤: 일요일 산책 모임에 누가 갈래?\n가람: 나 갈게.\n봄: 가람이는 못 간다던데.",
   "people": [
     {
       "id": "yun",
@@ -25,35 +25,35 @@
       "external": false
     }
   ],
-  "model_id": "qwen2.5:7b",
+  "requested_model_id": "qwen2.5:7b",
   "prompt_version": "v1",
+  "attempts": [
+    {
+      "model_id": "qwen2.5:7b",
+      "raw_text": "{\"origin\": \"model\", \"events\": [{\"id\": \"walk\", \"name\": \"일요일 산책 모임\", \"short_name\": \"산책 모임\"}], \"predicates\": [{\"id\": \"attend\", \"statement\": \"가는다\", \"if_form\": \"가면\", \"only_if_form\": \"갈 때만\", \"noun\": \"가\", \"event_particle\": \"에\"}], \"amount_names\": [], \"target\": {\"predicate\": \"attend\", \"event\": \"walk\"}, \"messages\": [{\"message\": \"m1\", \"items\": [], \"empty\": {\"reason\": \"question\", \"note\": null, \"merged_into\": null}}, {\"message\": \"m2\", \"items\": [{\"id\": \"m2.s1\", \"status\": \"proposition\", \"evidence\": [{\"message\": \"m2\", \"fragments\": [\"나 갈게.\"]}], \"said_by\": \"garam\", \"hearsay\": false, \"source\": \"garam\", \"results\": [{\"kind\": \"fact\", \"subject\": \"garam\", \"predicate\": \"attend\", \"event\": \"walk\", \"negated\": false, \"negation\": null}], \"conditions\": [], \"condition_kind\": null, \"join\": null, \"fills\": [], \"relation\": null, \"hold_reason\": null}], \"empty\": null}, {\"message\": \"m3\", \"items\": [{\"id\": \"m3.s1\", \"status\": \"held\", \"evidence\": [{\"message\": \"m3\", \"fragments\": [\"가람이는 못 간다던데.\"]}], \"said_by\": \"bom\", \"hearsay\": true, \"source\": \"unknown\", \"results\": [], \"conditions\": [], \"condition_kind\": null, \"join\": null, \"fills\": [{\"message\": \"m2\", \"field\": \"subject\"}], \"relation\": null, \"hold_reason\": \"가람이의 불참이 조건인 방향만 적음.\"}], \"empty\": null}]}",
+      "elapsed_seconds": 8.32029020000482,
+      "usage": {
+        "prompt_eval_count": 3264,
+        "eval_count": 431
+      },
+      "error": null
+    }
+  ],
+  "model_id": "qwen2.5:7b",
   "events": [
     {
       "id": "walk",
       "name": "일요일 산책 모임"
     }
   ],
-  "attempts": [
-    {
-      "model_id": "qwen2.5:7b",
-      "raw_text": "{\"origin\": \"model\", \"events\": [{\"id\": \"walk\", \"name\": \"일요일 산책 모임\", \"short_name\": \"산책 모임\"}], \"predicates\": [{\"id\": \"attend\", \"statement\": \"참석한다\", \"if_form\": \"참석하면\", \"only_if_form\": \"참석할 때만\", \"noun\": \"참석\", \"event_particle\": \"에\"}], \"amount_names\": [], \"target\": {\"predicate\": \"attend\", \"event\": \"walk\"}, \"messages\": [{\"message\": \"m1\", \"items\": [], \"empty\": {\"reason\": \"question\", \"note\": null, \"merged_into\": null}}, {\"message\": \"m2\", \"items\": [{\"id\": \"m2.s1\", \"status\": \"proposition\", \"evidence\": [{\"message\": \"m2\", \"fragments\": [\"나 갈게.\"]}], \"said_by\": \"garam\", \"hearsay\": false, \"source\": \"garam\", \"results\": [{\"kind\": \"fact\", \"subject\": \"garam\", \"predicate\": \"attend\", \"event\": \"walk\", \"negated\": false, \"negation\": null}], \"conditions\": [], \"condition_kind\": null, \"join\": null, \"fills\": [], \"relation\": null, \"hold_reason\": null}], \"empty\": null}, {\"message\": \"m3\", \"items\": [{\"id\": \"m3.s1\", \"status\": \"held\", \"evidence\": [{\"message\": \"m3\", \"fragments\": [\"가람이는 못 간대. 누가 전했는지는 모르겠어.\"]}], \"said_by\": \"bom\", \"hearsay\": true, \"source\": \"unknown\", \"results\": [], \"conditions\": [], \"condition_kind\": null, \"join\": null, \"fills\": [{\"message\": \"m2\", \"field\": \"subject\"}, {\"message\": \"m2\", \"field\": \"event\"}], \"relation\": null, \"hold_reason\": \"가람이 참석하지 않았다는 사실을 알게 된 사람을 모르므로 전언이다.\"}], \"empty\": null}]}",
-      "elapsed_seconds": 5.821585800033063,
-      "usage": {
-        "prompt_eval_count": 3272,
-        "eval_count": 461
-      },
-      "error": null
-    }
-  ],
-  "validation_held_ids": [],
   "final_slots": {
     "origin": "model",
     "predicates": {
       "attend": {
-        "statement": "참석한다",
-        "if_form": "참석하면",
-        "only_if_form": "참석할 때만",
-        "noun": "참석",
+        "statement": "가는다",
+        "if_form": "가면",
+        "only_if_form": "갈 때만",
+        "noun": "가",
         "event_particle": "에"
       }
     },
@@ -122,7 +122,7 @@
               {
                 "message": "m3",
                 "fragments": [
-                  "가람이는 못 간대. 누가 전했는지는 모르겠어."
+                  "가람이는 못 간다던데."
                 ]
               }
             ],
@@ -137,20 +137,17 @@
               {
                 "message": "m2",
                 "field": "subject"
-              },
-              {
-                "message": "m2",
-                "field": "event"
               }
             ],
             "relation": null,
-            "hold_reason": "가람이 참석하지 않았다는 사실을 알게 된 사람을 모르므로 전언이다."
+            "hold_reason": "가람이의 불참이 조건인 방향만 적음."
           }
         ],
         "empty": null
       }
     ]
   },
+  "validation_held_ids": [],
   "counts": {
     "first_validation_failed": 0,
     "retry_count": 0,
