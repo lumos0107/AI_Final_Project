@@ -3,6 +3,7 @@
 import re
 
 from src.extract.dialogue import Dialogue
+from src.extract.slots import read_item_id
 from src.formula.tree import FormatError
 
 
@@ -79,11 +80,12 @@ class RepairItems:
                 raise CannotHold("unmapped", f"{path}.items", "항목 목록을 읽을 수 없습니다")
             for j, item in enumerate(row["items"]):
                 key = item.get("id") if isinstance(item, dict) else None
-                if (
-                    not isinstance(key, str)
-                    or not re.fullmatch(rf"{owner}\.s[1-9][0-9]*", key)
-                    or key in self.items
-                ):
+                id_path = f"{path}.items[{j}].id"
+                try:
+                    read_item_id(key, id_path)
+                except FormatError as error:
+                    raise CannotHold("unmapped", id_path, "항목 ID 형식이 맞지 않습니다") from error
+                if key.partition(".s")[0] != owner or key in self.items:
                     raise CannotHold(
                         "unmapped", f"{path}.items[{j}].id", "항목의 고유 ID를 정할 수 없습니다"
                     )
@@ -102,8 +104,6 @@ class RepairItems:
         row_match = re.fullmatch(r"slots\.messages\[(\d+)\](?:\.empty(?:\..*)?)?", path)
         if row_match and int(row_match[1]) < len(self.rows):
             row = self.rows[int(row_match[1])]
-            if len(row["items"]) == 1:
-                return row["items"][0]["id"]
             if not row["items"]:
                 owners = [
                     key
@@ -124,13 +124,27 @@ class RepairItems:
                 return candidates[0]
         raise CannotHold("unmapped", path, "오류를 원문의 항목 하나에 이을 수 없습니다")
 
+    def _can_drop_relation(self, key, relation):
+        if relation is None:
+            return True
+        if not isinstance(relation, dict) or relation.keys() != {"kind", "item"}:
+            return False
+        ref = relation["item"]
+        if relation["kind"] != "add" or not isinstance(ref, str) or ref not in self.items:
+            return False
+
+        def position(item_id):
+            message, number = item_id.split(".s")
+            return self.order[message], int(number)
+
+        return position(ref) < position(key)
+
     def hold(self, error: FormatError):
         key = self._locate(error.path)
         row, item = self.items[key]
         if item.get("status") == "correction_only":
             raise CannotHold("pure_cancellation", error.path, "순수 취소 미지원")
-        relation = item.get("relation")
-        if isinstance(relation, dict) and relation.get("kind") == "correct":
+        if "relation" not in item or not self._can_drop_relation(key, item["relation"]):
             raise CannotHold(
                 "correction_would_be_lost",
                 error.path,
@@ -148,6 +162,11 @@ class RepairItems:
             source = msg.said_by
         elif not isinstance(source, str) or source not in self.people:
             source = "unknown"
+        earlier_evidence = {
+            ev["message"]
+            for ev in _entries(item.get("evidence"))
+            if isinstance(ev, dict) and isinstance(ev.get("message"), str)
+        }
         item.clear()
         item.update(
             id=key,
@@ -169,6 +188,7 @@ class RepairItems:
             empty = earlier.get("empty")
             if (
                 self.order[earlier["message"]] < self.order[msg.id]
+                and earlier["message"] in earlier_evidence
                 and not earlier["items"]
                 and isinstance(empty, dict)
                 and empty.get("reason") == "merged"

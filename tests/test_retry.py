@@ -221,3 +221,78 @@ def test_no_progress_and_item_bound(mt_output, mt_dialogue):
     with pytest.raises(CannotHold) as stopped:
         repairs.hold(FormatError("m2.s1", "시험"))
     assert stopped.value.code == "no_progress"
+
+
+@pytest.mark.parametrize(
+    "relation",
+    [
+        {"kind": "corret", "item": "m2.s1"},
+        {"kind": "add", "item": "m4.s1"},
+        {"kind": "add", "item": "m99.s1"},
+        {"kind": "add"},
+        [],
+        "add",
+        "missing",
+    ],
+)
+def test_ambiguous_correction_fails(relation, scripted_client):
+    (dialogue, output), _ = prompt_examples()
+    item = output["messages"][-1]["items"][0]
+    if relation == "missing":
+        del item["relation"]
+    else:
+        item["relation"] = relation
+    run = run_slot_filling(dialogue, scripted_client("?", output))
+    assert run.failure.code == "correction_would_be_lost" and run.case is None
+
+
+def test_only_actual_evidence_is_unmerged(mt_dialogue, mt_output, scripted_client):
+    rows = mt_output["messages"]
+    for row in rows[:2]:
+        row.update(items=[], empty={"reason": "merged", "merged_into": "m3.s1", "note": None})
+    item = rows[2]["items"][0]
+    item["evidence"].insert(0, {"message": "m2", "fragments": ["수빈이 가면"]})
+    item["results"] = []
+    run = run_slot_filling(mt_dialogue, scripted_client("?", mt_output))
+    assert run.failure.path == "slots.messages[0].empty.merged_into"
+
+
+def test_conflicting_claims_with_ambiguous_row_header_fail(mt_output, scripted_client):
+    from src.extract.dialogue import read_dialogue
+
+    dialogue = read_dialogue(
+        "가람: 나 갈게\n봄: 가람 안 가",
+        {
+            "people": [
+                {"id": k, "name": n, "aliases": [], "target": True, "external": False}
+                for k, n in [("garam", "가람"), ("bom", "봄")]
+            ]
+        },
+    )
+    rows = []
+    for i, msg in enumerate(dialogue.messages):
+        item = deepcopy(mt_output["messages"][1]["items"][0])
+        item.update(
+            id=msg.id + ".s1",
+            said_by=msg.said_by,
+            source=msg.said_by,
+            evidence=[{"message": msg.id, "fragments": [msg.text]}],
+            conditions=[],
+            condition_kind=None,
+            join=None,
+            fills=[],
+        )
+        item["results"][0].update(subject="garam", negated=bool(i), negation="안" if i else None)
+        rows.append({"message": msg.id, "empty": None, "items": [item]})
+    mt_output["messages"] = rows
+    assert len(run_slot_filling(dialogue, scripted_client(mt_output)).case.premises) == 2
+    rows[1]["empty"] = {"reason": "question", "note": None, "merged_into": None}
+    run = run_slot_filling(dialogue, scripted_client(mt_output, mt_output))
+    assert run.failure.code == "unmapped" and run.failure.path == "slots.messages[1].empty"
+    assert run.case is None
+
+
+def test_long_id_in_second_reply(mt_output, mt_dialogue, scripted_client):
+    mt_output["messages"][1]["items"][0]["id"] = "m2.s" + "1" * 4301
+    run = run_slot_filling(mt_dialogue, scripted_client("?", mt_output))
+    assert run.failure.code == "unmapped" and run.failure.path == "slots.messages[1].items[0].id"
