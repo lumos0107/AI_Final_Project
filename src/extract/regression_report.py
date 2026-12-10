@@ -1,14 +1,16 @@
 """저장한 회귀 대화에서 칸 비교표와 꼴 출현 표를 출력한다."""
 
 import json
+import re
 from collections import defaultdict
 from pathlib import Path
 
 from src.extract.compare import _pairs, _units, compare_slots
 from src.extract.dialogue import read_dialogue
 from src.extract.regression_forms import observed_forms
-from src.extract.slots import parse_slots
+from src.extract.slots import parse_slots, validate_slot_links
 from src.extract.snapshot import replay_snapshot
+from src.formula.case import Event
 
 EXAMPLES = Path(__file__).resolve().parents[2] / "examples"
 MODEL = "qwen2.5:7b"
@@ -17,12 +19,29 @@ COUNTERS = ("first_validation_failed", "retry_count", "validation_held_count", "
 
 def coverage_sites(path):
     sites = defaultdict(list)
-    for line in path.read_text(encoding="utf-8").splitlines():
-        if not line.startswith("| "):
+    known = {case.stem for case in path.parent.glob("*.json")}
+    seen = set()
+    for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        line = line.strip()
+        if not line.startswith("|"):
             continue
-        label, case_id, ref = (v.strip() for v in line.strip("|").split("|"))
-        if label != "꼴":
-            sites[label].append((case_id, ref))
+        cells = tuple(value.strip() for value in line.strip("|").split("|"))
+        if cells == ("꼴", "사례", "메시지 또는 항목") or all(
+            re.fullmatch(r":?-{3,}:?", c) for c in cells
+        ):
+            continue
+        if len(cells) != 3:
+            raise ValueError(f"{path.name}:{number} 꼴·사례·위치 세 칸이 필요합니다")
+        label, case_id, ref = cells
+        if label == "전언 켬에서만 충돌":
+            label = "전언 포함 반대 단정 쌍"
+        if case_id not in known:
+            raise ValueError(f"{path.name}:{number} 미등록 사례 {case_id}")
+        site = (label, case_id, ref)
+        if site in seen:
+            raise ValueError(f"{path.name}:{number} 중복 자리 {cells}")
+        seen.add(site)
+        sites[label].append((case_id, ref))
     return sites
 
 
@@ -90,6 +109,7 @@ def render_report(examples: Path = EXAMPLES) -> str:
     paths = sorted(cases.glob("*.json"))
     if not paths or {p.name for p in paths} != {p.name for p in runs.glob("*.json")}:
         raise ValueError("사례와 저장본의 파일 목록이 다릅니다")
+    sites = coverage_sites(cases / "coverage.md")
     statuses, fields, unmatched = [], [], []
     totals = defaultdict(lambda: [0, 0])
     observed, paired = {}, {}
@@ -100,16 +120,25 @@ def render_report(examples: Path = EXAMPLES) -> str:
         key = path.stem
         if (
             key != data["case_id"]
-            or snapshot["model_id"] != MODEL
+            or snapshot["requested_model_id"] != MODEL
             or any(snapshot[k] != data[k] for k in ("case_id", "chat_text", "people"))
         ):
             raise ValueError(f"{key} 저장본의 사례·모델·입력이 일치하지 않습니다")
-        run = replay_snapshot(saved)
-        messages = read_dialogue(data["chat_text"], {"people": data["people"]}).messages
+        dialogue = read_dialogue(data["chat_text"], {"people": data["people"]})
+        messages = dialogue.messages
         aliases = data["id_aliases"]
         gold = parse_slots(data["slots"])
+        events = tuple(Event(**event) for event in data["events"])
+        validate_slot_links(gold, messages, dialogue.people, events)
+        run = replay_snapshot(saved)
         comparison = compare_slots(
-            gold, run.final_slots, messages=messages, id_aliases=aliases, failure=run.failure
+            gold,
+            run.final_slots,
+            messages=messages,
+            id_aliases=aliases,
+            failure=run.failure,
+            gold_events=events,
+            final_events=run.events,
         )
         statuses.append(
             (
@@ -151,7 +180,7 @@ def render_report(examples: Path = EXAMPLES) -> str:
             _table(
                 "꼴 출현",
                 (
-                    "꼴",
+                    "꼴 (금액 기준 불명 보류는 어휘 추정)",
                     "전체 출현",
                     "정답 자리 출현",
                     "정답 자리 수",
@@ -159,7 +188,7 @@ def render_report(examples: Path = EXAMPLES) -> str:
                     "전체 표시",
                     "정답 자리 표시",
                 ),
-                form_rows(coverage_sites(cases / "coverage.md"), observed, paired),
+                form_rows(sites, observed, paired),
             ),
             _table("칸별 비교", ("사례", "칸", "일치", "분모"), fields),
         )

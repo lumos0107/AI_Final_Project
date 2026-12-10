@@ -40,7 +40,7 @@ def test_all_registered_forms_recognized_in_hand_examples():
     for label, total, hits, count, *_ in form_rows(sites, observed, paired):
         assert total >= hits == count > 0, label
     # 당사자가 고친 전언은 지금 부딪히는 발언 쌍에서 빠진다.
-    assert "전언 켬에서만 충돌" not in observed["d09"]
+    assert "전언 포함 반대 단정 쌍" not in observed["d09"]
 
 
 @pytest.mark.parametrize("mode", ["paired", "wrong_position", "nowhere", "unpaired"])
@@ -112,4 +112,77 @@ def test_offline_report_includes_failed_denominators_and_unmatched_rows(tmp_path
 
 def test_report_requires_matching_inventory(tmp_path):
     with pytest.raises(ValueError, match="파일 목록"):
+        render_report(tmp_path)
+
+
+@pytest.mark.parametrize("hearsay", [False, True])
+def test_disjunctive_result_is_not_an_opposing_claim(hearsay):
+    data, _ = fixture("direct_conflict")
+    row = data["slots"]["messages"][1]["items"][0]
+    row["results"].append(dict(row["results"][0], subject="sol"))
+    row["hearsay"] = hearsay
+    forms = observed_forms(parse_slots(data["slots"]), data["id_aliases"])
+    assert "직접 발언 충돌" not in forms and "전언 포함 반대 단정 쌍" not in forms
+    assert "전언 켬에서만 충돌" not in forms
+
+
+@pytest.mark.parametrize("matching", [False, True])
+def test_negated_reciprocal_requires_matching_signs(matching):
+    data, _ = fixture("two_directions")
+    first, second = (row["items"][0] for row in data["slots"]["messages"][1:3])
+    first["condition_kind"] = second["condition_kind"] = "if"
+    for fact in [first["conditions"][0], first["results"][0]]:
+        fact.update(negated=True, negation="안")
+    second["conditions"], second["results"] = (
+        deepcopy(first["results"]),
+        deepcopy(first["conditions"]),
+    )
+    if not matching:
+        second["results"][0].update(negated=False, negation=None)
+    forms = observed_forms(parse_slots(data["slots"]), data["id_aliases"])
+    assert first["id"] in forms["조건 부정"] & forms["결과 부정"]
+    assert ("서로 다른 화자의 면" in forms) == matching
+
+
+def test_mixed_opposition_names_pairs_without_claiming_a_verdict():
+    data, _ = fixture("direct_conflict")
+    row = deepcopy(data["slots"]["messages"][2])
+    row["message"] = "m4"
+    row["items"][0].update(id="m4.s1", hearsay=True)
+    data["slots"]["messages"].append(row)
+    forms = observed_forms(parse_slots(data["slots"]), data["id_aliases"])
+    assert forms["전언 포함 반대 단정 쌍"] == {"m2.s1", "m4.s1"}
+    assert forms["직접 발언 충돌"] == {"m2.s1", "m3.s1"}
+
+
+@pytest.mark.parametrize(
+    "extra,reason",
+    [("", None), ("| 면 | d01 | m2.s1 |", "중복"), ("| 면 | missing | m1 |", "사례")],
+)
+def test_coverage_dividers_and_inventory(tmp_path, extra, reason):
+    (tmp_path / "d01.json").touch()
+    path = tmp_path / "coverage.md"
+    path.write_text("  | :--- | ---: | --- |\n| 면 | d01 | m2.s1 |\n" + extra, encoding="utf-8")
+    if reason:
+        with pytest.raises(ValueError, match=reason):
+            coverage_sites(path)
+    else:
+        assert dict(coverage_sites(path)) == {"면": [("d01", "m2.s1")]}
+
+
+def test_report_validates_gold_against_chat_before_scoring(tmp_path):
+    import shutil
+
+    from src.formula.tree import FormatError
+
+    cases = tmp_path / "regression"
+    runs = tmp_path / "regression_runs" / "qwen2_5_7b"
+    cases.mkdir()
+    runs.mkdir(parents=True)
+    data, _ = fixture("d01")
+    data["slots"]["messages"][1]["items"][0]["evidence"][0]["fragments"] = ["원문에 없는 구절"]
+    (cases / "d01.json").write_text(json.dumps(data), encoding="utf-8")
+    (cases / "coverage.md").write_text("| 면 | d01 | m2.s1 |", encoding="utf-8")
+    shutil.copy(EXAMPLES / "regression_runs" / "qwen2_5_7b" / "d01.json", runs)
+    with pytest.raises(FormatError, match="근거|조각"):
         render_report(tmp_path)

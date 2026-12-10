@@ -46,7 +46,7 @@ def _item_forms(item, aliases, items, validation_held):
     if len(item.conditions) >= 2:
         yield {"all": "모두", "any": "하나라도"}[item.join]
     conditions, results = _facts(item.conditions), _facts(item.results)
-    if any(f.negated for f in conditions) and any(not f.negated for f in results):
+    if any(f.negated for f in conditions):
         yield "조건 부정"
     if any(f.negated for f in results):
         yield "결과 부정"
@@ -107,7 +107,8 @@ def _context_forms(items, aliases, found):
         for result in results:
             atom = _atom(result, aliases)
             if not item.conditions:
-                direct_facts[atom].append((item, result.negated))
+                if len(item.results) == 1:
+                    direct_facts[atom].append((item, result.negated))
                 if (
                     item.relation is None
                     and not item.hearsay
@@ -122,10 +123,9 @@ def _context_forms(items, aliases, found):
             and len(item.conditions) == len(item.results) == 1
             and conditions
             and results
-            and not conditions[0].negated
-            and not results[0].negated
         ):
-            condition, result = _atom(conditions[0], aliases), _atom(results[0], aliases)
+            condition = (_atom(conditions[0], aliases), conditions[0].negated)
+            result = (_atom(results[0], aliases), results[0].negated)
             for earlier in implications[result, condition]:
                 if earlier.said_by != item.said_by:
                     found["서로 다른 화자의 면"].update((earlier.id, item.id))
@@ -135,7 +135,9 @@ def _context_forms(items, aliases, found):
         for (first, negated), (second, opposite) in combinations(claims, 2):
             if first.id == second.id or negated == opposite:
                 continue
-            label = "전언 켬에서만 충돌" if first.hearsay or second.hearsay else "직접 발언 충돌"
+            label = (
+                "전언 포함 반대 단정 쌍" if first.hearsay or second.hearsay else "직접 발언 충돌"
+            )
             found[label].update((first.id, second.id))
 
 
