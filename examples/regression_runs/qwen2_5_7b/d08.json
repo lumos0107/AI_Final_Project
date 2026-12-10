@@ -1,0 +1,271 @@
+{
+  "version": 1,
+  "case_id": "d08",
+  "chat_text": "가은: 다음 주 화요일 동아리 MT 신청받아요\n도현: 연우 가면 나도 갈게\n연우: 도현이 가면 갈게ㅋㅋ\n세아: 저는 연우 갈 때만요\n연우: 아 근데 나 그 주에 시험이라 안 될 것 같아",
+  "people": [
+    {
+      "id": "gaeun",
+      "name": "가은",
+      "aliases": [],
+      "target": true,
+      "external": false
+    },
+    {
+      "id": "dohyun",
+      "name": "도현",
+      "aliases": [],
+      "target": true,
+      "external": false
+    },
+    {
+      "id": "yeonwoo",
+      "name": "연우",
+      "aliases": [],
+      "target": true,
+      "external": false
+    },
+    {
+      "id": "sea",
+      "name": "세아",
+      "aliases": [],
+      "target": true,
+      "external": false
+    }
+  ],
+  "model_id": "qwen2.5:7b",
+  "prompt_version": "v1",
+  "events": [
+    {
+      "id": "mt",
+      "name": "동아리 MT"
+    }
+  ],
+  "attempts": [
+    {
+      "model_id": "qwen2.5:7b",
+      "raw_text": "{\"origin\": \"model\", \"events\": [{\"id\": \"mt\", \"name\": \"동아리 MT\", \"short_name\": \"MT\"}], \"predicates\": [{\"id\": \"attend\", \"statement\": \"참석한다\", \"if_form\": \"참석하면\", \"only_if_form\": \"참석할 때만\", \"noun\": \"참석\", \"event_particle\": \"에\"}], \"amount_names\": [], \"target\": {\"predicate\": \"attend\", \"event\": \"mt\"}, \"messages\": [{\"message\": \"m1\", \"items\": [], \"empty\": {\"reason\": \"question\", \"note\": null, \"merged_into\": null}}, {\"message\": \"m2\", \"items\": [{\"id\": \"m2.s1\", \"status\": \"proposition\", \"evidence\": [{\"message\": \"m2\", \"fragments\": [\"연우 가면 나도 갈게\"]}],\"said_by\": \"dohyun\", \"hearsay\": false, \"source\": \"dohyun\", \"results\": [{\"kind\": \"fact\", \"subject\": \"dohyun\", \"predicate\": \"attend\", \"event\": \"mt\", \"negated\": false, \"negation\": null}], \"conditions\": [{\"kind\": \"fact\", \"subject\": \"yeonwoo\", \"predicate\": \"attend\", \"event\": \"mt\", \"negated\": false, \"negation\": null}], \"condition_kind\": \"if\", \"join\": \"all\", \"fills\": [], \"relation\": null, \"hold_reason\": null}], \"empty\": null}, {\"message\": \"m3\", \"items\": [{\"id\": \"m3.s1\", \"status\": \"proposition\", \"evidence\": [{\"message\": \"m3\", \"fragments\": [\"도현이 가면 갈게\"]}],\"said_by\": \"yeonwoo\", \"hearsay\": false, \"source\": \"yeonwoo\", \"results\": [{\"kind\": \"fact\", \"subject\": \"yeonwoo\", \"predicate\": \"attend\", \"event\": \"mt\", \"negated\": false, \"negation\": null}], \"conditions\": [{\"kind\": \"fact\", \"subject\": \"dohyun\", \"predicate\": \"attend\", \"event\": \"mt\", \"negated\": false, \"negation\": null}], \"condition_kind\": \"if\", \"join\": \"all\", \"fills\": [], \"relation\": null, \"hold_reason\": null}], \"empty\": null}, {\"message\": \"m4\", \"items\": [{\"id\": \"m4.s1\", \"status\": \"proposition\", \"evidence\": [{\"message\": \"m4\", \"fragments\": [\"저는 연우 갈 때만요\"]}],\"said_by\": \"sea\", \"hearsay\": false, \"source\": \"sea\", \"results\": [{\"kind\": \"fact\", \"subject\": \"sea\", \"predicate\": \"attend\", \"event\": \"mt\", \"negated\": false, \"negation\": null}], \"conditions\": [{\"kind\": \"fact\", \"subject\": \"yeonwoo\", \"predicate\": \"attend\", \"event\": \"mt\", \"negated\": false, \"negation\": null}], \"condition_kind\": \"only_if\", \"join\": \"all\", \"fills\": [], \"relation\": null, \"hold_reason\": null}], \"empty\": null}, {\"message\": \"m5\", \"items\": [{\"id\": \"m5.s1\", \"status\": \"held\", \"evidence\": [{\"message\": \"m5\", \"fragments\": [\"아 근데 나 그 주에 시험이라 안 될 것 같아\"]}],\"said_by\": \"yeonwoo\", \"hearsay\": false, \"source\": \"yeonwoo\", \"results\": [], \"conditions\": [], \"condition_kind\": null, \"join\": null, \"fills\": [{\"message\": \"m3\", \"field\": \"event\"}, {\"message\": \"m4\", \"field\": \"event\"}], \"relation\": null, \"hold_reason\": \"연우가 참석하지 않을 경우, 나도 참석하지 않을 것 같아.\"}], \"empty\": null}]}",
+      "elapsed_seconds": 9.186505099991336,
+      "usage": {
+        "prompt_eval_count": 3375,
+        "eval_count": 876
+      },
+      "error": null
+    }
+  ],
+  "validation_held_ids": [],
+  "final_slots": {
+    "origin": "model",
+    "predicates": {
+      "attend": {
+        "statement": "참석한다",
+        "if_form": "참석하면",
+        "only_if_form": "참석할 때만",
+        "noun": "참석",
+        "event_particle": "에"
+      }
+    },
+    "amount_names": {},
+    "event_names": {
+      "mt": "MT"
+    },
+    "target": {
+      "predicate": "attend",
+      "event": "mt"
+    },
+    "messages": [
+      {
+        "message": "m1",
+        "items": [],
+        "empty": {
+          "reason": "question",
+          "note": null,
+          "merged_into": null
+        }
+      },
+      {
+        "message": "m2",
+        "items": [
+          {
+            "id": "m2.s1",
+            "status": "proposition",
+            "evidence": [
+              {
+                "message": "m2",
+                "fragments": [
+                  "연우 가면 나도 갈게"
+                ]
+              }
+            ],
+            "said_by": "dohyun",
+            "hearsay": false,
+            "source": "dohyun",
+            "results": [
+              {
+                "kind": "fact",
+                "subject": "dohyun",
+                "predicate": "attend",
+                "event": "mt",
+                "negated": false,
+                "negation": null
+              }
+            ],
+            "conditions": [
+              {
+                "kind": "fact",
+                "subject": "yeonwoo",
+                "predicate": "attend",
+                "event": "mt",
+                "negated": false,
+                "negation": null
+              }
+            ],
+            "condition_kind": "if",
+            "join": "all",
+            "fills": [],
+            "relation": null,
+            "hold_reason": null
+          }
+        ],
+        "empty": null
+      },
+      {
+        "message": "m3",
+        "items": [
+          {
+            "id": "m3.s1",
+            "status": "proposition",
+            "evidence": [
+              {
+                "message": "m3",
+                "fragments": [
+                  "도현이 가면 갈게"
+                ]
+              }
+            ],
+            "said_by": "yeonwoo",
+            "hearsay": false,
+            "source": "yeonwoo",
+            "results": [
+              {
+                "kind": "fact",
+                "subject": "yeonwoo",
+                "predicate": "attend",
+                "event": "mt",
+                "negated": false,
+                "negation": null
+              }
+            ],
+            "conditions": [
+              {
+                "kind": "fact",
+                "subject": "dohyun",
+                "predicate": "attend",
+                "event": "mt",
+                "negated": false,
+                "negation": null
+              }
+            ],
+            "condition_kind": "if",
+            "join": "all",
+            "fills": [],
+            "relation": null,
+            "hold_reason": null
+          }
+        ],
+        "empty": null
+      },
+      {
+        "message": "m4",
+        "items": [
+          {
+            "id": "m4.s1",
+            "status": "proposition",
+            "evidence": [
+              {
+                "message": "m4",
+                "fragments": [
+                  "저는 연우 갈 때만요"
+                ]
+              }
+            ],
+            "said_by": "sea",
+            "hearsay": false,
+            "source": "sea",
+            "results": [
+              {
+                "kind": "fact",
+                "subject": "sea",
+                "predicate": "attend",
+                "event": "mt",
+                "negated": false,
+                "negation": null
+              }
+            ],
+            "conditions": [
+              {
+                "kind": "fact",
+                "subject": "yeonwoo",
+                "predicate": "attend",
+                "event": "mt",
+                "negated": false,
+                "negation": null
+              }
+            ],
+            "condition_kind": "only_if",
+            "join": "all",
+            "fills": [],
+            "relation": null,
+            "hold_reason": null
+          }
+        ],
+        "empty": null
+      },
+      {
+        "message": "m5",
+        "items": [
+          {
+            "id": "m5.s1",
+            "status": "held",
+            "evidence": [
+              {
+                "message": "m5",
+                "fragments": [
+                  "아 근데 나 그 주에 시험이라 안 될 것 같아"
+                ]
+              }
+            ],
+            "said_by": "yeonwoo",
+            "hearsay": false,
+            "source": "yeonwoo",
+            "results": [],
+            "conditions": [],
+            "condition_kind": null,
+            "join": null,
+            "fills": [
+              {
+                "message": "m3",
+                "field": "event"
+              },
+              {
+                "message": "m4",
+                "field": "event"
+              }
+            ],
+            "relation": null,
+            "hold_reason": "연우가 참석하지 않을 경우, 나도 참석하지 않을 것 같아."
+          }
+        ],
+        "empty": null
+      }
+    ]
+  },
+  "counts": {
+    "first_validation_failed": 0,
+    "retry_count": 0,
+    "validation_held_count": 0,
+    "processing_failed": 0,
+    "meaning_held_count": 1,
+    "count_rule_held_count": 0
+  },
+  "failure": null
+}

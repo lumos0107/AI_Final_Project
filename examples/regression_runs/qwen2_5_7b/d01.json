@@ -1,0 +1,225 @@
+{
+  "version": 1,
+  "case_id": "d01",
+  "chat_text": "하준: 토요일 등산 갈 사람 손\n서연: 나 감\n도윤: 서연이 갈 때만 갈래\n지우: 도윤이 가면 나도 ㄱㄱ",
+  "people": [
+    {
+      "id": "hajun",
+      "name": "하준",
+      "aliases": [],
+      "target": true,
+      "external": false
+    },
+    {
+      "id": "seoyeon",
+      "name": "서연",
+      "aliases": [],
+      "target": true,
+      "external": false
+    },
+    {
+      "id": "doyun",
+      "name": "도윤",
+      "aliases": [],
+      "target": true,
+      "external": false
+    },
+    {
+      "id": "jiwoo",
+      "name": "지우",
+      "aliases": [],
+      "target": true,
+      "external": false
+    }
+  ],
+  "model_id": "qwen2.5:7b",
+  "prompt_version": "v1",
+  "events": [
+    {
+      "id": "hiking",
+      "name": "토요일 등산"
+    }
+  ],
+  "attempts": [
+    {
+      "model_id": "qwen2.5:7b",
+      "raw_text": "{\"origin\": \"model\", \"events\": [{\"id\": \"hiking\", \"name\": \"토요일 등산\", \"short_name\": \"등산\"}], \"predicates\": [{\"id\": \"go\", \"statement\": \"가\", \"if_form\": \"갈 때\", \"only_if_form\": \"갈 때만\", \"noun\": \"가\", \"event_particle\": \"에\"}], \"amount_names\": [], \"target\": {\"predicate\": \"go\", \"event\": \"hiking\"}, \"messages\": [{\"message\": \"m1\", \"items\": [], \"empty\": {\"reason\": \"question\", \"note\": null, \"merged_into\": null}}, {\"message\": \"m2\", \"items\": [{\"id\": \"m2.s1\", \"status\": \"proposition\", \"evidence\": [{\"message\": \"m2\", \"fragments\": [\"나 감\"]}], \"said_by\": \"seoyeon\", \"hearsay\": false, \"source\": \"seoyeon\", \"results\": [{\"kind\": \"fact\", \"subject\": null, \"predicate\": \"go\", \"event\": \"hiking\", \"negated\": false, \"negation\": null}], \"conditions\": [], \"condition_kind\": null, \"join\": null, \"fills\": [], \"relation\": null, \"hold_reason\": null}], \"empty\": null}, {\"message\": \"m3\", \"items\": [{\"id\": \"m3.s1\", \"status\": \"proposition\", \"evidence\": [{\"message\": \"m3\", \"fragments\": [\"서연이 갈 때만 갈래\"]}], \"said_by\": \"doyun\", \"hearsay\": false, \"source\": \"doyun\", \"results\": [{\"kind\": \"fact\", \"subject\": \"doyun\", \"predicate\": \"go\", \"event\": \"hiking\", \"negated\": false, \"negation\": null}], \"conditions\": [{\"kind\": \"fact\", \"subject\": \"seoyeon\", \"predicate\": \"go\", \"event\": \"hiking\", \"negated\": false, \"negation\": null}], \"condition_kind\": \"only_if\", \"join\": \"all\", \"fills\": [], \"relation\": null, \"hold_reason\": null}], \"empty\": null}, {\"message\": \"m4\", \"items\": [{\"id\": \"m4.s1\", \"status\": \"proposition\", \"evidence\": [{\"message\": \"m4\", \"fragments\": [\"도윤이 가면 나도 ㄱㄱ\"]}], \"said_by\": \"jiwoo\", \"hearsay\": false, \"source\": \"jiwoo\", \"results\": [{\"kind\": \"fact\", \"subject\": \"jiwoo\", \"predicate\": \"go\", \"event\": \"hiking\", \"negated\": false, \"negation\": null}], \"conditions\": [{\"kind\": \"fact\", \"subject\": \"doyun\", \"predicate\": \"go\", \"event\": \"hiking\", \"negated\": false, \"negation\": null}], \"condition_kind\": \"if\", \"join\": \"all\", \"fills\": [], \"relation\": null, \"hold_reason\": null}], \"empty\": null}]}",
+      "elapsed_seconds": 7.486161200038623,
+      "usage": {
+        "prompt_eval_count": 3329,
+        "eval_count": 672
+      },
+      "error": null
+    }
+  ],
+  "validation_held_ids": [],
+  "final_slots": {
+    "origin": "model",
+    "predicates": {
+      "go": {
+        "statement": "가",
+        "if_form": "갈 때",
+        "only_if_form": "갈 때만",
+        "noun": "가",
+        "event_particle": "에"
+      }
+    },
+    "amount_names": {},
+    "event_names": {
+      "hiking": "등산"
+    },
+    "target": {
+      "predicate": "go",
+      "event": "hiking"
+    },
+    "messages": [
+      {
+        "message": "m1",
+        "items": [],
+        "empty": {
+          "reason": "question",
+          "note": null,
+          "merged_into": null
+        }
+      },
+      {
+        "message": "m2",
+        "items": [
+          {
+            "id": "m2.s1",
+            "status": "proposition",
+            "evidence": [
+              {
+                "message": "m2",
+                "fragments": [
+                  "나 감"
+                ]
+              }
+            ],
+            "said_by": "seoyeon",
+            "hearsay": false,
+            "source": "seoyeon",
+            "results": [
+              {
+                "kind": "fact",
+                "subject": null,
+                "predicate": "go",
+                "event": "hiking",
+                "negated": false,
+                "negation": null
+              }
+            ],
+            "conditions": [],
+            "condition_kind": null,
+            "join": null,
+            "fills": [],
+            "relation": null,
+            "hold_reason": null
+          }
+        ],
+        "empty": null
+      },
+      {
+        "message": "m3",
+        "items": [
+          {
+            "id": "m3.s1",
+            "status": "proposition",
+            "evidence": [
+              {
+                "message": "m3",
+                "fragments": [
+                  "서연이 갈 때만 갈래"
+                ]
+              }
+            ],
+            "said_by": "doyun",
+            "hearsay": false,
+            "source": "doyun",
+            "results": [
+              {
+                "kind": "fact",
+                "subject": "doyun",
+                "predicate": "go",
+                "event": "hiking",
+                "negated": false,
+                "negation": null
+              }
+            ],
+            "conditions": [
+              {
+                "kind": "fact",
+                "subject": "seoyeon",
+                "predicate": "go",
+                "event": "hiking",
+                "negated": false,
+                "negation": null
+              }
+            ],
+            "condition_kind": "only_if",
+            "join": "all",
+            "fills": [],
+            "relation": null,
+            "hold_reason": null
+          }
+        ],
+        "empty": null
+      },
+      {
+        "message": "m4",
+        "items": [
+          {
+            "id": "m4.s1",
+            "status": "proposition",
+            "evidence": [
+              {
+                "message": "m4",
+                "fragments": [
+                  "도윤이 가면 나도 ㄱㄱ"
+                ]
+              }
+            ],
+            "said_by": "jiwoo",
+            "hearsay": false,
+            "source": "jiwoo",
+            "results": [
+              {
+                "kind": "fact",
+                "subject": "jiwoo",
+                "predicate": "go",
+                "event": "hiking",
+                "negated": false,
+                "negation": null
+              }
+            ],
+            "conditions": [
+              {
+                "kind": "fact",
+                "subject": "doyun",
+                "predicate": "go",
+                "event": "hiking",
+                "negated": false,
+                "negation": null
+              }
+            ],
+            "condition_kind": "if",
+            "join": "all",
+            "fills": [],
+            "relation": null,
+            "hold_reason": null
+          }
+        ],
+        "empty": null
+      }
+    ]
+  },
+  "counts": {
+    "first_validation_failed": 0,
+    "retry_count": 0,
+    "validation_held_count": 0,
+    "processing_failed": 0,
+    "meaning_held_count": 0,
+    "count_rule_held_count": 0
+  },
+  "failure": null
+}

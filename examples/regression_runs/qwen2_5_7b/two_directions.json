@@ -1,0 +1,232 @@
+{
+  "version": 1,
+  "case_id": "two_directions",
+  "chat_text": "누리: 토요일 전시 해설회에 누가 갈래?\n별: 강이가 가면 나도 가고, 강이가 안 가면 나도 안 가. 우리 둘은 꼭 같이 움직여.\n강: 비가 와도 나는 갈게.\n강: 하나 더, 끝나고 의자도 정리할게.",
+  "people": [
+    {
+      "id": "nuri",
+      "name": "누리",
+      "aliases": [],
+      "target": true,
+      "external": false
+    },
+    {
+      "id": "byeol",
+      "name": "별",
+      "aliases": [],
+      "target": true,
+      "external": false
+    },
+    {
+      "id": "gang",
+      "name": "강",
+      "aliases": [],
+      "target": true,
+      "external": false
+    }
+  ],
+  "model_id": "qwen2.5:7b",
+  "prompt_version": "v1",
+  "events": [
+    {
+      "id": "exhibition",
+      "name": "토요일 전시 해설"
+    }
+  ],
+  "attempts": [
+    {
+      "model_id": "qwen2.5:7b",
+      "raw_text": "{\"origin\": \"model\", \"events\": [{\"id\": \"exhibition\", \"name\": \"토요일 전시 해설\", \"short_name\": \"해설회\"}], \"predicates\": [{\"id\": \"attend\", \"statement\": \"가\", \"if_form\": \"가면\", \"only_if_form\": \"갈 때만\", \"noun\": \"가\", \"event_particle\": \"에\"}], \"amount_names\": [], \"target\": {\"predicate\": \"attend\", \"event\": \"exhibition\"}, \"messages\": [{\"message\": \"m1\", \"items\": [], \"empty\": {\"reason\": \"question\", \"note\": null, \"merged_into\": null}}, {\"message\": \"m2\", \"items\": [{\"id\": \"m2.s1\", \"status\": \"proposition\", \"evidence\": [{\"message\": \"m2\", \"fragments\": [\"강이가 가면 나도 가고, 강이가 안 가면 나도 안 가. 우리 둘은 꼭 같이 움직여.\"]}], \"said_by\": \"byeol\", \"hearsay\": false, \"source\": \"byeol\", \"results\": [{\"kind\": \"fact\", \"subject\": \"byeol\", \"predicate\": \"attend\", \"event\": \"exhibition\", \"negated\": false, \"negation\": null}], \"conditions\": [{\"kind\": \"fact\", \"subject\": \"gang\", \"predicate\": \"attend\", \"event\": \"exhibition\", \"negated\": false, \"negation\": null}], \"condition_kind\": \"if\", \"join\": \"all\", \"fills\": [{\"message\": \"m1\", \"field\": \"event\"}], \"relation\": null, \"hold_reason\": null}], \"empty\": null}, {\"message\": \"m3\", \"items\": [{\"id\": \"m3.s1\", \"status\": \"proposition\", \"evidence\": [{\"message\": \"m3\", \"fragments\": [\"비가 와도 나는 갈게.\"]}], \"said_by\": \"gang\", \"hearsay\": false, \"source\": \"gang\", \"results\": [{\"kind\": \"fact\", \"subject\": \"gang\", \"predicate\": \"attend\", \"event\": \"exhibition\", \"negated\": false, \"negation\": null}], \"conditions\": [{\"kind\": \"fact\", \"subject\": null, \"predicate\": \"rain\", \"event\": \"rain\", \"negated\": true, \"negation\": \"비가 와\"}], \"condition_kind\": \"if\", \"join\": \"all\", \"fills\": [{\"message\": \"m1\", \"field\": \"event\"}], \"relation\": null, \"hold_reason\": null}], \"empty\": null}, {\"message\": \"m4\", \"items\": [{\"id\": \"m4.s1\", \"status\": \"proposition\", \"evidence\": [{\"message\": \"m4\", \"fragments\": [\"하나 더, 끝나고 의자도 정리할게.\"]}], \"said_by\": \"gang\", \"hearsay\": false, \"source\": \"gang\", \"results\": [{\"kind\": \"fact\", \"subject\": \"gang\", \"predicate\": \"clean_up\", \"event\": \"exhibition\", \"negated\": false, \"negation\": null}], \"conditions\": [], \"condition_kind\": null, \"join\": null, \"fills\": [], \"relation\": null, \"hold_reason\": null}], \"empty\": null}]}",
+      "elapsed_seconds": 8.01567170000635,
+      "usage": {
+        "prompt_eval_count": 3331,
+        "eval_count": 728
+      },
+      "error": {
+        "code": "validation",
+        "stage": "validate_slot_links",
+        "path": "slots.messages[2].items[0].conditions[0].event",
+        "reason": "목록에 없는 ID 'rain'입니다"
+      }
+    },
+    {
+      "model_id": "qwen2.5:7b",
+      "raw_text": "{\"origin\": \"model\", \"events\": [{\"id\": \"exhibition\", \"name\": \"토요일 전시 해설\", \"short_name\": \"해설회\"}], \"predicates\": [{\"id\": \"attend\", \"statement\": \"가\", \"if_form\": \"가면\", \"only_if_form\": \"갈 때만\", \"noun\": \"가\", \"event_particle\": \"에\"}], \"amount_names\": [], \"target\": {\"predicate\": \"attend\", \"event\": \"exhibition\"}, \"messages\": [{\"message\": \"m1\", \"items\": [], \"empty\": {\"reason\": \"question\", \"note\": null, \"merged_into\": null}}, {\"message\": \"m2\", \"items\": [{\"id\": \"m2.s1\", \"status\": \"proposition\", \"evidence\": [{\"message\": \"m2\", \"fragments\": [\"강이가 가면 나도 가고, 강이가 안 가면 나도 안 가. 우리 둘은 꼭 같이 움직여.\"]}], \"said_by\": \"byeol\", \"hearsay\": false, \"source\": \"byeol\", \"results\": [{\"kind\": \"fact\", \"subject\": \"byeol\", \"predicate\": \"attend\", \"event\": \"exhibition\", \"negated\": false, \"negation\": null}], \"conditions\": [{\"kind\": \"fact\", \"subject\": \"gang\", \"predicate\": \"attend\", \"event\": \"exhibition\", \"negated\": false, \"negation\": null}], \"condition_kind\": \"if\", \"join\": \"all\", \"fills\": [{\"message\": \"m1\", \"field\": \"event\"}], \"relation\": null, \"hold_reason\": null}], \"empty\": null}, {\"message\": \"m3\", \"items\": [{\"id\": \"m3.s1\", \"status\": \"proposition\", \"evidence\": [{\"message\": \"m3\", \"fragments\": [\"비가 와도 나는 갈게.\"]}], \"said_by\": \"gang\", \"hearsay\": false, \"source\": \"gang\", \"results\": [{\"kind\": \"fact\", \"subject\": \"gang\", \"predicate\": \"attend\", \"event\": \"exhibition\", \"negated\": false, \"negation\": null}], \"conditions\": [], \"condition_kind\": null, \"join\": null, \"fills\": [{\"message\": \"m1\", \"field\": \"event\"}], \"relation\": null, \"hold_reason\": null}], \"empty\": null}, {\"message\": \"m4\", \"items\": [{\"id\": \"m4.s1\", \"status\": \"proposition\", \"evidence\": [{\"message\": \"m4\", \"fragments\": [\"하나 더, 끝나고 의자도 정리할게.\"]}], \"said_by\": \"gang\", \"hearsay\": false, \"source\": \"gang\", \"results\": [{\"kind\": \"fact\", \"subject\": \"gang\", \"predicate\": \"clean_up\", \"event\": \"exhibition\", \"negated\": false, \"negation\": null}], \"conditions\": [], \"condition_kind\": null, \"join\": null, \"fills\": [], \"relation\": null, \"hold_reason\": null}], \"empty\": null}]}",
+      "elapsed_seconds": 7.884616199997254,
+      "usage": {
+        "prompt_eval_count": 4396,
+        "eval_count": 691
+      },
+      "error": {
+        "code": "validation",
+        "stage": "validate_slot_links",
+        "path": "slots.messages[3].items[0].results[0].predicate",
+        "reason": "목록에 없는 ID 'clean_up'입니다"
+      }
+    }
+  ],
+  "validation_held_ids": [
+    "m4.s1"
+  ],
+  "final_slots": {
+    "origin": "model",
+    "predicates": {
+      "attend": {
+        "statement": "가",
+        "if_form": "가면",
+        "only_if_form": "갈 때만",
+        "noun": "가",
+        "event_particle": "에"
+      }
+    },
+    "amount_names": {},
+    "event_names": {
+      "exhibition": "해설회"
+    },
+    "target": {
+      "predicate": "attend",
+      "event": "exhibition"
+    },
+    "messages": [
+      {
+        "message": "m1",
+        "items": [],
+        "empty": {
+          "reason": "question",
+          "note": null,
+          "merged_into": null
+        }
+      },
+      {
+        "message": "m2",
+        "items": [
+          {
+            "id": "m2.s1",
+            "status": "proposition",
+            "evidence": [
+              {
+                "message": "m2",
+                "fragments": [
+                  "강이가 가면 나도 가고, 강이가 안 가면 나도 안 가. 우리 둘은 꼭 같이 움직여."
+                ]
+              }
+            ],
+            "said_by": "byeol",
+            "hearsay": false,
+            "source": "byeol",
+            "results": [
+              {
+                "kind": "fact",
+                "subject": "byeol",
+                "predicate": "attend",
+                "event": "exhibition",
+                "negated": false,
+                "negation": null
+              }
+            ],
+            "conditions": [
+              {
+                "kind": "fact",
+                "subject": "gang",
+                "predicate": "attend",
+                "event": "exhibition",
+                "negated": false,
+                "negation": null
+              }
+            ],
+            "condition_kind": "if",
+            "join": "all",
+            "fills": [
+              {
+                "message": "m1",
+                "field": "event"
+              }
+            ],
+            "relation": null,
+            "hold_reason": null
+          }
+        ],
+        "empty": null
+      },
+      {
+        "message": "m3",
+        "items": [
+          {
+            "id": "m3.s1",
+            "status": "proposition",
+            "evidence": [
+              {
+                "message": "m3",
+                "fragments": [
+                  "비가 와도 나는 갈게."
+                ]
+              }
+            ],
+            "said_by": "gang",
+            "hearsay": false,
+            "source": "gang",
+            "results": [
+              {
+                "kind": "fact",
+                "subject": "gang",
+                "predicate": "attend",
+                "event": "exhibition",
+                "negated": false,
+                "negation": null
+              }
+            ],
+            "conditions": [],
+            "condition_kind": null,
+            "join": null,
+            "fills": [
+              {
+                "message": "m1",
+                "field": "event"
+              }
+            ],
+            "relation": null,
+            "hold_reason": null
+          }
+        ],
+        "empty": null
+      },
+      {
+        "message": "m4",
+        "items": [
+          {
+            "id": "m4.s1",
+            "status": "held",
+            "evidence": [
+              {
+                "message": "m4",
+                "fragments": [
+                  "하나 더, 끝나고 의자도 정리할게."
+                ]
+              }
+            ],
+            "said_by": "gang",
+            "hearsay": false,
+            "source": "gang",
+            "results": [],
+            "conditions": [],
+            "condition_kind": null,
+            "join": null,
+            "fills": [],
+            "relation": null,
+            "hold_reason": "모델 출력 검사 실패 (slots.messages[3].items[0].results[0].predicate: 목록에 없는 ID 'clean_up'입니다)"
+          }
+        ],
+        "empty": null
+      }
+    ]
+  },
+  "counts": {
+    "first_validation_failed": 1,
+    "retry_count": 1,
+    "validation_held_count": 1,
+    "processing_failed": 0,
+    "meaning_held_count": 0,
+    "count_rule_held_count": 0
+  },
+  "failure": null
+}

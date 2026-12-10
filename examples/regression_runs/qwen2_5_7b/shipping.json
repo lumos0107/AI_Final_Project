@@ -1,0 +1,168 @@
+{
+  "version": 1,
+  "case_id": "shipping",
+  "chat_text": "구매자: 17번 주문은 언제 발송하나요?\n판매자: 입금 확인되면 바로 발송할게요.\n경리: 17번 주문 입금이 확인됐습니다.",
+  "people": [
+    {
+      "id": "buyer",
+      "name": "구매자",
+      "aliases": [],
+      "target": false,
+      "external": false
+    },
+    {
+      "id": "seller",
+      "name": "판매자",
+      "aliases": [],
+      "target": true,
+      "external": false
+    },
+    {
+      "id": "accounts",
+      "name": "경리",
+      "aliases": [],
+      "target": false,
+      "external": false
+    }
+  ],
+  "model_id": "qwen2.5:7b",
+  "prompt_version": "v1",
+  "events": [
+    {
+      "id": "shipping",
+      "name": "주문 발송"
+    }
+  ],
+  "attempts": [
+    {
+      "model_id": "qwen2.5:7b",
+      "raw_text": "{\"origin\": \"model\", \"events\": [{\"id\": \"shipping\", \"name\": \"주문 발송\", \"short_name\": \"발송\"}], \"predicates\": [{\"id\": \"ship\", \"statement\": \"발송한다\", \"if_form\": \"발송하면\", \"only_if_form\": \"발송할 때만\", \"noun\": \"발송\", \"event_particle\": \"에\"}], \"amount_names\": [], \"target\": {\"predicate\": \"ship\", \"event\": \"shipping\"}, \"messages\": [{\"message\": \"m1\", \"items\": [], \"empty\": {\"reason\": \"question\", \"note\": null, \"merged_into\": null}}, {\"message\": \"m2\", \"items\": [{\"id\": \"m2.s1\", \"status\": \"proposition\", \"evidence\": [{\"message\": \"m2\", \"fragments\": [\"입금 확인되면 바로 발송할게요\"]}], \"said_by\": \"seller\", \"hearsay\": false, \"source\": \"seller\", \"results\": [{\"kind\": \"fact\", \"subject\": null, \"predicate\": \"ship\", \"event\": \"shipping\", \"negated\": false, \"negation\": null}], \"conditions\": [{\"kind\": \"fact\", \"subject\": \"buyer\", \"predicate\": \"paid\", \"event\": \"payment\", \"negated\": false, \"negation\": null}], \"condition_kind\": \"if\", \"join\": \"all\", \"fills\": [], \"relation\": null, \"hold_reason\": null}], \"empty\": null}, {\"message\": \"m3\", \"items\": [{\"id\": \"m3.s1\", \"status\": \"held\", \"evidence\": [{\"message\": \"m3\", \"fragments\": [\"17번 주문 입금이 확인됐습니다.\"]}], \"said_by\": \"accounts\", \"hearsay\": false, \"source\": \"accounts\", \"results\": [{\"kind\": \"fact\", \"subject\": null, \"predicate\": \"paid\", \"event\": \"payment\", \"negated\": false, \"negation\": null}], \"conditions\": [], \"condition_kind\": null, \"join\": null, \"fills\": [{\"message\": \"m2\", \"field\": \"subject\"}], \"relation\": null, \"hold_reason\": null}], \"empty\": null}]}",
+      "elapsed_seconds": 6.0623784000054,
+      "usage": {
+        "prompt_eval_count": 3270,
+        "eval_count": 487
+      },
+      "error": {
+        "code": "validation",
+        "stage": "parse_slots",
+        "path": "slots.messages[2].items[0].hold_reason",
+        "reason": "보류일 때만 이유를 적어야 합니다"
+      }
+    },
+    {
+      "model_id": "qwen2.5:7b",
+      "raw_text": "{\"origin\": \"model\", \"events\": [{\"id\": \"shipping\", \"name\": \"주문 발송\", \"short_name\": \"발송\"}], \"predicates\": [{\"id\": \"ship\", \"statement\": \"발송한다\", \"if_form\": \"발송하면\", \"only_if_form\": \"발송할 때만\", \"noun\": \"발송\", \"event_particle\": \"에\"}], \"amount_names\": [], \"target\": {\"predicate\": \"ship\", \"event\": \"shipping\"}, \"messages\": [{\"message\": \"m1\", \"items\": [], \"empty\": {\"reason\": \"question\", \"note\": null, \"merged_into\": null}}, {\"message\": \"m2\", \"items\": [{\"id\": \"m2.s1\", \"status\": \"proposition\", \"evidence\": [{\"message\": \"m2\", \"fragments\": [\"입금 확인되면 바로 발송할게요\"]}], \"said_by\": \"seller\", \"hearsay\": false, \"source\": \"seller\", \"results\": [{\"kind\": \"fact\", \"subject\": null, \"predicate\": \"ship\", \"event\": \"shipping\", \"negated\": false, \"negation\": null}], \"conditions\": [{\"kind\": \"fact\", \"subject\": \"buyer\", \"predicate\": \"paid\", \"event\": \"payment\", \"negated\": false, \"negation\": null}], \"condition_kind\": \"if\", \"join\": \"all\", \"fills\": [], \"relation\": null, \"hold_reason\": null}], \"empty\": null}, {\"message\": \"m3\", \"items\": [{\"id\": \"m3.s1\", \"status\": \"held\", \"evidence\": [{\"message\": \"m3\", \"fragments\": [\"17번 주문 입금이 확인됐습니다.\"]}], \"said_by\": \"accounts\", \"hearsay\": false, \"source\": \"accounts\", \"results\": [{\"kind\": \"fact\", \"subject\": null, \"predicate\": \"paid\", \"event\": \"payment\", \"negated\": false, \"negation\": null}], \"conditions\": [], \"condition_kind\": null, \"join\": null, \"fills\": [{\"message\": \"m2\", \"field\": \"subject\"}], \"relation\": null, \"hold_reason\": null}], \"empty\": null}]}",
+      "elapsed_seconds": 6.112634600023739,
+      "usage": {
+        "prompt_eval_count": 4028,
+        "eval_count": 487
+      },
+      "error": {
+        "code": "validation",
+        "stage": "parse_slots",
+        "path": "slots.messages[2].items[0].hold_reason",
+        "reason": "보류일 때만 이유를 적어야 합니다"
+      }
+    }
+  ],
+  "validation_held_ids": [
+    "m3.s1",
+    "m2.s1"
+  ],
+  "final_slots": {
+    "origin": "model",
+    "predicates": {
+      "ship": {
+        "statement": "발송한다",
+        "if_form": "발송하면",
+        "only_if_form": "발송할 때만",
+        "noun": "발송",
+        "event_particle": "에"
+      }
+    },
+    "amount_names": {},
+    "event_names": {
+      "shipping": "발송"
+    },
+    "target": {
+      "predicate": "ship",
+      "event": "shipping"
+    },
+    "messages": [
+      {
+        "message": "m1",
+        "items": [],
+        "empty": {
+          "reason": "question",
+          "note": null,
+          "merged_into": null
+        }
+      },
+      {
+        "message": "m2",
+        "items": [
+          {
+            "id": "m2.s1",
+            "status": "held",
+            "evidence": [
+              {
+                "message": "m2",
+                "fragments": [
+                  "입금 확인되면 바로 발송할게요"
+                ]
+              }
+            ],
+            "said_by": "seller",
+            "hearsay": false,
+            "source": "seller",
+            "results": [],
+            "conditions": [],
+            "condition_kind": null,
+            "join": null,
+            "fills": [],
+            "relation": null,
+            "hold_reason": "모델 출력 검사 실패 (slots.messages[1].items[0].conditions[0].event: 목록에 없는 ID 'payment'입니다)"
+          }
+        ],
+        "empty": null
+      },
+      {
+        "message": "m3",
+        "items": [
+          {
+            "id": "m3.s1",
+            "status": "held",
+            "evidence": [
+              {
+                "message": "m3",
+                "fragments": [
+                  "17번 주문 입금이 확인됐습니다."
+                ]
+              }
+            ],
+            "said_by": "accounts",
+            "hearsay": false,
+            "source": "accounts",
+            "results": [],
+            "conditions": [],
+            "condition_kind": null,
+            "join": null,
+            "fills": [],
+            "relation": null,
+            "hold_reason": "모델 출력 검사 실패 (slots.messages[2].items[0].hold_reason: 보류일 때만 이유를 적어야 합니다)"
+          }
+        ],
+        "empty": null
+      }
+    ]
+  },
+  "counts": {
+    "first_validation_failed": 1,
+    "retry_count": 1,
+    "validation_held_count": 2,
+    "processing_failed": 0,
+    "meaning_held_count": 0,
+    "count_rule_held_count": 0
+  },
+  "failure": null
+}

@@ -1,0 +1,312 @@
+{
+  "version": 1,
+  "case_id": "d05",
+  "chat_text": "유나: 금요일 저녁에 영화 볼 사람\n건우: 나 그날 못 갈 듯\n다은: 혹시 유나 가면\n다은: 나도 갈래\n건우: 아 알바 바뀌었다 나 갈 수 있어 갈게\n시우: 건우 가면 나도",
+  "people": [
+    {
+      "id": "yuna",
+      "name": "유나",
+      "aliases": [],
+      "target": true,
+      "external": false
+    },
+    {
+      "id": "gunwoo",
+      "name": "건우",
+      "aliases": [],
+      "target": true,
+      "external": false
+    },
+    {
+      "id": "daeun",
+      "name": "다은",
+      "aliases": [],
+      "target": true,
+      "external": false
+    },
+    {
+      "id": "siwoo",
+      "name": "시우",
+      "aliases": [],
+      "target": true,
+      "external": false
+    }
+  ],
+  "model_id": "qwen2.5:7b",
+  "prompt_version": "v1",
+  "events": [
+    {
+      "id": "movie",
+      "name": "금요일 저녁 영화"
+    }
+  ],
+  "attempts": [
+    {
+      "model_id": "qwen2.5:7b",
+      "raw_text": "{\"origin\": \"model\", \"events\": [{\"id\": \"movie\", \"name\": \"금요일 저녁 영화\", \"short_name\": \"영화\"}], \"predicates\": [{\"id\": \"go\", \"statement\": \"가\", \"if_form\": \"가면\", \"only_if_form\": \"갈 때만\", \"noun\": \"가\", \"event_particle\": \"에\"}], \"amount_names\": [], \"target\": {\"predicate\": \"go\", \"event\": \"movie\"}, \"messages\": [{\"message\": \"m1\", \"items\": [], \"empty\": {\"reason\": \"question\", \"note\": null, \"merged_into\": null}}, {\"message\": \"m2\", \"items\": [{\"id\": \"m2.s1\", \"status\": \"proposition\", \"evidence\": [{\"message\": \"m2\", \"fragments\": [\"나 그날 못 갈 듯\"]}], \"said_by\": \"gunwoo\", \"hearsay\": false, \"source\": \"gunwoo\", \"results\": [], \"conditions\": [], \"condition_kind\": null, \"join\": null, \"fills\": [], \"relation\": null, \"hold_reason\": null}], \"empty\": null}, {\"message\": \"m3\", \"items\": [{\"id\": \"m3.s1\", \"status\": \"proposition\", \"evidence\": [{\"message\": \"m3\", \"fragments\": [\"혹시 유나 가면\"]}], \"said_by\": \"daeun\", \"hearsay\": false, \"source\": \"daeun\", \"results\": [{\"kind\": \"fact\", \"subject\": \"daeun\", \"predicate\": \"go\", \"event\": \"movie\", \"negated\": false, \"negation\": null}], \"conditions\": [{\"kind\": \"fact\", \"subject\": \"yuna\", \"predicate\": \"go\", \"event\": \"movie\", \"negated\": false, \"negation\": null}], \"condition_kind\": \"if\", \"join\": \"all\", \"fills\": [], \"relation\": null, \"hold_reason\": null}], \"empty\": null}, {\"message\": \"m4\", \"items\": [{\"id\": \"m4.s1\", \"status\": \"proposition\", \"evidence\": [{\"message\": \"m4\", \"fragments\": [\"나도 갈래\"]}], \"said_by\": \"daeun\", \"hearsay\": false, \"source\": \"daeun\", \"results\": [{\"kind\": \"fact\", \"subject\": \"daeun\", \"predicate\": \"go\", \"event\": \"movie\", \"negated\": false, \"negation\": null}], \"conditions\": [], \"condition_kind\": null, \"join\": null, \"fills\": [], \"relation\": null, \"hold_reason\": null}], \"empty\": null}, {\"message\": \"m5\", \"items\": [{\"id\": \"m5.s1\", \"status\": \"proposition\", \"evidence\": [{\"message\": \"m5\", \"fragments\": [\"아 알바 바뀌었다 나 갈 수 있어 갈게\"]}], \"said_by\": \"gunwoo\", \"hearsay\": false, \"source\": \"gunwoo\", \"results\": [{\"kind\": \"fact\", \"subject\": \"gunwoo\", \"predicate\": \"go\", \"event\": \"movie\", \"negated\": false, \"negation\": null}], \"conditions\": [], \"condition_kind\": null, \"join\": null, \"fills\": [], \"relation\": null, \"hold_reason\": null}], \"empty\": null}, {\"message\": \"m6\", \"items\": [{\"id\": \"m6.s1\", \"status\": \"proposition\", \"evidence\": [{\"message\": \"m6\", \"fragments\": [\"건우 가면 나도\"]}], \"said_by\": \"siwoo\", \"hearsay\": false, \"source\": \"siwoo\", \"results\": [{\"kind\": \"fact\", \"subject\": \"siwoo\", \"predicate\": \"go\", \"event\": \"movie\", \"negated\": false, \"negation\": null}], \"conditions\": [{\"kind\": \"fact\", \"subject\": \"gunwoo\", \"predicate\": \"go\", \"event\": \"movie\", \"negated\": false, \"negation\": null}], \"condition_kind\": \"if\", \"join\": \"all\", \"fills\": [], \"relation\": null, \"hold_reason\": null}], \"empty\": null}]}",
+      "elapsed_seconds": 9.527366399997845,
+      "usage": {
+        "prompt_eval_count": 3380,
+        "eval_count": 923
+      },
+      "error": {
+        "code": "validation",
+        "stage": "parse_slots",
+        "path": "slots.messages[1].items[0].results",
+        "reason": "명제 항목에만 결과를 하나 이상 둡니다"
+      }
+    },
+    {
+      "model_id": "qwen2.5:7b",
+      "raw_text": "{\"origin\": \"model\", \"events\": [{\"id\": \"movie\", \"name\": \"금요일 저녁 영화\", \"short_name\": \"영화\"}], \"predicates\": [{\"id\": \"go\", \"statement\": \"가\", \"if_form\": \"가면\", \"only_if_form\": \"갈 때만\", \"noun\": \"가\", \"event_particle\": \"에\"}], \"amount_names\": [], \"target\": {\"predicate\": \"go\", \"event\": \"movie\"}, \"messages\": [{\"message\": \"m1\", \"items\": [], \"empty\": {\"reason\": \"question\", \"note\": null, \"merged_into\": null}}, {\"message\": \"m2\", \"items\": [{\"id\": \"m2.s1\", \"status\": \"proposition\", \"evidence\": [{\"message\": \"m2\", \"fragments\": [\"나 그날 못 갈 듯\"]}], \"said_by\": \"gunwoo\", \"hearsay\": false, \"source\": \"gunwoo\", \"results\": [], \"conditions\": [], \"condition_kind\": null, \"join\": null, \"fills\": [], \"relation\": null, \"hold_reason\": null}], \"empty\": null}, {\"message\": \"m3\", \"items\": [{\"id\": \"m3.s1\", \"status\": \"proposition\", \"evidence\": [{\"message\": \"m3\", \"fragments\": [\"혹시 유나 가면\"]}], \"said_by\": \"daeun\", \"hearsay\": false, \"source\": \"daeun\", \"results\": [{\"kind\": \"fact\", \"subject\": \"daeun\", \"predicate\": \"go\", \"event\": \"movie\", \"negated\": false, \"negation\": null}], \"conditions\": [{\"kind\": \"fact\", \"subject\": \"yuna\", \"predicate\": \"go\", \"event\": \"movie\", \"negated\": false, \"negation\": null}], \"condition_kind\": \"if\", \"join\": \"all\", \"fills\": [], \"relation\": null, \"hold_reason\": null}], \"empty\": null}, {\"message\": \"m4\", \"items\": [{\"id\": \"m4.s1\", \"status\": \"proposition\", \"evidence\": [{\"message\": \"m4\", \"fragments\": [\"나도 갈래\"]}], \"said_by\": \"daeun\", \"hearsay\": false, \"source\": \"daeun\", \"results\": [{\"kind\": \"fact\", \"subject\": \"daeun\", \"predicate\": \"go\", \"event\": \"movie\", \"negated\": false, \"negation\": null}], \"conditions\": [], \"condition_kind\": null, \"join\": null, \"fills\": [], \"relation\": null, \"hold_reason\": null}], \"empty\": null}, {\"message\": \"m5\", \"items\": [{\"id\": \"m5.s1\", \"status\": \"proposition\", \"evidence\": [{\"message\": \"m5\", \"fragments\": [\"아 알바 바뀌었다 나 갈 수 있어 갈게\"]}], \"said_by\": \"gunwoo\", \"hearsay\": false, \"source\": \"gunwoo\", \"results\": [{\"kind\": \"fact\", \"subject\": \"gunwoo\", \"predicate\": \"go\", \"event\": \"movie\", \"negated\": false, \"negation\": null}], \"conditions\": [], \"condition_kind\": null, \"join\": null, \"fills\": [], \"relation\": null, \"hold_reason\": null}], \"empty\": null}, {\"message\": \"m6\", \"items\": [{\"id\": \"m6.s1\", \"status\": \"proposition\", \"evidence\": [{\"message\": \"m6\", \"fragments\": [\"건우 가면 나도\"]}], \"said_by\": \"siwoo\", \"hearsay\": false, \"source\": \"siwoo\", \"results\": [{\"kind\": \"fact\", \"subject\": \"siwoo\", \"predicate\": \"go\", \"event\": \"movie\", \"negated\": false, \"negation\": null}], \"conditions\": [{\"kind\": \"fact\", \"subject\": \"gunwoo\", \"predicate\": \"go\", \"event\": \"movie\", \"negated\": false, \"negation\": null}], \"condition_kind\": \"if\", \"join\": \"all\", \"fills\": [], \"relation\": null, \"hold_reason\": null}], \"empty\": null}]}",
+      "elapsed_seconds": 9.716416299983393,
+      "usage": {
+        "prompt_eval_count": 4687,
+        "eval_count": 923
+      },
+      "error": {
+        "code": "validation",
+        "stage": "parse_slots",
+        "path": "slots.messages[1].items[0].results",
+        "reason": "명제 항목에만 결과를 하나 이상 둡니다"
+      }
+    }
+  ],
+  "validation_held_ids": [
+    "m2.s1"
+  ],
+  "final_slots": {
+    "origin": "model",
+    "predicates": {
+      "go": {
+        "statement": "가",
+        "if_form": "가면",
+        "only_if_form": "갈 때만",
+        "noun": "가",
+        "event_particle": "에"
+      }
+    },
+    "amount_names": {},
+    "event_names": {
+      "movie": "영화"
+    },
+    "target": {
+      "predicate": "go",
+      "event": "movie"
+    },
+    "messages": [
+      {
+        "message": "m1",
+        "items": [],
+        "empty": {
+          "reason": "question",
+          "note": null,
+          "merged_into": null
+        }
+      },
+      {
+        "message": "m2",
+        "items": [
+          {
+            "id": "m2.s1",
+            "status": "held",
+            "evidence": [
+              {
+                "message": "m2",
+                "fragments": [
+                  "나 그날 못 갈 듯"
+                ]
+              }
+            ],
+            "said_by": "gunwoo",
+            "hearsay": false,
+            "source": "gunwoo",
+            "results": [],
+            "conditions": [],
+            "condition_kind": null,
+            "join": null,
+            "fills": [],
+            "relation": null,
+            "hold_reason": "모델 출력 검사 실패 (slots.messages[1].items[0].results: 명제 항목에만 결과를 하나 이상 둡니다)"
+          }
+        ],
+        "empty": null
+      },
+      {
+        "message": "m3",
+        "items": [
+          {
+            "id": "m3.s1",
+            "status": "proposition",
+            "evidence": [
+              {
+                "message": "m3",
+                "fragments": [
+                  "혹시 유나 가면"
+                ]
+              }
+            ],
+            "said_by": "daeun",
+            "hearsay": false,
+            "source": "daeun",
+            "results": [
+              {
+                "kind": "fact",
+                "subject": "daeun",
+                "predicate": "go",
+                "event": "movie",
+                "negated": false,
+                "negation": null
+              }
+            ],
+            "conditions": [
+              {
+                "kind": "fact",
+                "subject": "yuna",
+                "predicate": "go",
+                "event": "movie",
+                "negated": false,
+                "negation": null
+              }
+            ],
+            "condition_kind": "if",
+            "join": "all",
+            "fills": [],
+            "relation": null,
+            "hold_reason": null
+          }
+        ],
+        "empty": null
+      },
+      {
+        "message": "m4",
+        "items": [
+          {
+            "id": "m4.s1",
+            "status": "proposition",
+            "evidence": [
+              {
+                "message": "m4",
+                "fragments": [
+                  "나도 갈래"
+                ]
+              }
+            ],
+            "said_by": "daeun",
+            "hearsay": false,
+            "source": "daeun",
+            "results": [
+              {
+                "kind": "fact",
+                "subject": "daeun",
+                "predicate": "go",
+                "event": "movie",
+                "negated": false,
+                "negation": null
+              }
+            ],
+            "conditions": [],
+            "condition_kind": null,
+            "join": null,
+            "fills": [],
+            "relation": null,
+            "hold_reason": null
+          }
+        ],
+        "empty": null
+      },
+      {
+        "message": "m5",
+        "items": [
+          {
+            "id": "m5.s1",
+            "status": "proposition",
+            "evidence": [
+              {
+                "message": "m5",
+                "fragments": [
+                  "아 알바 바뀌었다 나 갈 수 있어 갈게"
+                ]
+              }
+            ],
+            "said_by": "gunwoo",
+            "hearsay": false,
+            "source": "gunwoo",
+            "results": [
+              {
+                "kind": "fact",
+                "subject": "gunwoo",
+                "predicate": "go",
+                "event": "movie",
+                "negated": false,
+                "negation": null
+              }
+            ],
+            "conditions": [],
+            "condition_kind": null,
+            "join": null,
+            "fills": [],
+            "relation": null,
+            "hold_reason": null
+          }
+        ],
+        "empty": null
+      },
+      {
+        "message": "m6",
+        "items": [
+          {
+            "id": "m6.s1",
+            "status": "proposition",
+            "evidence": [
+              {
+                "message": "m6",
+                "fragments": [
+                  "건우 가면 나도"
+                ]
+              }
+            ],
+            "said_by": "siwoo",
+            "hearsay": false,
+            "source": "siwoo",
+            "results": [
+              {
+                "kind": "fact",
+                "subject": "siwoo",
+                "predicate": "go",
+                "event": "movie",
+                "negated": false,
+                "negation": null
+              }
+            ],
+            "conditions": [
+              {
+                "kind": "fact",
+                "subject": "gunwoo",
+                "predicate": "go",
+                "event": "movie",
+                "negated": false,
+                "negation": null
+              }
+            ],
+            "condition_kind": "if",
+            "join": "all",
+            "fills": [],
+            "relation": null,
+            "hold_reason": null
+          }
+        ],
+        "empty": null
+      }
+    ]
+  },
+  "counts": {
+    "first_validation_failed": 1,
+    "retry_count": 1,
+    "validation_held_count": 1,
+    "processing_failed": 0,
+    "meaning_held_count": 0,
+    "count_rule_held_count": 0
+  },
+  "failure": null
+}

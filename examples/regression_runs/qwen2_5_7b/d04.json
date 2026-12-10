@@ -1,0 +1,270 @@
+{
+  "version": 1,
+  "case_id": "d04",
+  "chat_text": "지호: 일요일 스터디 할 사람?\n수아: 나 그날 시간은 돼\n민재: ㅇㅇ 나 감\n하린: ㄴㄴ 난 못 감\n지호: 그럼 나도 ㄱㄱ",
+  "people": [
+    {
+      "id": "jiho",
+      "name": "지호",
+      "aliases": [],
+      "target": true,
+      "external": false
+    },
+    {
+      "id": "sua",
+      "name": "수아",
+      "aliases": [],
+      "target": true,
+      "external": false
+    },
+    {
+      "id": "minjae",
+      "name": "민재",
+      "aliases": [],
+      "target": true,
+      "external": false
+    },
+    {
+      "id": "harin",
+      "name": "하린",
+      "aliases": [],
+      "target": true,
+      "external": false
+    }
+  ],
+  "model_id": "qwen2.5:7b",
+  "prompt_version": "v1",
+  "events": [
+    {
+      "id": "study",
+      "name": "일요일 스터디"
+    }
+  ],
+  "attempts": [
+    {
+      "model_id": "qwen2.5:7b",
+      "raw_text": "{\"origin\": \"model\", \"events\": [{\"id\": \"study\", \"name\": \"일요일 스터디\", \"short_name\": \"스터디\"}], \"predicates\": [{\"id\": \"participate\", \"statement\": \"참여한다\", \"if_form\": \"참여하면\", \"only_if_form\": \"참여할 때만\", \"noun\": \"참여\", \"event_particle\": \"할\"}], \"amount_names\": [], \"target\": {\"predicate\": \"participate\", \"event\": \"study\"}, \"messages\": [{\"message\": \"m1\", \"items\": [], \"empty\": {\"reason\": \"question\", \"note\": null, \"merged_into\": null}}, {\"message\": \"m2\", \"items\": [{\"id\": \"m2.s1\", \"status\": \"proposition\", \"evidence\": [{\"message\": \"m2\", \"fragments\": [\"나 그날 시간은 돼\"]}], \"said_by\": \"sua\", \"hearsay\": false, \"source\": \"sua\", \"results\": [{\"kind\": \"fact\", \"subject\": \"sua\", \"predicate\": \"participate\", \"event\": \"study\", \"negated\": false, \"negation\": null}], \"conditions\": [], \"condition_kind\": null, \"join\": null, \"fills\": [], \"relation\": null, \"hold_reason\": null}], \"empty\": null}, {\"message\": \"m3\", \"items\": [{\"id\": \"m3.s1\", \"status\": \"proposition\", \"evidence\": [{\"message\": \"m3\", \"fragments\": [\"ㅇㅇ 나 감\"]}], \"said_by\": \"minjae\", \"hearsay\": false, \"source\": \"minjae\", \"results\": [{\"kind\": \"fact\", \"subject\": \"minjae\", \"predicate\": \"participate\", \"event\": \"study\", \"negated\": false, \"negation\": null}], \"conditions\": [], \"condition_kind\": null, \"join\": null, \"fills\": [], \"relation\": null, \"hold_reason\": null}], \"empty\": null}, {\"message\": \"m4\", \"items\": [{\"id\": \"m4.s1\", \"status\": \"proposition\", \"evidence\": [{\"message\": \"m4\", \"fragments\": [\"ㄴㄴ 난 못 감\"]}], \"said_by\": \"harin\", \"hearsay\": false, \"source\": \"harin\", \"results\": [{\"kind\": \"fact\", \"subject\": \"harin\", \"predicate\": \"participate\", \"event\": \"study\", \"negated\": true, \"negation\": \"못\"}], \"conditions\": [], \"condition_kind\": null, \"join\": null, \"fills\": [], \"relation\": null, \"hold_reason\": null}], \"empty\": null}, {\"message\": \"m5\", \"items\": [{\"id\": \"m5.s1\", \"status\": \"proposition\", \"evidence\": [{\"message\": \"m5\", \"fragments\": [\"그럼 나도 ㄱㄱ\"]}], \"said_by\": \"jiho\", \"hearsay\": false, \"source\": \"jiho\", \"results\": [{\"kind\": \"fact\", \"subject\": \"jiho\", \"predicate\": \"participate\", \"event\": \"study\", \"negated\": false, \"negation\": null}], \"conditions\": [{\"kind\": \"fact\", \"subject\": \"sua\", \"predicate\": \"participate\", \"event\": \"study\", \"negated\": false, \"negation\": null}, {\"kind\": \"fact\", \"subject\": \"minjae\", \"predicate\": \"participate\", \"event\": \"study\", \"negated\": false, \"negation\": null}], \"condition_kind\": \"if\", \"join\": \"all\", \"fills\": [{\"message\": \"m2\", \"field\": \"event\"}, {\"message\": \"m3\", \"field\": \"event\"}], \"relation\": null, \"hold_reason\": null}], \"empty\": null}]}",
+      "elapsed_seconds": 8.983991299988702,
+      "usage": {
+        "prompt_eval_count": 3346,
+        "eval_count": 857
+      },
+      "error": null
+    }
+  ],
+  "validation_held_ids": [],
+  "final_slots": {
+    "origin": "model",
+    "predicates": {
+      "participate": {
+        "statement": "참여한다",
+        "if_form": "참여하면",
+        "only_if_form": "참여할 때만",
+        "noun": "참여",
+        "event_particle": "할"
+      }
+    },
+    "amount_names": {},
+    "event_names": {
+      "study": "스터디"
+    },
+    "target": {
+      "predicate": "participate",
+      "event": "study"
+    },
+    "messages": [
+      {
+        "message": "m1",
+        "items": [],
+        "empty": {
+          "reason": "question",
+          "note": null,
+          "merged_into": null
+        }
+      },
+      {
+        "message": "m2",
+        "items": [
+          {
+            "id": "m2.s1",
+            "status": "proposition",
+            "evidence": [
+              {
+                "message": "m2",
+                "fragments": [
+                  "나 그날 시간은 돼"
+                ]
+              }
+            ],
+            "said_by": "sua",
+            "hearsay": false,
+            "source": "sua",
+            "results": [
+              {
+                "kind": "fact",
+                "subject": "sua",
+                "predicate": "participate",
+                "event": "study",
+                "negated": false,
+                "negation": null
+              }
+            ],
+            "conditions": [],
+            "condition_kind": null,
+            "join": null,
+            "fills": [],
+            "relation": null,
+            "hold_reason": null
+          }
+        ],
+        "empty": null
+      },
+      {
+        "message": "m3",
+        "items": [
+          {
+            "id": "m3.s1",
+            "status": "proposition",
+            "evidence": [
+              {
+                "message": "m3",
+                "fragments": [
+                  "ㅇㅇ 나 감"
+                ]
+              }
+            ],
+            "said_by": "minjae",
+            "hearsay": false,
+            "source": "minjae",
+            "results": [
+              {
+                "kind": "fact",
+                "subject": "minjae",
+                "predicate": "participate",
+                "event": "study",
+                "negated": false,
+                "negation": null
+              }
+            ],
+            "conditions": [],
+            "condition_kind": null,
+            "join": null,
+            "fills": [],
+            "relation": null,
+            "hold_reason": null
+          }
+        ],
+        "empty": null
+      },
+      {
+        "message": "m4",
+        "items": [
+          {
+            "id": "m4.s1",
+            "status": "proposition",
+            "evidence": [
+              {
+                "message": "m4",
+                "fragments": [
+                  "ㄴㄴ 난 못 감"
+                ]
+              }
+            ],
+            "said_by": "harin",
+            "hearsay": false,
+            "source": "harin",
+            "results": [
+              {
+                "kind": "fact",
+                "subject": "harin",
+                "predicate": "participate",
+                "event": "study",
+                "negated": true,
+                "negation": "못"
+              }
+            ],
+            "conditions": [],
+            "condition_kind": null,
+            "join": null,
+            "fills": [],
+            "relation": null,
+            "hold_reason": null
+          }
+        ],
+        "empty": null
+      },
+      {
+        "message": "m5",
+        "items": [
+          {
+            "id": "m5.s1",
+            "status": "proposition",
+            "evidence": [
+              {
+                "message": "m5",
+                "fragments": [
+                  "그럼 나도 ㄱㄱ"
+                ]
+              }
+            ],
+            "said_by": "jiho",
+            "hearsay": false,
+            "source": "jiho",
+            "results": [
+              {
+                "kind": "fact",
+                "subject": "jiho",
+                "predicate": "participate",
+                "event": "study",
+                "negated": false,
+                "negation": null
+              }
+            ],
+            "conditions": [
+              {
+                "kind": "fact",
+                "subject": "sua",
+                "predicate": "participate",
+                "event": "study",
+                "negated": false,
+                "negation": null
+              },
+              {
+                "kind": "fact",
+                "subject": "minjae",
+                "predicate": "participate",
+                "event": "study",
+                "negated": false,
+                "negation": null
+              }
+            ],
+            "condition_kind": "if",
+            "join": "all",
+            "fills": [
+              {
+                "message": "m2",
+                "field": "event"
+              },
+              {
+                "message": "m3",
+                "field": "event"
+              }
+            ],
+            "relation": null,
+            "hold_reason": null
+          }
+        ],
+        "empty": null
+      }
+    ]
+  },
+  "counts": {
+    "first_validation_failed": 0,
+    "retry_count": 0,
+    "validation_held_count": 0,
+    "processing_failed": 0,
+    "meaning_held_count": 0,
+    "count_rule_held_count": 0
+  },
+  "failure": null
+}

@@ -1,0 +1,234 @@
+{
+  "version": 1,
+  "case_id": "fee",
+  "chat_text": "수민: 토요일 도예 체험에 누가 갈래?\n아루: 1인당 참가비가 2만 원 이하면 갈게.\n수민: 1인당 참가비는 1만 8천 원으로 확정됐어.\n미소: 버스비가 6천 원 이하면 갈게. 그게 한 사람 몫인지 버스 한 대 값인지는 아직 못 정했어.",
+  "people": [
+    {
+      "id": "sumin",
+      "name": "수민",
+      "aliases": [],
+      "target": false,
+      "external": false
+    },
+    {
+      "id": "aru",
+      "name": "아루",
+      "aliases": [],
+      "target": true,
+      "external": false
+    },
+    {
+      "id": "miso",
+      "name": "미소",
+      "aliases": [],
+      "target": true,
+      "external": false
+    }
+  ],
+  "model_id": "qwen2.5:7b",
+  "prompt_version": "v1",
+  "events": [
+    {
+      "id": "ceramics",
+      "name": "토요일 도예 체험"
+    }
+  ],
+  "attempts": [
+    {
+      "model_id": "qwen2.5:7b",
+      "raw_text": "{\"origin\": \"model\", \"events\": [{\"id\": \"ceramics\", \"name\": \"토요일 도예 체험\", \"short_name\": \"도예 체험\"}], \"predicates\": [{\"id\": \"participate\", \"statement\": \"참가한다\", \"if_form\": \"참가하면\", \"only_if_form\": \"참가할 때만\", \"noun\": \"참가\", \"event_particle\": \"에\"}], \"amount_names\": [{\"id\": \"entry_fee\", \"name\": \"참가비\"}, {\"id\": \"bus_fare\", \"name\": \"버스비\"}], \"target\": {\"predicate\": \"participate\", \"event\": \"ceramics\"}, \"messages\": [{\"message\": \"m1\", \"items\": [], \"empty\": {\"reason\": \"question\", \"note\": null, \"merged_into\": null}}, {\"message\": \"m2\", \"items\": [{\"id\": \"m2.s1\", \"status\": \"proposition\", \"evidence\": [{\"message\": \"m2\", \"fragments\": [\"1인당 참가비가 2만 원 이하면 갈게\"]}], \"said_by\": \"aru\", \"hearsay\": false, \"source\": \"aru\", \"results\": [{\"kind\": \"fact\", \"subject\": \"aru\", \"predicate\": \"participate\", \"event\": \"ceramics\", \"negated\": false, \"negation\": null}], \"conditions\": [{\"kind\": \"amount_condition\", \"amount\": \"entry_fee\", \"basis\": \"per_person\", \"cmp\": \"le\", \"threshold_won\": 20000, \"event\": \"ceramics\"}], \"condition_kind\": \"if\", \"join\": \"all\", \"fills\": [], \"relation\": null, \"hold_reason\": null}], \"empty\": null}, {\"message\": \"m3\", \"items\": [{\"id\": \"m3.s1\", \"status\": \"proposition\", \"evidence\": [{\"message\": \"m3\", \"fragments\": [\"1인당 참가비는 1만 8천 원으로 확정됐어\"]}], \"said_by\": \"sumin\", \"hearsay\": false, \"source\": \"sumin\", \"results\": [{\"kind\": \"fact\", \"subject\": null, \"predicate\": \"entry_fee\", \"event\": \"ceramics\", \"negated\": false, \"negation\": null}], \"conditions\": [], \"condition_kind\": null, \"join\": null, \"fills\": [{\"message\": \"m2\", \"field\": \"event\"}], \"relation\": null, \"hold_reason\": null}], \"empty\": null}, {\"message\": \"m4\", \"items\": [{\"id\": \"m4.s1\", \"status\": \"proposition\", \"evidence\": [{\"message\": \"m4\", \"fragments\": [\"버스비가 6천 원 이하면 갈게. 그게 한 사람 몫인지 버스 한 대 값인지는 아직 못 정했어.\"]}], \"said_by\": \"miso\", \"hearsay\": false, \"source\": \"miso\", \"results\": [{\"kind\": \"fact\", \"subject\": \"miso\", \"predicate\": \"participate\", \"event\": \"ceramics\", \"negated\": false, \"negation\": null}], \"conditions\": [{\"kind\": \"amount_condition\", \"amount\": \"bus_fare\", \"basis\": \"per_person\", \"cmp\": \"le\", \"threshold_won\": 6000, \"event\": \"ceramics\"}], \"condition_kind\": \"if\", \"join\": \"all\", \"fills\": [], \"relation\": null, \"hold_reason\": null}], \"empty\": null}]}",
+      "elapsed_seconds": 8.498781199974474,
+      "usage": {
+        "prompt_eval_count": 3342,
+        "eval_count": 791
+      },
+      "error": {
+        "code": "validation",
+        "stage": "validate_slot_links",
+        "path": "slots.messages[2].items[0].results[0].predicate",
+        "reason": "목록에 없는 ID 'entry_fee'입니다"
+      }
+    },
+    {
+      "model_id": "qwen2.5:7b",
+      "raw_text": "{\"origin\": \"model\", \"events\": [{\"id\": \"ceramics\", \"name\": \"토요일 도예 체험\", \"short_name\": \"도예 체험\"}], \"predicates\": [{\"id\": \"participate\", \"statement\": \"참가한다\", \"if_form\": \"참가하면\", \"only_if_form\": \"참가할 때만\", \"noun\": \"참가\", \"event_particle\": \"에\"}], \"amount_names\": [{\"id\": \"entry_fee\", \"name\": \"참가비\"}, {\"id\": \"bus_fare\", \"name\": \"버스비\"}], \"target\": {\"predicate\": \"participate\", \"event\": \"ceramics\"}, \"messages\": [{\"message\": \"m1\", \"items\": [], \"empty\": {\"reason\": \"question\", \"note\": null, \"merged_into\": null}}, {\"message\": \"m2\", \"items\": [{\"id\": \"m2.s1\", \"status\": \"proposition\", \"evidence\": [{\"message\": \"m2\", \"fragments\": [\"1인당 참가비가 2만 원 이하면 갈게\"]}], \"said_by\": \"aru\", \"hearsay\": false, \"source\": \"aru\", \"results\": [{\"kind\": \"fact\", \"subject\": \"aru\", \"predicate\": \"participate\", \"event\": \"ceramics\", \"negated\": false, \"negation\": null}], \"conditions\": [{\"kind\": \"amount_condition\", \"amount\": \"entry_fee\", \"basis\": \"per_person\", \"cmp\": \"le\", \"threshold_won\": 20000, \"event\": \"ceramics\"}], \"condition_kind\": \"if\", \"join\": \"all\", \"fills\": [], \"relation\": null, \"hold_reason\": null}], \"empty\": null}, {\"message\": \"m3\", \"items\": [{\"id\": \"m3.s1\", \"status\": \"proposition\", \"evidence\": [{\"message\": \"m3\", \"fragments\": [\"1인당 참가비는 1만 8천 원으로 확정됐어\"]}], \"said_by\": \"sumin\", \"hearsay\": false, \"source\": \"sumin\", \"results\": [{\"kind\": \"fact\", \"subject\": null, \"predicate\": \"entry_fee\", \"event\": \"ceramics\", \"negated\": false, \"negation\": null}], \"conditions\": [], \"condition_kind\": null, \"join\": null, \"fills\": [{\"message\": \"m2\", \"field\": \"event\"}], \"relation\": null, \"hold_reason\": null}], \"empty\": null}, {\"message\": \"m4\", \"items\": [{\"id\": \"m4.s1\", \"status\": \"proposition\", \"evidence\": [{\"message\": \"m4\", \"fragments\": [\"버스비가 6천 원 이하면 갈게. 그게 한 사람 몫인지 버스 한 대 값인지는 아직 못 정했어.\"]}], \"said_by\": \"miso\", \"hearsay\": false, \"source\": \"miso\", \"results\": [{\"kind\": \"fact\", \"subject\": \"miso\", \"predicate\": \"participate\", \"event\": \"ceramics\", \"negated\": false, \"negation\": null}], \"conditions\": [{\"kind\": \"amount_condition\", \"amount\": \"bus_fare\", \"basis\": \"per_person\", \"cmp\": \"le\", \"threshold_won\": 6000, \"event\": \"ceramics\"}], \"condition_kind\": \"if\", \"join\": \"all\", \"fills\": [], \"relation\": null, \"hold_reason\": null}], \"empty\": null}]}",
+      "elapsed_seconds": 8.715383299975656,
+      "usage": {
+        "prompt_eval_count": 4478,
+        "eval_count": 791
+      },
+      "error": {
+        "code": "validation",
+        "stage": "validate_slot_links",
+        "path": "slots.messages[2].items[0].results[0].predicate",
+        "reason": "목록에 없는 ID 'entry_fee'입니다"
+      }
+    }
+  ],
+  "validation_held_ids": [
+    "m3.s1"
+  ],
+  "final_slots": {
+    "origin": "model",
+    "predicates": {
+      "participate": {
+        "statement": "참가한다",
+        "if_form": "참가하면",
+        "only_if_form": "참가할 때만",
+        "noun": "참가",
+        "event_particle": "에"
+      }
+    },
+    "amount_names": {
+      "entry_fee": "참가비",
+      "bus_fare": "버스비"
+    },
+    "event_names": {
+      "ceramics": "도예 체험"
+    },
+    "target": {
+      "predicate": "participate",
+      "event": "ceramics"
+    },
+    "messages": [
+      {
+        "message": "m1",
+        "items": [],
+        "empty": {
+          "reason": "question",
+          "note": null,
+          "merged_into": null
+        }
+      },
+      {
+        "message": "m2",
+        "items": [
+          {
+            "id": "m2.s1",
+            "status": "proposition",
+            "evidence": [
+              {
+                "message": "m2",
+                "fragments": [
+                  "1인당 참가비가 2만 원 이하면 갈게"
+                ]
+              }
+            ],
+            "said_by": "aru",
+            "hearsay": false,
+            "source": "aru",
+            "results": [
+              {
+                "kind": "fact",
+                "subject": "aru",
+                "predicate": "participate",
+                "event": "ceramics",
+                "negated": false,
+                "negation": null
+              }
+            ],
+            "conditions": [
+              {
+                "kind": "amount_condition",
+                "amount": "entry_fee",
+                "basis": "per_person",
+                "cmp": "le",
+                "threshold_won": 20000,
+                "event": "ceramics"
+              }
+            ],
+            "condition_kind": "if",
+            "join": "all",
+            "fills": [],
+            "relation": null,
+            "hold_reason": null
+          }
+        ],
+        "empty": null
+      },
+      {
+        "message": "m3",
+        "items": [
+          {
+            "id": "m3.s1",
+            "status": "held",
+            "evidence": [
+              {
+                "message": "m3",
+                "fragments": [
+                  "1인당 참가비는 1만 8천 원으로 확정됐어"
+                ]
+              }
+            ],
+            "said_by": "sumin",
+            "hearsay": false,
+            "source": "sumin",
+            "results": [],
+            "conditions": [],
+            "condition_kind": null,
+            "join": null,
+            "fills": [],
+            "relation": null,
+            "hold_reason": "모델 출력 검사 실패 (slots.messages[2].items[0].results[0].predicate: 목록에 없는 ID 'entry_fee'입니다)"
+          }
+        ],
+        "empty": null
+      },
+      {
+        "message": "m4",
+        "items": [
+          {
+            "id": "m4.s1",
+            "status": "proposition",
+            "evidence": [
+              {
+                "message": "m4",
+                "fragments": [
+                  "버스비가 6천 원 이하면 갈게. 그게 한 사람 몫인지 버스 한 대 값인지는 아직 못 정했어."
+                ]
+              }
+            ],
+            "said_by": "miso",
+            "hearsay": false,
+            "source": "miso",
+            "results": [
+              {
+                "kind": "fact",
+                "subject": "miso",
+                "predicate": "participate",
+                "event": "ceramics",
+                "negated": false,
+                "negation": null
+              }
+            ],
+            "conditions": [
+              {
+                "kind": "amount_condition",
+                "amount": "bus_fare",
+                "basis": "per_person",
+                "cmp": "le",
+                "threshold_won": 6000,
+                "event": "ceramics"
+              }
+            ],
+            "condition_kind": "if",
+            "join": "all",
+            "fills": [],
+            "relation": null,
+            "hold_reason": null
+          }
+        ],
+        "empty": null
+      }
+    ]
+  },
+  "counts": {
+    "first_validation_failed": 1,
+    "retry_count": 1,
+    "validation_held_count": 1,
+    "processing_failed": 0,
+    "meaning_held_count": 0,
+    "count_rule_held_count": 0
+  },
+  "failure": null
+}
