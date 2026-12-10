@@ -309,6 +309,27 @@ def test_distinguish_requested_and_returned_model(mt_dialogue, mt_output, script
     assert failed.model_id is failed.attempts[-1].model_id is failed.events is None
 
 
+def test_fill_cli_uses_retry(mt_output, scripted_client, monkeypatch):
+    from pathlib import Path
+
+    from src.extract import fill
+
+    examples = Path(__file__).resolve().parents[1] / "examples"
+    client = scripted_client("?", mt_output)
+    monkeypatch.setattr(fill, "OllamaClient", lambda _: client)
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "fill",
+            "--chat",
+            str(examples / "mt_chat.txt"),
+            "--people",
+            str(examples / "mt_people.json"),
+        ],
+    )
+    assert fill.main() == 0 and len(client.calls) == 2
+
+
 def test_second_response_rejects_duplicate_key(mt_dialogue, mt_output, scripted_client):
     raw = json.dumps(mt_output).replace('"hearsay": false', '"hearsay": true, "hearsay": false', 1)
     run = run_slot_filling(mt_dialogue, scripted_client(raw, raw))
