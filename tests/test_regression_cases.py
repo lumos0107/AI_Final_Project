@@ -3,12 +3,14 @@
 import json
 import re
 import runpy
+from dataclasses import replace
 from itertools import product
 from pathlib import Path
 
 import pytest
 
 from src.extract.dialogue import read_dialogue
+from src.extract.fill import validate_output
 from src.extract.slots import parse_slots, validate_slot_links
 from src.formula.build import build_case
 from src.formula.case import Event
@@ -50,6 +52,24 @@ def test_case_inventory_and_original_messages():
 
 def assignments(ids):
     return [dict(zip(ids, bits, strict=True)) for bits in product((False, True), repeat=len(ids))]
+
+
+@pytest.mark.parametrize("case_id", sorted(OLD | NEW))
+def test_same_hand_tables_pass_model_output_validator(case_id):
+    data, manual, case = load(case_id)
+    slots = data["slots"]
+    wire = {
+        "origin": "model",
+        "events": [{**e, "short_name": slots["event_names"][e["id"]]} for e in data["events"]],
+        "predicates": [{"id": key, **value} for key, value in slots["predicates"].items()],
+        "amount_names": [{"id": key, "name": name} for key, name in slots["amount_names"].items()],
+        "target": slots["target"],
+        "messages": slots["messages"],
+    }
+    dialogue = read_dialogue(data["chat_text"], {"people": data["people"]})
+    checked, events, rebuilt = validate_output(json.dumps(wire, ensure_ascii=False), dialogue)
+    assert checked == replace(manual, origin="model")
+    assert events == case.events and rebuilt == case
 
 
 def satisfies(rows, premises):
