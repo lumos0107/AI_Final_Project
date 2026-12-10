@@ -11,6 +11,7 @@ from src.formula.tree import FormatError, english_id, require_fields
 class Dialogue:
     messages: tuple[Message, ...]
     people: tuple[Person, ...]
+    source_text: str
 
 
 _KOREAN_DATE = r"\d{4}년 \d{1,2}월 \d{1,2}일"
@@ -137,5 +138,5 @@ def read_dialogue(text: str, people_data: object) -> Dialogue:
         raise FormatError("line[1]", "대화에 메시지가 없습니다")
     finish_message()
     return Dialogue(
-        tuple(messages), tuple(replace(p, speaker=p.id in speakers) for p in people.values())
+        tuple(messages), tuple(replace(p, speaker=p.id in speakers) for p in people.values()), text
     )

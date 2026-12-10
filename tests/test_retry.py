@@ -296,3 +296,20 @@ def test_long_id_in_second_reply(mt_output, mt_dialogue, scripted_client):
     mt_output["messages"][1]["items"][0]["id"] = "m2.s" + "1" * 4301
     run = run_slot_filling(mt_dialogue, scripted_client("?", mt_output))
     assert run.failure.code == "unmapped" and run.failure.path == "slots.messages[1].items[0].id"
+
+
+def test_distinguish_requested_and_returned_model(mt_dialogue, mt_output, scripted_client):
+    from src.extract.client import ModelAttempt
+
+    client = scripted_client()
+    client.call = lambda **_: ModelAttempt(json.dumps(mt_output), "returned", 0.1, {})
+    run = run_slot_filling(mt_dialogue, client)
+    assert run.requested_model_id == client.model and run.model_id == "returned"
+    failed = run_slot_filling(mt_dialogue, scripted_client("?", ModelCallError("연결 실패")))
+    assert failed.model_id is failed.attempts[-1].model_id is failed.events is None
+
+
+def test_second_response_rejects_duplicate_key(mt_dialogue, mt_output, scripted_client):
+    raw = json.dumps(mt_output).replace('"hearsay": false', '"hearsay": true, "hearsay": false', 1)
+    run = run_slot_filling(mt_dialogue, scripted_client(raw, raw))
+    assert run.failure.code == "invalid_json" and run.counts["retry_count"] == 1

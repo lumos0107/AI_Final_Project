@@ -7,7 +7,8 @@ from time import perf_counter
 from src.extract.client import ModelCallError, SlotClient
 from src.extract.dialogue import Dialogue
 from src.extract.fill import validate_output
-from src.extract.model_output import make_output_schema, read_event_table
+from src.extract.json_input import read_json
+from src.extract.model_output import make_output_schema
 from src.extract.prompt import PROMPT_VERSION, make_prompt
 from src.extract.repair import CannotHold, RepairItems
 from src.extract.slots import Slots
@@ -40,7 +41,9 @@ class Attempt:
 
 @dataclass
 class RunResult:
-    model_id: str | None
+    requested_model_id: str | None
+    dialogue: Dialogue
+    model_id: str | None = None
     prompt_version: str = PROMPT_VERSION
     source: str = "live"
     attempts: list[Attempt] = field(default_factory=list)
@@ -89,7 +92,7 @@ class RunResult:
 
 
 def _retry_prompt(messages, raw, issue):
-    payload = json.loads(messages[-1]["content"])
+    payload = read_json(messages[-1]["content"], "request")
     payload.update(
         validation_error={"path": issue.path, "reason": issue.reason},
         request="앞 응답의 검사 오류를 고쳐 대화 전체의 칸 JSON을 다시 작성하세요.",
@@ -99,14 +102,6 @@ def _retry_prompt(messages, raw, issue):
         {"role": "assistant", "content": raw},
         {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
     ]
-
-
-def _known_events(raw):
-    try:
-        output = json.loads(raw)
-        return read_event_table(output.get("events"))[0] if isinstance(output, dict) else None
-    except ValueError, RecursionError:
-        return None
 
 
 def _terminal_issue(error):
@@ -135,7 +130,7 @@ def _repair_second(run, raw, dialogue, error):
     run.failure = _terminal_issue(error)
     if run.failure:
         return
-    output = json.loads(raw)
+    output = read_json(raw, "output")
     try:
         repairs = RepairItems(output, dialogue)
         while True:
@@ -162,14 +157,15 @@ def _repair_second(run, raw, dialogue, error):
 def run_slot_filling(dialogue: Dialogue, client: SlotClient) -> RunResult:
     messages = make_prompt(dialogue)
     schema = make_output_schema(dialogue)
-    run = RunResult(getattr(client, "model", None))
+    run = RunResult(getattr(client, "model", None), dialogue)
     for number in (1, 2):
         start = perf_counter()
         try:
             reply = client.call(messages=messages, schema=schema)
         except ModelCallError as error:
             issue = Issue("call_failed", "call", f"attempts[{number - 1}]", str(error))
-            run.attempts.append(Attempt(run.model_id, None, perf_counter() - start, None, issue))
+            run.model_id = None
+            run.attempts.append(Attempt(None, None, perf_counter() - start, None, issue))
             run.failure = issue
             return run
         run.model_id = reply.model_id
@@ -178,7 +174,6 @@ def run_slot_filling(dialogue: Dialogue, client: SlotClient) -> RunResult:
         except FormatError as error:
             issue = Issue.validation(error)
             run.attempts.append(Attempt(**asdict(reply), error=issue))
-            run.events = _known_events(reply.raw_text)
             if number == 1:
                 messages = _retry_prompt(messages, reply.raw_text, issue)
             else:
