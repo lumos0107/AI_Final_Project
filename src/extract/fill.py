@@ -7,6 +7,7 @@ from pathlib import Path
 
 from src.extract.client import ModelAttempt, ModelCallError, OllamaClient, SlotClient
 from src.extract.dialogue import Dialogue, read_dialogue
+from src.extract.json_input import read_json
 from src.extract.model_output import make_output_schema, to_slot_data
 from src.extract.prompt import PROMPT_VERSION, make_prompt
 from src.extract.slots import Slots, parse_slots, validate_slot_links
@@ -32,12 +33,7 @@ class FillValidationError(ValueError):
 
 
 def validate_output(raw_text: str, dialogue: Dialogue) -> tuple[Slots, tuple[Event, ...], Case]:
-    try:
-        data = json.loads(raw_text)
-    except json.JSONDecodeError as error:
-        raise FormatError(
-            "output", f"JSON {error.lineno}행 {error.colno}열: {error.msg}"
-        ) from error
+    data = read_json(raw_text, "output")
     stage = "to_slot_data"
     try:
         events, slot_data = to_slot_data(data)
