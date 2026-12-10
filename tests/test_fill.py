@@ -123,3 +123,26 @@ def test_call_failure_is_distinct(monkeypatch, mt_dialogue, failure):
     monkeypatch.setattr("src.extract.client.request.urlopen", fail)
     with pytest.raises(ModelCallError):
         fill_slots(mt_dialogue, OllamaClient())
+
+
+@pytest.mark.parametrize("bad", ['true, "hearsay": false', "NaN", "Infinity", "-Infinity"])
+def test_invalid_json_members(mt_dialogue, mt_output, bad):
+    raw = json.dumps(mt_output).replace('"hearsay": false', '"hearsay": ' + bad, 1)
+    with pytest.raises(FormatError) as exc:
+        validate_output(raw, mt_dialogue)
+    assert exc.value.path == "output"
+
+
+@pytest.mark.parametrize(
+    ("model", "usage"), [(" ", {}), (None, {}), ("x", {"eval_count": -1}), ("x", {"n": True})]
+)
+def test_attempt_metadata(model, usage):
+    with pytest.raises(ModelCallError):
+        ModelAttempt("{}", model, 0, usage)
+
+
+def test_long_item_suffix_reports_id(mt_dialogue, mt_output):
+    mt_output["messages"][1]["items"][0]["id"] = "m2.s" + "1" * 4301
+    with pytest.raises(FormatError) as exc:
+        validate_output(json.dumps(mt_output), mt_dialogue)
+    assert exc.value.path == "slots.messages[1].items[0].id"

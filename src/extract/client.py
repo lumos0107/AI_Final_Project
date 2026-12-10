@@ -16,6 +16,14 @@ class ModelAttempt:
     elapsed_seconds: float
     usage: dict[str, int]
 
+    def __post_init__(self):
+        if not isinstance(self.model_id, str) or not self.model_id.strip():
+            raise ModelCallError("응답에 비어 있지 않은 모델 ID가 필요합니다")
+        if not isinstance(self.usage, dict) or any(
+            type(value) is not int or value < 0 for value in self.usage.values()
+        ):
+            raise ModelCallError("사용량에는 0 이상의 정수가 필요합니다")
+
 
 class ModelCallError(RuntimeError):
     """검사에 넘길 모델 응답을 받지 못했다."""
@@ -57,9 +65,5 @@ class OllamaClient:
         message = envelope.get("message")
         if not isinstance(message, dict) or not isinstance(message.get("content"), str):
             raise ModelCallError(f"Ollama 응답에 모델 글자가 없습니다: {envelope.get('error', '')}")
-        usage = {
-            k: envelope[k]
-            for k in ("prompt_eval_count", "eval_count")
-            if type(envelope.get(k)) is int
-        }
-        return ModelAttempt(message["content"], envelope.get("model") or self.model, elapsed, usage)
+        usage = {k: envelope[k] for k in ("prompt_eval_count", "eval_count") if k in envelope}
+        return ModelAttempt(message["content"], envelope.get("model"), elapsed, usage)
