@@ -85,8 +85,9 @@ def read_dialogue(text: str, people_data: object) -> Dialogue:
     speaker = None
     for number, line in enumerate(text.removeprefix("\ufeff").splitlines(), 1):
         path = f"line[{number}]"
-        for kind, pattern in _KAKAO.items():
+        for header_kind, pattern in _KAKAO.items():
             if match := pattern.fullmatch(line):
+                kind = header_kind
                 break
         else:
             if mode is None and (_TITLE.fullmatch(line) or _SAVED.fullmatch(line)):
