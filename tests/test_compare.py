@@ -25,11 +25,23 @@ def compare(data, actual, failure=None):
     gold = parse_slots(data["slots"])
     observed = parse_slots(actual) if actual is not None else None
     # 사건 ID를 다르게 쓴 관측 칸도 자기 사건 표와 원문에서 유효해야 한다.
+    gold_events = [Event(**e) for e in data["events"]]
+    names = {e.id: e.name for e in gold_events}
+    events = None
     if observed:
-        events = tuple(Event(k, v) for k, v in observed.event_names.items())
+        aliases = data["id_aliases"]["events"]
+        events = tuple(
+            Event(k, names.get(aliases.get(k, k), v)) for k, v in observed.event_names.items()
+        )
         validate_slot_links(observed, dialogue.messages, dialogue.people, events)
     return compare_slots(
-        gold, observed, messages=dialogue.messages, id_aliases=data["id_aliases"], failure=failure
+        gold,
+        observed,
+        messages=dialogue.messages,
+        id_aliases=data["id_aliases"],
+        failure=failure,
+        gold_events=gold_events,
+        final_events=events,
     )
 
 
@@ -203,3 +215,55 @@ def test_failure_keeps_all_gold_denominators_and_reason():
         compare(data, None)
     with pytest.raises(ValueError):
         compare(data, actual, failure)
+
+
+@pytest.mark.parametrize("kind", ["relation", "merged"])
+def test_invalid_gold_reference_is_error(kind):
+    data, actual = fixture("d05")
+    rows = data["slots"]["messages"]
+    if kind == "merged":
+        rows[2]["empty"]["merged_into"] = "m9.s9"
+    else:
+        rows[4]["items"][0]["relation"]["item"] = "m9.s9"
+    with pytest.raises(ValueError, match="m9.s9"):
+        compare(data, actual)
+
+
+def test_exact_evidence_pairs_before_position():
+    data, actual = fixture("d01")
+    data["chat_text"] = data["chat_text"].replace("나 감", "음, 간다")
+    before = data["slots"]["messages"][1]["items"][0]
+    before["evidence"][0]["fragments"] = ["간다"]
+    items = actual["messages"][1]["items"]
+    items[0]["evidence"][0]["fragments"] = ["음"]
+    items.append({**deepcopy(before), "id": "m2.s2"})
+    result = compare(data, actual)
+    assert result.extra == ("m2.s1",) and not result.missing
+    assert (
+        result.fields["evidence.fragments"].matched
+        == result.fields["evidence.fragments"].denominator
+    )
+
+
+def test_colliding_aliases_in_fact_references():
+    data, actual = fixture("shipping")
+    actual["predicates"]["dispatch"] = actual["predicates"]["ship"]
+    actual["event_names"]["order17"] = actual["event_names"]["order_17"]
+    result = compare(data, actual)
+    assert result.fields["results.fact.event"].matched == 0
+    assert result.fields["results.fact.predicate"].matched == 1
+
+
+def test_full_event_name_has_own_column():
+    data, actual = fixture("d01")
+    events = [Event(**e) for e in data["events"]]
+    result = compare_slots(
+        parse_slots(data["slots"]),
+        parse_slots(actual),
+        messages=read_dialogue(data["chat_text"], {"people": data["people"]}).messages,
+        id_aliases=data["id_aliases"],
+        gold_events=events,
+        final_events=[Event(events[0].id, "다른 이름")],
+    )
+    assert result.fields["events.name"] == FieldScore(0, 1)
+    assert result.fields["event_names.name"] == FieldScore(1, 1)
