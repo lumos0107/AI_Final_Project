@@ -1,7 +1,8 @@
 """파트 B에 전달할 계산 입력의 자료형과 참조 검사."""
 
+import json
 import re
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 
 from .tree import (
     Atom,
@@ -12,6 +13,7 @@ from .tree import (
     english_id,
     parse_tree,
     require_fields,
+    tree_to_data,
 )
 
 
@@ -74,6 +76,35 @@ class Case:
     messages: tuple[Message, ...]
     premises: tuple[Premise, ...]
     held: tuple[Held, ...]
+
+
+def case_to_data(case: Case) -> dict:
+    """계산 입력을 parse_case가 읽는 JSON 객체로 쓴다."""
+    return {
+        "version": case.version,
+        "events": [asdict(event) for event in case.events],
+        "people": [{**asdict(person), "aliases": list(person.aliases)} for person in case.people],
+        "atoms": [asdict(atom) for atom in case.atoms],
+        "messages": [asdict(message) for message in case.messages],
+        "premises": [
+            {
+                "id": p.id,
+                "sentence": p.sentence,
+                "formula": tree_to_data(p.formula),
+                "said_by": p.said_by,
+                "source": p.source,
+                "hearsay": p.hearsay,
+                "evidence": list(p.evidence),
+                "replaces": p.replaces,
+            }
+            for p in case.premises
+        ],
+        "held": [asdict(row) for row in case.held],
+    }
+
+
+def case_to_json(case: Case) -> str:
+    return json.dumps(case_to_data(case), ensure_ascii=False, separators=(",", ":"))
 
 
 def _text(value, path):
