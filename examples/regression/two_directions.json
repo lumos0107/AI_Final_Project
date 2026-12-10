@@ -16,7 +16,7 @@
     "predicates": {
       "attend": {"statement": "간다", "if_form": "가면", "only_if_form": "갈 때만", "noun": "참석", "event_particle": "에"},
       "rain": {"statement": "비가 온다", "if_form": "비가 오면", "only_if_form": "비가 올 때만", "noun": "강우", "event_particle": "에"},
-      "tidy": {"statement": "의자를 정리한다", "if_form": "의자를 정리하면", "only_if_form": "의자를 정리할 때만", "noun": "의자 정리", "event_particle": "에서"}
+      "tidy": {"statement": "행사가 끝나고 의자를 정리한다", "if_form": "의자를 정리하면", "only_if_form": "의자를 정리할 때만", "noun": "의자 정리", "event_particle": "에서"}
     },
     "amount_names": {},
     "event_names": {"tour": "해설회"},

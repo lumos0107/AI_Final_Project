@@ -2,8 +2,9 @@
   "case_id": "direct_conflict",
   "source": {"kind": "new"},
   "review": "unreviewed",
-  "chat_text": "솔: 토요일 합창 연습에 보람이가 갔어?\n솔: 현장에서 직접 확인했어. 보람이는 토요일 합창 연습에 갔어.\n나리: 출석을 직접 확인했어. 보람이는 토요일 합창 연습에 안 갔어.",
+  "chat_text": "다온: 토요일 합창 연습에 보람이가 갔어?\n솔: 현장에서 직접 확인했어. 보람이는 토요일 합창 연습에 갔어.\n나리: 출석을 직접 확인했어. 보람이는 토요일 합창 연습에 안 갔어.",
   "people": [
+    {"id": "daon", "name": "다온", "aliases": [], "target": false, "external": false},
     {"id": "sol", "name": "솔", "aliases": [], "target": false, "external": false},
     {"id": "nari", "name": "나리", "aliases": [], "target": false, "external": false},
     {"id": "boram", "name": "보람", "aliases": [], "target": true, "external": false}

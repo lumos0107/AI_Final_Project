@@ -2,7 +2,7 @@
   "case_id": "hearsay_conflict",
   "source": {"kind": "new"},
   "review": "unreviewed",
-  "chat_text": "윤: 일요일 산책 모임에 누가 갈래?\n가람: 나 갈게.\n봄: 가람이는 못 간대. 누가 전했는지는 모르겠어.",
+  "chat_text": "윤: 일요일 산책 모임에 누가 갈래?\n가람: 나 갈게.\n봄: 가람이는 못 간다던데.",
   "people": [
     {"id": "yun", "name": "윤", "aliases": [], "target": true, "external": false},
     {"id": "garam", "name": "가람", "aliases": [], "target": true, "external": false},
@@ -59,7 +59,7 @@
             "id": "m3.s1",
             "status": "proposition",
             "evidence": [
-              {"message": "m3", "fragments": ["가람이는 못 간대. 누가 전했는지는 모르겠어."]}
+              {"message": "m3", "fragments": ["가람이는 못 간다던데."]}
             ],
             "said_by": "bom",
             "hearsay": true,
