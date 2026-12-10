@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 from src.extract.slots import parse_slots
-from src.formula.build import _build_formulas
+from src.formula.build import build_case
 from src.formula.case import Event, Message, case_to_data, case_to_json, parse_case
 from src.formula.tree import Atom, Count, FormatError, Operation
 
@@ -106,19 +106,17 @@ M = Atom("attend_minsu_mt1")
 F = Atom("fee_per_person_le_20000_mt1")
 
 
-def test_mt_atoms_and_trees():
+def test_mt_build_equals_handwritten_case():
     mt = mt_data()
     expected = parse_case(mt["case"])
-    people, atoms, formulas, held = _build_formulas(
+    result = build_case(
         parse_slots(mt["slots"]),
         expected.messages,
         [replace(p, target_atom_id=None) for p in expected.people],
         expected.events,
     )
-    assert (people, atoms, held) == (expected.people, expected.atoms, ())
-    assert [(item.id, tree) for item, tree in formulas] == [
-        (p.id, p.formula) for p in expected.premises
-    ]
+    assert result == expected
+    assert case_to_data(result) == mt["case"]
 
 
 def test_case_json_round_trip():
@@ -140,9 +138,14 @@ def test_case_json_round_trip():
 )
 def test_count_tree(comparison, k, include, expected):
     item = proposition(fact("junho"), conditions=[count(comparison, k, include)])
-    _, _, formulas, held = _build_formulas(*inputs(("junho", "인원이 맞으면 나도 감", item)))
-    assert not held
-    assert formulas[0][1] == Operation("imp", (expected, H))
+    case = build_case(*inputs(("junho", "인원이 맞으면 나도 감", item)))
+    assert not case.held
+    assert case.premises[0].formula == Operation("imp", (expected, H))
+    scope = "포함한" if include else "제외한"
+    bound = {"ge": "이상", "le": "이하", "gt": "초과", "lt": "미만"}[comparison]
+    assert case.premises[0].sentence == (
+        f"준호를 {scope} 판정 대상의 MT 참석 인원이 {k}명 {bound}이면 준호가 MT에 간다"
+    )
 
 
 def test_amount_compared_with_later_thresholds():
@@ -161,13 +164,19 @@ def test_amount_compared_with_later_thresholds():
             proposition(fact("jihyun"), conditions=[fee("lt", 10000)]),
         ),
     )
-    _, atoms, formulas, _ = _build_formulas(*slots)
-    assert [a.id for a in atoms[-2:]] == [F.id, ge.id]
-    assert [tree for _, tree in formulas] == [
+    case = build_case(*slots)
+    assert [a.id for a in case.atoms[-2:]] == [F.id, ge.id]
+    assert [p.formula for p in case.premises] == [
         Operation("and", (F, ge)),
         Operation("imp", (F, S)),
         Operation("imp", (Operation("not", (F,)), Operation("not", (H,)))),
         Operation("imp", (Operation("not", (ge,)), J)),
+    ]
+    assert [p.sentence for p in case.premises] == [
+        "MT의 1인당 회비가 20,000원이다",
+        "MT의 1인당 회비가 20,000원 이하이면 수빈이 MT에 간다",
+        "MT의 1인당 회비가 20,000원 초과이면 준호가 MT에 안 간다",
+        "MT의 1인당 회비가 10,000원 미만이면 지현이 MT에 간다",
     ]
 
 
@@ -179,5 +188,5 @@ def test_atom_id_collision_reports_slot():
         predicates={"attend_subin": pred},
     )
     with pytest.raises(FormatError) as error:
-        _build_formulas(*data)
+        build_case(*data)
     assert error.value.path == "slots.messages[0].items[0].results[0]"

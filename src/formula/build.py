@@ -1,5 +1,6 @@
 """대화의 칸에서 판정 원자와 전제의 논리식 나무를 만든다."""
 
+from collections.abc import Sequence
 from dataclasses import replace
 
 from src.extract.slots import (
@@ -7,10 +8,12 @@ from src.extract.slots import (
     AmountValue,
     CountCondition,
     PredicateFact,
+    Slots,
     validate_slot_links,
 )
 
-from .case import CaseAtom, Held
+from .case import Case, CaseAtom, Event, Held, Message, Person, Premise, case_to_data, parse_case
+from .sentences import amount_name, simple_sentence
 from .tree import Atom, Count, FormatError, Operation
 
 
@@ -72,14 +75,6 @@ def _amount_thresholds(items):
     return by_amount
 
 
-def _amount_name(slots, fact):
-    event = slots.event_names[fact.event]
-    amount = slots.amount_names[fact.amount]
-    if fact.basis == "per_person":
-        return f"{event}의 1인당 {amount}"
-    return f"{event}의 {amount} 총액"
-
-
 class _AtomTable:
     def __init__(self, slots, people):
         self.slots = slots
@@ -106,12 +101,11 @@ class _AtomTable:
         row = CaseAtom(atom_id, label, subject, event)
         return self._register(("fact", predicate, subject, event), row, path)
 
-    def amount(self, threshold, path):
-        fact = threshold
+    def amount(self, fact, path):
         atom_id = f"{fact.amount}_{fact.basis}_{fact.cmp}_{fact.threshold_won}_{fact.event}"
         bound = "이상" if fact.cmp == "ge" else "이하"
-        label = f"{_amount_name(self.slots, fact)} {fact.threshold_won:,}원 {bound}"
-        return self._register(threshold, CaseAtom(atom_id, label, None, fact.event), path)
+        label = f"{amount_name(self.slots, fact)} {fact.threshold_won:,}원 {bound}"
+        return self._register(fact, CaseAtom(atom_id, label, None, fact.event), path)
 
     def fact(self, fact, path):
         atom = self.predicate(fact.predicate, fact.subject, fact.event, path)
@@ -195,3 +189,33 @@ def _build_formulas(slots, messages, people, events):
         if tree is not None:
             formulas.append((item, tree))
     return tuple(case_people), tuple(atoms.rows), formulas, tuple(held)
+
+
+def build_case(
+    slots: Slots, messages: Sequence[Message], people: Sequence[Person], events: Sequence[Event]
+) -> Case:
+    """검사한 칸과 대화 앞부분에서 형식 판 1의 계산 입력을 만든다."""
+    case_people, atoms, formulas, held = _build_formulas(slots, messages, people, events)
+    names = {person.id: person.name for person in case_people}
+    premises = []
+    emitted = set()
+    for item, tree in formulas:
+        relation = item.relation
+        replaces = None
+        if relation and relation.kind == "correct" and relation.item in emitted:
+            replaces = relation.item
+        premises.append(
+            Premise(
+                id=item.id,
+                sentence=simple_sentence(slots, names, item),
+                formula=tree,
+                evidence=tuple(entry.message for entry in item.evidence),
+                said_by=item.said_by,
+                source=item.source,
+                hearsay=item.hearsay,
+                replaces=replaces,
+            )
+        )
+        emitted.add(item.id)
+    case = Case(1, tuple(events), case_people, atoms, tuple(messages), tuple(premises), held)
+    return parse_case(case_to_data(case))
