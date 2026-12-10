@@ -57,8 +57,10 @@ def _read_people(data):
         labels = [("name", row["name"])]
         labels.extend((f"aliases[{j}]", name) for j, name in enumerate(row["aliases"]))
         for field, name in labels:
-            if not isinstance(name, str) or not name.strip() or len(name.splitlines()) != 1:
+            if not isinstance(name, str) or not name.strip() or name.splitlines() != [name]:
                 raise FormatError(f"{path}.{field}", "한 줄 이름이 필요합니다")
+            if any(token in name for token in (" : ", "[", "]")):
+                raise FormatError(f"{path}.{field}", "메시지 머리 구분자를 이름에 쓸 수 없습니다")
             if names.setdefault(name, person_id) != person_id:
                 raise FormatError(f"{path}.{field}", f"{name!r}이 다른 사람에게도 쓰였습니다")
         people[person_id] = Person(
@@ -83,6 +85,14 @@ def read_dialogue(text: str, people_data: object) -> Dialogue:
     speakers = set()
     body = []
     speaker = None
+    header_line = 0
+
+    def finish_message():
+        content = "\n".join(body)
+        if not content.strip():
+            raise FormatError(f"line[{header_line}]", "메시지 본문이 비었습니다")
+        messages.append(Message(f"m{len(messages) + 1}", speaker, content))
+
     for number, line in enumerate(text.removeprefix("\ufeff").splitlines(), 1):
         path = f"line[{number}]"
         for header_kind, pattern in _KAKAO.items():
@@ -90,14 +100,15 @@ def read_dialogue(text: str, people_data: object) -> Dialogue:
                 kind = header_kind
                 break
         else:
-            if mode is None and (_TITLE.fullmatch(line) or _SAVED.fullmatch(line)):
-                continue
-            if _DATE_LINE.fullmatch(line) or _NOTICE.fullmatch(line):
-                continue
             kind = "basic"
-            match = None
-            if mode in (None, "basic"):
-                match = (registered and registered.fullmatch(line)) or _BASIC.fullmatch(line)
+            match = registered.fullmatch(line) if registered and mode in (None, "basic") else None
+            if not match:
+                if mode is None and (_TITLE.fullmatch(line) or _SAVED.fullmatch(line)):
+                    continue
+                if mode != "basic" and (_DATE_LINE.fullmatch(line) or _NOTICE.fullmatch(line)):
+                    continue
+                if mode in (None, "basic"):
+                    match = _BASIC.fullmatch(line)
         if match:
             if mode is not None and kind != mode:
                 raise FormatError(path, "대화 머리 꼴이 섞였습니다")
@@ -105,7 +116,8 @@ def read_dialogue(text: str, people_data: object) -> Dialogue:
             if name not in names:
                 raise FormatError(path, f"미등록 화자 {name!r}입니다")
             if speaker is not None:
-                messages.append(Message(f"m{len(messages) + 1}", speaker, "\n".join(body)))
+                finish_message()
+            header_line = number
             mode = kind
             speaker = names[name]
             speakers.add(speaker)
@@ -116,7 +128,7 @@ def read_dialogue(text: str, people_data: object) -> Dialogue:
             raise FormatError(path, "첫 메시지 앞에서 알아볼 수 없는 줄입니다")
     if speaker is None:
         raise FormatError("line[1]", "대화에 메시지가 없습니다")
-    messages.append(Message(f"m{len(messages) + 1}", speaker, "\n".join(body)))
+    finish_message()
     return Dialogue(
         tuple(messages), tuple(replace(p, speaker=p.id in speakers) for p in people.values())
     )

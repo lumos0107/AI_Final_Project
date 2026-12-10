@@ -123,3 +123,30 @@ def test_public_mt_matches_case_inputs():
     )
     assert dialogue.messages == case.messages
     assert dialogue.people == tuple(replace(p, target_atom_id=None) for p in case.people)
+
+
+def test_basic_preserves_title_dates_notices(people):
+    text = (
+        "하늘: 카카오톡 대화\n솔: 가능한 날은\n2026년 12월 11일\n솔님이 들어왔습니다.\n그날로 하자"
+    )
+    assert [m.text for m in read_dialogue(text, people).messages] == [
+        "카카오톡 대화",
+        "가능한 날은\n2026년 12월 11일\n솔님이 들어왔습니다.\n그날로 하자",
+    ]
+
+
+def test_blank_message_reports_header(people):
+    for text in ("\n솔: ", "\n솔: \n \t\n하늘: 다음"):
+        with pytest.raises(FormatError) as exc:
+            read_dialogue(text, people)
+        assert exc.value.path == "line[2]"
+    assert read_dialogue("솔: \n이어짐", people).messages[0].text == "\n이어짐"
+
+
+@pytest.mark.parametrize("bad", ["솔\n", "솔\r", "솔\u0085", "솔\u2028봄", "솔 : 봄", "[솔", "솔]"])
+@pytest.mark.parametrize("field", ["name", "aliases"])
+def test_ambiguous_speaker_labels(people, field, bad):
+    people["people"][1][field] = [bad] if field == "aliases" else bad
+    with pytest.raises(FormatError) as exc:
+        read_dialogue("하늘: 안녕", people)
+    assert exc.value.path == ("people[1].aliases[0]" if field == "aliases" else "people[1].name")
