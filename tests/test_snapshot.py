@@ -1,5 +1,6 @@
 import json
 from dataclasses import asdict
+from hashlib import sha256
 from pathlib import Path
 
 import pytest
@@ -94,3 +95,16 @@ def test_inconsistent_snapshot_rejected(
     path.write_text(json.dumps(data), encoding="utf-8")
     with pytest.raises(FormatError):
         replay_snapshot(path)
+
+
+def test_public_mt_replays_offline(monkeypatch):
+    monkeypatch.setattr(
+        "socket.socket.connect", lambda *_: pytest.fail("공개 저장본에서 네트워크 연결")
+    )
+    path = Path(__file__).resolve().parents[1] / "examples" / "mt_qwen2_5_7b.json"
+    run = replay_snapshot(path)
+    assert run.source_label == "저장한 모델 출력"
+    assert run.model_id == "qwen2.5:7b" and run.failure is None
+    assert run.validation_held_ids == ("m3.s1",)
+    digest = sha256(case_to_json(run.case).encode("utf-8")).hexdigest()
+    assert digest == "461574320f4f1a45a50990064d5d3d241bf17e088542d8bde5ff0647a16122c5"
