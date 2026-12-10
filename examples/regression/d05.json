@@ -1,0 +1,175 @@
+{
+  "case_id": "d05",
+  "source": {"kind": "first_test", "case_id": "d05"},
+  "review": "unreviewed",
+  "chat_text": "유나: 금요일 저녁에 영화 볼 사람\n건우: 나 그날 못 갈 듯\n다은: 혹시 유나 가면\n다은: 나도 갈래\n건우: 아 알바 바뀌었다 나 갈 수 있어 갈게\n시우: 건우 가면 나도",
+  "people": [
+    {"id": "yuna", "name": "유나", "aliases": [], "target": true, "external": false},
+    {"id": "gunwoo", "name": "건우", "aliases": [], "target": true, "external": false},
+    {"id": "daeun", "name": "다은", "aliases": [], "target": true, "external": false},
+    {"id": "siwoo", "name": "시우", "aliases": [], "target": true, "external": false}
+  ],
+  "events": [
+    {"id": "movie1", "name": "금요일 영화"}
+  ],
+  "slots": {
+    "origin": "manual",
+    "predicates": {
+      "attend": {"statement": "간다", "if_form": "가면", "only_if_form": "갈 때만", "noun": "참석", "event_particle": "에"}
+    },
+    "amount_names": {},
+    "event_names": {"movie1": "영화"},
+    "target": {"predicate": "attend", "event": "movie1"},
+    "messages": [
+      {
+        "message": "m1",
+        "items": [],
+        "empty": {"reason": "question", "note": null, "merged_into": null}
+      },
+      {
+        "message": "m2",
+        "items": [
+          {
+            "id": "m2.s1",
+            "status": "proposition",
+            "evidence": [
+              {"message": "m2", "fragments": ["나 그날 못 갈 듯"]}
+            ],
+            "said_by": "gunwoo",
+            "hearsay": false,
+            "source": "gunwoo",
+            "results": [
+              {"kind": "fact", "subject": "gunwoo", "predicate": "attend", "event": "movie1", "negated": true, "negation": "못"}
+            ],
+            "conditions": [],
+            "condition_kind": null,
+            "join": null,
+            "fills": [
+              {"message": "m1", "field": "event"}
+            ],
+            "relation": null,
+            "hold_reason": null
+          }
+        ],
+        "empty": null
+      },
+      {
+        "message": "m3",
+        "items": [],
+        "empty": {"reason": "merged", "note": null, "merged_into": "m4.s1"}
+      },
+      {
+        "message": "m4",
+        "items": [
+          {
+            "id": "m4.s1",
+            "status": "proposition",
+            "evidence": [
+              {"message": "m3", "fragments": ["유나 가면"]},
+              {"message": "m4", "fragments": ["나도 갈래"]}
+            ],
+            "said_by": "daeun",
+            "hearsay": false,
+            "source": "daeun",
+            "results": [
+              {"kind": "fact", "subject": "daeun", "predicate": "attend", "event": "movie1", "negated": false, "negation": null}
+            ],
+            "conditions": [
+              {"kind": "fact", "subject": "yuna", "predicate": "attend", "event": "movie1", "negated": false, "negation": null}
+            ],
+            "condition_kind": "if",
+            "join": "all",
+            "fills": [
+              {"message": "m1", "field": "event"}
+            ],
+            "relation": null,
+            "hold_reason": null
+          }
+        ],
+        "empty": null
+      },
+      {
+        "message": "m5",
+        "items": [
+          {
+            "id": "m5.s1",
+            "status": "proposition",
+            "evidence": [
+              {"message": "m5", "fragments": ["아 알바 바뀌었다 나 갈 수 있어 갈게"]}
+            ],
+            "said_by": "gunwoo",
+            "hearsay": false,
+            "source": "gunwoo",
+            "results": [
+              {"kind": "fact", "subject": "gunwoo", "predicate": "attend", "event": "movie1", "negated": false, "negation": null}
+            ],
+            "conditions": [],
+            "condition_kind": null,
+            "join": null,
+            "fills": [
+              {"message": "m1", "field": "event"}
+            ],
+            "relation": {"kind": "correct", "item": "m2.s1"},
+            "hold_reason": null
+          }
+        ],
+        "empty": null
+      },
+      {
+        "message": "m6",
+        "items": [
+          {
+            "id": "m6.s1",
+            "status": "proposition",
+            "evidence": [
+              {"message": "m6", "fragments": ["건우 가면 나도"]}
+            ],
+            "said_by": "siwoo",
+            "hearsay": false,
+            "source": "siwoo",
+            "results": [
+              {"kind": "fact", "subject": "siwoo", "predicate": "attend", "event": "movie1", "negated": false, "negation": null}
+            ],
+            "conditions": [
+              {"kind": "fact", "subject": "gunwoo", "predicate": "attend", "event": "movie1", "negated": false, "negation": null}
+            ],
+            "condition_kind": "if",
+            "join": "all",
+            "fills": [
+              {"message": "m1", "field": "event"}
+            ],
+            "relation": null,
+            "hold_reason": null
+          }
+        ],
+        "empty": null
+      }
+    ]
+  },
+  "expected": {
+    "on": {
+      "status": "normal",
+      "active_premise_ids": ["m4.s1", "m5.s1", "m6.s1"],
+      "people": {
+        "yuna": {"value": null, "evidence": []},
+        "gunwoo": {"value": true, "evidence": ["m5"]},
+        "daeun": {"value": null, "evidence": []},
+        "siwoo": {"value": true, "evidence": ["m5", "m6"]}
+      }
+    },
+    "off": {
+      "status": "normal",
+      "active_premise_ids": ["m4.s1", "m5.s1", "m6.s1"],
+      "people": {
+        "yuna": {"value": null, "evidence": []},
+        "gunwoo": {"value": true, "evidence": ["m5"]},
+        "daeun": {"value": null, "evidence": []},
+        "siwoo": {"value": true, "evidence": ["m5", "m6"]}
+      }
+    }
+  },
+  "id_aliases": {
+    "predicates": {},
+    "events": {}
+  }
+}

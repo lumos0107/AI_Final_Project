@@ -1,0 +1,100 @@
+{
+  "case_id": "hearsay_conflict",
+  "source": {"kind": "new"},
+  "review": "unreviewed",
+  "chat_text": "윤: 일요일 산책 모임에 누가 갈래?\n가람: 나 갈게.\n봄: 가람이는 못 간대. 누가 전했는지는 모르겠어.",
+  "people": [
+    {"id": "yun", "name": "윤", "aliases": [], "target": true, "external": false},
+    {"id": "garam", "name": "가람", "aliases": [], "target": true, "external": false},
+    {"id": "bom", "name": "봄", "aliases": [], "target": true, "external": false}
+  ],
+  "events": [
+    {"id": "walk", "name": "일요일 산책 모임"}
+  ],
+  "slots": {
+    "origin": "manual",
+    "predicates": {
+      "attend": {"statement": "간다", "if_form": "가면", "only_if_form": "갈 때만", "noun": "참석", "event_particle": "에"}
+    },
+    "amount_names": {},
+    "event_names": {"walk": "산책 모임"},
+    "target": {"predicate": "attend", "event": "walk"},
+    "messages": [
+      {
+        "message": "m1",
+        "items": [],
+        "empty": {"reason": "question", "note": null, "merged_into": null}
+      },
+      {
+        "message": "m2",
+        "items": [
+          {
+            "id": "m2.s1",
+            "status": "proposition",
+            "evidence": [
+              {"message": "m2", "fragments": ["나 갈게."]}
+            ],
+            "said_by": "garam",
+            "hearsay": false,
+            "source": "garam",
+            "results": [
+              {"kind": "fact", "subject": "garam", "predicate": "attend", "event": "walk", "negated": false, "negation": null}
+            ],
+            "conditions": [],
+            "condition_kind": null,
+            "join": null,
+            "fills": [
+              {"message": "m1", "field": "event"}
+            ],
+            "relation": null,
+            "hold_reason": null
+          }
+        ],
+        "empty": null
+      },
+      {
+        "message": "m3",
+        "items": [
+          {
+            "id": "m3.s1",
+            "status": "proposition",
+            "evidence": [
+              {"message": "m3", "fragments": ["가람이는 못 간대. 누가 전했는지는 모르겠어."]}
+            ],
+            "said_by": "bom",
+            "hearsay": true,
+            "source": "unknown",
+            "results": [
+              {"kind": "fact", "subject": "garam", "predicate": "attend", "event": "walk", "negated": true, "negation": "못"}
+            ],
+            "conditions": [],
+            "condition_kind": null,
+            "join": null,
+            "fills": [
+              {"message": "m1", "field": "event"}
+            ],
+            "relation": null,
+            "hold_reason": null
+          }
+        ],
+        "empty": null
+      }
+    ]
+  },
+  "expected": {
+    "on": {"status": "conflict", "active_premise_ids": ["m2.s1", "m3.s1"], "conflict_premise_ids": ["m2.s1", "m3.s1"], "evidence": ["m2", "m3"]},
+    "off": {
+      "status": "normal",
+      "active_premise_ids": ["m2.s1"],
+      "people": {
+        "yun": {"value": null, "evidence": []},
+        "garam": {"value": true, "evidence": ["m2"]},
+        "bom": {"value": null, "evidence": []}
+      }
+    }
+  },
+  "id_aliases": {
+    "predicates": {},
+    "events": {}
+  }
+}

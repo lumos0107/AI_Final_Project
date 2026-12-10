@@ -1,0 +1,171 @@
+{
+  "case_id": "d02",
+  "source": {"kind": "first_test", "case_id": "d02"},
+  "review": "unreviewed",
+  "chat_text": "민지: 이번 주 목요일 회식 다들 올 수 있어?\n서준: 난 가\n예린: 서준이나 민지 중에 한 명이라도 오면 나도 갈게\n태호: 예린이랑 서준이 둘 다 오면 나도\n민지: 나는 이번엔 빠질게ㅠ",
+  "people": [
+    {"id": "minji", "name": "민지", "aliases": [], "target": true, "external": false},
+    {"id": "seojun", "name": "서준", "aliases": [], "target": true, "external": false},
+    {"id": "yerin", "name": "예린", "aliases": [], "target": true, "external": false},
+    {"id": "taeho", "name": "태호", "aliases": [], "target": true, "external": false}
+  ],
+  "events": [
+    {"id": "dinner1", "name": "목요일 회식"}
+  ],
+  "slots": {
+    "origin": "manual",
+    "predicates": {
+      "attend": {"statement": "간다", "if_form": "가면", "only_if_form": "갈 때만", "noun": "참석", "event_particle": "에"}
+    },
+    "amount_names": {},
+    "event_names": {"dinner1": "회식"},
+    "target": {"predicate": "attend", "event": "dinner1"},
+    "messages": [
+      {
+        "message": "m1",
+        "items": [],
+        "empty": {"reason": "question", "note": null, "merged_into": null}
+      },
+      {
+        "message": "m2",
+        "items": [
+          {
+            "id": "m2.s1",
+            "status": "proposition",
+            "evidence": [
+              {"message": "m2", "fragments": ["난 가"]}
+            ],
+            "said_by": "seojun",
+            "hearsay": false,
+            "source": "seojun",
+            "results": [
+              {"kind": "fact", "subject": "seojun", "predicate": "attend", "event": "dinner1", "negated": false, "negation": null}
+            ],
+            "conditions": [],
+            "condition_kind": null,
+            "join": null,
+            "fills": [
+              {"message": "m1", "field": "event"}
+            ],
+            "relation": null,
+            "hold_reason": null
+          }
+        ],
+        "empty": null
+      },
+      {
+        "message": "m3",
+        "items": [
+          {
+            "id": "m3.s1",
+            "status": "proposition",
+            "evidence": [
+              {"message": "m3", "fragments": ["서준이나 민지 중에 한 명이라도 오면 나도 갈게"]}
+            ],
+            "said_by": "yerin",
+            "hearsay": false,
+            "source": "yerin",
+            "results": [
+              {"kind": "fact", "subject": "yerin", "predicate": "attend", "event": "dinner1", "negated": false, "negation": null}
+            ],
+            "conditions": [
+              {"kind": "fact", "subject": "seojun", "predicate": "attend", "event": "dinner1", "negated": false, "negation": null},
+              {"kind": "fact", "subject": "minji", "predicate": "attend", "event": "dinner1", "negated": false, "negation": null}
+            ],
+            "condition_kind": "if",
+            "join": "any",
+            "fills": [
+              {"message": "m1", "field": "event"}
+            ],
+            "relation": null,
+            "hold_reason": null
+          }
+        ],
+        "empty": null
+      },
+      {
+        "message": "m4",
+        "items": [
+          {
+            "id": "m4.s1",
+            "status": "proposition",
+            "evidence": [
+              {"message": "m4", "fragments": ["예린이랑 서준이 둘 다 오면 나도"]}
+            ],
+            "said_by": "taeho",
+            "hearsay": false,
+            "source": "taeho",
+            "results": [
+              {"kind": "fact", "subject": "taeho", "predicate": "attend", "event": "dinner1", "negated": false, "negation": null}
+            ],
+            "conditions": [
+              {"kind": "fact", "subject": "yerin", "predicate": "attend", "event": "dinner1", "negated": false, "negation": null},
+              {"kind": "fact", "subject": "seojun", "predicate": "attend", "event": "dinner1", "negated": false, "negation": null}
+            ],
+            "condition_kind": "if",
+            "join": "all",
+            "fills": [
+              {"message": "m1", "field": "event"}
+            ],
+            "relation": null,
+            "hold_reason": null
+          }
+        ],
+        "empty": null
+      },
+      {
+        "message": "m5",
+        "items": [
+          {
+            "id": "m5.s1",
+            "status": "proposition",
+            "evidence": [
+              {"message": "m5", "fragments": ["나는 이번엔 빠질게"]}
+            ],
+            "said_by": "minji",
+            "hearsay": false,
+            "source": "minji",
+            "results": [
+              {"kind": "fact", "subject": "minji", "predicate": "attend", "event": "dinner1", "negated": true, "negation": "빠질게"}
+            ],
+            "conditions": [],
+            "condition_kind": null,
+            "join": null,
+            "fills": [
+              {"message": "m1", "field": "event"}
+            ],
+            "relation": null,
+            "hold_reason": null
+          }
+        ],
+        "empty": null
+      }
+    ]
+  },
+  "expected": {
+    "on": {
+      "status": "normal",
+      "active_premise_ids": ["m2.s1", "m3.s1", "m4.s1", "m5.s1"],
+      "people": {
+        "minji": {"value": false, "evidence": ["m5"]},
+        "seojun": {"value": true, "evidence": ["m2"]},
+        "yerin": {"value": true, "evidence": ["m2", "m3"]},
+        "taeho": {"value": true, "evidence": ["m2", "m3", "m4"]}
+      }
+    },
+    "off": {
+      "status": "normal",
+      "active_premise_ids": ["m2.s1", "m3.s1", "m4.s1", "m5.s1"],
+      "people": {
+        "minji": {"value": false, "evidence": ["m5"]},
+        "seojun": {"value": true, "evidence": ["m2"]},
+        "yerin": {"value": true, "evidence": ["m2", "m3"]},
+        "taeho": {"value": true, "evidence": ["m2", "m3", "m4"]}
+      }
+    }
+  },
+  "id_aliases": {
+    "predicates": {},
+    "events": {}
+  }
+}

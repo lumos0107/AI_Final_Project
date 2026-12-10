@@ -1,0 +1,105 @@
+{
+  "case_id": "shipping",
+  "source": {"kind": "new"},
+  "review": "unreviewed",
+  "chat_text": "구매자: 17번 주문은 언제 발송하나요?\n판매자: 입금 확인되면 바로 발송할게요.\n경리: 17번 주문 입금이 확인됐습니다.",
+  "people": [
+    {"id": "buyer", "name": "구매자", "aliases": [], "target": false, "external": false},
+    {"id": "seller", "name": "판매자", "aliases": [], "target": true, "external": false},
+    {"id": "accounts", "name": "경리", "aliases": [], "target": false, "external": false}
+  ],
+  "events": [
+    {"id": "order_17", "name": "17번 주문"}
+  ],
+  "slots": {
+    "origin": "manual",
+    "predicates": {
+      "ship": {"statement": "발송한다", "if_form": "발송하면", "only_if_form": "발송할 때만", "noun": "발송", "event_particle": "을"},
+      "paid": {"statement": "입금이 확인됐다", "if_form": "입금이 확인되면", "only_if_form": "입금이 확인될 때만", "noun": "입금 확인", "event_particle": "의"}
+    },
+    "amount_names": {},
+    "event_names": {"order_17": "17번 주문"},
+    "target": {"predicate": "ship", "event": "order_17"},
+    "messages": [
+      {
+        "message": "m1",
+        "items": [],
+        "empty": {"reason": "question", "note": null, "merged_into": null}
+      },
+      {
+        "message": "m2",
+        "items": [
+          {
+            "id": "m2.s1",
+            "status": "proposition",
+            "evidence": [
+              {"message": "m2", "fragments": ["입금 확인되면 바로 발송할게요."]}
+            ],
+            "said_by": "seller",
+            "hearsay": false,
+            "source": "seller",
+            "results": [
+              {"kind": "fact", "subject": "seller", "predicate": "ship", "event": "order_17", "negated": false, "negation": null}
+            ],
+            "conditions": [
+              {"kind": "fact", "subject": null, "predicate": "paid", "event": "order_17", "negated": false, "negation": null}
+            ],
+            "condition_kind": "if",
+            "join": "all",
+            "fills": [
+              {"message": "m1", "field": "event"}
+            ],
+            "relation": null,
+            "hold_reason": null
+          }
+        ],
+        "empty": null
+      },
+      {
+        "message": "m3",
+        "items": [
+          {
+            "id": "m3.s1",
+            "status": "proposition",
+            "evidence": [
+              {"message": "m3", "fragments": ["17번 주문 입금이 확인됐습니다."]}
+            ],
+            "said_by": "accounts",
+            "hearsay": false,
+            "source": "accounts",
+            "results": [
+              {"kind": "fact", "subject": null, "predicate": "paid", "event": "order_17", "negated": false, "negation": null}
+            ],
+            "conditions": [],
+            "condition_kind": null,
+            "join": null,
+            "fills": [],
+            "relation": null,
+            "hold_reason": null
+          }
+        ],
+        "empty": null
+      }
+    ]
+  },
+  "expected": {
+    "on": {
+      "status": "normal",
+      "active_premise_ids": ["m2.s1", "m3.s1"],
+      "people": {
+        "seller": {"value": true, "evidence": ["m2", "m3"]}
+      }
+    },
+    "off": {
+      "status": "normal",
+      "active_premise_ids": ["m2.s1", "m3.s1"],
+      "people": {
+        "seller": {"value": true, "evidence": ["m2", "m3"]}
+      }
+    }
+  },
+  "id_aliases": {
+    "predicates": {"dispatch": "ship"},
+    "events": {"order17": "order_17"}
+  }
+}

@@ -1,0 +1,167 @@
+{
+  "case_id": "count",
+  "source": {"kind": "new"},
+  "review": "unreviewed",
+  "chat_text": "호수: 토요일 별 관측 모임에 누가 갈래?\n소리: 나는 갈게.\n산: 나도 가.\n해: 나도 참석할게.\n호수: 나 빼고 세 명 이상 가면 나도 갈게.",
+  "people": [
+    {"id": "hosu", "name": "호수", "aliases": [], "target": true, "external": false},
+    {"id": "sori", "name": "소리", "aliases": [], "target": true, "external": false},
+    {"id": "san", "name": "산", "aliases": [], "target": true, "external": false},
+    {"id": "hae", "name": "해", "aliases": [], "target": true, "external": false}
+  ],
+  "events": [
+    {"id": "stars", "name": "토요일 별 관측 모임"}
+  ],
+  "slots": {
+    "origin": "manual",
+    "predicates": {
+      "attend": {"statement": "간다", "if_form": "가면", "only_if_form": "갈 때만", "noun": "참석", "event_particle": "에"}
+    },
+    "amount_names": {},
+    "event_names": {"stars": "별 관측 모임"},
+    "target": {"predicate": "attend", "event": "stars"},
+    "messages": [
+      {
+        "message": "m1",
+        "items": [],
+        "empty": {"reason": "question", "note": null, "merged_into": null}
+      },
+      {
+        "message": "m2",
+        "items": [
+          {
+            "id": "m2.s1",
+            "status": "proposition",
+            "evidence": [
+              {"message": "m2", "fragments": ["나는 갈게."]}
+            ],
+            "said_by": "sori",
+            "hearsay": false,
+            "source": "sori",
+            "results": [
+              {"kind": "fact", "subject": "sori", "predicate": "attend", "event": "stars", "negated": false, "negation": null}
+            ],
+            "conditions": [],
+            "condition_kind": null,
+            "join": null,
+            "fills": [
+              {"message": "m1", "field": "event"}
+            ],
+            "relation": null,
+            "hold_reason": null
+          }
+        ],
+        "empty": null
+      },
+      {
+        "message": "m3",
+        "items": [
+          {
+            "id": "m3.s1",
+            "status": "proposition",
+            "evidence": [
+              {"message": "m3", "fragments": ["나도 가."]}
+            ],
+            "said_by": "san",
+            "hearsay": false,
+            "source": "san",
+            "results": [
+              {"kind": "fact", "subject": "san", "predicate": "attend", "event": "stars", "negated": false, "negation": null}
+            ],
+            "conditions": [],
+            "condition_kind": null,
+            "join": null,
+            "fills": [
+              {"message": "m1", "field": "event"}
+            ],
+            "relation": null,
+            "hold_reason": null
+          }
+        ],
+        "empty": null
+      },
+      {
+        "message": "m4",
+        "items": [
+          {
+            "id": "m4.s1",
+            "status": "proposition",
+            "evidence": [
+              {"message": "m4", "fragments": ["나도 참석할게."]}
+            ],
+            "said_by": "hae",
+            "hearsay": false,
+            "source": "hae",
+            "results": [
+              {"kind": "fact", "subject": "hae", "predicate": "attend", "event": "stars", "negated": false, "negation": null}
+            ],
+            "conditions": [],
+            "condition_kind": null,
+            "join": null,
+            "fills": [
+              {"message": "m1", "field": "event"}
+            ],
+            "relation": null,
+            "hold_reason": null
+          }
+        ],
+        "empty": null
+      },
+      {
+        "message": "m5",
+        "items": [
+          {
+            "id": "m5.s1",
+            "status": "proposition",
+            "evidence": [
+              {"message": "m5", "fragments": ["나 빼고 세 명 이상 가면 나도 갈게."]}
+            ],
+            "said_by": "hosu",
+            "hearsay": false,
+            "source": "hosu",
+            "results": [
+              {"kind": "fact", "subject": "hosu", "predicate": "attend", "event": "stars", "negated": false, "negation": null}
+            ],
+            "conditions": [
+              {"kind": "count", "cmp": "ge", "k": 3, "include_subject": false}
+            ],
+            "condition_kind": "if",
+            "join": "all",
+            "fills": [
+              {"message": "m1", "field": "event"}
+            ],
+            "relation": null,
+            "hold_reason": null
+          }
+        ],
+        "empty": null
+      }
+    ]
+  },
+  "expected": {
+    "on": {
+      "status": "normal",
+      "active_premise_ids": ["m2.s1", "m3.s1", "m4.s1", "m5.s1"],
+      "people": {
+        "hosu": {"value": true, "evidence": ["m2", "m3", "m4", "m5"]},
+        "sori": {"value": true, "evidence": ["m2"]},
+        "san": {"value": true, "evidence": ["m3"]},
+        "hae": {"value": true, "evidence": ["m4"]}
+      }
+    },
+    "off": {
+      "status": "normal",
+      "active_premise_ids": ["m2.s1", "m3.s1", "m4.s1", "m5.s1"],
+      "people": {
+        "hosu": {"value": true, "evidence": ["m2", "m3", "m4", "m5"]},
+        "sori": {"value": true, "evidence": ["m2"]},
+        "san": {"value": true, "evidence": ["m3"]},
+        "hae": {"value": true, "evidence": ["m4"]}
+      }
+    }
+  },
+  "id_aliases": {
+    "predicates": {},
+    "events": {}
+  }
+}

@@ -1,0 +1,171 @@
+{
+  "case_id": "d08",
+  "source": {"kind": "first_test", "case_id": "d08"},
+  "review": "unreviewed",
+  "chat_text": "가은: 다음 주 화요일 동아리 MT 신청받아요\n도현: 연우 가면 나도 갈게\n연우: 도현이 가면 갈게ㅋㅋ\n세아: 저는 연우 갈 때만요\n연우: 아 근데 나 그 주에 시험이라 안 될 것 같아",
+  "people": [
+    {"id": "gaeun", "name": "가은", "aliases": [], "target": true, "external": false},
+    {"id": "dohyun", "name": "도현", "aliases": [], "target": true, "external": false},
+    {"id": "yeonwoo", "name": "연우", "aliases": [], "target": true, "external": false},
+    {"id": "sea", "name": "세아", "aliases": [], "target": true, "external": false}
+  ],
+  "events": [
+    {"id": "mt2", "name": "다음 주 화요일 동아리 MT"}
+  ],
+  "slots": {
+    "origin": "manual",
+    "predicates": {
+      "attend": {"statement": "간다", "if_form": "가면", "only_if_form": "갈 때만", "noun": "참석", "event_particle": "에"}
+    },
+    "amount_names": {},
+    "event_names": {"mt2": "동아리 MT"},
+    "target": {"predicate": "attend", "event": "mt2"},
+    "messages": [
+      {
+        "message": "m1",
+        "items": [],
+        "empty": {"reason": "other", "note": "신청 안내", "merged_into": null}
+      },
+      {
+        "message": "m2",
+        "items": [
+          {
+            "id": "m2.s1",
+            "status": "proposition",
+            "evidence": [
+              {"message": "m2", "fragments": ["연우 가면 나도 갈게"]}
+            ],
+            "said_by": "dohyun",
+            "hearsay": false,
+            "source": "dohyun",
+            "results": [
+              {"kind": "fact", "subject": "dohyun", "predicate": "attend", "event": "mt2", "negated": false, "negation": null}
+            ],
+            "conditions": [
+              {"kind": "fact", "subject": "yeonwoo", "predicate": "attend", "event": "mt2", "negated": false, "negation": null}
+            ],
+            "condition_kind": "if",
+            "join": "all",
+            "fills": [
+              {"message": "m1", "field": "event"}
+            ],
+            "relation": null,
+            "hold_reason": null
+          }
+        ],
+        "empty": null
+      },
+      {
+        "message": "m3",
+        "items": [
+          {
+            "id": "m3.s1",
+            "status": "proposition",
+            "evidence": [
+              {"message": "m3", "fragments": ["도현이 가면 갈게"]}
+            ],
+            "said_by": "yeonwoo",
+            "hearsay": false,
+            "source": "yeonwoo",
+            "results": [
+              {"kind": "fact", "subject": "yeonwoo", "predicate": "attend", "event": "mt2", "negated": false, "negation": null}
+            ],
+            "conditions": [
+              {"kind": "fact", "subject": "dohyun", "predicate": "attend", "event": "mt2", "negated": false, "negation": null}
+            ],
+            "condition_kind": "if",
+            "join": "all",
+            "fills": [
+              {"message": "m1", "field": "event"}
+            ],
+            "relation": null,
+            "hold_reason": null
+          }
+        ],
+        "empty": null
+      },
+      {
+        "message": "m4",
+        "items": [
+          {
+            "id": "m4.s1",
+            "status": "proposition",
+            "evidence": [
+              {"message": "m4", "fragments": ["저는 연우 갈 때만요"]}
+            ],
+            "said_by": "sea",
+            "hearsay": false,
+            "source": "sea",
+            "results": [
+              {"kind": "fact", "subject": "sea", "predicate": "attend", "event": "mt2", "negated": false, "negation": null}
+            ],
+            "conditions": [
+              {"kind": "fact", "subject": "yeonwoo", "predicate": "attend", "event": "mt2", "negated": false, "negation": null}
+            ],
+            "condition_kind": "only_if",
+            "join": "all",
+            "fills": [
+              {"message": "m1", "field": "event"}
+            ],
+            "relation": null,
+            "hold_reason": null
+          }
+        ],
+        "empty": null
+      },
+      {
+        "message": "m5",
+        "items": [
+          {
+            "id": "m5.s1",
+            "status": "proposition",
+            "evidence": [
+              {"message": "m5", "fragments": ["아 근데 나 그 주에 시험이라 안 될 것 같아"]}
+            ],
+            "said_by": "yeonwoo",
+            "hearsay": false,
+            "source": "yeonwoo",
+            "results": [
+              {"kind": "fact", "subject": "yeonwoo", "predicate": "attend", "event": "mt2", "negated": true, "negation": "안"}
+            ],
+            "conditions": [],
+            "condition_kind": null,
+            "join": null,
+            "fills": [
+              {"message": "m1", "field": "event"}
+            ],
+            "relation": null,
+            "hold_reason": null
+          }
+        ],
+        "empty": null
+      }
+    ]
+  },
+  "expected": {
+    "on": {
+      "status": "normal",
+      "active_premise_ids": ["m2.s1", "m3.s1", "m4.s1", "m5.s1"],
+      "people": {
+        "gaeun": {"value": null, "evidence": []},
+        "dohyun": {"value": false, "evidence": ["m3", "m5"]},
+        "yeonwoo": {"value": false, "evidence": ["m5"]},
+        "sea": {"value": false, "evidence": ["m4", "m5"]}
+      }
+    },
+    "off": {
+      "status": "normal",
+      "active_premise_ids": ["m2.s1", "m3.s1", "m4.s1", "m5.s1"],
+      "people": {
+        "gaeun": {"value": null, "evidence": []},
+        "dohyun": {"value": false, "evidence": ["m3", "m5"]},
+        "yeonwoo": {"value": false, "evidence": ["m5"]},
+        "sea": {"value": false, "evidence": ["m4", "m5"]}
+      }
+    }
+  },
+  "id_aliases": {
+    "predicates": {},
+    "events": {}
+  }
+}
