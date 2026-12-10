@@ -75,6 +75,13 @@ def _read_people(data):
     return people, names
 
 
+def _message_text(lines):
+    end = len(lines)
+    while end and not lines[end - 1].strip(" \t"):
+        end -= 1
+    return "\n".join(lines[:end])
+
+
 def read_dialogue(text: str, people_data: object) -> Dialogue:
     """첫 메시지의 꼴로 대화를 읽고, 오류에는 원문의 행 번호를 붙인다."""
     people, names = _read_people(people_data)
@@ -88,7 +95,7 @@ def read_dialogue(text: str, people_data: object) -> Dialogue:
     header_line = 0
 
     def finish_message():
-        content = "\n".join(body)
+        content = _message_text(body)
         if not content.strip():
             raise FormatError(f"line[{header_line}]", "메시지 본문이 비었습니다")
         messages.append(Message(f"m{len(messages) + 1}", speaker, content))
