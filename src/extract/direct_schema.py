@@ -2,6 +2,11 @@
 
 from src.extract.model_output import _array, _choices, _record
 
+CONDITION_DESCRIPTION = (
+    "일반 사실 명제는 원발언에 조건 조각이 있으면 true다. 여도에서 조건을 생략해도 true다. "
+    "일반 보류·검사 보류·순수 취소·금액 단정(문턱 없음 포함)은 false, 인원 규칙 보류는 true다."
+)
+
 
 def _ref(name):
     return {"$ref": f"#/$defs/{name}"}
@@ -55,7 +60,7 @@ def make_direct_schema(dialogue):
             status=_choices("proposition", "held", "correction_only", "amount_without_threshold"),
             formula=_optional(_ref("Node")),
             targets=_array(_union(_ref("FactTarget"), _ref("AmountTarget"))),
-            has_condition=boolean,
+            has_condition={**boolean, "description": CONDITION_DESCRIPTION},
             evidence=_array(_ref("Evidence")),
             said_by=_choices(*speakers),
             hearsay=boolean,
