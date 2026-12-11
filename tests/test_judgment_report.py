@@ -33,6 +33,7 @@ def aligned():
         "expected_target": ["attend", "event"],
         "model_target": ["go", "event"],
         "items": {"m2.s7": "m2.s1", "m3.s1": "m3.s1"},
+        "ambiguous_atoms": {},
         "atoms": {"go_prof_event": "visits_prof_event"},
     }
 
@@ -127,6 +128,16 @@ def test_atom_alignment_uses_predicate_person_and_event_with_underscores(
     assert align["atoms"].get("will_go_the_prof_spring_mt") == (
         "will_attend_the_prof_group_mt" if alias != "collision" else None
     )
+    if alias == "collision":
+        assert (
+            align["ambiguous_atoms"]["will_go_the_prof_spring_mt"]
+            == "will_attend_the_prof_group_mt"
+        )
+        actual = model()
+        actual["external"] = {"will_go_the_prof_spring_mt": {"value": True}}
+        scores, diffs = score_mode(answers(), actual, align, "off")
+        assert scores["external"] == [0, 1]
+        assert any(d.get("target") == "will_attend_the_prof_group_mt" for d in diffs)
 
 
 def test_totals_and_exclusions_keep_two_failure_reasons():
@@ -202,13 +213,15 @@ def test_automatic_only_for_single_event_and_target(gold_count, model_count):
     gold_events = [Event("movie1", "영화"), Event("other", "모임")][:gold_count]
     model_events = [Event("movie", "영화"), Event("later", "모임")][:model_count]
     aliases = {"predicates": {}, "events": {}}
-    preds, events, auto = judgment_references(gold, gold_events, model, model_events, aliases)
+    refs = judgment_references(gold, gold_events, model, model_events, aliases)
+    preds, events, auto = refs.predicates, refs.events, refs.automatic
     single = gold_count == model_count == 1
     assert (preds["go"], events["movie"]) == (("attend", "movie1") if single else ("go", "movie"))
     assert preds["read"] == "read" and len(auto) == 2 * single
     aliases["predicates"] = {"go": "watch", "read": "study"}
-    preds, _, auto = judgment_references(gold, gold_events, model, model_events, aliases)
-    assert preds == {"go": "watch", "read": "study"} and all(a["kind"] != "서술" for a in auto)
+    refs = judgment_references(gold, gold_events, model, model_events, aliases)
+    assert refs.predicates == {"go": "watch", "read": "study"}
+    assert all(a["kind"] != "서술" for a in refs.automatic)
 
 
 def test_extra_person_and_unmapped_external_display_key():

@@ -108,7 +108,8 @@ def selected_items(gold, gold_case, run, aliases):
     gold_items, model_items = _units(gold)[1], _units(model)[1]
     pairs = _pairs(gold_items, model_items, gold_case.messages)
     gp, ge = {k: k for k in gold.predicates}, {e.id: e.id for e in gold_case.events}
-    mp, me, automatic = judgment_references(gold, gold_case.events, model, run.events, aliases)
+    refs = judgment_references(gold, gold_case.events, model, run.events, aliases)
+    mp, me, automatic = refs.predicates, refs.events, refs.automatic
     gold_trees = {p.id: p.formula for p in gold_case.premises}
     model_trees = {p.id: p.formula for p in run.case.premises}
     selected, held, threshold_diffs = {}, set(), {}

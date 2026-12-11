@@ -1,5 +1,6 @@
 """손 정답을 읽고 모델 판정을 같은 항목·대상·원자 기준으로 대조한다."""
 
+from dataclasses import dataclass
 from itertools import zip_longest
 
 from src.extract.compare import _pairs, _reference_aliases, _units
@@ -105,6 +106,15 @@ def predicate_atom_keys(slots, case, predicates, events):
     return keys
 
 
+@dataclass
+class JudgmentReferences:
+    predicates: dict
+    events: dict
+    automatic: list
+    predicate_ids: dict
+    event_ids: dict
+
+
 def judgment_references(gold, gold_events, model, model_events, aliases):
     """한 사건 대화의 판정·식 대조에 적용할 ID와 자동 대응 근거를 만든다."""
     events = dict(aliases["events"])
@@ -118,10 +128,13 @@ def judgment_references(gold, gold_events, model, model_events, aliases):
             if source != target and source not in mapping:
                 mapping[source] = target
                 automatic.append(dict(kind=kind, source=source, target=target, reason=reason))
-    return (
+    event_ids = [e.id for e in model_events]
+    return JudgmentReferences(
         _reference_aliases(model.predicates, predicates),
-        _reference_aliases([e.id for e in model_events], events),
+        _reference_aliases(event_ids, events),
         automatic,
+        {k: predicates.get(k, k) for k in model.predicates},
+        {k: events.get(k, k) for k in event_ids},
     )
 
 
@@ -137,22 +150,26 @@ def automatic_text(automatic):
 def judgment_alignment(gold, gold_case, run, aliases):
     model = run.final_slots
     pairs = _pairs(_units(gold)[1], _units(model)[1], gold_case.messages)
-    predicates, events, automatic = judgment_references(
-        gold, gold_case.events, model, run.events, aliases
-    )
+    refs = judgment_references(gold, gold_case.events, model, run.events, aliases)
     gold_keys = predicate_atom_keys(
         gold, gold_case, {k: k for k in gold.predicates}, {e.id: e.id for e in gold_case.events}
     )
     by_key = {key: atom for atom, key in gold_keys.items()}
-    model_keys = predicate_atom_keys(model, run.case, predicates, events)
+    model_keys = predicate_atom_keys(model, run.case, refs.predicates, refs.events)
+    candidates = predicate_atom_keys(model, run.case, refs.predicate_ids, refs.event_ids)
     return {
-        "automatic": automatic,
-        "attendance": predicates[model.target.predicate] == "attend",
+        "automatic": refs.automatic,
+        "attendance": refs.predicates[model.target.predicate] == "attend",
         "items": {model_id: gold_id for gold_id, model_id in pairs.items()},
         "expected_target": [gold.target.predicate, gold.target.event],
         "model_target": [model.target.predicate, model.target.event],
-        "same_target": (predicates[model.target.predicate], events[model.target.event])
+        "same_target": (refs.predicates[model.target.predicate], refs.events[model.target.event])
         == (gold.target.predicate, gold.target.event),
+        "ambiguous_atoms": {
+            atom: by_key[key]
+            for atom, key in candidates.items()
+            if key != model_keys[atom] and key in by_key
+        },
         "atoms": {atom: by_key[key] for atom, key in model_keys.items() if key in by_key},
     }
 
@@ -209,7 +226,11 @@ def score_mode(expected, actual, alignment, path):
             mapped = alignment["atoms"].get(key)
             if mapped is None or mapped in external:
                 failures.append(
-                    {"path": f"{path}.external.{key}", "unmapped_atom": key, "target": mapped}
+                    {
+                        "path": f"{path}.external.{key}",
+                        "unmapped_atom": key,
+                        "target": mapped or alignment["ambiguous_atoms"].get(key),
+                    }
                 )
             else:
                 external[mapped] = {"value": row["value"]}
