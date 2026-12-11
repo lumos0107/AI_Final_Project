@@ -1,0 +1,160 @@
+{
+  "version": 2,
+  "case_id": "hearsay_conflict",
+  "chat_text": "윤: 일요일 산책 모임에 누가 갈래?\n가람: 나 갈게.\n봄: 가람이는 못 간다던데.",
+  "people": [
+    {
+      "id": "yun",
+      "name": "윤",
+      "aliases": [],
+      "target": true,
+      "external": false
+    },
+    {
+      "id": "garam",
+      "name": "가람",
+      "aliases": [],
+      "target": true,
+      "external": false
+    },
+    {
+      "id": "bom",
+      "name": "봄",
+      "aliases": [],
+      "target": true,
+      "external": false
+    }
+  ],
+  "requested_model_id": "qwen2.5:7b",
+  "prompt_version": "v1",
+  "attempts": [
+    {
+      "model_id": "qwen2.5:7b",
+      "raw_text": "{\"origin\": \"model\", \"events\": [{\"id\": \"walk\", \"name\": \"일요일 산책 모임\", \"short_name\": \"산책 모임\"}], \"predicates\": [{\"id\": \"attend\", \"statement\": \"가는다\", \"if_form\": \"가면\", \"only_if_form\": \"갈 때만\", \"noun\": \"가\", \"event_particle\": \"에\"}], \"amount_names\": [], \"target\": {\"predicate\": \"attend\", \"event\": \"walk\"}, \"messages\": [{\"message\": \"m1\", \"items\": [], \"empty\": {\"reason\": \"question\", \"note\": null, \"merged_into\": null}}, {\"message\": \"m2\", \"items\": [{\"id\": \"m2.s1\", \"status\": \"proposition\", \"evidence\": [{\"message\": \"m2\", \"fragments\": [\"나 갈게.\"]}], \"said_by\": \"garam\", \"hearsay\": false, \"source\": \"garam\", \"results\": [{\"kind\": \"fact\", \"subject\": \"garam\", \"predicate\": \"attend\", \"event\": \"walk\", \"negated\": false, \"negation\": null}], \"conditions\": [], \"condition_kind\": null, \"join\": null, \"fills\": [], \"relation\": null, \"hold_reason\": null}], \"empty\": null}, {\"message\": \"m3\", \"items\": [{\"id\": \"m3.s1\", \"status\": \"held\", \"evidence\": [{\"message\": \"m3\", \"fragments\": [\"가람이는 못 간다던데.\"]}], \"said_by\": \"bom\", \"hearsay\": true, \"source\": \"unknown\", \"results\": [], \"conditions\": [], \"condition_kind\": null, \"join\": null, \"fills\": [{\"message\": \"m2\", \"field\": \"subject\"}], \"relation\": null, \"hold_reason\": \"가람이의 불참이 조건인 방향만 적음.\"}], \"empty\": null}]}",
+      "elapsed_seconds": 8.32029020000482,
+      "usage": {
+        "prompt_eval_count": 3264,
+        "eval_count": 431
+      },
+      "error": null
+    }
+  ],
+  "model_id": "qwen2.5:7b",
+  "events": [
+    {
+      "id": "walk",
+      "name": "일요일 산책 모임"
+    }
+  ],
+  "final_slots": {
+    "origin": "model",
+    "predicates": {
+      "attend": {
+        "statement": "가는다",
+        "if_form": "가면",
+        "only_if_form": "갈 때만",
+        "noun": "가",
+        "event_particle": "에"
+      }
+    },
+    "amount_names": {},
+    "event_names": {
+      "walk": "산책 모임"
+    },
+    "target": {
+      "predicate": "attend",
+      "event": "walk"
+    },
+    "messages": [
+      {
+        "message": "m1",
+        "items": [],
+        "empty": {
+          "reason": "question",
+          "note": null,
+          "merged_into": null
+        }
+      },
+      {
+        "message": "m2",
+        "items": [
+          {
+            "id": "m2.s1",
+            "status": "proposition",
+            "evidence": [
+              {
+                "message": "m2",
+                "fragments": [
+                  "나 갈게."
+                ]
+              }
+            ],
+            "said_by": "garam",
+            "hearsay": false,
+            "source": "garam",
+            "results": [
+              {
+                "kind": "fact",
+                "subject": "garam",
+                "predicate": "attend",
+                "event": "walk",
+                "negated": false,
+                "negation": null
+              }
+            ],
+            "conditions": [],
+            "condition_kind": null,
+            "join": null,
+            "fills": [],
+            "relation": null,
+            "hold_reason": null
+          }
+        ],
+        "empty": null
+      },
+      {
+        "message": "m3",
+        "items": [
+          {
+            "id": "m3.s1",
+            "status": "held",
+            "evidence": [
+              {
+                "message": "m3",
+                "fragments": [
+                  "가람이는 못 간다던데."
+                ]
+              }
+            ],
+            "said_by": "bom",
+            "hearsay": true,
+            "source": "unknown",
+            "results": [],
+            "conditions": [],
+            "condition_kind": null,
+            "join": null,
+            "fills": [
+              {
+                "message": "m2",
+                "field": "subject"
+              }
+            ],
+            "relation": null,
+            "hold_reason": "가람이의 불참이 조건인 방향만 적음."
+          }
+        ],
+        "empty": null
+      }
+    ]
+  },
+  "validation_held_ids": [],
+  "counts": {
+    "first_validation_failed": 0,
+    "retry_count": 0,
+    "validation_held_count": 0,
+    "processing_failed": 0,
+    "meaning_held_count": 1,
+    "count_rule_held_count": 0
+  },
+  "failure": null
+}

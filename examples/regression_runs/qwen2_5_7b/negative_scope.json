@@ -1,0 +1,191 @@
+{
+  "version": 2,
+  "case_id": "negative_scope",
+  "chat_text": "진: 금요일 답사에 누가 갈래?\n영진: 교수님 안 오시면 갈게요.\n다솜: 교수님 오시면 저는 안 갈게요.",
+  "people": [
+    {
+      "id": "jin",
+      "name": "진",
+      "aliases": [],
+      "target": true,
+      "external": false
+    },
+    {
+      "id": "yeongjin",
+      "name": "영진",
+      "aliases": [],
+      "target": true,
+      "external": false
+    },
+    {
+      "id": "dasom",
+      "name": "다솜",
+      "aliases": [],
+      "target": true,
+      "external": false
+    },
+    {
+      "id": "prof",
+      "name": "교수",
+      "aliases": [
+        "교수님"
+      ],
+      "target": false,
+      "external": true
+    }
+  ],
+  "requested_model_id": "qwen2.5:7b",
+  "prompt_version": "v1",
+  "attempts": [
+    {
+      "model_id": "qwen2.5:7b",
+      "raw_text": "{\"origin\": \"model\", \"events\": [{\"id\": \"field_trip\", \"name\": \"금요일 답사\", \"short_name\": \"답사\"}], \"predicates\": [{\"id\": \"attend\", \"statement\": \"가\", \"if_form\": \"가면\", \"only_if_form\": \"갈 때만\", \"noun\": \"가\", \"event_particle\": \"에\"}], \"amount_names\": [], \"target\": {\"predicate\": \"attend\", \"event\": \"field_trip\"}, \"messages\": [{\"message\": \"m1\", \"items\": [], \"empty\": {\"reason\": \"question\", \"note\": null, \"merged_into\": null}}, {\"message\": \"m2\", \"items\": [{\"id\": \"m2.s1\", \"status\": \"proposition\", \"evidence\": [{\"message\": \"m2\", \"fragments\": [\"교수님 안 오시면 갈게요\"]}],\"said_by\": \"yeongjin\", \"hearsay\": false, \"source\": \"yeongjin\", \"results\": [{\"kind\": \"fact\", \"subject\": \"yeongjin\", \"predicate\": \"attend\", \"event\": \"field_trip\", \"negated\": false, \"negation\": null}], \"conditions\": [{\"kind\": \"fact\", \"subject\": \"prof\", \"predicate\": \"attend\", \"event\": \"field_trip\", \"negated\": true, \"negation\": \"안 오시면\"}], \"condition_kind\": \"if\", \"join\": \"all\", \"fills\": [], \"relation\": null, \"hold_reason\": null}], \"empty\": null}, {\"message\": \"m3\", \"items\": [{\"id\": \"m3.s1\", \"status\": \"proposition\", \"evidence\": [{\"message\": \"m3\", \"fragments\": [\"교수님 오시면 저는 안 갈게요\"]}],\"said_by\": \"dasom\", \"hearsay\": false, \"source\": \"dasom\", \"results\": [{\"kind\": \"fact\", \"subject\": \"dasom\", \"predicate\": \"attend\", \"event\": \"field_trip\", \"negated\": true, \"negation\": \"안 가\"}], \"conditions\": [{\"kind\": \"fact\", \"subject\": \"prof\", \"predicate\": \"attend\", \"event\": \"field_trip\", \"negated\": false, \"negation\": null}], \"condition_kind\": \"if\", \"join\": \"all\", \"fills\": [], \"relation\": null, \"hold_reason\": null}], \"empty\": null}]}",
+      "elapsed_seconds": 6.539266599982511,
+      "usage": {
+        "prompt_eval_count": 3310,
+        "eval_count": 532
+      },
+      "error": null
+    }
+  ],
+  "model_id": "qwen2.5:7b",
+  "events": [
+    {
+      "id": "field_trip",
+      "name": "금요일 답사"
+    }
+  ],
+  "final_slots": {
+    "origin": "model",
+    "predicates": {
+      "attend": {
+        "statement": "가",
+        "if_form": "가면",
+        "only_if_form": "갈 때만",
+        "noun": "가",
+        "event_particle": "에"
+      }
+    },
+    "amount_names": {},
+    "event_names": {
+      "field_trip": "답사"
+    },
+    "target": {
+      "predicate": "attend",
+      "event": "field_trip"
+    },
+    "messages": [
+      {
+        "message": "m1",
+        "items": [],
+        "empty": {
+          "reason": "question",
+          "note": null,
+          "merged_into": null
+        }
+      },
+      {
+        "message": "m2",
+        "items": [
+          {
+            "id": "m2.s1",
+            "status": "proposition",
+            "evidence": [
+              {
+                "message": "m2",
+                "fragments": [
+                  "교수님 안 오시면 갈게요"
+                ]
+              }
+            ],
+            "said_by": "yeongjin",
+            "hearsay": false,
+            "source": "yeongjin",
+            "results": [
+              {
+                "kind": "fact",
+                "subject": "yeongjin",
+                "predicate": "attend",
+                "event": "field_trip",
+                "negated": false,
+                "negation": null
+              }
+            ],
+            "conditions": [
+              {
+                "kind": "fact",
+                "subject": "prof",
+                "predicate": "attend",
+                "event": "field_trip",
+                "negated": true,
+                "negation": "안 오시면"
+              }
+            ],
+            "condition_kind": "if",
+            "join": "all",
+            "fills": [],
+            "relation": null,
+            "hold_reason": null
+          }
+        ],
+        "empty": null
+      },
+      {
+        "message": "m3",
+        "items": [
+          {
+            "id": "m3.s1",
+            "status": "proposition",
+            "evidence": [
+              {
+                "message": "m3",
+                "fragments": [
+                  "교수님 오시면 저는 안 갈게요"
+                ]
+              }
+            ],
+            "said_by": "dasom",
+            "hearsay": false,
+            "source": "dasom",
+            "results": [
+              {
+                "kind": "fact",
+                "subject": "dasom",
+                "predicate": "attend",
+                "event": "field_trip",
+                "negated": true,
+                "negation": "안 가"
+              }
+            ],
+            "conditions": [
+              {
+                "kind": "fact",
+                "subject": "prof",
+                "predicate": "attend",
+                "event": "field_trip",
+                "negated": false,
+                "negation": null
+              }
+            ],
+            "condition_kind": "if",
+            "join": "all",
+            "fills": [],
+            "relation": null,
+            "hold_reason": null
+          }
+        ],
+        "empty": null
+      }
+    ]
+  },
+  "validation_held_ids": [],
+  "counts": {
+    "first_validation_failed": 0,
+    "retry_count": 0,
+    "validation_held_count": 0,
+    "processing_failed": 0,
+    "meaning_held_count": 0,
+    "count_rule_held_count": 0
+  },
+  "failure": null
+}

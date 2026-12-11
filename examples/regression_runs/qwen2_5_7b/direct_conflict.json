@@ -1,0 +1,171 @@
+{
+  "version": 2,
+  "case_id": "direct_conflict",
+  "chat_text": "다온: 토요일 합창 연습에 보람이가 갔어?\n솔: 현장에서 직접 확인했어. 보람이는 토요일 합창 연습에 갔어.\n나리: 출석을 직접 확인했어. 보람이는 토요일 합창 연습에 안 갔어.",
+  "people": [
+    {
+      "id": "daon",
+      "name": "다온",
+      "aliases": [],
+      "target": false,
+      "external": false
+    },
+    {
+      "id": "sol",
+      "name": "솔",
+      "aliases": [],
+      "target": false,
+      "external": false
+    },
+    {
+      "id": "nari",
+      "name": "나리",
+      "aliases": [],
+      "target": false,
+      "external": false
+    },
+    {
+      "id": "boram",
+      "name": "보람",
+      "aliases": [],
+      "target": true,
+      "external": false
+    }
+  ],
+  "requested_model_id": "qwen2.5:7b",
+  "prompt_version": "v1",
+  "attempts": [
+    {
+      "model_id": "qwen2.5:7b",
+      "raw_text": "{\"origin\": \"model\", \"events\": [{\"id\": \"choir_practice\", \"name\": \"토요일 합창 연습\", \"short_name\": \"합창 연습\"}], \"predicates\": [{\"id\": \"attend\", \"statement\": \"참석한다\", \"if_form\": \"참석하면\", \"only_if_form\": \"참석할 때만\", \"noun\": \"참석\", \"event_particle\": \"에\"}], \"amount_names\": [], \"target\": {\"predicate\": \"attend\", \"event\": \"choir_practice\"}, \"messages\": [{\"message\": \"m1\", \"items\": [], \"empty\": {\"reason\": \"question\", \"note\": null, \"merged_into\": null}}, {\"message\": \"m2\", \"items\": [{\"id\": \"m2.s1\", \"status\": \"proposition\", \"evidence\": [{\"message\": \"m2\", \"fragments\": [\"보람이는 토요일 합창 연습에 갔어.\"]}], \"said_by\": \"sol\", \"hearsay\": false, \"source\": \"sol\", \"results\": [{\"kind\": \"fact\", \"subject\": \"boram\", \"predicate\": \"attend\", \"event\": \"choir_practice\", \"negated\": false, \"negation\": null}], \"conditions\": [], \"condition_kind\": null, \"join\": null, \"fills\": [], \"relation\": null, \"hold_reason\": null}], \"empty\": null}, {\"message\": \"m3\", \"items\": [{\"id\": \"m3.s1\", \"status\": \"proposition\", \"evidence\": [{\"message\": \"m3\", \"fragments\": [\"보람이는 토요일 합창 연습에 안 갔어.\"]}], \"said_by\": \"nari\", \"hearsay\": false, \"source\": \"nari\", \"results\": [{\"kind\": \"fact\", \"subject\": \"boram\", \"predicate\": \"attend\", \"event\": \"choir_practice\", \"negated\": true, \"negation\": \"안\"}], \"conditions\": [], \"condition_kind\": null, \"join\": null, \"fills\": [], \"relation\": null, \"hold_reason\": null}], \"empty\": null}]}",
+      "elapsed_seconds": 5.999466199951712,
+      "usage": {
+        "prompt_eval_count": 3338,
+        "eval_count": 478
+      },
+      "error": null
+    }
+  ],
+  "model_id": "qwen2.5:7b",
+  "events": [
+    {
+      "id": "choir_practice",
+      "name": "토요일 합창 연습"
+    }
+  ],
+  "final_slots": {
+    "origin": "model",
+    "predicates": {
+      "attend": {
+        "statement": "참석한다",
+        "if_form": "참석하면",
+        "only_if_form": "참석할 때만",
+        "noun": "참석",
+        "event_particle": "에"
+      }
+    },
+    "amount_names": {},
+    "event_names": {
+      "choir_practice": "합창 연습"
+    },
+    "target": {
+      "predicate": "attend",
+      "event": "choir_practice"
+    },
+    "messages": [
+      {
+        "message": "m1",
+        "items": [],
+        "empty": {
+          "reason": "question",
+          "note": null,
+          "merged_into": null
+        }
+      },
+      {
+        "message": "m2",
+        "items": [
+          {
+            "id": "m2.s1",
+            "status": "proposition",
+            "evidence": [
+              {
+                "message": "m2",
+                "fragments": [
+                  "보람이는 토요일 합창 연습에 갔어."
+                ]
+              }
+            ],
+            "said_by": "sol",
+            "hearsay": false,
+            "source": "sol",
+            "results": [
+              {
+                "kind": "fact",
+                "subject": "boram",
+                "predicate": "attend",
+                "event": "choir_practice",
+                "negated": false,
+                "negation": null
+              }
+            ],
+            "conditions": [],
+            "condition_kind": null,
+            "join": null,
+            "fills": [],
+            "relation": null,
+            "hold_reason": null
+          }
+        ],
+        "empty": null
+      },
+      {
+        "message": "m3",
+        "items": [
+          {
+            "id": "m3.s1",
+            "status": "proposition",
+            "evidence": [
+              {
+                "message": "m3",
+                "fragments": [
+                  "보람이는 토요일 합창 연습에 안 갔어."
+                ]
+              }
+            ],
+            "said_by": "nari",
+            "hearsay": false,
+            "source": "nari",
+            "results": [
+              {
+                "kind": "fact",
+                "subject": "boram",
+                "predicate": "attend",
+                "event": "choir_practice",
+                "negated": true,
+                "negation": "안"
+              }
+            ],
+            "conditions": [],
+            "condition_kind": null,
+            "join": null,
+            "fills": [],
+            "relation": null,
+            "hold_reason": null
+          }
+        ],
+        "empty": null
+      }
+    ]
+  },
+  "validation_held_ids": [],
+  "counts": {
+    "first_validation_failed": 0,
+    "retry_count": 0,
+    "validation_held_count": 0,
+    "processing_failed": 0,
+    "meaning_held_count": 0,
+    "count_rule_held_count": 0
+  },
+  "failure": null
+}

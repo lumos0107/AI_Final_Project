@@ -1,0 +1,252 @@
+{
+  "version": 2,
+  "case_id": "count",
+  "chat_text": "호수: 토요일 별 관측 모임에 누가 갈래?\n소리: 나는 갈게.\n산: 나도 가.\n해: 나도 참석할게.\n호수: 나 빼고 세 명 이상 가면 나도 갈게.",
+  "people": [
+    {
+      "id": "hosu",
+      "name": "호수",
+      "aliases": [],
+      "target": true,
+      "external": false
+    },
+    {
+      "id": "sori",
+      "name": "소리",
+      "aliases": [],
+      "target": true,
+      "external": false
+    },
+    {
+      "id": "san",
+      "name": "산",
+      "aliases": [],
+      "target": true,
+      "external": false
+    },
+    {
+      "id": "hae",
+      "name": "해",
+      "aliases": [],
+      "target": true,
+      "external": false
+    }
+  ],
+  "requested_model_id": "qwen2.5:7b",
+  "prompt_version": "v1",
+  "attempts": [
+    {
+      "model_id": "qwen2.5:7b",
+      "raw_text": "{\"origin\": \"model\", \"events\": [{\"id\": \"observation\", \"name\": \"토요일 별 관측 모임\", \"short_name\": \"별 관측 모임\"}], \"predicates\": [{\"id\": \"attend\", \"statement\": \"참석한다\", \"if_form\": \"참석하면\", \"only_if_form\": \"참석할 때만\", \"noun\": \"참석\", \"event_particle\": \"에\"}], \"amount_names\": [], \"target\": {\"predicate\": \"attend\", \"event\": \"observation\"}, \"messages\": [{\"message\": \"m1\", \"items\": [], \"empty\": {\"reason\": \"question\", \"note\": null, \"merged_into\": null}}, {\"message\": \"m2\", \"items\": [{\"id\": \"m2.s1\", \"status\": \"proposition\", \"evidence\": [{\"message\": \"m2\", \"fragments\": [\"나는 갈게.\"]}], \"said_by\": \"sori\", \"hearsay\": false, \"source\": \"sori\", \"results\": [{\"kind\": \"fact\", \"subject\": \"sori\", \"predicate\": \"attend\", \"event\": \"observation\", \"negated\": false, \"negation\": null}], \"conditions\": [], \"condition_kind\": null, \"join\": null, \"fills\": [], \"relation\": null, \"hold_reason\": null}], \"empty\": null}, {\"message\": \"m3\", \"items\": [{\"id\": \"m3.s1\", \"status\": \"proposition\", \"evidence\": [{\"message\": \"m3\", \"fragments\": [\"나도 가.\"]}], \"said_by\": \"san\", \"hearsay\": false, \"source\": \"san\", \"results\": [{\"kind\": \"fact\", \"subject\": \"san\", \"predicate\": \"attend\", \"event\": \"observation\", \"negated\": false, \"negation\": null}], \"conditions\": [], \"condition_kind\": null, \"join\": null, \"fills\": [], \"relation\": null, \"hold_reason\": null}], \"empty\": null}, {\"message\": \"m4\", \"items\": [{\"id\": \"m4.s1\", \"status\": \"proposition\", \"evidence\": [{\"message\": \"m4\", \"fragments\": [\"나도 참석할게.\"]}], \"said_by\": \"hae\", \"hearsay\": false, \"source\": \"hae\", \"results\": [{\"kind\": \"fact\", \"subject\": \"hae\", \"predicate\": \"attend\", \"event\": \"observation\", \"negated\": false, \"negation\": null}], \"conditions\": [], \"condition_kind\": null, \"join\": null, \"fills\": [], \"relation\": null, \"hold_reason\": null}], \"empty\": null}, {\"message\": \"m5\", \"items\": [{\"id\": \"m5.s1\", \"status\": \"proposition\", \"evidence\": [{\"message\": \"m5\", \"fragments\": [\"나 빼고 세 명 이상 가면 나도 갈게.\"]}], \"said_by\": \"hosu\", \"hearsay\": false, \"source\": \"hosu\", \"results\": [{\"kind\": \"fact\", \"subject\": \"hosu\", \"predicate\": \"attend\", \"event\": \"observation\", \"negated\": false, \"negation\": null}], \"conditions\": [{\"kind\": \"count\", \"cmp\": \"ge\", \"k\": 3, \"include_subject\": false}], \"condition_kind\": \"if\", \"join\": \"all\", \"fills\": [], \"relation\": null, \"hold_reason\": null}], \"empty\": null}]}",
+      "elapsed_seconds": 10.906096699996851,
+      "usage": {
+        "prompt_eval_count": 3356,
+        "eval_count": 766
+      },
+      "error": null
+    }
+  ],
+  "model_id": "qwen2.5:7b",
+  "events": [
+    {
+      "id": "observation",
+      "name": "토요일 별 관측 모임"
+    }
+  ],
+  "final_slots": {
+    "origin": "model",
+    "predicates": {
+      "attend": {
+        "statement": "참석한다",
+        "if_form": "참석하면",
+        "only_if_form": "참석할 때만",
+        "noun": "참석",
+        "event_particle": "에"
+      }
+    },
+    "amount_names": {},
+    "event_names": {
+      "observation": "별 관측 모임"
+    },
+    "target": {
+      "predicate": "attend",
+      "event": "observation"
+    },
+    "messages": [
+      {
+        "message": "m1",
+        "items": [],
+        "empty": {
+          "reason": "question",
+          "note": null,
+          "merged_into": null
+        }
+      },
+      {
+        "message": "m2",
+        "items": [
+          {
+            "id": "m2.s1",
+            "status": "proposition",
+            "evidence": [
+              {
+                "message": "m2",
+                "fragments": [
+                  "나는 갈게."
+                ]
+              }
+            ],
+            "said_by": "sori",
+            "hearsay": false,
+            "source": "sori",
+            "results": [
+              {
+                "kind": "fact",
+                "subject": "sori",
+                "predicate": "attend",
+                "event": "observation",
+                "negated": false,
+                "negation": null
+              }
+            ],
+            "conditions": [],
+            "condition_kind": null,
+            "join": null,
+            "fills": [],
+            "relation": null,
+            "hold_reason": null
+          }
+        ],
+        "empty": null
+      },
+      {
+        "message": "m3",
+        "items": [
+          {
+            "id": "m3.s1",
+            "status": "proposition",
+            "evidence": [
+              {
+                "message": "m3",
+                "fragments": [
+                  "나도 가."
+                ]
+              }
+            ],
+            "said_by": "san",
+            "hearsay": false,
+            "source": "san",
+            "results": [
+              {
+                "kind": "fact",
+                "subject": "san",
+                "predicate": "attend",
+                "event": "observation",
+                "negated": false,
+                "negation": null
+              }
+            ],
+            "conditions": [],
+            "condition_kind": null,
+            "join": null,
+            "fills": [],
+            "relation": null,
+            "hold_reason": null
+          }
+        ],
+        "empty": null
+      },
+      {
+        "message": "m4",
+        "items": [
+          {
+            "id": "m4.s1",
+            "status": "proposition",
+            "evidence": [
+              {
+                "message": "m4",
+                "fragments": [
+                  "나도 참석할게."
+                ]
+              }
+            ],
+            "said_by": "hae",
+            "hearsay": false,
+            "source": "hae",
+            "results": [
+              {
+                "kind": "fact",
+                "subject": "hae",
+                "predicate": "attend",
+                "event": "observation",
+                "negated": false,
+                "negation": null
+              }
+            ],
+            "conditions": [],
+            "condition_kind": null,
+            "join": null,
+            "fills": [],
+            "relation": null,
+            "hold_reason": null
+          }
+        ],
+        "empty": null
+      },
+      {
+        "message": "m5",
+        "items": [
+          {
+            "id": "m5.s1",
+            "status": "proposition",
+            "evidence": [
+              {
+                "message": "m5",
+                "fragments": [
+                  "나 빼고 세 명 이상 가면 나도 갈게."
+                ]
+              }
+            ],
+            "said_by": "hosu",
+            "hearsay": false,
+            "source": "hosu",
+            "results": [
+              {
+                "kind": "fact",
+                "subject": "hosu",
+                "predicate": "attend",
+                "event": "observation",
+                "negated": false,
+                "negation": null
+              }
+            ],
+            "conditions": [
+              {
+                "kind": "count",
+                "cmp": "ge",
+                "k": 3,
+                "include_subject": false
+              }
+            ],
+            "condition_kind": "if",
+            "join": "all",
+            "fills": [],
+            "relation": null,
+            "hold_reason": null
+          }
+        ],
+        "empty": null
+      }
+    ]
+  },
+  "validation_held_ids": [],
+  "counts": {
+    "first_validation_failed": 0,
+    "retry_count": 0,
+    "validation_held_count": 0,
+    "processing_failed": 0,
+    "meaning_held_count": 0,
+    "count_rule_held_count": 0
+  },
+  "failure": null
+}
