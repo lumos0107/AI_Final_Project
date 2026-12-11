@@ -1,0 +1,142 @@
+{
+  "case_id": "d01",
+  "source": {"kind": "first_test", "case_id": "d01"},
+  "review": "unreviewed",
+  "chat_text": "하준: 토요일 등산 갈 사람 손\n서연: 나 감\n도윤: 서연이 갈 때만 갈래\n지우: 도윤이 가면 나도 ㄱㄱ",
+  "people": [
+    {"id": "hajun", "name": "하준", "aliases": [], "target": true, "external": false},
+    {"id": "seoyeon", "name": "서연", "aliases": [], "target": true, "external": false},
+    {"id": "doyun", "name": "도윤", "aliases": [], "target": true, "external": false},
+    {"id": "jiwoo", "name": "지우", "aliases": [], "target": true, "external": false}
+  ],
+  "events": [
+    {"id": "hike1", "name": "토요일 등산"}
+  ],
+  "slots": {
+    "origin": "manual",
+    "predicates": {
+      "attend": {"statement": "간다", "if_form": "가면", "only_if_form": "갈 때만", "noun": "참석", "event_particle": "에"}
+    },
+    "amount_names": {},
+    "event_names": {"hike1": "등산"},
+    "target": {"predicate": "attend", "event": "hike1"},
+    "messages": [
+      {
+        "message": "m1",
+        "items": [],
+        "empty": {"reason": "question", "note": null, "merged_into": null}
+      },
+      {
+        "message": "m2",
+        "items": [
+          {
+            "id": "m2.s1",
+            "status": "proposition",
+            "evidence": [
+              {"message": "m2", "fragments": ["나 감"]}
+            ],
+            "said_by": "seoyeon",
+            "hearsay": false,
+            "source": "seoyeon",
+            "results": [
+              {"kind": "fact", "subject": "seoyeon", "predicate": "attend", "event": "hike1", "negated": false, "negation": null}
+            ],
+            "conditions": [],
+            "condition_kind": null,
+            "join": null,
+            "fills": [
+              {"message": "m1", "field": "event"}
+            ],
+            "relation": null,
+            "hold_reason": null
+          }
+        ],
+        "empty": null
+      },
+      {
+        "message": "m3",
+        "items": [
+          {
+            "id": "m3.s1",
+            "status": "proposition",
+            "evidence": [
+              {"message": "m3", "fragments": ["서연이 갈 때만 갈래"]}
+            ],
+            "said_by": "doyun",
+            "hearsay": false,
+            "source": "doyun",
+            "results": [
+              {"kind": "fact", "subject": "doyun", "predicate": "attend", "event": "hike1", "negated": false, "negation": null}
+            ],
+            "conditions": [
+              {"kind": "fact", "subject": "seoyeon", "predicate": "attend", "event": "hike1", "negated": false, "negation": null}
+            ],
+            "condition_kind": "only_if",
+            "join": "all",
+            "fills": [
+              {"message": "m1", "field": "event"}
+            ],
+            "relation": null,
+            "hold_reason": null
+          }
+        ],
+        "empty": null
+      },
+      {
+        "message": "m4",
+        "items": [
+          {
+            "id": "m4.s1",
+            "status": "proposition",
+            "evidence": [
+              {"message": "m4", "fragments": ["도윤이 가면 나도 ㄱㄱ"]}
+            ],
+            "said_by": "jiwoo",
+            "hearsay": false,
+            "source": "jiwoo",
+            "results": [
+              {"kind": "fact", "subject": "jiwoo", "predicate": "attend", "event": "hike1", "negated": false, "negation": null}
+            ],
+            "conditions": [
+              {"kind": "fact", "subject": "doyun", "predicate": "attend", "event": "hike1", "negated": false, "negation": null}
+            ],
+            "condition_kind": "if",
+            "join": "all",
+            "fills": [
+              {"message": "m1", "field": "event"}
+            ],
+            "relation": null,
+            "hold_reason": null
+          }
+        ],
+        "empty": null
+      }
+    ]
+  },
+  "expected": {
+    "on": {
+      "status": "normal",
+      "active_premise_ids": ["m2.s1", "m3.s1", "m4.s1"],
+      "people": {
+        "hajun": {"value": null, "evidence": []},
+        "seoyeon": {"value": true, "evidence": ["m2"]},
+        "doyun": {"value": null, "evidence": []},
+        "jiwoo": {"value": null, "evidence": []}
+      }
+    },
+    "off": {
+      "status": "normal",
+      "active_premise_ids": ["m2.s1", "m3.s1", "m4.s1"],
+      "people": {
+        "hajun": {"value": null, "evidence": []},
+        "seoyeon": {"value": true, "evidence": ["m2"]},
+        "doyun": {"value": null, "evidence": []},
+        "jiwoo": {"value": null, "evidence": []}
+      }
+    }
+  },
+  "id_aliases": {
+    "predicates": {},
+    "events": {}
+  }
+}

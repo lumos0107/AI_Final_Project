@@ -1,0 +1,167 @@
+{
+  "case_id": "d09",
+  "source": {"kind": "first_test", "case_id": "d09"},
+  "review": "unreviewed",
+  "chat_text": "우진: 토요일 하윤이 생일파티 올 사람~\n시은: 동하 못 온대 아까 동하가 말해줌\n동하: 아냐 나 갈 수 있어! 갈게\n하윤: 고마워 나는 당연히 가지\n시은: 동하 오면 나도 감",
+  "people": [
+    {"id": "woojin", "name": "우진", "aliases": [], "target": true, "external": false},
+    {"id": "hayoon", "name": "하윤", "aliases": [], "target": true, "external": false},
+    {"id": "sieun", "name": "시은", "aliases": [], "target": true, "external": false},
+    {"id": "dongha", "name": "동하", "aliases": [], "target": true, "external": false}
+  ],
+  "events": [
+    {"id": "party2", "name": "토요일 하윤 생일파티"}
+  ],
+  "slots": {
+    "origin": "manual",
+    "predicates": {
+      "attend": {"statement": "간다", "if_form": "가면", "only_if_form": "갈 때만", "noun": "참석", "event_particle": "에"}
+    },
+    "amount_names": {},
+    "event_names": {"party2": "생일파티"},
+    "target": {"predicate": "attend", "event": "party2"},
+    "messages": [
+      {
+        "message": "m1",
+        "items": [],
+        "empty": {"reason": "question", "note": null, "merged_into": null}
+      },
+      {
+        "message": "m2",
+        "items": [
+          {
+            "id": "m2.s1",
+            "status": "proposition",
+            "evidence": [
+              {"message": "m2", "fragments": ["동하 못 온대 아까 동하가 말해줌"]}
+            ],
+            "said_by": "sieun",
+            "hearsay": true,
+            "source": "dongha",
+            "results": [
+              {"kind": "fact", "subject": "dongha", "predicate": "attend", "event": "party2", "negated": true, "negation": "못"}
+            ],
+            "conditions": [],
+            "condition_kind": null,
+            "join": null,
+            "fills": [
+              {"message": "m1", "field": "event"}
+            ],
+            "relation": null,
+            "hold_reason": null
+          }
+        ],
+        "empty": null
+      },
+      {
+        "message": "m3",
+        "items": [
+          {
+            "id": "m3.s1",
+            "status": "proposition",
+            "evidence": [
+              {"message": "m3", "fragments": ["아냐 나 갈 수 있어! 갈게"]}
+            ],
+            "said_by": "dongha",
+            "hearsay": false,
+            "source": "dongha",
+            "results": [
+              {"kind": "fact", "subject": "dongha", "predicate": "attend", "event": "party2", "negated": false, "negation": null}
+            ],
+            "conditions": [],
+            "condition_kind": null,
+            "join": null,
+            "fills": [
+              {"message": "m1", "field": "event"}
+            ],
+            "relation": {"kind": "correct", "item": "m2.s1"},
+            "hold_reason": null
+          }
+        ],
+        "empty": null
+      },
+      {
+        "message": "m4",
+        "items": [
+          {
+            "id": "m4.s1",
+            "status": "proposition",
+            "evidence": [
+              {"message": "m4", "fragments": ["나는 당연히 가지"]}
+            ],
+            "said_by": "hayoon",
+            "hearsay": false,
+            "source": "hayoon",
+            "results": [
+              {"kind": "fact", "subject": "hayoon", "predicate": "attend", "event": "party2", "negated": false, "negation": null}
+            ],
+            "conditions": [],
+            "condition_kind": null,
+            "join": null,
+            "fills": [
+              {"message": "m1", "field": "event"}
+            ],
+            "relation": null,
+            "hold_reason": null
+          }
+        ],
+        "empty": null
+      },
+      {
+        "message": "m5",
+        "items": [
+          {
+            "id": "m5.s1",
+            "status": "proposition",
+            "evidence": [
+              {"message": "m5", "fragments": ["동하 오면 나도 감"]}
+            ],
+            "said_by": "sieun",
+            "hearsay": false,
+            "source": "sieun",
+            "results": [
+              {"kind": "fact", "subject": "sieun", "predicate": "attend", "event": "party2", "negated": false, "negation": null}
+            ],
+            "conditions": [
+              {"kind": "fact", "subject": "dongha", "predicate": "attend", "event": "party2", "negated": false, "negation": null}
+            ],
+            "condition_kind": "if",
+            "join": "all",
+            "fills": [
+              {"message": "m1", "field": "event"}
+            ],
+            "relation": null,
+            "hold_reason": null
+          }
+        ],
+        "empty": null
+      }
+    ]
+  },
+  "expected": {
+    "on": {
+      "status": "normal",
+      "active_premise_ids": ["m3.s1", "m4.s1", "m5.s1"],
+      "people": {
+        "woojin": {"value": null, "evidence": []},
+        "hayoon": {"value": true, "evidence": ["m4"]},
+        "sieun": {"value": true, "evidence": ["m3", "m5"]},
+        "dongha": {"value": true, "evidence": ["m3"]}
+      }
+    },
+    "off": {
+      "status": "normal",
+      "active_premise_ids": ["m3.s1", "m4.s1", "m5.s1"],
+      "people": {
+        "woojin": {"value": null, "evidence": []},
+        "hayoon": {"value": true, "evidence": ["m4"]},
+        "sieun": {"value": true, "evidence": ["m3", "m5"]},
+        "dongha": {"value": true, "evidence": ["m3"]}
+      }
+    }
+  },
+  "id_aliases": {
+    "predicates": {},
+    "events": {}
+  }
+}

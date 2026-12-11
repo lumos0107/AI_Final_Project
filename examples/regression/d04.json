@@ -1,0 +1,166 @@
+{
+  "case_id": "d04",
+  "source": {"kind": "first_test", "case_id": "d04"},
+  "review": "unreviewed",
+  "chat_text": "지호: 일요일 스터디 할 사람?\n수아: 나 그날 시간은 돼\n민재: ㅇㅇ 나 감\n하린: ㄴㄴ 난 못 감\n지호: 그럼 나도 ㄱㄱ",
+  "people": [
+    {"id": "jiho", "name": "지호", "aliases": [], "target": true, "external": false},
+    {"id": "sua", "name": "수아", "aliases": [], "target": true, "external": false},
+    {"id": "minjae", "name": "민재", "aliases": [], "target": true, "external": false},
+    {"id": "harin", "name": "하린", "aliases": [], "target": true, "external": false}
+  ],
+  "events": [
+    {"id": "study1", "name": "일요일 스터디"}
+  ],
+  "slots": {
+    "origin": "manual",
+    "predicates": {
+      "attend": {"statement": "간다", "if_form": "가면", "only_if_form": "갈 때만", "noun": "참석", "event_particle": "에"},
+      "available": {"statement": "시간을 낼 수 있다", "if_form": "시간을 낼 수 있으면", "only_if_form": "시간을 낼 수 있을 때만", "noun": "시간 가능", "event_particle": "에"}
+    },
+    "amount_names": {},
+    "event_names": {"study1": "스터디"},
+    "target": {"predicate": "attend", "event": "study1"},
+    "messages": [
+      {
+        "message": "m1",
+        "items": [],
+        "empty": {"reason": "question", "note": null, "merged_into": null}
+      },
+      {
+        "message": "m2",
+        "items": [
+          {
+            "id": "m2.s1",
+            "status": "proposition",
+            "evidence": [
+              {"message": "m2", "fragments": ["나 그날 시간은 돼"]}
+            ],
+            "said_by": "sua",
+            "hearsay": false,
+            "source": "sua",
+            "results": [
+              {"kind": "fact", "subject": "sua", "predicate": "available", "event": "study1", "negated": false, "negation": null}
+            ],
+            "conditions": [],
+            "condition_kind": null,
+            "join": null,
+            "fills": [
+              {"message": "m1", "field": "event"}
+            ],
+            "relation": null,
+            "hold_reason": null
+          }
+        ],
+        "empty": null
+      },
+      {
+        "message": "m3",
+        "items": [
+          {
+            "id": "m3.s1",
+            "status": "proposition",
+            "evidence": [
+              {"message": "m3", "fragments": ["나 감"]}
+            ],
+            "said_by": "minjae",
+            "hearsay": false,
+            "source": "minjae",
+            "results": [
+              {"kind": "fact", "subject": "minjae", "predicate": "attend", "event": "study1", "negated": false, "negation": null}
+            ],
+            "conditions": [],
+            "condition_kind": null,
+            "join": null,
+            "fills": [
+              {"message": "m1", "field": "event"}
+            ],
+            "relation": null,
+            "hold_reason": null
+          }
+        ],
+        "empty": null
+      },
+      {
+        "message": "m4",
+        "items": [
+          {
+            "id": "m4.s1",
+            "status": "proposition",
+            "evidence": [
+              {"message": "m4", "fragments": ["난 못 감"]}
+            ],
+            "said_by": "harin",
+            "hearsay": false,
+            "source": "harin",
+            "results": [
+              {"kind": "fact", "subject": "harin", "predicate": "attend", "event": "study1", "negated": true, "negation": "못"}
+            ],
+            "conditions": [],
+            "condition_kind": null,
+            "join": null,
+            "fills": [
+              {"message": "m1", "field": "event"}
+            ],
+            "relation": null,
+            "hold_reason": null
+          }
+        ],
+        "empty": null
+      },
+      {
+        "message": "m5",
+        "items": [
+          {
+            "id": "m5.s1",
+            "status": "proposition",
+            "evidence": [
+              {"message": "m5", "fragments": ["그럼 나도 ㄱㄱ"]}
+            ],
+            "said_by": "jiho",
+            "hearsay": false,
+            "source": "jiho",
+            "results": [
+              {"kind": "fact", "subject": "jiho", "predicate": "attend", "event": "study1", "negated": false, "negation": null}
+            ],
+            "conditions": [],
+            "condition_kind": null,
+            "join": null,
+            "fills": [
+              {"message": "m1", "field": "event"}
+            ],
+            "relation": null,
+            "hold_reason": null
+          }
+        ],
+        "empty": null
+      }
+    ]
+  },
+  "expected": {
+    "on": {
+      "status": "normal",
+      "active_premise_ids": ["m2.s1", "m3.s1", "m4.s1", "m5.s1"],
+      "people": {
+        "jiho": {"value": true, "evidence": ["m5"]},
+        "sua": {"value": null, "evidence": []},
+        "minjae": {"value": true, "evidence": ["m3"]},
+        "harin": {"value": false, "evidence": ["m4"]}
+      }
+    },
+    "off": {
+      "status": "normal",
+      "active_premise_ids": ["m2.s1", "m3.s1", "m4.s1", "m5.s1"],
+      "people": {
+        "jiho": {"value": true, "evidence": ["m5"]},
+        "sua": {"value": null, "evidence": []},
+        "minjae": {"value": true, "evidence": ["m3"]},
+        "harin": {"value": false, "evidence": ["m4"]}
+      }
+    }
+  },
+  "id_aliases": {
+    "predicates": {},
+    "events": {}
+  }
+}

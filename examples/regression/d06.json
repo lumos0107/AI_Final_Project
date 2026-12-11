@@ -1,0 +1,169 @@
+{
+  "case_id": "d06",
+  "source": {"kind": "first_test", "case_id": "d06"},
+  "review": "unreviewed",
+  "chat_text": "준서: 내일 3시 팀플 회의 대면으로 하려는데 다들 되세요?\n채원: 아 저 그 시간에 다른 팀플 회의가ㅠ\n승민: 넵 참석하겠습니다\n나연: 저도요\n승민: 교수님도 오신대요",
+  "people": [
+    {"id": "junseo", "name": "준서", "aliases": [], "target": true, "external": false},
+    {"id": "chaewon", "name": "채원", "aliases": [], "target": true, "external": false},
+    {"id": "seungmin", "name": "승민", "aliases": [], "target": true, "external": false},
+    {"id": "nayeon", "name": "나연", "aliases": [], "target": true, "external": false},
+    {"id": "prof", "name": "교수", "aliases": ["교수님"], "target": false, "external": true}
+  ],
+  "events": [
+    {"id": "meet1", "name": "내일 3시 팀플 회의"}
+  ],
+  "slots": {
+    "origin": "manual",
+    "predicates": {
+      "attend": {"statement": "간다", "if_form": "가면", "only_if_form": "갈 때만", "noun": "참석", "event_particle": "에"}
+    },
+    "amount_names": {},
+    "event_names": {"meet1": "팀플 회의"},
+    "target": {"predicate": "attend", "event": "meet1"},
+    "messages": [
+      {
+        "message": "m1",
+        "items": [],
+        "empty": {"reason": "question", "note": null, "merged_into": null}
+      },
+      {
+        "message": "m2",
+        "items": [
+          {
+            "id": "m2.s1",
+            "status": "held",
+            "evidence": [
+              {"message": "m2", "fragments": ["아 저 그 시간에 다른 팀플 회의가ㅠ"]}
+            ],
+            "said_by": "chaewon",
+            "hearsay": false,
+            "source": "chaewon",
+            "results": [],
+            "conditions": [],
+            "condition_kind": null,
+            "join": null,
+            "fills": [],
+            "relation": null,
+            "hold_reason": "같은 시간에 다른 회의가 있다고 했지만 이 회의에 빠지는지는 분명하지 않다."
+          }
+        ],
+        "empty": null
+      },
+      {
+        "message": "m3",
+        "items": [
+          {
+            "id": "m3.s1",
+            "status": "proposition",
+            "evidence": [
+              {"message": "m3", "fragments": ["넵 참석하겠습니다"]}
+            ],
+            "said_by": "seungmin",
+            "hearsay": false,
+            "source": "seungmin",
+            "results": [
+              {"kind": "fact", "subject": "seungmin", "predicate": "attend", "event": "meet1", "negated": false, "negation": null}
+            ],
+            "conditions": [],
+            "condition_kind": null,
+            "join": null,
+            "fills": [
+              {"message": "m1", "field": "event"}
+            ],
+            "relation": null,
+            "hold_reason": null
+          }
+        ],
+        "empty": null
+      },
+      {
+        "message": "m4",
+        "items": [
+          {
+            "id": "m4.s1",
+            "status": "proposition",
+            "evidence": [
+              {"message": "m4", "fragments": ["저도요"]}
+            ],
+            "said_by": "nayeon",
+            "hearsay": false,
+            "source": "nayeon",
+            "results": [
+              {"kind": "fact", "subject": "nayeon", "predicate": "attend", "event": "meet1", "negated": false, "negation": null}
+            ],
+            "conditions": [],
+            "condition_kind": null,
+            "join": null,
+            "fills": [
+              {"message": "m1", "field": "event"},
+              {"message": "m3", "field": "content"}
+            ],
+            "relation": null,
+            "hold_reason": null
+          }
+        ],
+        "empty": null
+      },
+      {
+        "message": "m5",
+        "items": [
+          {
+            "id": "m5.s1",
+            "status": "proposition",
+            "evidence": [
+              {"message": "m5", "fragments": ["교수님도 오신대요"]}
+            ],
+            "said_by": "seungmin",
+            "hearsay": true,
+            "source": "unknown",
+            "results": [
+              {"kind": "fact", "subject": "prof", "predicate": "attend", "event": "meet1", "negated": false, "negation": null}
+            ],
+            "conditions": [],
+            "condition_kind": null,
+            "join": null,
+            "fills": [
+              {"message": "m1", "field": "event"}
+            ],
+            "relation": null,
+            "hold_reason": null
+          }
+        ],
+        "empty": null
+      }
+    ]
+  },
+  "expected": {
+    "on": {
+      "status": "normal",
+      "active_premise_ids": ["m3.s1", "m4.s1", "m5.s1"],
+      "people": {
+        "junseo": {"value": null, "evidence": []},
+        "chaewon": {"value": null, "evidence": []},
+        "seungmin": {"value": true, "evidence": ["m3"]},
+        "nayeon": {"value": true, "evidence": ["m4"]}
+      },
+      "external": {
+        "attend_prof_meet1": {"value": true, "evidence": ["m5"]}
+      }
+    },
+    "off": {
+      "status": "normal",
+      "active_premise_ids": ["m3.s1", "m4.s1"],
+      "people": {
+        "junseo": {"value": null, "evidence": []},
+        "chaewon": {"value": null, "evidence": []},
+        "seungmin": {"value": true, "evidence": ["m3"]},
+        "nayeon": {"value": true, "evidence": ["m4"]}
+      },
+      "external": {
+        "attend_prof_meet1": {"value": null, "evidence": []}
+      }
+    }
+  },
+  "id_aliases": {
+    "predicates": {},
+    "events": {}
+  }
+}

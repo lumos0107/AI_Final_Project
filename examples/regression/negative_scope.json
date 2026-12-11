@@ -1,0 +1,119 @@
+{
+  "case_id": "negative_scope",
+  "source": {"kind": "new"},
+  "review": "unreviewed",
+  "chat_text": "진: 금요일 답사에 누가 갈래?\n영진: 교수님 안 오시면 갈게요.\n다솜: 교수님 오시면 저는 안 갈게요.",
+  "people": [
+    {"id": "jin", "name": "진", "aliases": [], "target": true, "external": false},
+    {"id": "yeongjin", "name": "영진", "aliases": [], "target": true, "external": false},
+    {"id": "dasom", "name": "다솜", "aliases": [], "target": true, "external": false},
+    {"id": "prof", "name": "교수", "aliases": ["교수님"], "target": false, "external": true}
+  ],
+  "events": [
+    {"id": "survey", "name": "금요일 답사"}
+  ],
+  "slots": {
+    "origin": "manual",
+    "predicates": {
+      "attend": {"statement": "간다", "if_form": "가면", "only_if_form": "갈 때만", "noun": "참석", "event_particle": "에"}
+    },
+    "amount_names": {},
+    "event_names": {"survey": "답사"},
+    "target": {"predicate": "attend", "event": "survey"},
+    "messages": [
+      {
+        "message": "m1",
+        "items": [],
+        "empty": {"reason": "question", "note": null, "merged_into": null}
+      },
+      {
+        "message": "m2",
+        "items": [
+          {
+            "id": "m2.s1",
+            "status": "proposition",
+            "evidence": [
+              {"message": "m2", "fragments": ["교수님 안 오시면 갈게요."]}
+            ],
+            "said_by": "yeongjin",
+            "hearsay": false,
+            "source": "yeongjin",
+            "results": [
+              {"kind": "fact", "subject": "yeongjin", "predicate": "attend", "event": "survey", "negated": false, "negation": null}
+            ],
+            "conditions": [
+              {"kind": "fact", "subject": "prof", "predicate": "attend", "event": "survey", "negated": true, "negation": "안"}
+            ],
+            "condition_kind": "if",
+            "join": "all",
+            "fills": [
+              {"message": "m1", "field": "event"}
+            ],
+            "relation": null,
+            "hold_reason": null
+          }
+        ],
+        "empty": null
+      },
+      {
+        "message": "m3",
+        "items": [
+          {
+            "id": "m3.s1",
+            "status": "proposition",
+            "evidence": [
+              {"message": "m3", "fragments": ["교수님 오시면 저는 안 갈게요."]}
+            ],
+            "said_by": "dasom",
+            "hearsay": false,
+            "source": "dasom",
+            "results": [
+              {"kind": "fact", "subject": "dasom", "predicate": "attend", "event": "survey", "negated": true, "negation": "안"}
+            ],
+            "conditions": [
+              {"kind": "fact", "subject": "prof", "predicate": "attend", "event": "survey", "negated": false, "negation": null}
+            ],
+            "condition_kind": "if",
+            "join": "all",
+            "fills": [
+              {"message": "m1", "field": "event"}
+            ],
+            "relation": null,
+            "hold_reason": null
+          }
+        ],
+        "empty": null
+      }
+    ]
+  },
+  "expected": {
+    "on": {
+      "status": "normal",
+      "active_premise_ids": ["m2.s1", "m3.s1"],
+      "people": {
+        "jin": {"value": null, "evidence": []},
+        "yeongjin": {"value": null, "evidence": []},
+        "dasom": {"value": null, "evidence": []}
+      },
+      "external": {
+        "attend_prof_survey": {"value": null, "evidence": []}
+      }
+    },
+    "off": {
+      "status": "normal",
+      "active_premise_ids": ["m2.s1", "m3.s1"],
+      "people": {
+        "jin": {"value": null, "evidence": []},
+        "yeongjin": {"value": null, "evidence": []},
+        "dasom": {"value": null, "evidence": []}
+      },
+      "external": {
+        "attend_prof_survey": {"value": null, "evidence": []}
+      }
+    }
+  },
+  "id_aliases": {
+    "predicates": {},
+    "events": {}
+  }
+}
