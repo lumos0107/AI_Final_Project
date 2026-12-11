@@ -214,7 +214,7 @@ def _record(cls, **columns):
 
 
 _message_id = _id(re.compile(r"m[1-9][0-9]*"))
-_item_id = _id(re.compile(r"m[1-9][0-9]*\.s[1-9][0-9]*"))
+read_item_id = _id(re.compile(r"m[1-9][0-9]*\.s[1-9][0-9]{0,8}"))
 _comparison = _choice("ge", "le", "gt", "lt")
 
 
@@ -276,7 +276,7 @@ def _fact_reader(**kinds):
 
 _read_item = _record(
     SlotItem,
-    id=_item_id,
+    id=read_item_id,
     status=_choice("proposition", "held", "correction_only"),
     evidence=_items(
         _record(Evidence, message=_message_id, fragments=_items(_fragment, required=True)),
@@ -294,7 +294,7 @@ _read_item = _record(
     condition_kind=_nullable(_choice("if", "only_if", "iff", "even_if")),
     join=_nullable(_choice("all", "any")),
     fills=_items(_record(Fill, message=_message_id, field=_choice("subject", "event", "content"))),
-    relation=_nullable(_record(Relation, kind=_choice("correct", "add"), item=_item_id)),
+    relation=_nullable(_record(Relation, kind=_choice("correct", "add"), item=read_item_id)),
     hold_reason=_nullable(_text),
 )
 
@@ -343,7 +343,7 @@ _read_message = _record(
             EmptyReason,
             reason=_choice("question", "greeting", "merged", "other"),
             note=_nullable(_text),
-            merged_into=_nullable(_item_id),
+            merged_into=_nullable(read_item_id),
         )
     ),
 )
