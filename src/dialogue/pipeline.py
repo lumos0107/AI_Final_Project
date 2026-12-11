@@ -9,6 +9,7 @@ from src.dialogue.integrity import check_message
 from src.dialogue.propositions import write_propositions
 from src.dialogue.readers import CallFailure, Request, context_ids
 from src.dialogue.relations import apply_corrections, reprocess_sentences
+from src.dialogue.results import message_result
 from src.dialogue.sentence_store import make_sentences
 from src.dialogue.validation import Checked, keep_missing_spans, validate_read
 from src.formula.tree import FormatError
@@ -239,7 +240,9 @@ def append_message(db, speaker, text, *, reader, role="human", hook=None):
             )
         write_calls(db, context, attempts, checked)
         db.execute("UPDATE dialogue_info SET last_seq=?", (message["seq"],))
+        result = message_result(db, message["id"])
     return dict(
+        result=result,
         message=message["id"],
         status="failed" if failure else "processed",
         read=checked.data() if checked is not None and failure is None else None,

@@ -28,6 +28,8 @@ def test_mt_default_and_replay_in_temporary_files(tmp_path, capsys, monkeypatch)
     rows = [json.loads(line) for line in output.splitlines()]
     assert [r["message"] for r in rows] == ["m1", "m2", "m3", "m4", "m5"]
     assert [r["read"]["items"][0]["kind"] for r in rows] == ["no_proposition", *(["claim"] * 4)]
+    assert rows[0]["result"]["sentences"][0]["status"] == "no_proposition"
+    assert rows[1]["result"]["sentences"][0]["formula"]["op"] == "imp"
     assert main([str(MT), "--db", str(second), "--model", "replay", "--records", str(first)]) == 0
     assert capsys.readouterr().out == output
     assert main([str(MT), "--db", str(first)]) == 2
