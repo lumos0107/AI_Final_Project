@@ -27,6 +27,7 @@ def load_session(path):
     if not isinstance(dialogue_id, str) or not dialogue_id.strip() or not isinstance(rows, list):
         raise InputError("대화 ID와 메시지 배열이 필요합니다")
     messages = []
+    roles = {}
     for i, row in enumerate(rows):
         path = f"messages[{i}]"
         keys = (
@@ -40,5 +41,7 @@ def load_session(path):
         role = row.get("role", "human")
         if role not in ROLES:
             raise InputError(f"{path}.role: 알 수 없는 역할입니다")
+        if roles.setdefault(row["speaker"], role) != role:
+            raise InputError(f"{path}.role: 같은 화자의 역할이 다릅니다")
         messages.append({"speaker": row["speaker"], "text": row["text"], "role": role})
     return dialogue_id, messages

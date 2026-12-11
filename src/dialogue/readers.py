@@ -5,9 +5,11 @@ import json
 import os
 from dataclasses import dataclass, field
 from http.client import HTTPException
+from ipaddress import ip_address
 from pathlib import Path
 from urllib import request
 from urllib.error import HTTPError
+from urllib.parse import urlsplit
 
 from src.dialogue.db import InputError, encode
 
@@ -64,6 +66,7 @@ class Request:
 class Reply:
     raw: str
     model: str
+    truncated: bool = False
 
 
 class FakeReader:
@@ -111,7 +114,8 @@ class OllamaReader:
     transport: object = post_json
 
     def read(self, req):
-        envelope = self.transport(
+        envelope = send(
+            self.transport,
             "http://localhost:11434/api/chat",
             {
                 "model": self.model,
@@ -129,10 +133,19 @@ class OllamaReader:
         return checked_reply(raw, model)
 
 
-def checked_reply(raw, model):
+def send(transport, url, payload, headers):
+    try:
+        return transport(url, payload, headers)
+    except CallFailure:
+        raise
+    except Exception:
+        raise CallFailure("모델 서버 전송이 실패했습니다") from None
+
+
+def checked_reply(raw, model, *, truncated=False):
     if not isinstance(raw, str) or not isinstance(model, str) or not model.strip():
         raise CallFailure("응답 원문과 모델 ID가 필요합니다")
-    return Reply(raw, model)
+    return Reply(raw, model, truncated)
 
 
 @dataclass
@@ -143,6 +156,17 @@ class CompatibleReader:
     transport: object = post_json
 
     def read(self, req):
+        address = urlsplit(self.endpoint)
+        if address.scheme != "https":
+            host = address.hostname
+            local = host == "localhost"
+            if host and not local:
+                try:
+                    local = ip_address(host).is_loopback
+                except ValueError:
+                    pass
+            if address.scheme != "http" or not local:
+                raise InputError("원격 모델 주소에는 HTTPS가 필요합니다")
         key = os.environ.get("OPENAI_API_KEY")
         if not key:
             raise CallFailure("API 인증 환경 변수가 비었습니다")
@@ -155,11 +179,17 @@ class CompatibleReader:
                 "json_schema": {"name": "message_read", "schema": SCHEMA, "strict": True},
             },
         }
-        envelope = self.transport(self.endpoint, payload, {"Authorization": "Bearer " + key})
+        envelope = send(self.transport, self.endpoint, payload, {"Authorization": "Bearer " + key})
         try:
             (choice,) = envelope["choices"]
-            if choice["finish_reason"] != "stop" or choice["message"].get("refusal"):
+            if choice["finish_reason"] not in ("stop", "length") or choice["message"].get(
+                "refusal"
+            ):
                 raise CallFailure("모델이 완성한 응답을 반환하지 않았습니다")
-            return checked_reply(choice["message"]["content"], envelope["model"])
+            return checked_reply(
+                choice["message"]["content"],
+                envelope["model"],
+                truncated=choice["finish_reason"] == "length",
+            )
         except ValueError, KeyError, TypeError, AttributeError:
             raise CallFailure("모델 응답 형식이 맞지 않습니다") from None

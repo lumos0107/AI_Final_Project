@@ -6,7 +6,8 @@ from dataclasses import dataclass, field
 from src.dialogue.db import InputError, encode, transaction
 from src.dialogue.entities import TABLE, effective_catalog, insert_entity, register_speaker
 from src.dialogue.readers import CallFailure, Request, context_ids
-from src.dialogue.validation import keep_missing_spans, validate_read
+from src.dialogue.validation import Checked, keep_missing_spans, validate_read
+from src.formula.tree import FormatError
 
 
 def revision(db):
@@ -102,6 +103,13 @@ def read_message(reader, context, groups):
             checked = validate_read(reply.raw, context, groups)
         except Exception as error:
             return attempts, None, ("validation", str(error))
+        if reply.truncated:
+            checked = Checked()
+            checked.reject(
+                "message",
+                FormatError("response.finish_reason", "응답이 길이 제한에서 끊겼습니다"),
+                context["message"]["id"],
+            )
         if previous is not None:
             keep_missing_spans(previous, checked, context["message"]["id"])
         previous = checked
@@ -140,6 +148,22 @@ def check_message(db, message, checked):
         raise InputError("처리하지 않은 문장이 남았습니다")
 
 
+GENERATION_OPTIONS = frozenset(
+    (
+        "temperature",
+        "top_p",
+        "top_k",
+        "seed",
+        "num_predict",
+        "max_tokens",
+        "max_completion_tokens",
+        "frequency_penalty",
+        "presence_penalty",
+        "repeat_penalty",
+    )
+)
+
+
 def write_calls(db, context, attempts, checked):
     ids = context_ids(context)
     for attempt in attempts:
@@ -160,7 +184,13 @@ def write_calls(db, context, attempts, checked):
                 context["prompt_version"],
                 attempt.model,
                 attempt.response_model,
-                encode(attempt.options),
+                encode(
+                    {
+                        key: value
+                        for key, value in attempt.options.items()
+                        if key in GENERATION_OPTIONS and type(value) in (float, int)
+                    }
+                ),
                 attempt.raw,
                 encode(req.errors),
                 encode(attempt.errors),

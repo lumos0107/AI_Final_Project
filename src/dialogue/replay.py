@@ -15,7 +15,7 @@ class ReplayReader:
         self.dialogue_id = db.execute("SELECT dialogue_id FROM dialogue_info").fetchone()[0]
         self.rows = db.execute("""SELECT message_id, attempt, first_seq, last_seq, context_ids,
                                     request_hash, prompt_version, retry_errors, requested_model,
-                                    options, raw_text, response_model, call_error
+                                    options, raw_text, response_model, call_error, errors
                                  FROM llm_calls ORDER BY last_seq, attempt""")
 
     def read(self, req):
@@ -43,7 +43,8 @@ class ReplayReader:
         self.options = json.loads(row["options"])
         if row["call_error"] is not None:
             raise CallFailure(row["call_error"])
-        return Reply(row["raw_text"], row["response_model"])
+        truncated = any(e["path"] == "response.finish_reason" for e in json.loads(row["errors"]))
+        return Reply(row["raw_text"], row["response_model"], truncated)
 
     def finish(self):
         if next(self.rows, None) is not None:
