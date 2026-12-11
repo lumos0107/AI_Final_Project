@@ -3,7 +3,6 @@
 import argparse
 import json
 import sys
-from collections import defaultdict
 from dataclasses import asdict
 from pathlib import Path
 
@@ -28,8 +27,8 @@ from src.extract.slots import parse_slots
 from src.extract.snapshot import check_snapshot_pair, replay_snapshot
 from src.formula.build import build_case
 from src.formula.case import Event, case_to_data
-from src.formula.display import formula_text as _formula_text
 from src.formula.tree import FormatError, english_id, require_fields
+from src.message_rows import case_message_rows
 from src.reason.judge import Query, judge
 
 
@@ -240,32 +239,30 @@ def analyze(
     }
 
 
-def _message_lines(result, names, labels):
-    case = result["case"]
-    details = defaultdict(list)
-    for msg_id, empty in result["empty_by_message"].items():
-        if empty["reason"] == "question":
-            details[msg_id].append("질문")
-        elif empty["reason"] == "merged":
-            details[msg_id].append(f"합친 곳: {empty['merged_into']}")
-    for p in case["premises"]:
-        evidence = p["evidence"]
-        fields = [
-            p["id"],
-            f"근거 {', '.join(evidence)}",
-            *([] if result.get("method") == "direct" else [p["sentence"]]),
-            _formula_text(p["formula"], labels),
-            "전언" if p["hearsay"] else "전언 아님",
-        ]
-        if p["replaces"] is not None:
-            fields.append(f"replaces={p['replaces']}")
-        details[evidence[-1]].append(" | ".join(fields))
-    for held in case["held"]:
-        details[held["message"]].append(f"보류: {held['reason']}")
-    for message in case["messages"]:
-        yield f"{message['id']} {names[message['said_by']]}: {message['text']}"
-        for line in details[message["id"]]:
-            yield f"  {line}"
+def _message_lines(result):
+    rows = case_message_rows(
+        result["case"],
+        result["empty_by_message"],
+        direct=result.get("method") == "direct",
+        labels=result.get("formula_labels"),
+    )
+    for row in rows:
+        yield f"{row['id']} {row['name']}: {row['text']}"
+        empty = row["empty"]
+        if empty and empty["reason"] == "question":
+            yield "  질문"
+        elif empty and empty["reason"] == "merged":
+            yield f"  합친 곳: {empty['merged_into']}"
+        for item in row["items"]:
+            fields = [item["id"], f"근거 {', '.join(item['evidence'])}"]
+            if item["sentence"] is not None:
+                fields.append(item["sentence"])
+            fields.extend((item["formula"], "전언" if item["hearsay"] else "전언 아님"))
+            if item["replaces"] is not None:
+                fields.append(f"replaces={item['replaces']}")
+            yield "  " + " | ".join(fields)
+        for reason in row["row_held"]:
+            yield f"  보류: {reason}"
 
 
 def _value_text(value, attendance):
@@ -346,7 +343,7 @@ def render(result: dict) -> str:
     case = result["case"]
     names = {p["id"]: p["name"] for p in case["people"]}
     labels = result.get("formula_labels") or {a["id"]: a["label"] for a in case["atoms"]}
-    lines.extend(_message_lines(result, names, labels))
+    lines.extend(_message_lines(result))
     lines.extend(_judgment_lines(result, "on", "켬", names, labels))
     lines.extend(_judgment_lines(result, "off", "끔", names, labels))
     changed = result["changed_people"]
