@@ -1,0 +1,190 @@
+import json
+import shutil
+from copy import deepcopy
+from dataclasses import replace
+from types import SimpleNamespace
+
+import pytest
+
+from src.demo import read_analysis
+from src.extract import judgment_report as report
+from src.extract.judgment_compare import judgment_alignment, score_mode
+from src.extract.slots import parse_slots
+from src.formula.build import build_case
+from src.formula.case import Event
+from src.formula.tree import FormatError
+
+
+def answers():
+    return {
+        "status": "normal",
+        "active_premise_ids": ["m2.s1", "m3.s1"],
+        "people": {"a": {"value": None}, "b": {"value": False}},
+        "external": {"visits_prof_event": {"value": True}},
+    }
+
+
+def aligned():
+    return {
+        "same_target": True,
+        "expected_target": ["attend", "event"],
+        "model_target": ["go", "event"],
+        "items": {"m2.s7": "m2.s1", "m3.s1": "m3.s1"},
+        "atoms": {"go_prof_event": "visits_prof_event"},
+    }
+
+
+def model():
+    return dict(
+        answers(),
+        active_premise_ids=["m3.s1", "m2.s7"],
+        external={"go_prof_event": {"value": True}},
+    )
+
+
+def test_known_scores_normalize_ids_and_ignore_active_order():
+    scores, diffs = score_mode(answers(), model(), aligned(), "on")
+    assert scores == {"status": [1, 1], "active": [1, 1], "people": [2, 2], "external": [1, 1]}
+    assert not diffs
+    actual = model()
+    actual["active_premise_ids"] = ["m2.s1", "m3.s1"]
+    actual["people"].pop("a")
+    scores, diffs = score_mode(answers(), actual, aligned(), "on")
+    assert scores["active"] == [0, 1] and scores["people"] == [1, 2]
+    assert "짝 없음(m2.s1)" in diffs[0]["actual"]
+    assert {"path": "on.people.a.value", "expected": None} in diffs
+
+
+def test_status_target_and_optional_denominators():
+    gold, actual, align = answers(), model(), aligned()
+    conflict = dict(status="conflict", active_premise_ids=[], people={}, external={})
+    scores, _ = score_mode(gold, conflict, align, "off")
+    assert scores == dict(status=[0, 1], active=[0, 1], people=[0, 2], external=[0, 1])
+    scores, _ = score_mode(conflict, actual, align, "off")
+    assert scores["people"] is None and scores["external"] is None
+    del gold["external"]
+    align["same_target"] = False
+    scores, diffs = score_mode(gold, actual, align, "off")
+    assert scores["people"] == [0, 2] and scores["external"] is None
+    assert "판정 대상 다름" in diffs[-1]["path"]
+
+
+@pytest.mark.parametrize("change", ["missing", "extra", "unmapped", "value", "duplicate", "empty"])
+def test_external_requires_full_correspondence(change):
+    gold, actual, align = answers(), model(), aligned()
+    if change == "missing":
+        actual["external"] = {}
+    if change in ("extra", "duplicate"):
+        actual["external"]["other"] = {"value": True}
+        if change == "duplicate":
+            align["atoms"]["other"] = "visits_prof_event"
+    if change == "unmapped":
+        align["atoms"].clear()
+        actual["external"] = deepcopy(gold["external"])
+    if change == "value":
+        actual["external"]["go_prof_event"]["value"] = False
+    if change == "empty":
+        gold["external"] = actual["external"] = {}
+    scores, diffs = score_mode(gold, actual, align, "off")
+    assert scores["external"] == [int(change == "empty"), 1]
+    assert bool(diffs) == (change != "empty")
+
+
+@pytest.mark.parametrize("alias", ["declared", "undeclared", "collision"])
+def test_atom_alignment_uses_predicate_person_and_event_with_underscores(
+    mt_example, mt_dialogue, alias
+):
+    raw = mt_example["slots"]
+
+    def renamed(pred, event, person):
+        data = json.loads(
+            json.dumps(raw)
+            .replace('"attend"', json.dumps(pred))
+            .replace('"mt1"', json.dumps(event))
+            .replace('"prof"', json.dumps(person))
+        )
+        slots = parse_slots(data)
+
+        people = [replace(p, id=person) if p.id == "prof" else p for p in mt_dialogue.people]
+        case = build_case(slots, mt_dialogue.messages, people, [Event(event, "MT")])
+        return slots, case
+
+    gold, gold_case = renamed("will_attend", "group_mt", "the_prof")
+    slots, case = renamed("will_go", "spring_mt", "the_prof")
+    if alias == "collision":
+        slots.predicates["will_attend"] = slots.predicates["will_go"]
+    run = SimpleNamespace(final_slots=slots, case=case, events=case.events)
+    aliases = (
+        {"predicates": {"will_go": "will_attend"}, "events": {"spring_mt": "group_mt"}}
+        if alias != "undeclared"
+        else {"predicates": {}, "events": {}}
+    )
+    align = judgment_alignment(gold, gold_case, run, aliases)
+    assert align["same_target"] == (alias == "declared")
+    assert align["atoms"].get("will_go_the_prof_spring_mt") == (
+        "will_attend_the_prof_group_mt" if alias == "declared" else None
+    )
+
+
+def test_totals_and_exclusions_keep_two_failure_reasons():
+    scores = {"status": [1, 1], "active": [0, 1], "people": [0, 2], "external": None}
+    success = {
+        "case_id": "a",
+        "snapshot_status": "ok",
+        "premise_count": 1,
+        "comparison": {"status": "mismatch"},
+        "same_target": False,
+        "scores": {"on": scores, "off": dict(scores, people=None)},
+    }
+    failed = {
+        "case_id": "b",
+        "snapshot_status": "processing_failed",
+        "premise_count": None,
+        "comparison": {"status": "skipped"},
+        "expected_people": {"on": 2, "off": 0},
+    }
+    held = dict(
+        failed,
+        case_id="c",
+        snapshot_status="all_validation_held",
+        premise_count=0,
+        expected_people={"on": 3, "off": 1},
+    )
+    out = report.summarize([success, failed, held])
+    for line in (
+        "판정 대상 다름 0/2",
+        "| b | processing_failed | 산출 불가 | 생략",
+        "| c | all_validation_held | 0 | 생략",
+        "| 합계 |  |  | 1/1 | 0/1 | 0/2 | 0/0 | 1/1 | 0/1 | 0/0 | 0/0 |",
+        "전체 3건, 판정 1건, 처리 실패로 생략 1건, 모든 항목 검사 보류로 생략 1건",
+        "켬에서 빠진 설정 2개, 빠진 기대 사람값 5개",
+        "끔에서 빠진 설정 2개, 빠진 기대 사람값 1개",
+    ):
+        assert line in out
+
+
+def test_report_prints_all_cases_and_uses_single_case_scores(capsys, monkeypatch):
+    monkeypatch.setattr("socket.socket.connect", lambda *_: pytest.fail("저장본에서 연결"))
+    assert report.main([]) == 0
+    out = capsys.readouterr().out
+    for case, saved in report.case_paths(report.EXAMPLES):
+        result = read_analysis(case, snapshot_path=saved)
+        row = next(line for line in out.splitlines() if line.startswith(f"| {case.stem} |"))
+        assert row == report.summarize([result]).splitlines()[4]
+    assert "전체 15건" in out
+
+
+def test_invalid_report_input_is_error(tmp_path, monkeypatch, capsys):
+    with pytest.raises(FormatError, match="14쌍"):
+        report.render_report(tmp_path)
+
+    case, saved = report.case_paths(report.EXAMPLES)[0]
+    for name in ("mt_chat.txt", "mt_people.json"):
+        shutil.copy(report.EXAMPLES / name, tmp_path / name)
+    data = json.loads(case.read_text(encoding="utf-8"))
+    del data["expected"]["off"]
+    local = tmp_path / case.name
+    local.write_text(json.dumps(data), encoding="utf-8")
+    monkeypatch.setattr(report, "case_paths", lambda _: [(local, saved)])
+    assert report.main([]) == 2
+    assert "mt.json.expected.off" in capsys.readouterr().err
