@@ -24,7 +24,8 @@ def phrase(fact, names, speaker):
     if kind == "count":
         scope = "포함하고" if fact["include_speaker"] else "제외하고"
         cmp = {"ge": "이상", "le": "이하", "gt": "초과", "lt": "미만"}[fact["cmp"]]
-        return f"{particle(speaker, '을', '를')} {scope} {fact['k']}명 {particle(cmp, '이', '가')} 참석한다"
+        counted = f"{fact['k']}명 {particle(cmp, '이', '가')}"
+        return f"{particle(speaker, '을', '를')} {scope} {counted} 참석한다"
     if kind in ("amount_limit", "amount_value"):
         amount = " ".join(filter(None, (event, fact["amount"])))
         basis = {"per_person": "1인당", "total": "총액"}[fact["basis"]]
@@ -79,16 +80,16 @@ def joined(facts, join, names, speaker):
     return f"{', '.join(parts)} {ending}"
 
 
-def condition_clause(text, only=False):
-    for plain, if_form, only_form in (
-        ("한다", "하면", "할 때만"),
-        ("된다", "되면", "될 때만"),
-        ("넣는다", "넣으면", "넣을 때만"),
-        ("아니다", "아니면", "아닐 때만"),
-        ("이다", "이면", "일 때만"),
+def clause(text, kind):
+    for plain, forms in (
+        ("한다", {"if": "하면", "only_if": "할 때만", "and": "하고"}),
+        ("된다", {"if": "되면", "only_if": "될 때만", "and": "되고"}),
+        ("넣는다", {"if": "넣으면", "only_if": "넣을 때만", "and": "넣고"}),
+        ("아니다", {"if": "아니면", "only_if": "아닐 때만", "and": "아니고"}),
+        ("이다", {"if": "이면", "only_if": "일 때만", "and": "이고"}),
     ):
         if text.endswith(plain):
-            return text.removesuffix(plain) + (only_form if only else if_form)
+            return text.removesuffix(plain) + forms[kind]
     raise ValueError("문장 틀에 대응하는 조건 어미가 없습니다")
 
 
@@ -99,7 +100,6 @@ def simple_sentence(item, names):
     if kind is None or kind == "even_if":
         return result + "."
     other = joined(item["conditions"], item["condition_join"], names, who)
-    forward = f"{condition_clause(other, only=kind == 'only_if')} {result}."
     if kind == "iff":
-        return forward + f" {condition_clause(result)} {other}."
-    return forward
+        return f"{clause(other, 'if')} {clause(result, 'and')}, {clause(result, 'if')} {other}."
+    return f"{clause(other, kind)} {result}."

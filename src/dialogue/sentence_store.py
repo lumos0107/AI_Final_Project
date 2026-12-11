@@ -1,5 +1,6 @@
 """원문에 속한 문장과 조각을 순서대로 저장한다."""
 
+import json
 from dataclasses import dataclass, field
 
 from src.dialogue.db import encode
@@ -9,6 +10,7 @@ from src.dialogue.sentences import names_in, simple_sentence
 @dataclass
 class SentenceBatch:
     items: dict = field(default_factory=dict)
+    paths: dict = field(default_factory=dict)
     revision_sources: dict = field(default_factory=dict)
     deferred: set = field(default_factory=set)
 
@@ -81,10 +83,31 @@ def contains(spans, quotes):
     )
 
 
+def other_half(old, combined):
+    """두 메시지를 인용한 merge에서 앞 칸을 그대로 떼어 낼 수 있을 때의 뒤 칸."""
+    if not old or not combined["conditions"] or not combined["results"]:
+        return None
+    if old.get("conditions") and not old.get("results"):
+        keys = ("conditions", "condition_kind", "condition_join")
+        rest = dict(conditions=[], condition_kind=None, condition_join=None)
+    elif old.get("results") and not old.get("conditions") and old["kind"] == "claim":
+        keys = ("results", "result_join")
+        rest = dict(kind="held", reason="결과 없는 조건 조각", results=[], result_join=None)
+    else:
+        return None
+    if all(old[k] == combined[k] for k in keys):
+        return dict(combined, **rest)
+    return None
+
+
 def make_sentences(db, message, checked):
     mid, speaker = message["id"], message["speaker_id"]
     whole = [dict(message=mid, quote=message["text"], start=0, end=len(message["text"]))]
-    entries = [leaf for item in checked.items for leaf in leaves(item)]
+    entries, item_paths = [], {}
+    for index, item in zip(checked.item_indices, checked.items, strict=True):
+        for leaf in leaves(item):
+            item_paths[len(entries)] = f"items[{index}]"
+            entries.append(leaf)
     for hold in checked.holds:
         if hold["owner"].startswith("new_entities.") and entries:
             continue  # 선언 오류의 기록은 llm_calls에 남는다.
@@ -105,21 +128,35 @@ def make_sentences(db, message, checked):
     parts = set()
     for i, change in enumerate(checked.revisions):
         quotes = [s for s in change["replacement"]["evidence"] if s["message"] == mid]
-        matches = [j for j, item in enumerate(entries) if contains(item["evidence"], quotes)]
+        matches = [
+            j
+            for j, item in enumerate(entries)
+            if any(
+                a["start"] < b["end"] and b["start"] < a["end"]
+                for a in item["evidence"]
+                for b in quotes
+            )
+        ]
         if not matches:
             matches = [len(entries)]
             parts.add(matches[0])
-            entries.append(
-                dict(
-                    kind="no_proposition",
-                    reason="other",
-                    speaker=speaker,
-                    source=speaker,
-                    hearsay=False,
-                    evidence=quotes,
-                )
+            part = dict(
+                kind="no_proposition",
+                reason="other",
+                speaker=speaker,
+                source=speaker,
+                hearsay=False,
+                evidence=quotes,
             )
-        if len(matches) == 1:
+            if change["kind"] == "merge":
+                raw = db.execute(
+                    "SELECT read_item FROM sentences WHERE id=?", (change["prior"]["sentence_id"],)
+                ).fetchone()[0]
+                half = other_half(json.loads(raw) if raw else None, change["replacement"])
+                if half:
+                    part = dict(half, evidence=quotes, fills=[], relation=None)
+            entries.append(part)
+        if len(matches) == 1 and contains(entries[matches[0]]["evidence"], quotes):
             sources[i] = matches[0]
 
     parent = None
@@ -153,6 +190,8 @@ def make_sentences(db, message, checked):
             parent=parent,
         )
         batch.items[key] = item
+        if j in item_paths:
+            batch.paths[key] = item_paths[j]
         for i, index in sources.items():
             if index == j:
                 batch.revision_sources[i] = key

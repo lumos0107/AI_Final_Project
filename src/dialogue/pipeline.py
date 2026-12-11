@@ -6,7 +6,7 @@ from dataclasses import dataclass, field
 from src.dialogue.db import InputError, encode, transaction
 from src.dialogue.entities import TABLE, effective_catalog, insert_entity, register_speaker
 from src.dialogue.readers import CallFailure, Request, context_ids
-from src.dialogue.relations import apply_corrections
+from src.dialogue.relations import apply_corrections, reprocess_sentences
 from src.dialogue.sentence_store import make_sentences
 from src.dialogue.validation import Checked, keep_missing_spans, validate_read
 from src.formula.tree import FormatError
@@ -54,7 +54,8 @@ def prepare_context(db, speaker, text, role):
         sentences = [
             dict(row)
             for row in db.execute(
-                "SELECT id,spans,status,speaker_id,parent_id,simple_text FROM sentences ORDER BY rowid"
+                """SELECT id,spans,status,speaker_id,parent_id,simple_text
+                   FROM sentences ORDER BY rowid"""
             )
         ]
         for row in sentences:
@@ -129,10 +130,6 @@ def read_message(reader, context, groups):
 
 def make_propositions(db, sentences, checked):
     """3단계에서 명제식과 원자 연결을 채운다."""
-
-
-def reprocess_sentences(db, message, revisions):
-    """2·3단계에서 바뀐 앞 문장을 다시 처리한다."""
 
 
 def check_message(db, message, checked):
@@ -227,7 +224,7 @@ def append_message(db, speaker, text, *, reader, role="human", hook=None):
                 step = "corrections"
                 apply_corrections(db, sentences, checked)
                 step = "reprocess"
-                reprocess_sentences(db, message, checked.revisions)
+                reprocess_sentences(db, message, sentences, checked)
                 step = "check"
                 if hook is not None:
                     hook(db, message)

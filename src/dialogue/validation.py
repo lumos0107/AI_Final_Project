@@ -61,6 +61,8 @@ class Checked:
     new_entities: dict = field(default_factory=lambda: {k: [] for k in TABLE})
     items: list = field(default_factory=list)
     revisions: list = field(default_factory=list)
+    item_indices: list = field(default_factory=list)
+    revision_indices: list = field(default_factory=list)
     holds: list = field(default_factory=list)
     errors: list = field(default_factory=list)
     new_predicates: list = field(default_factory=list)
@@ -290,6 +292,7 @@ class Inspector:
                             )
                         self.item(row, path, self.current["speaker_id"])
                         self.result.items.append(row)
+                        self.result.item_indices.append(i)
                     else:
                         old = self.anchor(row["prior"], path + ".prior")
                         if row["kind"] == "merge" and (
@@ -312,6 +315,7 @@ class Inspector:
                             )
                         self.item(row["replacement"], path + ".replacement", old["speaker_id"])
                         self.result.revisions.append(row)
+                        self.result.revision_indices.append(i)
                 except FormatError as error:
                     source = (
                         row.get("replacement")
