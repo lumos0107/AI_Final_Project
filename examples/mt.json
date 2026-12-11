@@ -1,0 +1,197 @@
+{
+  "case_id": "mt",
+  "case": {
+    "version": 1,
+    "events": [{"id": "mt1", "name": "이번 주 금요일 MT"}],
+    "people": [
+      {
+        "id": "minsu",
+        "name": "민수",
+        "aliases": [],
+        "speaker": true,
+        "target": true,
+        "external": false,
+        "target_atom_id": "attend_minsu_mt1"
+      },
+      {
+        "id": "jihyun",
+        "name": "지현",
+        "aliases": [],
+        "speaker": true,
+        "target": true,
+        "external": false,
+        "target_atom_id": "attend_jihyun_mt1"
+      },
+      {
+        "id": "subin",
+        "name": "수빈",
+        "aliases": [],
+        "speaker": true,
+        "target": true,
+        "external": false,
+        "target_atom_id": "attend_subin_mt1"
+      },
+      {
+        "id": "junho",
+        "name": "준호",
+        "aliases": [],
+        "speaker": true,
+        "target": true,
+        "external": false,
+        "target_atom_id": "attend_junho_mt1"
+      },
+      {
+        "id": "ta",
+        "name": "조교",
+        "aliases": [],
+        "speaker": true,
+        "target": false,
+        "external": false,
+        "target_atom_id": null
+      },
+      {
+        "id": "prof",
+        "name": "교수",
+        "aliases": ["교수님"],
+        "speaker": false,
+        "target": false,
+        "external": true,
+        "target_atom_id": null
+      }
+    ],
+    "atoms": [
+      {"id": "attend_minsu_mt1", "label": "민수의 MT 참석", "person": "minsu", "event": "mt1"},
+      {"id": "attend_jihyun_mt1", "label": "지현의 MT 참석", "person": "jihyun", "event": "mt1"},
+      {"id": "attend_subin_mt1", "label": "수빈의 MT 참석", "person": "subin", "event": "mt1"},
+      {"id": "attend_junho_mt1", "label": "준호의 MT 참석", "person": "junho", "event": "mt1"},
+      {"id": "attend_prof_mt1", "label": "교수의 MT 참석", "person": "prof", "event": "mt1"}
+    ],
+    "messages": [
+      {"id": "m1", "said_by": "minsu", "text": "이번 주 금요일 MT 갈 사람?"},
+      {"id": "m2", "said_by": "jihyun", "text": "수빈이 가면 나도 감"},
+      {"id": "m3", "said_by": "subin", "text": "ㅇㅇ 교수님 안 오시면 ㄱㄱ"},
+      {"id": "m4", "said_by": "junho", "text": "지현이랑 수빈이 둘 다 가면 나도"},
+      {"id": "m5", "said_by": "ta", "text": "교수님 이번엔 못 오신대요"}
+    ],
+    "premises": [
+      {
+        "id": "m2.s1",
+        "sentence": "수빈이 MT에 가면 지현이 MT에 간다",
+        "formula": {
+          "op": "imp",
+          "args": [{"op": "atom", "id": "attend_subin_mt1"}, {"op": "atom", "id": "attend_jihyun_mt1"}]
+        },
+        "said_by": "jihyun",
+        "source": "jihyun",
+        "hearsay": false,
+        "evidence": ["m2"],
+        "replaces": null
+      },
+      {
+        "id": "m3.s1",
+        "sentence": "교수가 MT에 안 오면 수빈이 MT에 간다",
+        "formula": {
+          "op": "imp",
+          "args": [
+            {"op": "not", "args": [{"op": "atom", "id": "attend_prof_mt1"}]},
+            {"op": "atom", "id": "attend_subin_mt1"}
+          ]
+        },
+        "said_by": "subin",
+        "source": "subin",
+        "hearsay": false,
+        "evidence": ["m3"],
+        "replaces": null
+      },
+      {
+        "id": "m4.s1",
+        "sentence": "지현과 수빈이 둘 다 MT에 가면 준호가 MT에 간다",
+        "formula": {
+          "op": "imp",
+          "args": [
+            {
+              "op": "and",
+              "args": [
+                {"op": "atom", "id": "attend_jihyun_mt1"},
+                {"op": "atom", "id": "attend_subin_mt1"}
+              ]
+            },
+            {"op": "atom", "id": "attend_junho_mt1"}
+          ]
+        },
+        "said_by": "junho",
+        "source": "junho",
+        "hearsay": false,
+        "evidence": ["m4"],
+        "replaces": null
+      },
+      {
+        "id": "m5.s1",
+        "sentence": "교수가 MT에 못 온다",
+        "formula": {"op": "not", "args": [{"op": "atom", "id": "attend_prof_mt1"}]},
+        "said_by": "ta",
+        "source": "unknown",
+        "hearsay": true,
+        "evidence": ["m5"],
+        "replaces": null
+      }
+    ],
+    "held": []
+  },
+  "expected": {
+    "sources": ["README.md 2장", "docs/plan/prd.md 10장"],
+    "on": {
+      "status": "normal",
+      "active_premise_ids": ["m2.s1", "m3.s1", "m4.s1", "m5.s1"],
+      "people": {
+        "minsu": {"value": null, "evidence": []},
+        "jihyun": {"value": true, "evidence": ["m2", "m3", "m5"]},
+        "subin": {"value": true, "evidence": ["m3", "m5"]},
+        "junho": {"value": true, "evidence": ["m2", "m3", "m4", "m5"]}
+      },
+      "external": {"attend_prof_mt1": {"value": false, "evidence": ["m5"]}}
+    },
+    "off": {
+      "status": "normal",
+      "active_premise_ids": ["m2.s1", "m3.s1", "m4.s1"],
+      "people": {
+        "minsu": {"value": null, "evidence": []},
+        "jihyun": {"value": null, "evidence": []},
+        "subin": {"value": null, "evidence": []},
+        "junho": {"value": null, "evidence": []}
+      },
+      "external": {"attend_prof_mt1": {"value": null, "evidence": []}}
+    },
+    "changed_people": ["subin", "jihyun", "junho"],
+    "conditions": {
+      "hearsay": "off",
+      "goal": "attend_junho_mt1",
+      "scopes": [
+        {
+          "allowed_atoms": ["attend_minsu_mt1", "attend_jihyun_mt1", "attend_subin_mt1"],
+          "answers": [{"atom": "attend_subin_mt1", "value": true, "evidence": ["m2", "m4"]}]
+        },
+        {
+          "allowed_atoms": ["attend_minsu_mt1", "attend_jihyun_mt1", "attend_subin_mt1", "attend_prof_mt1"],
+          "answers": [
+            {"atom": "attend_subin_mt1", "value": true, "evidence": ["m2", "m4"]},
+            {"atom": "attend_prof_mt1", "value": false, "evidence": ["m2", "m3", "m4"]}
+          ]
+        }
+      ]
+    },
+    "wrong_goal": {
+      "hearsay": "off",
+      "atom": "attend_subin_mt1",
+      "value": true,
+      "result": "fails",
+      "counterexample": {
+        "attend_minsu_mt1": false,
+        "attend_jihyun_mt1": false,
+        "attend_subin_mt1": false,
+        "attend_junho_mt1": false,
+        "attend_prof_mt1": true
+      }
+    }
+  }
+}
