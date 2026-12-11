@@ -1,15 +1,17 @@
 import json
+from copy import deepcopy
 from dataclasses import asdict, replace
 from itertools import product
 
 import pytest
 
 from src.demo import _events, read_analysis
-from src.extract.compare import _pairs, _reference_aliases, _units
-from src.extract.judgment_compare import predicate_atom_keys, read_aliases
+from src.extract.compare import _pairs, _units
+from src.extract.judgment_compare import judgment_references, predicate_atom_keys, read_aliases
 from src.extract.judgment_report import EXAMPLES, case_paths
-from src.extract.slots import AmountCondition, parse_slots
-from src.extract.snapshot import replay_snapshot
+from src.extract.retry import run_slot_filling
+from src.extract.slots import AmountCondition, AmountValue, CountCondition, parse_slots
+from src.extract.snapshot import replay_snapshot, save_snapshot
 from src.formula.build import build_case
 from src.formula.tree import Atom, Operation, atom_ids, evaluate
 
@@ -69,43 +71,194 @@ def atom_keys(slots, case, predicates, events):
     return keys
 
 
-def compare_truth_tables(left, right, gold_keys, model_keys):
-    gold_ids, model_ids = atom_ids(left), atom_ids(right)
-    keys = list(
-        dict.fromkeys([*(gold_keys[k] for k in gold_ids), *(model_keys[k] for k in model_ids)])
-    )
-    for bits in product((False, True), repeat=len(keys)):
-        assignment = dict(zip(keys, bits, strict=True))
-        gold = {k: assignment[gold_keys[k]] for k in gold_ids}
-        model = {k: assignment[model_keys[k]] for k in model_ids}
-        assert evaluate(left, gold) is evaluate(right, model), (gold, model)
-    return 2 ** len(keys)
+def applicable_thresholds(slots, value, events, target_count):
+    thresholds = set()
+    for item in _units(slots)[1].values():
+        if item.status != "proposition" or item.condition_kind == "even_if":
+            continue
+        if item.join == "all" and any(
+            impossible_count(c, target_count)
+            for c in item.conditions
+            if isinstance(c, CountCondition)
+        ):
+            continue
+        for c in item.conditions:
+            if isinstance(c, AmountCondition) and (c.amount, c.basis, events[c.event]) == (
+                value.amount,
+                value.basis,
+                events[value.event],
+            ):
+                bound = {"gt": "le", "lt": "ge"}.get(c.cmp, c.cmp)
+                thresholds.add((bound, c.threshold_won))
+    return thresholds
 
 
-def checked_formulas(gold, gold_case, run, aliases):
+def impossible_count(condition, target_count):
+    lower, upper = 0, target_count - int(not condition.include_subject)
+    return {
+        "gt": upper <= condition.k,
+        "ge": upper < condition.k,
+        "lt": lower >= condition.k,
+        "le": lower > condition.k,
+    }[condition.cmp]
+
+
+def selected_items(gold, gold_case, run, aliases):
     model = run.final_slots
-    if model is None:
-        return {}
     gold_items, model_items = _units(gold)[1], _units(model)[1]
     pairs = _pairs(gold_items, model_items, gold_case.messages)
     gp, ge = {k: k for k in gold.predicates}, {e.id: e.id for e in gold_case.events}
-    mp = _reference_aliases(model.predicates, aliases["predicates"])
-    me = _reference_aliases([e.id for e in run.events], aliases["events"])
-    gold_keys = atom_keys(gold, gold_case, gp, ge)
-    model_keys = atom_keys(model, run.case, mp, me)
+    mp, me, automatic = judgment_references(gold, gold_case.events, model, run.events, aliases)
     gold_trees = {p.id: p.formula for p in gold_case.premises}
     model_trees = {p.id: p.formula for p in run.case.premises}
-    checked = {}
+    selected, held, threshold_diffs = {}, set(), {}
     for g, m in pairs.items():
-        if semantic_fields(gold_items[g], gp, ge) != semantic_fields(model_items[m], mp, me):
+        left, right = gold_items[g], model_items[m]
+        if semantic_fields(left, gp, ge) != semantic_fields(right, mp, me):
             continue
-        left, right = gold_trees.get(g), model_trees.get(m)
-        assert (left is None) == (right is None), (g, m)
-        if left is not None:
-            checked[g] = compare_truth_tables(left, right, gold_keys, model_keys)
-        else:
-            checked[g] = 0
-    return checked
+        if any(isinstance(f, CountCondition) for f in left.conditions):
+            if (gold.target.predicate, gold.target.event) != (
+                mp[model.target.predicate],
+                me[model.target.event],
+            ):
+                continue
+        if left.status == "held":
+            assert g not in gold_trees and m not in model_trees
+            held.add((g, m))
+            continue
+        if left.results and isinstance(left.results[0], AmountValue):
+            gt = applicable_thresholds(
+                gold, left.results[0], ge, sum(p.target for p in gold_case.people)
+            )
+            mt = applicable_thresholds(
+                model, right.results[0], me, sum(p.target for p in run.case.people)
+            )
+            assert (g in gold_trees) == bool(gt) and (m in model_trees) == bool(mt)
+            if gt != mt:
+                threshold_diffs[g, m] = (gt, mt)
+                continue
+            if not gt:
+                continue
+        assert g in gold_trees and m in model_trees
+        facts = (*right.conditions, *right.results)
+        predicates = {f.predicate for f in facts if hasattr(f, "predicate")}
+        events = {f.event for f in facts if hasattr(f, "event")}
+        if any(isinstance(f, CountCondition) for f in facts):
+            predicates.add(model.target.predicate)
+            events.add(model.target.event)
+        used = tuple(
+            a["kind"]
+            for a in automatic
+            if a["source"] in (events if a["kind"] == "사건" else predicates)
+        )
+        selected[g, m] = used
+    return selected, held, threshold_diffs, atom_keys(model, run.case, mp, me)
+
+
+def positive(a):
+    return a
+
+
+def negative(a):
+    return not a
+
+
+def implies(a, b):
+    return not a or b
+
+
+# 사건과 사람은 원문에 붙인 손 ID다. 인자 순서는 손식의 변수 순서다.
+HAND = {
+    "mt": (
+        "mt1",
+        {
+            "m2.s1": ("subin jihyun", implies, 4, ("사건",)),
+            "m5.s1": ("prof", negative, 2, ("사건",)),
+        },
+    ),
+    "count": (
+        "stars",
+        {
+            "m2.s1": ("sori", positive, 2, ("사건",)),
+            "m3.s1": ("san", positive, 2, ("사건",)),
+            "m4.s1": ("hae", positive, 2, ("사건",)),
+            "m5.s1": (
+                "sori san hae hosu",
+                lambda s, n, h, r: not (s and n and h) or r,
+                16,
+                ("사건",),
+            ),
+        },
+    ),
+    "d01": (
+        "hike1",
+        {
+            "m3.s1": ("doyun seoyeon", implies, 4, ("사건", "서술")),
+            "m4.s1": ("doyun jiwoo", implies, 4, ("사건", "서술")),
+        },
+    ),
+    "d02": ("dinner1", {"m2.s1": ("seojun", positive, 2, ("사건",))}),
+    "d04": (
+        "study1",
+        {
+            "m3.s1": ("minjae", positive, 2, ("사건", "서술")),
+            "m4.s1": ("harin", negative, 2, ("사건", "서술")),
+        },
+    ),
+    "d05": (
+        "movie1",
+        {
+            "m5.s1": ("gunwoo", positive, 2, ("사건", "서술")),
+            "m6.s1": ("gunwoo siwoo", implies, 4, ("사건", "서술")),
+        },
+    ),
+    "d06": ("meet1", {"m4.s1": ("nayeon", positive, 2, ("사건",))}),
+    "d08": (
+        "mt2",
+        {
+            "m2.s1": ("yeonwoo dohyun", implies, 4, ("사건",)),
+            "m3.s1": ("dohyun yeonwoo", implies, 4, ("사건",)),
+            "m4.s1": ("sea yeonwoo", implies, 4, ("사건",)),
+        },
+    ),
+    "d09": (
+        "party2",
+        {
+            "m3.s1": ("dongha", positive, 2, ("사건",)),
+            "m4.s1": ("hayoon", positive, 2, ("사건",)),
+            "m5.s1": ("dongha sieun", implies, 4, ("사건",)),
+        },
+    ),
+    "direct_conflict": (
+        "choir",
+        {"m2.s1": ("boram", positive, 2, ("사건",)), "m3.s1": ("boram", negative, 2, ("사건",))},
+    ),
+    "hearsay_conflict": ("walk", {"m2.s1": ("garam", positive, 2, ())}),
+    "negative_scope": (
+        "survey",
+        {
+            "m2.s1": ("prof yeongjin", lambda p, y: p or y, 4, ("사건",)),
+            "m3.s1": ("prof dasom", lambda p, d: not p or not d, 4, ("사건",)),
+        },
+    ),
+    "fee": ("pottery", {}),
+    "shipping": ("order_17", {}),
+    "two_directions": ("tour", {}),
+}
+
+
+def check_hand_formula(tree, atom_map, event, reference):
+    people, rule, expected_count, _ = reference
+    variables = [("attend", person, event) for person in people.split()]
+    atoms = {k: atom_map[k] for k in atom_ids(tree)}
+    keys = list(dict.fromkeys([*variables, *atoms.values()]))
+    count = 0
+    for bits in product((False, True), repeat=len(keys)):
+        assignment = dict(zip(keys, bits, strict=True))
+        expect = rule(*(assignment[key] for key in variables))
+        assert evaluate(tree, {k: assignment[v] for k, v in atoms.items()}) is expect, assignment
+        count += 1
+    assert count == expected_count
 
 
 def verify_corrections(slots, case):
@@ -131,10 +284,26 @@ def reference(path, run):
 def test_paired_semantics_and_correction_targets(path, saved):
     run = replay_snapshot(saved)
     gold, case, aliases = reference(path, run)
-    checked_formulas(gold, case, run, aliases)
+    selected, held, diffs, model_atoms = selected_items(gold, case, run, aliases)
+    event, hand = HAND[path.stem]
+    assert selected == {(k, k): row[3] for k, row in hand.items()}
+    assert held == ({("m2.s1", "m2.s1")} if path.stem == "d06" else set())
+    assert diffs == {}
+    model_trees = {p.id: p.formula for p in run.case.premises}
+    gold_trees = {p.id: p.formula for p in case.premises}
+    gold_atoms = atom_keys(
+        gold, case, {k: k for k in gold.predicates}, {e.id: e.id for e in case.events}
+    )
+    for ref, row in hand.items():
+        check_hand_formula(model_trees[ref], model_atoms, event, row)
+        check_hand_formula(gold_trees[ref], gold_atoms, event, row)
+
     corrections = verify_corrections(gold, case)
     if path.stem == "d05":
         assert corrections["m5.s1"] == "m2.s1"
+        premises = {p.id: p for p in case.premises}
+        assert "m2.s1" in premises and "m5.s1" in premises
+        assert premises["m5.s1"].replaces == "m2.s1"
     if run.final_slots is not None:
         verify_corrections(run.final_slots, run.case)
 
@@ -177,12 +346,120 @@ def test_correction_chosen_from_slots_with_held_previous_item():
 
 
 def test_truth_table_compares_every_assignment_with_independent_unmatched_atoms():
-    left = Operation("imp", (Atom("a"), Atom("b")))
+    reference = ("one two", implies, 4, ())
+    keys = {"x": ("attend", "one", "event"), "y": ("attend", "two", "event")}
     right = Operation("or", (Operation("not", (Atom("x"),)), Atom("y")))
-    gold = {"a": "one", "b": "two"}
-    model = {"x": "one", "y": "two"}
-    assert compare_truth_tables(left, right, gold, model) == 4
+    check_hand_formula(right, keys, "event", reference)
     with pytest.raises(AssertionError):
-        compare_truth_tables(left, right, gold, dict(model, y="three"))
+        check_hand_formula(right, dict(keys, y=("attend", "three", "event")), "event", reference)
     with pytest.raises(AssertionError):
-        compare_truth_tables(left, Operation("imp", (Atom("y"), Atom("x"))), gold, model)
+        check_hand_formula(Operation("imp", (Atom("y"), Atom("x"))), keys, "event", reference)
+
+
+def test_saved_truth_inventory_is_nonempty():
+    rows = [row for _, items in HAND.values() for row in items.values()]
+    assert (len(rows), sum(row[2] for row in rows), sum(bool(row[3]) for row in rows)) == (
+        25,
+        84,
+        24,
+    )
+
+
+@pytest.mark.parametrize(
+    ("bound", "expected_diffs", "emitted"),
+    [
+        (20000, {}, True),
+        (19000, {("m3.s1", "m3.s1"): ({("le", 20000)}, {("le", 19000)})}, True),
+        (None, {("m3.s1", "m3.s1"): ({("le", 20000)}, set())}, False),
+    ],
+)
+def test_amount_value_selection_depends_on_other_messages(
+    case_response, scripted_client, bound, expected_diffs, emitted
+):
+    data, dialogue, output = case_response("fee")
+    condition = output["messages"][1]["items"][0]
+    if bound is None:
+        condition.update(
+            status="held",
+            hold_reason="문턱 모름",
+            conditions=[],
+            results=[],
+            condition_kind=None,
+            join=None,
+        )
+    else:
+        condition["conditions"][0]["threshold_won"] = bound
+    run = run_slot_filling(dialogue, scripted_client(output))
+    assert run.status == "ok"
+    gold = parse_slots(data["slots"])
+    case = build_case(gold, dialogue.messages, dialogue.people, _events(data)[1])
+    selected, _, diffs, _ = selected_items(gold, case, run, data["id_aliases"])
+    assert diffs == expected_diffs
+    assert (("m3.s1", "m3.s1") in selected) == (bound == 20000)
+    assert "m3.s1" in {p.id for p in case.premises}
+    assert ("m3.s1" in {p.id for p in run.case.premises}) == emitted
+
+
+def test_unknown_amount_basis_in_model_response_stays_held(case_response, scripted_client):
+    _, dialogue, output = case_response("fee")
+    item = output["messages"][3]["items"][0]
+    item.update(
+        status="proposition",
+        condition_kind="if",
+        join="all",
+        hold_reason=None,
+        conditions=[
+            dict(
+                kind="amount_condition",
+                amount="fee",
+                event="pottery",
+                basis="unknown",
+                cmp="le",
+                threshold_won=6000,
+            )
+        ],
+        results=[
+            dict(
+                kind="fact",
+                subject="miso",
+                predicate="attend",
+                event="pottery",
+                negated=False,
+                negation=None,
+            )
+        ],
+    )
+    run = run_slot_filling(dialogue, scripted_client(output, output))
+    assert run.status == "ok" and run.validation_held_ids == ("m4.s1",)
+    assert run.counts["retry_count"] == 1
+    assert any(h.message == "m4" and "금액 기준" in h.reason for h in run.case.held)
+    assert all("m4" not in p.evidence for p in run.case.premises)
+
+
+@pytest.mark.parametrize("extra", [False, True])
+def test_model_reverse_implication_changes_active_score(
+    case_response, scripted_client, tmp_path, extra
+):
+    data, dialogue, output = case_response("negative_scope")
+    if extra:
+        items = output["messages"][1]["items"]
+        reverse = deepcopy(items[0])
+        reverse.update(id="m2.s2", conditions=reverse["results"], results=reverse["conditions"])
+        items.append(reverse)
+    run = run_slot_filling(dialogue, scripted_client(output))
+    assert run.status == "ok" and not run.validation_held_ids
+    case = tmp_path / "case.json"
+    case.write_text(json.dumps(data), encoding="utf-8")
+    saved = tmp_path / "saved.json"
+    save_snapshot(
+        saved,
+        case_id=data["case_id"],
+        chat_text=data["chat_text"],
+        people_data={"people": data["people"]},
+        result=run,
+    )
+    result = read_analysis(case, snapshot_path=saved)
+    for mode in ("on", "off"):
+        assert result["scores"][mode]["active"] == [int(not extra), 1]
+        assert ("m2.s2" in result[mode]["active_premise_ids"]) == extra
+    assert result["comparison"]["status"] == ("mismatch" if extra else "match")

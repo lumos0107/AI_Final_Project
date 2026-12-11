@@ -8,8 +8,11 @@ import pytest
 
 from src.demo import read_analysis, render
 from src.extract import judgment_report as report
+from src.extract.dialogue import read_dialogue
 from src.extract.judgment_compare import judgment_alignment, judgment_references, score_mode
+from src.extract.retry import run_slot_filling
 from src.extract.slots import parse_slots
+from src.extract.snapshot import save_snapshot
 from src.formula.build import build_case
 from src.formula.case import Event
 from src.formula.tree import FormatError
@@ -263,3 +266,56 @@ def test_report_checks_requested_model_and_gold_file(tmp_path, monkeypatch, chan
         assert report.MODEL in out.out
     else:
         assert ("slots.origin" if change == "origin" else "requested_model_id") in out.err
+
+
+def test_two_success_rows_sum_raw_fractions():
+    def row(case_id, matched, denominator):
+        scores = dict(status=[1, 1], active=[1, 1], people=[matched, denominator], external=None)
+        return dict(
+            case_id=case_id,
+            snapshot_status="ok",
+            premise_count=1,
+            comparison={"status": "match"},
+            same_target=True,
+            automatic=[],
+            scores={"on": scores, "off": scores},
+        )
+
+    out = report.summarize([row("first", 1, 2), row("second", 1, 1)])
+    assert "| 합계 |  |  | 2/2 | 2/2 | 2/3 | 0/0 | 2/2 | 2/2 | 2/3 | 0/0 |" in out
+
+
+def test_renumbered_item_from_saved_response_to_report(
+    case_response, scripted_client, tmp_path, monkeypatch
+):
+    data, _, output = case_response("hearsay_conflict")
+    data["chat_text"] = "\n".join(data["chat_text"].splitlines()[:2])
+    data["slots"]["messages"] = data["slots"]["messages"][:2]
+    for mode in ("on", "off"):
+        data["expected"][mode] = {
+            "status": "normal",
+            "active_premise_ids": ["m2.s1"],
+            "people": {"garam": {"value": True}, "yun": {"value": None}, "bom": {"value": None}},
+        }
+    output["messages"] = output["messages"][:2]
+    output["messages"][1]["items"][0]["id"] = "m2.s7"
+    dialogue = read_dialogue(data["chat_text"], {"people": data["people"]})
+    client = scripted_client(output)
+    client.model = report.MODEL
+    run = run_slot_filling(dialogue, client)
+    assert [p.id for p in run.case.premises] == ["m2.s7"]
+    saved = tmp_path / "saved.json"
+    save_snapshot(
+        saved,
+        case_id=data["case_id"],
+        chat_text=data["chat_text"],
+        people_data={"people": data["people"]},
+        result=run,
+    )
+    case = tmp_path / (data["case_id"] + ".json")
+    case.write_text(json.dumps(data), encoding="utf-8")
+    monkeypatch.setattr(report, "case_paths", lambda _: [(case, saved)])
+    assert (
+        "| hearsay_conflict | ok | 1 | 1/1 | 1/1 | 3/3 | 해당 없음 | 1/1 | 1/1 | 3/3 | 해당 없음 |"
+        in report.render_report()
+    )
