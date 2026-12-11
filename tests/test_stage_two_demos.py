@@ -54,7 +54,7 @@ def test_demo_sentence_structure_at_each_prefix(tmp_path, name):
             assert result["status"] == "processed" and not result["read"]["processing_notes"]
             assert not result["read"]["holds"]
             rows = {r["id"]: r for r in db.execute("SELECT * FROM sentences")}
-            assert all(r["formula"] is None and r["parent_id"] is None for r in rows.values())
+            assert all(r["parent_id"] is None for r in rows.values())
             simple = set()
             for label, premise in gold["premises"].items():
                 key = IDS[name][label]
@@ -65,10 +65,10 @@ def test_demo_sentence_structure_at_each_prefix(tmp_path, name):
                 assert evidence(db, key) == premise["evidence"]
                 assert bool(row["hearsay"]) == premise["hearsay"] and row["simple_text"]
                 replaced = name == "pottery_fee" and label == "p1" and seq >= 2
-                assert row["status"] == ("replaced" if replaced else "simple")
+                assert row["status"] == ("replaced" if replaced else "proposition")
                 if not replaced:
                     simple.add(key)
-            assert simple == {key for key, r in rows.items() if r["status"] == "simple"}
+            assert simple == {key for key, r in rows.items() if r["status"] == "proposition"}
             if seq not in points:
                 continue
             for out in points[seq]["excluded"]:
@@ -104,7 +104,7 @@ def test_merge_keeps_replaced_source_for_stage_four(tmp_path):
         merged = db.execute(
             "SELECT id,status,replaced_id FROM sentences WHERE origin='merge'"
         ).fetchone()
-        assert tuple(merged) == ("m2.s1", "simple", "m1.s1")
+        assert tuple(merged) == ("m2.s1", "proposition", "m1.s1")
         assert [
             tuple(row)
             for row in db.execute(
@@ -133,7 +133,7 @@ def test_late_failure_rolls_back_merge_and_old_status(tmp_path):
         result = append_message(db, **messages[1], reader=reader, hook=fail)
         assert result["failure"] == {"code": "check", "reason": "마무리 직전 중단"}
         assert [tuple(r) for r in db.execute("SELECT id,status FROM sentences")] == [
-            ("m1.s1", "simple")
+            ("m1.s1", "proposition")
         ]
         assert db.execute("SELECT count(*) FROM merge_sources").fetchone()[0] == 0
         assert db.execute("SELECT count(*) FROM llm_calls").fetchone()[0] == 2

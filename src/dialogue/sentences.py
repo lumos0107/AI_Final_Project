@@ -45,9 +45,17 @@ def phrase(fact, names, speaker):
     return prefix + event_text + verb
 
 
-def joined(facts, join, names, speaker):
+def joined(facts, join, names, speaker, shown):
+    def render(fact):
+        event = fact.get("event")
+        if event in shown:
+            fact = dict(fact, event=None)
+        elif event is not None:
+            shown.add(event)
+        return phrase(fact, names, speaker)
+
     if len(facts) == 1:
-        return phrase(facts[0], names, speaker)
+        return render(facts[0])
     first = facts[0]
     if first["kind"] == "fact" and all(
         fact.get("subject") and dict(fact, subject=None) == dict(first, subject=None)
@@ -63,8 +71,8 @@ def joined(facts, join, names, speaker):
             )
         else:
             group += f" {subjects[-1]} 중 한 사람이라도"
-        return f"{group} {phrase(dict(first, subject=None), names, speaker)}"
-    parts = [f"「{phrase(fact, names, speaker)}」" for fact in facts]
+        return f"{group} {render(dict(first, subject=None))}"
+    parts = [f"「{render(fact)}」" for fact in facts]
     ending = "모두 성립한다" if join == "all" else "중 하나 이상이 성립한다"
     return f"{', '.join(parts)} {ending}"
 
@@ -84,11 +92,19 @@ def clause(text, kind):
 
 def simple_sentence(item, names):
     who = names[item["speaker"]]
-    result = joined(item["results"], item["result_join"], names, who)
+    shown = set()
+
+    def part(which):
+        key = "conditions" if which == "condition" else "results"
+        return joined(item[key], item[which + "_join"], names, who, shown)
+
     kind = item["condition_kind"]
     if kind is None or kind == "even_if":
-        return result + "."
-    other = joined(item["conditions"], item["condition_join"], names, who)
+        return part("result") + "."
+    other, result = part("condition"), part("result")
     if kind == "iff":
-        return f"{clause(other, 'if')} {clause(result, 'and')}, {clause(result, 'if')} {other}."
+        return (
+            f"{clause(other, 'if')} {clause(result, 'and')}, "
+            f"{clause(part('result'), 'if')} {part('condition')}."
+        )
     return f"{clause(other, kind)} {result}."

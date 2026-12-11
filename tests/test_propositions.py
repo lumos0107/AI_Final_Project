@@ -1,0 +1,160 @@
+import json
+from copy import deepcopy
+
+import pytest
+from test_sentence_structure import empty_read, entry, put
+from test_simple_sentences import FORMS, NAMES
+
+from src.dialogue.atoms import atom_id
+from src.dialogue.propositions import CannotForm, compile_item
+from src.dialogue.sentences import simple_sentence
+
+
+def atom(key):
+    return {"op": "atom", "id": key}
+
+
+def op(name, *args):
+    return {"op": name, "args": list(args)}
+
+
+M, J, S, H, X, Y = [
+    atom("dlg_" + key + "_attend_e1") for key in ("p1", "p2", "p3", "p4", "x1", "p6")
+]
+LIMIT = FORMS[14]["conditions"][0]
+FEE = atom(atom_id(None, "회비 1인당 2만 원 이하", "e1"))
+RULE = {"from": "targets", "predicate": "참석", "event": "e1", "exclude_subject": "p1"}
+
+
+@pytest.mark.parametrize(
+    "item,want",
+    list(
+        zip(
+            FORMS,
+            [
+                op("imp", S, J),
+                op("imp", J, S),
+                op("iff", S, J),
+                op("imp", op("and", J, S), H),
+                op("imp", op("or", J, S), H),
+                op("imp", op("not", X), S),
+                op("imp", X, op("not", S)),
+                op("imp", op("not", Y), op("not", S)),
+                S,
+                op("not", X),
+                S,
+                S,
+                S,
+                op("imp", dict(op="count", cmp="ge", k=3, rule=RULE), M),
+                op("imp", FEE, M),
+                FEE,
+                op("imp", atom(atom_id(None, "입금 확인", None)), atom("dlg_p8_ship_none")),
+            ],
+            strict=True,
+        )
+    ),
+)
+def test_read_form_to_tree(item, want):
+    tree, _ = compile_item(item, {("e1", "회비", "per_person"): {("le", 20000): LIMIT}}, NAMES)
+    assert tree == want
+
+
+@pytest.mark.parametrize(
+    "cmp,k,normalized,bound",
+    [("gt", 2, "ge", 3), ("lt", 2, "le", 1), ("le", 0, "le", 0), ("lt", 0, "ge", 0)],
+)
+def test_count_including_speaker(cmp, k, normalized, bound):
+    item = deepcopy(FORMS[13])
+    item["conditions"][0].update(include_speaker=True, cmp=cmp, k=k)
+    node = dict(op="count", rule=dict(RULE, exclude_subject=None), cmp=normalized, k=bound)
+    if cmp == "lt" and k == 0:
+        node = op("not", node)
+    assert compile_item(item, {}, NAMES)[0] == op("imp", node, M)
+
+
+def test_count_scope_must_be_unambiguous():
+    item = deepcopy(FORMS[13])
+    item["results"].append(dict(item["results"][0], predicate="신청"))
+    with pytest.raises(CannotForm):
+        compile_item(item, {}, NAMES)
+
+
+def test_distinct_events_and_conditional_answer():
+    item = deepcopy(FORMS[5])
+    item["results"][0]["event"] = "e2"
+    assert (
+        simple_sentence(item, dict(NAMES, e2="강연"))
+        == "교수가 MT에 참석 안 하면 수빈이 강연에 참석한다."
+    )
+    item["evidence"][0]["quote"] = "그럼 갈게"
+    item["fills"] = [
+        dict(field="content", **{"from": {"message": "m1", "quote": "교수님 안 오시면 갈래?"}})
+    ]
+    assert compile_item(item, {}, NAMES)[0] == op("imp", op("not", X), atom("dlg_p3_attend_e2"))
+
+
+def value_item(seq, text):
+    item = entry(seq, text)
+    item.update(hearsay=True, source="unknown", results=[dict(FORMS[15]["results"][0], event=None)])
+    return item
+
+
+def limit_item(seq, text, **changes):
+    item = entry(seq, text)
+    item.update(
+        conditions=[dict(LIMIT, event=None, **changes)], condition_kind="if", condition_join="all"
+    )
+    return item
+
+
+def test_value_before_multiple_limits_and_later_limit(db):
+    put(db, "유진", "금액", empty_read([value_item(1, "금액")]))
+    assert db.execute("SELECT status,formula FROM sentences").fetchone()[:] == ("held", None)
+    put(db, "유진", "총액", empty_read([limit_item(2, "총액", basis="total")]))
+    put(db, "유진", "재료비", empty_read([limit_item(3, "재료비", amount="재료비")]))
+    assert db.execute("SELECT status FROM sentences WHERE id='m1.s1'").fetchone()[0] == "held"
+    put(
+        db,
+        "유진",
+        "상한과 하한",
+        empty_read([limit_item(4, "상한"), limit_item(4, "하한", cmp="gt")]),
+    )
+    rows = db.execute(
+        "SELECT replaced_id,formula,hearsay,spans FROM sentences WHERE replaced_id IS NOT NULL"
+    ).fetchall()
+    assert len(rows) == 1
+    old, raw, heard, spans = rows[0]
+    gt = atom(atom_id(None, "회비 1인당 2만 원 초과", None))
+    le = atom(atom_id(None, "회비 1인당 2만 원 이하", None))
+    assert (old, json.loads(raw), heard, json.loads(spans)[0]["message"]) == (
+        "m1.s1",
+        op("and", op("not", gt), le),
+        1,
+        "m1",
+    )
+    put(db, "유진", "다른 상한", empty_read([limit_item(5, "다른 상한", threshold_won=30000)]))
+    assert (
+        db.execute("SELECT formula FROM sentences WHERE replaced_id='m1.s1'").fetchone()[0] == raw
+    )
+
+
+def test_value_and_limit_in_same_message(db):
+    put(db, "유진", "금액과 기준", empty_read([value_item(1, "금액"), limit_item(1, "기준")]))
+    assert db.execute("SELECT status,formula FROM sentences WHERE id='m1.s1'").fetchone()[:] == (
+        "proposition",
+        json.dumps(
+            atom(atom_id(None, "회비 1인당 2만 원 이하", None)),
+            sort_keys=True,
+            separators=(",", ":"),
+        ),
+    )
+
+
+def test_value_from_another_event_waits(db):
+    a = value_item(1, "휴가")
+    r = empty_read([a])
+    a["results"][0]["event"] = "@e1"
+    r["new_entities"]["events"] = [dict(ref="@e1", name="휴가", evidence=a["evidence"])]
+    put(db, "유진", "휴가", r)
+    put(db, "유진", "기준", empty_read([limit_item(2, "기준")]))
+    assert db.execute("SELECT status FROM sentences WHERE id='m1.s1'").fetchone()[0] == "held"

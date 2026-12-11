@@ -5,6 +5,7 @@ import re
 from collections import Counter
 
 from src.dialogue.entities import effective_catalog, names_in
+from src.dialogue.propositions import WAITING_FOR_LIMIT, amount_group, write_propositions
 from src.dialogue.sentence_store import (
     contains,
     finish_sentence,
@@ -302,3 +303,21 @@ def reprocess_sentences(db, message, batch, checked):
         elif ".part" in key:
             item = dict(item, kind="held", reason="묶음을 확인할 수 없는 조각")
         finish_sentence(db, key, item, names)
+
+    limits = write_propositions(db)
+    waiting = db.execute(
+        """SELECT * FROM sentences WHERE status='held' AND hold_reason=?
+           AND NOT EXISTS (SELECT 1 FROM corrections WHERE earlier_sentence_id=sentences.id)
+           ORDER BY rowid""",
+        (WAITING_FOR_LIMIT,),
+    ).fetchall()
+    released = False
+    for old in waiting:
+        item = json.loads(old["read_item"])
+        amounts = [amount_group(r) for r in item["results"] if r["kind"] == "amount_value"]
+        if amounts and all(group in limits for group in amounts):
+            change = dict(kind="release_hold", replacement=item)
+            install_replacement(db, message["id"], None, change, old, names)
+            released = True
+    if released:
+        write_propositions(db)

@@ -5,6 +5,7 @@ from dataclasses import dataclass, field
 
 from src.dialogue.db import InputError, encode, transaction
 from src.dialogue.entities import TABLE, effective_catalog, insert_entity, register_speaker
+from src.dialogue.propositions import write_propositions
 from src.dialogue.readers import CallFailure, Request, context_ids
 from src.dialogue.relations import apply_corrections, reprocess_sentences
 from src.dialogue.sentence_store import make_sentences
@@ -131,8 +132,8 @@ def read_message(reader, context, groups):
     raise AssertionError("읽기 시도 횟수")
 
 
-def make_propositions(db, sentences, checked):
-    """3단계에서 명제식과 원자 연결을 채운다."""
+def make_propositions(db, checked):
+    write_propositions(db, defer_values=bool(checked.revisions))
 
 
 def check_message(db, message, checked):
@@ -223,7 +224,7 @@ def append_message(db, speaker, text, *, reader, role="human", hook=None):
                 step = "sentences"
                 sentences = make_sentences(db, message, checked)
                 step = "propositions"
-                make_propositions(db, sentences, checked)
+                make_propositions(db, checked)
                 step = "corrections"
                 apply_corrections(db, sentences, checked)
                 step = "reprocess"
