@@ -1,0 +1,149 @@
+import json
+from contextlib import closing
+
+import pytest
+
+from src.dialogue.db import TABLES, InputError, create_dialogue, open_dialogue
+from src.dialogue.edits import apply_user_edit
+from src.dialogue.pipeline import append_dialogue, append_message
+from src.dialogue.readers import ROOT, CallFailure, FakeReader
+from src.dialogue.replay import ReplayReader, rebuild_dialogue
+
+
+def data():
+    case = json.loads((ROOT.parents[1] / "examples/mt.json").read_text(encoding="utf-8"))["case"]
+    names = {p["id"]: p["name"] for p in case["people"]}
+    return (
+        [dict(speaker=names[m["said_by"]], text=m["text"]) for m in case["messages"]],
+        json.loads((ROOT / "fixtures/mt_reads_v1.json").read_text(encoding="utf-8")),
+    )
+
+
+def contents(db):
+    return {
+        t: [tuple(row) for row in db.execute(f"SELECT * FROM {t} ORDER BY rowid")] for t in TABLES
+    }
+
+
+def test_batch_equals_single_and_rebuilt(tmp_path):
+    msgs, outputs = data()
+    with (
+        closing(create_dialogue(tmp_path / "a", "mt")) as a,
+        closing(create_dialogue(tmp_path / "b", "mt")) as b,
+    ):
+        append_dialogue(a, msgs, reader=FakeReader(outputs))
+        reader = FakeReader(outputs)
+        for msg in msgs:
+            append_message(b, **msg, reader=reader)
+        assert contents(a) == contents(b)
+        expected = contents(a)
+    rebuild_dialogue(tmp_path / "a", tmp_path / "new")
+    with closing(open_dialogue(tmp_path / "new")) as rebuilt:
+        assert contents(rebuilt) == expected
+
+
+def test_rebuild_applies_edits_after_their_message(tmp_path):
+    msgs, outputs = data()
+    with closing(create_dialogue(tmp_path / "a", "mt")) as db:
+        apply_user_edit(db, entity_kind="event", operation="add", payload={"name": "다른 날"})
+        reader = FakeReader(["{", *outputs])
+        append_dialogue(db, msgs[:2], reader=reader)
+        apply_user_edit(
+            db,
+            entity_kind="participant",
+            entity_id="p3",
+            operation="set_aliases",
+            payload={"aliases": ["수빈이"]},
+            evidence=[{"message": "m2", "quote": "수빈이"}],
+        )
+        append_message(db, "수빈이", msgs[2]["text"], reader=reader)
+        apply_user_edit(
+            db,
+            entity_kind="participant",
+            entity_id="p1",
+            operation="rename",
+            payload={"name": "진행자"},
+        )
+        expected = contents(db)
+    rebuild_dialogue(tmp_path / "a", tmp_path / "b")
+    with closing(open_dialogue(tmp_path / "b")) as b:
+        assert contents(b) == expected
+
+
+def test_processing_failure_is_computed_again(tmp_path):
+    msgs, outputs = data()
+
+    def fail(db, msg):
+        raise ValueError("마무리 시험 실패")
+
+    with closing(create_dialogue(tmp_path / "a", "mt")) as db:
+        append_message(db, **msgs[0], reader=FakeReader(outputs), hook=fail)
+        append_message(db, "다른 화자", "원문", reader=FakeReader([CallFailure("호출 실패")]))
+        expected = contents(db)
+    rebuild_dialogue(tmp_path / "a", tmp_path / "b", hook=fail)
+    with closing(open_dialogue(tmp_path / "b")) as b:
+        assert contents(b) == expected
+
+    # 같은 원응답을 훅 없이 다시 처리하면 첫 메시지는 성공한다.
+    with (
+        closing(create_dialogue(tmp_path / "c", "mt")) as c,
+        closing(open_dialogue(tmp_path / "a")) as a,
+    ):
+        result = append_message(c, **msgs[0], reader=ReplayReader(a))
+        assert result["status"] == "processed"
+
+
+@pytest.mark.parametrize(
+    "key,value",
+    [
+        ("first_seq", 4),
+        ("prompt_version", "read-other"),
+        ("request_hash", "different"),
+        ("attempt", 2),
+        ("context_ids", "{}"),
+    ],
+)
+def test_record_mismatch_stops_before_writing(tmp_path, key, value):
+    msgs, outputs = data()
+    with (
+        closing(create_dialogue(tmp_path / "a", "mt")) as a,
+        closing(create_dialogue(tmp_path / "b", "mt")) as b,
+    ):
+        append_message(a, **msgs[0], reader=FakeReader(outputs))
+        replay = ReplayReader(a)
+        row = dict(next(replay.rows))
+        row[key] = value
+        replay.rows = iter([row])
+        with pytest.raises(InputError):
+            append_message(b, **msgs[0], reader=replay)
+        assert b.execute("SELECT count(*) FROM messages").fetchone()[0] == 0
+
+
+def test_extra_and_missing_calls(tmp_path):
+    msgs, outputs = data()
+    with (
+        closing(create_dialogue(tmp_path / "a", "mt")) as a,
+        closing(create_dialogue(tmp_path / "b", "mt")) as b,
+    ):
+        append_message(a, **msgs[0], reader=FakeReader(["{", *outputs]))
+        with pytest.raises(InputError, match="남았"):
+            ReplayReader(a).finish()
+        replay = ReplayReader(a)
+        replay.rows = iter([next(replay.rows)])
+        with pytest.raises(InputError, match="부족"):
+            append_message(b, **msgs[0], reader=replay)
+        assert not b.execute("SELECT * FROM messages").fetchall()
+
+
+def test_rebuild_without_failure_hook_rechecks_raw_response(tmp_path):
+    msgs, outputs = data()
+
+    def fail(db, message):
+        raise ValueError("작성 중 실패")
+
+    with closing(create_dialogue(tmp_path / "a", "mt")) as db:
+        result = append_message(db, **msgs[0], reader=FakeReader(outputs), hook=fail)
+        assert result["status"] == "failed"
+    with pytest.raises(InputError, match="재생"):
+        rebuild_dialogue(tmp_path / "a", tmp_path / "b")
+    assert not (tmp_path / "b").exists()

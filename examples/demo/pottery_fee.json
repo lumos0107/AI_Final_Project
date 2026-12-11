@@ -1,0 +1,9 @@
+{
+  "dialogue_id": "pottery_fee",
+  "messages": [
+    {"speaker": "유진", "role": "human", "text": "토요일 도예 수업, 나는 신청할게."},
+    {"speaker": "유진", "role": "human", "text": "참가비가 1인당 2만 원 이하면."},
+    {"speaker": "민호", "role": "human", "text": "도예 수업 참가비가 1만 8천 원이래. 1인당인지 총액인지는 나도 몰라."},
+    {"speaker": "민호", "role": "human", "text": "방금 전한 금액은 1인당이래."}
+  ]
+}

@@ -1,0 +1,99 @@
+import json
+from contextlib import closing
+
+import pytest
+
+from src.dialogue.__main__ import main, parser
+from src.dialogue.db import open_dialogue
+from src.dialogue.readers import ROOT
+from src.dialogue.session import load_session
+
+MT = ROOT.parents[1] / "examples/mt.json"
+
+
+@pytest.mark.parametrize("model", ["fake", "replay", "ollama", "openai"])
+def test_model_options(model):
+    assert parser().parse_args(["input", "--db", "out", "--model", model]).model == model
+    assert parser().parse_args(["input", "--db", "out"]).model == "fake"
+
+
+def test_mt_default_and_replay_in_temporary_files(tmp_path, capsys, monkeypatch):
+    def forbidden(*args):
+        pytest.fail("실제 전송")
+
+    monkeypatch.setattr("socket.socket.connect", forbidden)
+    first, second = tmp_path / "첫 DB", tmp_path / "다음 DB"
+    assert main([str(MT), "--db", str(first)]) == 0
+    output = capsys.readouterr().out
+    rows = [json.loads(line) for line in output.splitlines()]
+    assert [r["message"] for r in rows] == ["m1", "m2", "m3", "m4", "m5"]
+    assert [r["read"]["items"][0]["kind"] for r in rows] == ["no_proposition", *(["claim"] * 4)]
+    assert main([str(MT), "--db", str(second), "--model", "replay", "--records", str(first)]) == 0
+    assert capsys.readouterr().out == output
+    assert main([str(MT), "--db", str(first)]) == 2
+
+
+def test_session_roles_and_text(tmp_path):
+    rows = [
+        dict(speaker="질문자", text="  확인해 줘\n다음 줄"),
+        dict(speaker="답변자", role="llm", text="답변"),
+        dict(speaker="조회", role="tool", text="결과"),
+    ]
+    path = tmp_path / "session.json"
+    path.write_text(json.dumps(dict(dialogue_id="work", messages=rows)), encoding="utf-8")
+    _, msgs = load_session(path)
+    assert msgs[0]["text"] == rows[0]["text"] and [m["role"] for m in msgs] == [
+        "human",
+        "llm",
+        "tool",
+    ]
+    reads = []
+    for i, m in enumerate(msgs, 1):
+        key = f"p{i}"
+        reads.append(
+            dict(
+                new_entities=dict(people=[], events=[], external=[], targets=[]),
+                revisions=[],
+                items=[
+                    dict(
+                        kind="no_proposition",
+                        reason="other",
+                        speaker=key,
+                        source=key,
+                        evidence=[dict(message=f"m{i}", quote=m["text"])],
+                        hearsay=False,
+                        fills=[],
+                        conditions=[],
+                        condition_join=None,
+                        condition_kind=None,
+                        results=[],
+                        result_join=None,
+                        relation=None,
+                    )
+                ],
+            )
+        )
+    fixture = tmp_path / "reads.json"
+    fixture.write_text(json.dumps(reads), encoding="utf-8")
+    assert main([str(path), "--db", str(tmp_path / "d"), "--responses", str(fixture)]) == 0
+    with closing(open_dialogue(tmp_path / "d")) as db:
+        assert [r[0] for r in db.execute("SELECT role FROM participants ORDER BY rowid")] == [
+            "human",
+            "llm",
+            "tool",
+        ]
+        assert [r[0] for r in db.execute("SELECT text FROM messages ORDER BY seq")] == [
+            m["text"] for m in rows
+        ]
+
+
+def test_cli_replay_different_input_leaves_no_file(tmp_path):
+    src = tmp_path / "a"
+    assert main([str(MT), "--db", str(src)]) == 0
+    src_key, msgs = load_session(MT)
+    msgs[-1]["text"] += "!"
+    path = tmp_path / "changed.json"
+    path.write_text(json.dumps(dict(dialogue_id=src_key, messages=msgs)), encoding="utf-8")
+    dest = tmp_path / "b"
+    assert main([str(path), "--db", str(dest), "--model", "replay", "--records", str(src)]) == 2
+    assert not dest.exists()
