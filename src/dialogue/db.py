@@ -1,9 +1,11 @@
 """대화 파일과 쓰기 경계. 연결은 호출자가 닫는다."""
 
 import json
+import os
 import sqlite3
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 SCHEMA_VERSION = 1
 RULE_VERSION = "dialogue-1"
@@ -124,3 +126,19 @@ def open_dialogue(path, dialogue_id=None, *, readonly=False):
         db.close()
         raise
     return db
+
+
+@contextmanager
+def new_output(destination, dialogue_id):
+    """입력 전체를 읽은 뒤 완성한 파일을 새 이름으로 공개한다."""
+    destination = Path(destination)
+    if destination.exists():
+        raise FileExistsError(destination)
+    with TemporaryDirectory(dir=destination.parent) as tmp:
+        path = Path(tmp) / "dialogue.sqlite"
+        with closing(create_dialogue(path, dialogue_id)) as db:
+            yield db
+        if os.name == "nt":
+            os.rename(path, destination)  # 이미 같은 이름이 생겼으면 실패한다.
+        else:
+            os.link(path, destination)

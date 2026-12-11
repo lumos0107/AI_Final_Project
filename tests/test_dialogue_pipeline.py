@@ -1,4 +1,5 @@
 import json
+import sqlite3
 from contextlib import closing
 from copy import deepcopy
 
@@ -119,3 +120,68 @@ def test_new_fact_predicate_propagates_without_a_target(db):
     rows = append_dialogue(db, mt_messages()[:3], reader=reader)
     assert rows[1]["read"]["new_predicates"] == ["회비 납부"]
     assert reader.requests[2].context["known_predicates"] == ["참석", "회비 납부"]
+
+
+@pytest.mark.parametrize(
+    "method",
+    [
+        "make_sentences",
+        "make_propositions",
+        "apply_corrections",
+        "reprocess_sentences",
+        "check_message",
+    ],
+)
+def test_failure_in_each_processing_step(db, monkeypatch, method):
+    def fail(*args):
+        raise ValueError("중간 실패")
+
+    monkeypatch.setattr("src.dialogue.pipeline." + method, fail)
+    result = append_message(db, **mt_messages()[0], reader=FakeReader(mt_reads()))
+    assert result["status"] == "failed"
+    assert db.execute("SELECT count(*) FROM participants").fetchone()[0] == 0
+    assert db.execute("SELECT count(*) FROM llm_calls").fetchone()[0] == 1
+    assert tuple(db.execute("SELECT status,speaker_id FROM messages").fetchone()) == (
+        "failed",
+        None,
+    )
+
+
+def test_first_attempt_entities_are_not_committed(db):
+    first, second = mt_reads()[0], mt_reads()[0]
+    first["items"][0]["extra"] = True
+    second["new_entities"]["events"] = []
+    reader = FakeReader([first, second])
+    row = append_message(db, **mt_messages()[0], reader=reader)
+    assert [h["owner"] for h in row["read"]["holds"]] == ["new_entities.targets[0]"]
+    assert db.execute("SELECT count(*) FROM events").fetchone()[0] == 0
+    assert reader.requests[0].context == reader.requests[1].context
+    with pytest.raises(sqlite3.IntegrityError):
+        db.execute("UPDATE llm_calls SET raw_text='{}'")
+
+
+def test_reserved_steps_run_in_order(db, monkeypatch):
+    from src.dialogue import pipeline
+
+    steps = []
+
+    def observe(name):
+        original = getattr(pipeline, name)
+
+        def record(*args):
+            steps.append(name)
+            return original(*args)
+
+        return record
+
+    expected = [
+        "make_sentences",
+        "make_propositions",
+        "apply_corrections",
+        "reprocess_sentences",
+        "check_message",
+    ]
+    for step in expected:
+        monkeypatch.setattr(pipeline, step, observe(step))
+    append_message(db, **mt_messages()[0], reader=FakeReader(mt_reads()))
+    assert steps == expected

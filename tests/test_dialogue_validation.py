@@ -131,3 +131,46 @@ def test_conditional_question_carries_condition():
     root = dict(items=[item], new_entities={k: [] for k in groups}, revisions=[])
     checked = validate_read(json.dumps(root), ctx, groups)
     assert not checked.errors and checked.items[0]["condition_kind"] == "if"
+
+
+@pytest.mark.parametrize("kind", ["merge", "release_hold", "retarget"])
+def test_revision_keeps_both_citations(kind):
+    item = deepcopy(FORMS[0])
+    item.update(speaker="p1", source="p1", fills=[])
+    old = {"message": "m1", "quote": "MT"}
+    item["evidence"].insert(0, old)
+    revision = dict(kind=kind, prior={**old, "sentence_id": None}, replacement=item)
+    sibling = deepcopy(FORMS[8])
+    sibling.update(speaker="p1", source="p1")
+    result = inspect(sibling, text="수빈이 가면 나도 감. 나 갈게", revisions=[revision])
+    assert not result.errors
+    assert [q["message"] for q in result.revisions[0]["replacement"]["evidence"]] == ["m1", "m2"]
+
+
+@pytest.mark.parametrize("kind", ["correct", "add"])
+def test_prior_relation_before_sentences_exist(kind):
+    item = deepcopy(FORMS[8])
+    item["relation"] = dict(kind=kind, prior=dict(message="m1", quote="MT", sentence_id=None))
+    if kind == "correct":
+        item.update(kind="no_proposition", reason="cancellation", results=[], result_join=None)
+        item["evidence"][0]["quote"] = "아까 말은 취소할게"
+    result = inspect(item)
+    assert not result.errors and result.items[0]["relation"]["prior"]["start"] == 0
+
+
+def test_condition_fragment_remains_held():
+    item = deepcopy(FORMS[0])
+    item.update(kind="held", reason="결과 없는 조건", results=[], result_join=None)
+    item["evidence"][0]["quote"] = "수빈이 가면"
+    checked = inspect(item)
+    assert not checked.errors and checked.held and checked.items[0]["conditions"]
+
+
+def test_result_disjunction_stays_one_item():
+    item = deepcopy(FORMS[8])
+    item.update(
+        results=[*item["results"], dict(item["results"][0], subject="p2")], result_join="any"
+    )
+    item["evidence"][0]["quote"] = "나나 지현이 중 하나는 감"
+    result = inspect(item)
+    assert not result.errors and len(result.items) == 1 and result.items[0]["result_join"] == "any"

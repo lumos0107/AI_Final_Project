@@ -38,3 +38,11 @@ def test_missing_environment_value(monkeypatch):
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     with pytest.raises(CallFailure, match="환경 변수"):
         CompatibleReader("selected", transport=lambda *_: pytest.fail("전송")).read(Request({}))
+
+
+@pytest.mark.parametrize("reader_type", [OllamaReader, CompatibleReader])
+def test_missing_response_fields_are_call_failures(monkeypatch, reader_type):
+    monkeypatch.setenv("OPENAI_API_KEY", "fixture")
+    reader = reader_type("test", transport=lambda *_: {})
+    with pytest.raises(CallFailure):
+        reader.read(Request({}))

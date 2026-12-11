@@ -20,6 +20,13 @@ class CallFailure(Exception):
     """호출에 해당하는 응답 글을 받지 못한 경우."""
 
 
+def context_ids(context):
+    ids = {kind: [r["id"] for r in rows] for kind, rows in context["entities"].items()}
+    ids["sentences"] = [r["id"] for r in context["sentences"]]
+    ids["predicates"] = context["known_predicates"]
+    return ids
+
+
 @dataclass(frozen=True)
 class Request:
     context: dict
@@ -76,6 +83,10 @@ class FakeReader:
         if isinstance(response, CallFailure):
             raise response
         return Reply(response if isinstance(response, str) else encode(response), self.model)
+
+    def finish(self):
+        if next(self.responses, self) is not self:
+            raise InputError("사용하지 않은 가짜 응답이 남았습니다")
 
 
 def post_json(url, payload, headers):

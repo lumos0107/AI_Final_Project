@@ -96,6 +96,22 @@ class Inspector:
         self.known_predicates = set(context["known_predicates"])
         self.result = Checked()
 
+    def hold_entry(self, path, error, row):
+        self.result.reject(path, error, self.current["id"])
+        cited = row.get("evidence") if isinstance(row, dict) else None
+        spans = []
+        for citation in cited if isinstance(cited, list) else []:
+            if not isinstance(citation, dict):
+                continue
+            quote = {k: citation.get(k) for k in ("message", "quote")}
+            try:
+                shape(quote, SCHEMA["$defs"]["quote"], path + ".evidence")
+                self.locate(quote, path + ".evidence")
+            except FormatError:
+                continue
+            spans.append(quote)
+        self.result.holds[-1]["evidence"] = spans
+
     def resolve(self, key, kinds, path):
         if key is None:
             return None
@@ -238,13 +254,18 @@ class Inspector:
                 try:
                     self.declaration(group, row, path, duplicates)
                 except FormatError as error:
-                    self.result.reject(path, error, self.current["id"])
+                    self.hold_entry(path, error, row)
         for group, definition in (("items", "item"), ("revisions", "revision")):
             for i, row in enumerate(root[group]):
                 path = f"{group}[{i}]"
                 try:
                     shape(row, SCHEMA["$defs"][definition], path)
                     if group == "items":
+                        if any(q["message"] != self.current["id"] for q in row["evidence"]):
+                            raise FormatError(
+                                path + ".evidence",
+                                "앞 발언의 인용은 채움이나 변경 제안으로 연결합니다",
+                            )
                         self.item(row, path, self.current["speaker_id"])
                         self.result.items.append(row)
                     else:
@@ -252,9 +273,16 @@ class Inspector:
                         if row["kind"] == "merge" and (
                             old["seq"] + 1 != self.current["seq"]
                             or old["speaker_id"] != self.current["speaker_id"]
+                            or not row["replacement"]["conditions"]
+                            or not row["replacement"]["results"]
+                            or any(
+                                q["message"] not in (old["id"], self.current["id"])
+                                for q in row["replacement"]["evidence"]
+                            )
                         ):
                             raise FormatError(
-                                path + ".prior", "묶음에는 같은 화자의 이웃한 메시지가 필요합니다"
+                                path + ".prior",
+                                "묶음에는 같은 화자의 이웃한 두 메시지와 조건·결과가 필요합니다",
                             )
                         if old["id"] not in [q["message"] for q in row["replacement"]["evidence"]]:
                             raise FormatError(
@@ -263,7 +291,12 @@ class Inspector:
                         self.item(row["replacement"], path + ".replacement", old["speaker_id"])
                         self.result.revisions.append(row)
                 except FormatError as error:
-                    self.result.reject(path, error, self.current["id"])
+                    source = (
+                        row.get("replacement")
+                        if group == "revisions" and isinstance(row, dict)
+                        else row
+                    )
+                    self.hold_entry(path, error, source)
 
 
 def validate_read(raw, context, groups):

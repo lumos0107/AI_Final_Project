@@ -42,3 +42,19 @@ def test_atom_uniqueness_with_missing_event_and_subject(tmp_path):
         db.execute("INSERT INTO atoms VALUES ('a','확인',NULL,'확인',NULL)")
         with pytest.raises(sqlite3.IntegrityError):
             db.execute("INSERT INTO atoms VALUES ('b','다른 이름',NULL,'확인',NULL)")
+
+
+def test_sentence_content_can_only_be_filled_once(tmp_path):
+    with closing(create_dialogue(tmp_path / "d", "d")) as db:
+        db.execute("INSERT INTO participants VALUES ('p1','봄','[]','human','[]')")
+        db.execute("""INSERT INTO messages VALUES
+                      ('m1',1,'봄','human','나 갈게','p1','processed',NULL,NULL)""")
+        db.execute("""INSERT INTO sentences(id,origin,message_id,speaker_id,spans,hearsay,status)
+                      VALUES ('s1','message','m1','p1','[]',0,'new')""")
+        db.execute("UPDATE sentences SET status='simple',simple_text='봄이 간다'")
+        with pytest.raises(sqlite3.IntegrityError):
+            db.execute("UPDATE sentences SET simple_text='봄이 못 간다'")
+        with pytest.raises(sqlite3.IntegrityError):
+            db.execute("UPDATE messages SET text='바꾼 말'")
+        with pytest.raises(sqlite3.IntegrityError):
+            db.execute("UPDATE messages SET status='pending',speaker_id=NULL")

@@ -5,7 +5,7 @@ from dataclasses import dataclass, field
 
 from src.dialogue.db import InputError, encode, transaction
 from src.dialogue.entities import TABLE, effective_catalog, insert_entity, register_speaker
-from src.dialogue.readers import CallFailure, Request
+from src.dialogue.readers import CallFailure, Request, context_ids
 from src.dialogue.validation import validate_read
 
 
@@ -24,10 +24,10 @@ def known_predicates(db, groups):
         if not r.get("excluded")
     }
     names.update(row[0] for row in db.execute("SELECT DISTINCT predicate FROM atoms"))
-    for (
-        row
-    ) in db.execute("""SELECT c.new_predicates FROM llm_calls c JOIN messages m ON m.id=c.message_id
-                                WHERE m.status='processed' AND c.final_read IS NOT NULL"""):
+    rows = db.execute("""SELECT c.new_predicates FROM llm_calls c
+                         JOIN messages m ON m.id=c.message_id
+                         WHERE m.status='processed' AND c.final_read IS NOT NULL""")
+    for row in rows:
         names.update(json.loads(row[0]))
     return sorted(names)
 
@@ -137,9 +137,7 @@ def check_message(db, message, checked):
 
 
 def write_calls(db, context, attempts, checked):
-    ids = {k: [r["id"] for r in rows] for k, rows in context["entities"].items()}
-    ids["sentences"] = [r["id"] for r in context["sentences"]]
-    ids["predicates"] = context["known_predicates"]
+    ids = context_ids(context)
     for attempt in attempts:
         req = attempt.request
         final = attempt is attempts[-1] and checked is not None

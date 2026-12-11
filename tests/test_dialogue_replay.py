@@ -133,3 +133,21 @@ def test_extra_and_missing_calls(tmp_path):
         with pytest.raises(InputError, match="부족"):
             append_message(b, **msgs[0], reader=replay)
         assert not b.execute("SELECT * FROM messages").fetchall()
+
+
+def test_rebuild_without_failure_hook_rechecks_raw_response(tmp_path):
+    msgs, outputs = data()
+
+    def fail(db, message):
+        raise ValueError("작성 중 실패")
+
+    with closing(create_dialogue(tmp_path / "a", "mt")) as db:
+        result = append_message(db, **msgs[0], reader=FakeReader(outputs), hook=fail)
+        assert result["status"] == "failed"
+    rebuild_dialogue(tmp_path / "a", tmp_path / "b")
+    with closing(open_dialogue(tmp_path / "b")) as db:
+        assert tuple(db.execute("SELECT status,failure_reason FROM messages").fetchone()) == (
+            "processed",
+            None,
+        )
+        assert db.execute("SELECT count(*) FROM targets").fetchone()[0] == 1
