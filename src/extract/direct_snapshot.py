@@ -25,6 +25,29 @@ def _derived(run):
     )
 
 
+def _read_execution(value):
+    if isinstance(value, dict) and "provider" in value:
+        execution = require_fields(value, ("provider", "digest", "options"), "execution")
+        if execution["provider"] != "openai":
+            raise FormatError("execution.provider", "지원하는 API 제공자는 openai입니다")
+        if execution["digest"] is not None:
+            raise FormatError("execution.digest", "OpenAI 실행의 digest는 null이어야 합니다")
+        require_fields(execution["options"], (), "execution.options")
+        return execution
+
+    execution = require_fields(value, ("digest", "options"), "execution")
+    if not isinstance(execution["digest"], str) or not re.fullmatch(
+        r"[a-f0-9]{64}", execution["digest"]
+    ):
+        raise FormatError("execution.digest", "모델 digest가 필요합니다")
+    options = require_fields(
+        execution["options"], ("temperature", "num_ctx", "num_predict"), "execution.options"
+    )
+    if any(type(v) not in (int, float) for v in options.values()):
+        raise FormatError("execution.options", "수치로 된 실행 옵션이 필요합니다")
+    return execution
+
+
 def restore_direct(data):
     fields = (
         "version",
@@ -53,16 +76,7 @@ def restore_direct(data):
             "snapshot.prompt_version",
             f"저장본 판 {data['prompt_version']}, 지금 {PROMPT_VERSION}, 다시 만들어야 함",
         )
-    execution = require_fields(data["execution"], ("digest", "options"), "execution")
-    if not isinstance(execution["digest"], str) or not re.fullmatch(
-        r"[a-f0-9]{64}", execution["digest"]
-    ):
-        raise FormatError("execution.digest", "모델 digest가 필요합니다")
-    options = require_fields(
-        execution["options"], ("temperature", "num_ctx", "num_predict"), "execution.options"
-    )
-    if any(type(v) not in (int, float) for v in options.values()):
-        raise FormatError("execution.options", "수치로 된 실행 옵션이 필요합니다")
+    execution = _read_execution(data["execution"])
     _text(data["case_id"], "case_id")
     dialogue = read_dialogue(_text(data["chat_text"], "chat_text"), {"people": data["people"]})
     rows = data["attempts"]

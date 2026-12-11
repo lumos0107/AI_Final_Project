@@ -20,13 +20,55 @@ def direct_file(mt_dialogue, mt_direct, scripted_client, tmp_path):
         people.append(row)
     pair = dict(case_id="mt", chat_text=mt_dialogue.source_text, people=people)
 
-    def save(*responses):
+    def save(*responses, execution=None):
         path = tmp_path / "direct.json"
         run = run_direct(mt_dialogue, scripted_client(*responses))
-        save_direct_snapshot(path, pair, run, dict(digest="a" * 64, options=OLLAMA_OPTIONS))
+        if execution is None:
+            execution = dict(digest="a" * 64, options=OLLAMA_OPTIONS)
+        save_direct_snapshot(path, pair, run, execution)
         return path, run, pair
 
     return save
+
+
+def test_api_execution_round_trip(direct_file, mt_direct):
+    execution = {"provider": "openai", "digest": None, "options": {}}
+    path, run, pair = direct_file(mt_direct, execution=execution)
+    saved = json.loads(path.read_text(encoding="utf-8"))
+    restored = replay_snapshot(path, expected_input=pair)
+    assert saved["version"] == 3
+    assert saved["execution"] == restored.execution == execution
+    assert restored.attempts == run.attempts and restored.case == run.case
+
+
+@pytest.mark.parametrize(
+    ("execution", "error_path"),
+    [
+        ({"provider": "openai", "options": {}}, "execution.digest"),
+        ({"provider": "openai", "digest": "", "options": {}}, "execution.digest"),
+        ({"provider": "openai", "digest": "a" * 64, "options": {}}, "execution.digest"),
+        ({"provider": "openai", "digest": None}, "execution.options"),
+        ({"provider": "openai", "digest": None, "options": []}, "execution.options"),
+        (
+            {"provider": "openai", "digest": None, "options": OLLAMA_OPTIONS},
+            "execution.options.temperature",
+        ),
+        ({"provider": "other", "digest": None, "options": {}}, "execution.provider"),
+        ({"provider": None, "digest": "a" * 64, "options": OLLAMA_OPTIONS}, "execution.provider"),
+        ({"options": OLLAMA_OPTIONS}, "execution.digest"),
+        ({"digest": None, "options": OLLAMA_OPTIONS}, "execution.digest"),
+        ({"digest": "a" * 63, "options": OLLAMA_OPTIONS}, "execution.digest"),
+        ({"digest": "a" * 64, "options": {}}, "execution.options.temperature"),
+    ],
+)
+def test_invalid_execution_on_replay(direct_file, mt_direct, execution, error_path):
+    path, _, _ = direct_file(mt_direct)
+    saved = json.loads(path.read_text(encoding="utf-8"))
+    saved["execution"] = execution
+    path.write_text(json.dumps(saved), encoding="utf-8")
+    with pytest.raises(FormatError) as error:
+        replay_snapshot(path)
+    assert error.value.path == error_path
 
 
 @pytest.mark.parametrize("failed", [False, True])

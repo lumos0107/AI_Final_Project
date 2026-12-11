@@ -32,6 +32,17 @@ def test_missing_snapshot_never_calls_without_live(tmp_path, monkeypatch, capsys
     assert "저장본" in capsys.readouterr().err
 
 
+def test_local_batch_rejects_api_execution_even_with_qwen_id(tmp_path, monkeypatch, capsys):
+    case, saved = direct_runs.case_paths(direct_runs.EXAMPLES)[0]
+    data = json.loads(saved.read_text(encoding="utf-8"))
+    data["execution"] = {"provider": "openai", "digest": None, "options": {}}
+    dest = tmp_path / saved.name
+    dest.write_text(json.dumps(data), encoding="utf-8")
+    monkeypatch.setattr(direct_runs, "case_paths", lambda _: [(case, dest)])
+    assert direct_runs.main([]) == 2
+    assert f"{dest.name}.execution.provider" in capsys.readouterr().err
+
+
 def test_live_uses_only_local_client_and_existing_snapshot_replays(
     tmp_path, monkeypatch, mt_direct
 ):

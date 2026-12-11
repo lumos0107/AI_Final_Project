@@ -56,6 +56,8 @@ def replay_direct(path, pair):
     run = replay_snapshot(path, expected_input=pair)
     if not isinstance(run, DirectRun):
         raise FormatError(str(path), "직접 저장본이 필요합니다")
+    if "provider" in run.execution:
+        raise FormatError(f"{path.name}.execution.provider", "로컬 Ollama 저장본이 필요합니다")
     if run.requested_model_id != MODEL:
         raise FormatError(f"{path.name}.requested_model_id", f"요청 모델은 {MODEL}이어야 합니다")
     return run
