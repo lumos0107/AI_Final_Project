@@ -66,7 +66,8 @@ def test_replay_checks_final_hold_count(tmp_path):
         a.execute("DROP TRIGGER protect_llm_calls")
         a.execute(
             """UPDATE llm_calls SET final_read=
-                json_insert(final_read,'$.holds[#]',json_extract(final_read,'$.holds[0]')) WHERE attempt=2"""
+                json_insert(final_read,'$.holds[#]',json_extract(final_read,'$.holds[0]'))
+                WHERE attempt=2"""
         )
         with pytest.raises(InputError, match="재생"):
             list(replay_messages(a, b, mt_messages()[:1]))
