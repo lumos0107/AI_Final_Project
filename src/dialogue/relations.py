@@ -86,6 +86,8 @@ def apply_corrections(db, batch, checked):
         old = sentence(db, prior)
         if relation["kind"] == "add":
             reason = "더함으로 읽은 발언입니다"
+        elif item["kind"] == "no_proposition" and item["reason"] != "cancellation":
+            reason = "취소하는 발언이 아닙니다"
         elif item["conditions"] and not item["results"]:
             reason = "결과 없는 조건 조각입니다"
         elif old["speaker_id"] != item["speaker"] and not party_to_hearsay(

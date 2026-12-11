@@ -396,3 +396,41 @@ def test_released_hold_with_two_independent_results_has_one_replacement(db):
             "SELECT simple_text FROM sentences WHERE parent_id='m1.s2' ORDER BY rowid"
         )
     ] == ["유진이 신청한다.", "유진이 발송한다."]
+
+
+def test_question_about_cancellation_keeps_original_promise(db):
+    put(db, "유진", "신청해", empty_read([entry(1, "신청해")]))
+    q = entry(2, "취소할게 맞나")
+    q.update(
+        kind="no_proposition",
+        reason="question",
+        results=[],
+        result_join=None,
+        relation=dict(kind="correct", prior=anchor(1, "신청해")),
+    )
+    read = put(db, "유진", "취소할게 맞나", empty_read([q]))
+    assert read["processing_notes"] == [
+        dict(path="items[0].relation", prior="m1.s1", reason="취소하는 발언이 아닙니다")
+    ]
+    assert not db.execute("SELECT * FROM corrections").fetchall()
+
+
+@pytest.mark.parametrize(
+    ("kind", "second", "links"),
+    [
+        ("correct", "앞말을 정정할게. 발송되면 참석해.", [("m2.s1", "m1.s1")]),
+        ("add", "발송돼도 참석할게.", []),
+    ],
+)
+def test_complete_conditional_restatement_uses_its_relation(db, kind, second, links):
+    first = conditional(1, "신청하면 참석해.")
+    put(db, "유진", "신청하면 참석해.", empty_read([first]))
+    later = conditional(2, second)
+    later["conditions"][0]["predicate"] = "발송"
+    if kind == "add":
+        later["condition_kind"] = "even_if"
+    later["relation"] = dict(kind=kind, prior=anchor(1, "신청하면 참석해."))
+    put(db, "유진", second, empty_read([later]))
+    assert [tuple(row) for row in db.execute("SELECT * FROM corrections")] == links
+    assert not db.execute("SELECT * FROM merge_sources").fetchall()
+    assert [r[0] for r in db.execute("SELECT status FROM sentences")] == ["simple", "simple"]
