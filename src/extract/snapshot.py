@@ -183,8 +183,18 @@ def save_snapshot(
         temp_path.unlink(missing_ok=True)
 
 
-def replay_snapshot(path: Path) -> RunResult:
-    data = read_json(path.read_text(encoding="utf-8"), "snapshot")
+def replay_snapshot(path: Path, *, expected_input: dict | None = None) -> RunResult:
+    """원응답을 재생하고, 짝이 주어지면 같은 원문과 순서 있는 사람 목록인지 확인한다."""
+    try:
+        data = read_json(path.read_text(encoding="utf-8"), "snapshot")
+    except (OSError, UnicodeError) as error:
+        raise FormatError(str(path), f"저장본을 읽을 수 없습니다 ({error})") from error
+    if expected_input is not None:
+        require_fields(expected_input, ("case_id", "chat_text", "people"), "input")
+        for key, value in expected_input.items():
+            if not isinstance(data, dict) or key not in data:
+                raise FormatError(f"snapshot.{key}", "짝을 확인할 칸이 없습니다")
+            _compare(value, data[key], f"snapshot.{key}")
     return _restore(data)
 
 
