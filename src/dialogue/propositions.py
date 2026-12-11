@@ -7,6 +7,7 @@ from collections import defaultdict
 from src.dialogue.atoms import atom_id, ensure_atom
 from src.dialogue.db import encode
 from src.dialogue.entities import names_in
+from src.dialogue.sentences import count_scope
 from src.dialogue.stored_tree import inspect_formula
 
 WAITING_FOR_LIMIT = "비교할 금액 기준이 없습니다"
@@ -15,6 +16,10 @@ COMPARE = {"ge": operator.ge, "le": operator.le, "gt": operator.gt, "lt": operat
 
 class CannotForm(ValueError):
     """이 발언을 명제 하나로 정할 수 없다."""
+
+
+class MissingLimit(CannotForm):
+    """금액 기준이 들어오면 같은 칸으로 식을 다시 만들 수 있다."""
 
 
 def operation(op, *args):
@@ -69,14 +74,10 @@ def limit_predicate(fact):
 
 
 def count_node(fact, item):
-    scope = {
-        (r["predicate"], r["event"])
-        for r in item["results"]
-        if r["kind"] == "fact" and (r["subject"] or "").startswith("p")
-    }
-    if len(scope) != 1:
+    scope = count_scope(item)
+    if scope is None:
         raise CannotForm("인원 조건에서 셀 대상의 서술과 사건을 하나로 정할 수 없습니다")
-    predicate, event = scope.pop()
+    predicate, event = scope
     rule = {
         "from": "targets",
         "predicate": predicate,
@@ -118,7 +119,7 @@ def compile_item(item, limits, names):
             return limit_atom(fact)
         bounds = limits.get(amount_group(fact))
         if not bounds:
-            raise CannotForm(WAITING_FOR_LIMIT)
+            raise MissingLimit(WAITING_FOR_LIMIT)
         values = []
         for (cmp, threshold), limit in sorted(bounds.items()):
             leaf = limit_atom(limit)
@@ -149,7 +150,8 @@ def write_propositions(db, *, defer_values=False):
             formula, definitions = compile_item(item, limits, names)
         except CannotForm as error:
             db.execute(
-                "UPDATE sentences SET status='held',hold_reason=? WHERE id=?", (str(error), key)
+                "UPDATE sentences SET status='held',hold_reason=?,waiting_for_limit=? WHERE id=?",
+                (str(error), isinstance(error, MissingLimit), key),
             )
             continue
         atom_ids, _ = inspect_formula(formula)

@@ -5,7 +5,7 @@ import re
 from collections import Counter
 
 from src.dialogue.entities import effective_catalog, names_in
-from src.dialogue.propositions import WAITING_FOR_LIMIT, amount_group, write_propositions
+from src.dialogue.propositions import CannotForm, compile_item, write_propositions
 from src.dialogue.sentence_store import (
     contains,
     finish_sentence,
@@ -13,6 +13,7 @@ from src.dialogue.sentence_store import (
     leaves,
     next_leaf,
     other_half,
+    scoped_item,
 )
 
 
@@ -234,7 +235,9 @@ def install_replacement(db, mid, source, change, old, names):
     for fill in old_fills:
         if (merge or fill["field"] not in explicit) and fill not in fills:
             fills.append(fill)
-    item = dict(item, fills=fills)
+    if not merge and "count_scope" in before:
+        item = dict(item, count_scope=before["count_scope"])
+    item = scoped_item(dict(item, fills=fills))
     position = mid if merge else old["id"].split(".")[0]
     key = next_leaf(db, position)
     spans = item["evidence"] if merge else json.loads(old["spans"])
@@ -311,18 +314,19 @@ def reprocess_sentences(db, message, batch, checked):
 
     limits = write_propositions(db)
     waiting = db.execute(
-        """SELECT * FROM sentences WHERE status='held' AND hold_reason=?
+        """SELECT * FROM sentences WHERE status='held' AND waiting_for_limit=1
            AND NOT EXISTS (SELECT 1 FROM corrections WHERE earlier_sentence_id=sentences.id)
            ORDER BY rowid""",
-        (WAITING_FOR_LIMIT,),
     ).fetchall()
     released = False
     for old in waiting:
         item = json.loads(old["read_item"])
-        amounts = [amount_group(r) for r in item["results"] if r["kind"] == "amount_value"]
-        if amounts and all(group in limits for group in amounts):
-            change = dict(kind="release_hold", replacement=item)
-            install_replacement(db, message["id"], None, change, old, names)
-            released = True
+        try:
+            compile_item(item, limits, names)
+        except CannotForm:
+            continue
+        change = dict(kind="release_hold", replacement=item)
+        install_replacement(db, message["id"], None, change, old, names)
+        released = True
     if released:
         write_propositions(db)

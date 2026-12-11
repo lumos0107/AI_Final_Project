@@ -4,7 +4,7 @@ from dataclasses import dataclass, field
 
 from src.dialogue.db import encode
 from src.dialogue.entities import names_in
-from src.dialogue.sentences import simple_sentence
+from src.dialogue.sentences import count_scope, simple_sentence
 
 
 @dataclass
@@ -62,6 +62,23 @@ def finish_sentence(db, key, item, names):
         )
 
 
+def scoped_item(item):
+    if (
+        item["kind"] != "claim"
+        or item["condition_kind"] == "even_if"
+        or not any(f["kind"] == "count" for f in item["conditions"])
+    ):
+        return item
+    scope = count_scope(item)
+    if scope is None:
+        return dict(
+            item,
+            kind="held",
+            reason="인원 조건에서 셀 대상의 서술과 사건을 하나로 정할 수 없습니다",
+        )
+    return dict(item, count_scope=scope)
+
+
 def leaves(item):
     if (
         item["kind"] == "claim"
@@ -105,7 +122,7 @@ def make_sentences(db, message, checked):
     whole = [dict(message=mid, quote=message["text"], start=0, end=len(message["text"]))]
     entries, item_paths = [], {}
     for index, item in zip(checked.item_indices, checked.items, strict=True):
-        for leaf in leaves(item):
+        for leaf in leaves(scoped_item(item)):
             item_paths[len(entries)] = f"items[{index}]"
             entries.append(leaf)
     for hold in checked.holds:

@@ -7,7 +7,7 @@ from contextlib import closing, contextmanager
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 RULE_VERSION = "dialogue-3"
 PROMPT_VERSION = "read-1"
 ROLES = ("human", "llm", "tool")
@@ -63,7 +63,7 @@ def _protect(db):
     mutable = {
         "dialogue_info": {"last_seq"},
         "messages": {"speaker_id", "status", "failure_code", "failure_reason"},
-        "sentences": {"simple_text", "formula", "status", "hold_reason"},
+        "sentences": {"simple_text", "formula", "status", "hold_reason", "waiting_for_limit"},
     }
     for table in TABLES:
         columns = [row["name"] for row in db.execute(f"PRAGMA table_info({table})")]
@@ -83,7 +83,8 @@ def _protect(db):
                   WHEN OLD.status != 'pending' OR NEW.status = 'pending'
                   BEGIN SELECT RAISE(ABORT,'마감한 메시지'); END""")
     db.execute("""CREATE TRIGGER sentence_start BEFORE INSERT ON sentences
-                  WHEN NEW.status != 'new' OR NEW.simple_text IS NOT NULL OR NEW.formula IS NOT NULL
+                  WHEN NEW.status != 'new' OR NEW.waiting_for_limit != 0
+                       OR NEW.simple_text IS NOT NULL OR NEW.formula IS NOT NULL
                   BEGIN SELECT RAISE(ABORT,'새 문장 상태 오류'); END""")
     db.execute("""CREATE TRIGGER sentence_transition BEFORE UPDATE ON sentences
                   WHEN (NEW.simple_text IS NOT OLD.simple_text AND
@@ -97,6 +98,8 @@ def _protect(db):
                         OR (OLD.status IN ('simple','held','proposition') AND NEW.status='replaced'
                             AND EXISTS (SELECT 1 FROM sentences WHERE replaced_id=OLD.id
                                         AND origin IN ('rebuilt','merge') AND id!=OLD.id))))
+                    OR (NEW.waiting_for_limit != OLD.waiting_for_limit AND NOT
+                        (OLD.status='simple' AND NEW.status='held' AND NEW.waiting_for_limit=1))
                     OR (NEW.status='simple' AND NEW.simple_text IS NULL)
                     OR (NEW.status='held' AND nullif(NEW.hold_reason,'') IS NULL)
                   BEGIN SELECT RAISE(ABORT,'문장 상태 또는 내용 변경 오류'); END""")
