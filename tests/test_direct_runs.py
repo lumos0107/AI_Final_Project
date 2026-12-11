@@ -19,7 +19,7 @@ def test_saved_direct_inputs_and_replay(case, saved, monkeypatch):
     schema = make_direct_schema(read_dialogue(pair["chat_text"], {"people": pair["people"]}))
     _check_schema_limits(schema)
     assert run.status in {"ok", "questions_only", "all_validation_held", "processing_failed"}
-    assert run.prompt_version == "direct-v1" and 1 <= len(run.attempts) <= 2
+    assert run.prompt_version == "direct-v2" and 1 <= len(run.attempts) <= 2
     assert run.execution["options"] == OLLAMA_OPTIONS
 
 
@@ -53,3 +53,24 @@ def test_live_uses_only_local_client_and_existing_snapshot_replays(
     before = dest.read_bytes()
     assert direct_runs.main([]) == direct_runs.main(["--live"]) == 0
     assert dest.read_bytes() == before and len(calls) == 1
+
+
+def test_live_reads_digest_for_each_new_case(tmp_path, monkeypatch, mt_direct):
+    case, _ = direct_runs.case_paths(direct_runs.EXAMPLES)[0]
+    paths = [(case, tmp_path / f"run{i}.json") for i in range(2)]
+    monkeypatch.setattr(direct_runs, "case_paths", lambda _: paths)
+    digests = iter(["a" * 64, "b" * 64])
+    monkeypatch.setattr(
+        direct_runs, "_execution", lambda: dict(digest=next(digests), options=OLLAMA_OPTIONS)
+    )
+    monkeypatch.setattr(
+        direct_runs.OllamaClient,
+        "call",
+        lambda self, **kw: ModelAttempt(json.dumps(mt_direct), self.model, 0, {}),
+    )
+    assert direct_runs.main(["--live"]) == 0
+    assert [json.loads(p.read_text(encoding="utf8"))["execution"]["digest"] for _, p in paths] == [
+        "a" * 64,
+        "b" * 64,
+    ]
+    assert direct_runs.main([]) == direct_runs.main(["--live"]) == 0

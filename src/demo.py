@@ -8,6 +8,7 @@ from dataclasses import asdict
 from pathlib import Path
 
 from src.extract.dialogue import read_dialogue
+from src.extract.direct_case import display_labels
 from src.extract.direct_retry import DirectRun
 from src.extract.json_input import read_json
 from src.extract.judgment_compare import (
@@ -21,7 +22,7 @@ from src.extract.judgment_compare import (
     read_aliases,
     score_mode,
 )
-from src.extract.method_compare import method_alignment
+from src.extract.method_compare import formula_counts, method_alignment
 from src.extract.retry import RunResult
 from src.extract.slots import parse_slots
 from src.extract.snapshot import check_snapshot_pair, replay_snapshot
@@ -86,13 +87,19 @@ def _events(data):
     return source, events
 
 
-def _comparison(data, modes, case_data, on, off, changed, alignment):
-    if "case" not in data and not modes:
+def _comparison(data, modes, case_data, on, off, changed, alignment, direct_counts=None):
+    if direct_counts is None and "case" not in data and not modes:
         return {"status": "absent", "differences": []}, {}
     differences = []
     scores = {}
+    raw_differences = []
     if "case" in data:
-        differences.extend(_diff("case", data["case"], case_data))
+        raw_differences = list(_diff("case", data["case"], case_data))
+    if direct_counts is None:
+        differences.extend(raw_differences)
+    else:
+        for name, count in zip(("불일치", "빠뜨림", "더함"), direct_counts[3:], strict=True):
+            differences.extend(_diff(f"식.{name}", 0, count))
     for mode, actual in (("on", on), ("off", off)):
         if mode not in modes:
             continue
@@ -110,7 +117,11 @@ def _comparison(data, modes, case_data, on, off, changed, alignment):
                     observed = _answer_values(observed, f"{path}.{key}")
                 differences.extend(_diff(f"{path}.{key}", value, observed))
     expected = data.get("expected", {})
-    if changed is not None and all(m["status"] == "normal" for m in modes.values()):
+    if (
+        direct_counts is None
+        and changed is not None
+        and all(m["status"] == "normal" for m in modes.values())
+    ):
         if "changed_people" in expected:
             ids = expected["changed_people"]
             if set(ids) != set(changed):
@@ -118,7 +129,10 @@ def _comparison(data, modes, case_data, on, off, changed, alignment):
                     {"path": "expected.changed_people", "expected": ids, "actual": changed}
                 )
     status = "mismatch" if differences else "match"
-    return {"status": status, "differences": differences}, scores
+    comparison = {"status": status, "differences": differences}
+    if direct_counts is not None:
+        comparison["raw_case_differences"] = raw_differences
+    return comparison, scores
 
 
 def analyze(
@@ -198,7 +212,14 @@ def analyze(
             if p.target and on["people"][p.id]["value"] != off["people"][p.id]["value"]
         ]
     case_data = case_to_data(case)
-    comparison, scores = _comparison(data, modes, case_data, on, off, changed, alignment)
+    direct_counts = None
+    if isinstance(run, DirectRun):
+        direct_counts = formula_counts(gold_case, case, alignment)
+        result["formula_labels"] = display_labels(run.output)
+        result["formula_counts"] = direct_counts
+    comparison, scores = _comparison(
+        data, modes, case_data, on, off, changed, alignment, direct_counts
+    )
     if run is not None:
         result["scores"] = scores
     return {
@@ -324,7 +345,7 @@ def render(result: dict) -> str:
         ]
     case = result["case"]
     names = {p["id"]: p["name"] for p in case["people"]}
-    labels = {a["id"]: a["label"] for a in case["atoms"]}
+    labels = result.get("formula_labels") or {a["id"]: a["label"] for a in case["atoms"]}
     lines.extend(_message_lines(result, names, labels))
     lines.extend(_judgment_lines(result, "on", "켬", names, labels))
     lines.extend(_judgment_lines(result, "off", "끔", names, labels))
@@ -338,6 +359,9 @@ def render(result: dict) -> str:
     status = {"match": "일치", "mismatch": "불일치", "absent": "기대값 없음"}
     lines.append(f"대조: {status[comparison['status']]}")
     lines.extend(_difference_text(diff) for diff in comparison["differences"])
+    if comparison.get("raw_case_differences"):
+        lines.append("참고: 원시 Case 차이")
+        lines.extend(_difference_text(diff) for diff in comparison["raw_case_differences"])
     return "\n".join(lines)
 
 

@@ -31,18 +31,31 @@ def _execution(run):
         len(run.attempts),
         counts["first_validation_failed"],
         counts["retry_count"],
+        counts.get("temporary_held_count", "미기록"),
         counts["validation_held_count"],
+        counts["meaning_held_count"],
+        counts["count_rule_held_count"],
         counts["processing_failed"],
         f"{sum(a.elapsed_seconds for a in run.attempts):.3f}",
         ", ".join(tokens),
     )
 
 
+def _win_row(case_id, slot_hit, direct_hit):
+    label = {
+        (True, True): "둘 다",
+        (True, False): "칸만",
+        (False, True): "직접만",
+        (False, False): "둘 다 아님",
+    }[slot_hit, direct_hit]
+    return case_id, "적중" if slot_hit else "미적중", "적중" if direct_hit else "미적중", label
+
+
 def render_report(examples=EXAMPLES):
     formulas = {"칸": [], "직접": []}
     judgments, wins, performance, mappings = [], [], [], []
-    outcomes = Counter()
-    executions = {}
+    execution = None
+    first_case = None
     saved_slots = dict(slot_paths(examples))
     for path, direct_path in case_paths(examples):
         pair = read_pair(path)
@@ -59,16 +72,17 @@ def render_report(examples=EXAMPLES):
         direct = replay_direct(direct_path, pair)
         if not isinstance(slot, RunResult) or slot.requested_model_id != MODEL:
             raise FormatError(str(saved_slots[path]), "칸 저장본의 방식 또는 요청 모델이 다릅니다")
-        settings = json.dumps(direct.execution, ensure_ascii=False, sort_keys=True)
-        executions.setdefault(settings, []).append(path.stem)
+        if execution is None:
+            execution, first_case = direct.execution, path.stem
+        for key in ("digest", "options"):
+            if direct.execution[key] != execution[key]:
+                raise FormatError(
+                    f"{path.stem}.{key}", f"직접 실행 조건이 기준 사례 {first_case}와 다릅니다"
+                )
         hits = []
         for name, run, model in (("칸", slot, slot.final_slots), ("직접", direct, direct.output)):
             alignment = (
                 method_alignment(gold, gold_case, model, run.case, aliases) if model else None
-            )
-            counts = formula_counts(gold_case, run.case, alignment)
-            formulas[name].append(
-                (path.stem, run.status, *("산출 불가" if n is None else n for n in counts))
             )
             result = analyze(
                 data,
@@ -79,22 +93,16 @@ def render_report(examples=EXAMPLES):
                 run=run,
                 alignment=alignment,
             )
+            counts = result.get("formula_counts") or formula_counts(gold_case, run.case, alignment)
+            formulas[name].append(
+                (path.stem, run.status, *("산출 불가" if n is None else n for n in counts))
+            )
             hits.append(on_hit(expected["on"], result))
             if name == "직접":
                 judgments.append(result)
             else:
                 mappings.append(f"{path.stem}: {automatic_text(result['automatic'])}")
-        first, second = hits
-        label = {
-            (True, True): "둘 다",
-            (True, False): "칸만",
-            (False, True): "직접만",
-            (False, False): "둘 다 아님",
-        }[first, second]
-        outcomes[label] += 1
-        wins.append(
-            (path.stem, "적중" if first else "미적중", "적중" if second else "미적중", label)
-        )
+        wins.append(_win_row(path.stem, *hits))
         performance.append(
             (
                 path.stem,
@@ -102,6 +110,7 @@ def render_report(examples=EXAMPLES):
             )
         )
 
+    outcomes = Counter(row[-1] for row in wins)
     sections = [
         "개발 중 회귀 확인용, 4-5 채점 규칙 아님",
         "정답 식은 손 칸에서 build_case로 만든 것(시험용 대화의 정답 식은 4-7에서 사람이 따로 씀)",
@@ -114,7 +123,10 @@ def render_report(examples=EXAMPLES):
                 "호출",
                 "첫 검사 실패",
                 "재시도",
-                "검사 보류",
+                "실패 전 임시 보류",
+                "최종 검사 보류",
+                "뜻 보류",
+                "인원 규칙 보류(칸 계산 · 직접 모델 신고)",
                 "처리 실패",
                 "시도 초 합",
                 "시도별 입력/출력 토큰",
@@ -122,7 +134,7 @@ def render_report(examples=EXAMPLES):
             performance,
         ),
         "칸 방식 digest 미기록. 기존 호출 옵션: temperature=0, num_ctx=16384, num_predict=6144.",
-        *[f"직접 방식 {', '.join(ids)}: {settings}" for settings, ids in executions.items()],
+        f"직접 방식 공통 실행 조건: {json.dumps(execution, ensure_ascii=False, sort_keys=True)}",
     ]
     for name, rows in formulas.items():
         sections.append(

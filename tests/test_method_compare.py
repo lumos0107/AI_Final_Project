@@ -87,6 +87,8 @@ def test_real_held_pair_can_gain_predicted_premise(mt_output, mt_direct, mt_dial
     )
     m = mt_direct["messages"][1]["items"][0]
     m["targets"][0]["subject"] = None
+    mt_direct["atoms"].append(dict(m["targets"][0], id="meeting", label="MT 참석"))
+    m["formula"] = {"op": "atom", "id": "meeting"}
     gold, _, gold_case = validate_output(json.dumps(mt_output), mt_dialogue)
     model, _, actual = validate_direct_output(json.dumps(mt_direct), mt_dialogue)
     align = method_alignment(gold, gold_case, model, actual, {"predicates": {}, "events": {}})
@@ -122,3 +124,25 @@ def test_win_requires_exact_people_and_target(target, ids, hit):
     assert on_hit(expected, result) is hit
     assert not on_hit(expected, {"on": None})
     assert on_hit({"status": "conflict"}, {"on": {"status": "conflict"}})
+
+
+def test_formula_cells_match_handwritten_counts(mt_output, mt_direct, mt_dialogue):
+    gold, _, gold_case = validate_output(json.dumps(mt_output), mt_dialogue)
+    model, _, model_case = validate_direct_output(json.dumps(mt_direct), mt_dialogue)
+    alignment = method_alignment(
+        gold, gold_case, model, model_case, {"predicates": {}, "events": {}}
+    )
+    # m2는 동치, m3는 불일치, m4는 정답에만, m5는 예측에만 있다.
+    g2, g3, g4, _ = gold_case.premises
+    m2, m3, _, m5 = model_case.premises
+    actual = replace(
+        model_case, premises=(m2, replace(m3, formula=Operation("not", (m3.formula,))), m5)
+    )
+    assert formula_counts(replace(gold_case, premises=(g2, g3, g4)), actual, alignment) == (
+        3,
+        3,
+        1,
+        1,
+        1,
+        1,
+    )

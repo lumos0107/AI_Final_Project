@@ -54,8 +54,10 @@ def _execution():
 
 def replay_direct(path, pair):
     run = replay_snapshot(path, expected_input=pair)
-    if not isinstance(run, DirectRun) or run.requested_model_id != MODEL:
-        raise FormatError(str(path), "직접 방식의 요청 모델과 판을 확인하세요")
+    if not isinstance(run, DirectRun):
+        raise FormatError(str(path), "직접 저장본이 필요합니다")
+    if run.requested_model_id != MODEL:
+        raise FormatError(f"{path.name}.requested_model_id", f"요청 모델은 {MODEL}이어야 합니다")
     return run
 
 
@@ -65,13 +67,11 @@ def main(argv=None, *, examples=EXAMPLES):
         "--live", action="store_true", help="저장본이 없는 사례를 로컬 모델로 실행합니다"
     )
     args = parser.parse_args(argv)
-    execution = None
     try:
         for case, saved in case_paths(examples):
             pair = read_pair(case)
             if args.live and not saved.exists():
-                if execution is None:
-                    execution = _execution()
+                execution = _execution()
                 run = run_direct(
                     read_dialogue(pair["chat_text"], {"people": pair["people"]}),
                     OllamaClient(MODEL),
