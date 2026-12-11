@@ -50,8 +50,51 @@ def inspect(item, discoveries=None, *, other=None, text=None, revisions=None):
     return validate_read(json.dumps(root), context, groups)
 
 
-@pytest.mark.parametrize("item", FORMS, ids=TYPES)
-def test_form(item):
+EXPECTED_SPEAKERS = (
+    "p2",
+    "p2",
+    "p2",
+    "p4",
+    "p4",
+    "p3",
+    "p3",
+    "p3",
+    "p3",
+    "p5",
+    "p3",
+    "p3",
+    "p3",
+    "p1",
+    "p1",
+    "p7",
+    "p8",
+)
+EXPECTED_CONDITIONS = (
+    "if",
+    "only_if",
+    "iff",
+    "if",
+    "if",
+    "if",
+    "if",
+    "if",
+    None,
+    None,
+    "even_if",
+    None,
+    None,
+    "if",
+    "if",
+    None,
+    "if",
+)
+
+
+@pytest.mark.parametrize("index", range(len(TYPES)), ids=TYPES)
+def test_form(index):
+    item = FORMS[index]
+    assert item["speaker"] == EXPECTED_SPEAKERS[index]
+    assert item["condition_kind"] == EXPECTED_CONDITIONS[index]
     result = inspect(item)
     assert result.errors == []
     (row,) = result.items

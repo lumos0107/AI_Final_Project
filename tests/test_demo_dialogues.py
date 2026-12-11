@@ -190,6 +190,8 @@ def test_llm_retracts_own_answer_before_compact():
     assert [p["last_seq"] for p in points] == [1, 2, 3, 4, 5]
     for mode in ("on", "off"):
         assert points[1][mode]["status"] == points[2][mode]["status"] == "conflict"
+        assert points[1][mode]["conflict"]["premise_ids"] == ["p1", "p2"]
+        assert points[2][mode]["conflict"]["premise_ids"] == ["p2", "p3"]
         for point in points[3:]:
             active = point[mode]["active_premise_ids"]
             assert [data["premises"][p]["evidence"] for p in active] == [["m1"], ["m3"]]
