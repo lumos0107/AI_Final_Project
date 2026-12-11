@@ -1,6 +1,6 @@
 # 주제 도출 과정
 
-팀이 좋다고 본 아이디어 2개와, 각각 어떻게 나왔는지 정리한 문서입니다. 주제는 아직 정하지 않았고 [이슈 #5](https://github.com/lumos0107/AI_Final_Project/issues/5)에서 정합니다.
+팀이 좋다고 본 아이디어 2개와, 각각 어떻게 나왔는지 정리한 문서입니다. 주제는 11/30에 **다중 사용자 대화의 수학적 명제 분석**으로 정했습니다([주제 결정](05_decision.md), [이슈 #5](https://github.com/lumos0107/AI_Final_Project/issues/5)).
 
 ## 1. 두 아이디어
 
@@ -27,7 +27,7 @@ flowchart TD
     end
     G3 --> S["두 아이디어 사례 조사<br>11/19"]
     T1 --> S
-    S --> D["주제 결정<br>이슈 5번에서 진행 중"]
+    S --> D["주제 결정<br>다중 사용자 대화의<br>수학적 명제 분석<br>11/30"]
 ```
 
 1) 아이디어 1은 기말 프로젝트 전인 10월부터 있던 생각입니다. lumos0107이 바이브 코딩을 하며 겪은 불편에서 시작해 개인 메모로 정리해 두었고, 코드는 만들지 않았습니다. 11월 19일 이 생각을 기말 주제 후보로 냈습니다.
@@ -54,6 +54,7 @@ flowchart TD
 | [01_idea_glossary.md](01_idea_glossary.md) | 아이디어 1이 나온 과정, 분야 지도, 비슷한 사례 |
 | [02_idea_tax.md](02_idea_tax.md) | 아이디어 2가 나온 과정, 비슷한 사례와 걸리는 점 |
 | [03_ai_corrections.md](03_ai_corrections.md) | 주제를 찾는 동안 AI의 판단을 사람이 바로잡은 기록 |
+| [05_decision.md](05_decision.md) | 11/30 주제 결정: 정한 주제, 후보 6개 평가, 고른 이유 |
 | [social_targets/](social_targets/) | 사회 문제 쪽으로 넓힌 후보. 대상 6개, 대상별 문제, 해결 방법 30개, 평가로 남은 12개와 떨어진 이유 |
 | [earlier_rounds/](earlier_rounds/) | 두 아이디어가 나오기 전, AI가 후보를 낸 1~6차 기록 |
 | [earlier_rounds/01_criteria.md](earlier_rounds/01_criteria.md) | 고르는 기준이 생긴 순서 |
