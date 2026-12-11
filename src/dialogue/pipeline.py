@@ -103,6 +103,8 @@ def read_message(reader, context, groups):
             checked = validate_read(reply.raw, context, groups)
         except Exception as error:
             return attempts, None, ("validation", str(error))
+        if number == 1:
+            previous = checked
         if reply.truncated:
             checked = Checked()
             checked.reject(
@@ -110,9 +112,8 @@ def read_message(reader, context, groups):
                 FormatError("response.finish_reason", "응답이 길이 제한에서 끊겼습니다"),
                 context["message"]["id"],
             )
-        if previous is not None:
+        if number == 2:
             keep_missing_spans(previous, checked, context["message"]["id"])
-        previous = checked
         attempt.errors = checked.errors
         attempt.new_predicates = checked.new_predicates
         if not checked.errors or number == 2:
