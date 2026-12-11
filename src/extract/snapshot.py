@@ -140,6 +140,7 @@ def _restore(data, *, migrate=False, requested_model_id=None):
         raise FormatError("attempts", "기록된 시도 수와 재검사 결과가 다릅니다")
     run.prompt_version = _text(data["prompt_version"], "prompt_version")
     run.source = "saved"
+    run.snapshot_input = {key: data[key] for key in ("case_id", "chat_text", "people")}
     for i, (saved, replayed) in enumerate(zip(attempts, run.attempts, strict=True)):
         if not migrate:
             actual = asdict(replayed.error) if replayed.error else None
@@ -183,6 +184,23 @@ def save_snapshot(
         temp_path.unlink(missing_ok=True)
 
 
+def check_snapshot_pair(saved, expected):
+    reasons = {
+        "case_id": "사례 파일과 다른 사례의 저장본입니다",
+        "chat_text": "사례 파일의 원문과 다릅니다",
+        "people": "사례 파일의 사람 목록과 다릅니다",
+    }
+    require_fields(expected, tuple(reasons), "input")
+    for key, reason in reasons.items():
+        path = f"snapshot.{key}"
+        if not isinstance(saved, dict) or key not in saved:
+            raise FormatError(path, "짝을 확인할 칸이 없습니다")
+        try:
+            _compare(expected[key], saved[key], path)
+        except FormatError as error:
+            raise FormatError(path, reason) from error
+
+
 def replay_snapshot(path: Path, *, expected_input: dict | None = None) -> RunResult:
     """원응답을 재생하고, 짝이 주어지면 같은 원문과 순서 있는 사람 목록인지 확인한다."""
     try:
@@ -190,11 +208,7 @@ def replay_snapshot(path: Path, *, expected_input: dict | None = None) -> RunRes
     except (OSError, UnicodeError) as error:
         raise FormatError(str(path), f"저장본을 읽을 수 없습니다 ({error})") from error
     if expected_input is not None:
-        require_fields(expected_input, ("case_id", "chat_text", "people"), "input")
-        for key, value in expected_input.items():
-            if not isinstance(data, dict) or key not in data:
-                raise FormatError(f"snapshot.{key}", "짝을 확인할 칸이 없습니다")
-            _compare(value, data[key], f"snapshot.{key}")
+        check_snapshot_pair(data, expected_input)
     return _restore(data)
 
 

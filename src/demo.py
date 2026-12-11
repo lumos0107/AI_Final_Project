@@ -22,7 +22,7 @@ from src.extract.judgment_compare import (
 )
 from src.extract.retry import RunResult
 from src.extract.slots import parse_slots
-from src.extract.snapshot import replay_snapshot
+from src.extract.snapshot import check_snapshot_pair, replay_snapshot
 from src.formula.build import build_case
 from src.formula.case import Event, case_to_data
 from src.formula.tree import FormatError, english_id, require_fields
@@ -130,9 +130,18 @@ def analyze(
     """칸과 대화에서 두 설정을 판정하고 화면에서 함께 쓸 JSON 자료를 돌려준다."""
     if not isinstance(chat_text, str):
         raise FormatError("chat_text", "대화 문자열이 필요합니다")
+    if run is not None:
+        pair = {
+            "case_id": _field(data, "case_id"),
+            "chat_text": chat_text,
+            "people": _field(_object(people_data, "input"), "people"),
+        }
+        check_snapshot_pair(run.snapshot_input, pair)
     dialogue = read_dialogue(chat_text, people_data)
     event_source, events = _events(data)
     gold = parse_slots(_field(data, "slots"))
+    if run is not None and gold.origin != "manual":
+        raise FormatError("slots.origin", "정답 칸에는 manual이 필요합니다")
     gold_case = build_case(gold, dialogue.messages, dialogue.people, events)
     modes = expected_modes(data)
     slots, case = gold, gold_case

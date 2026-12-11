@@ -237,3 +237,29 @@ def test_mapping_notes_and_canonical_attendance_in_demo_and_report():
     assert f"d05: {d05}" in out and "hearsay_conflict: 없음" in out
     assert "mt: 사건 mt → mt1(정답·모델 사건 하나)" in out
     assert "shipping: 사건 shipping → order_17(정답·모델 사건 하나) · 판정 생략" in out
+
+
+@pytest.mark.parametrize("change", ["requested_model_id", "response_model_id", "origin"])
+def test_report_checks_requested_model_and_gold_file(tmp_path, monkeypatch, change, capsys):
+    case, saved = report.case_paths(report.EXAMPLES)[1]
+    data = json.loads(case.read_text(encoding="utf-8"))
+    recording = json.loads(saved.read_text(encoding="utf-8"))
+    if change == "origin":
+        data["slots"]["origin"] = "model"
+    elif change == "requested_model_id":
+        recording["requested_model_id"] = "other-model"
+    else:
+        recording["model_id"] = "other-model"
+        for attempt in recording["attempts"]:
+            attempt["model_id"] = "other-model"
+    local = tmp_path / case.name
+    stored = tmp_path / "saved.json"
+    local.write_text(json.dumps(data), encoding="utf-8")
+    stored.write_text(json.dumps(recording), encoding="utf-8")
+    monkeypatch.setattr(report, "case_paths", lambda _: [(local, stored)])
+    assert report.main([]) == (0 if change == "response_model_id" else 2)
+    out = capsys.readouterr()
+    if change == "response_model_id":
+        assert report.MODEL in out.out
+    else:
+        assert ("slots.origin" if change == "origin" else "requested_model_id") in out.err

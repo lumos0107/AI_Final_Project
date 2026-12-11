@@ -9,6 +9,7 @@ from src import demo
 from src.extract.client import ModelCallError
 from src.extract.retry import run_slot_filling
 from src.extract.snapshot import replay_snapshot, save_snapshot
+from src.formula.tree import FormatError
 
 EXAMPLES = Path(__file__).resolve().parents[1] / "examples"
 MT = EXAMPLES / "mt.json"
@@ -154,7 +155,6 @@ def test_input_errors_precede_skipping(status, change, make_snapshot, capsys):
 def test_snapshot_uses_model_case_and_events(make_snapshot):
     case, saved = make_snapshot("ok")
     data = load(case)
-    data["slots"]["origin"] = "model"
     data["case"]["events"][0]["name"] = "다른 사건 이름"
     data["case"]["premises"].clear()
     write(case, data)
@@ -168,3 +168,75 @@ def test_other_case_and_snapshot_without_offline(capsys):
     assert cli(EXAMPLES / "regression" / "d05.json", SAVED) == 2
     assert "snapshot.case_id" in capsys.readouterr().err
     assert demo.main([str(MT), "--snapshot", str(SAVED)]) == 2
+
+
+@pytest.mark.parametrize("status", ["ok", "processing_failed"])
+@pytest.mark.parametrize(
+    ("key", "reason"),
+    [
+        ("case_id", "사례 파일과 다른 사례의 저장본입니다"),
+        ("chat_text", "사례 파일의 원문과 다릅니다"),
+        ("people", "사례 파일의 사람 목록과 다릅니다"),
+        ("aliases", "사례 파일의 사람 목록과 다릅니다"),
+    ],
+)
+def test_snapshot_pair_diagnostics_in_file_and_analyze(make_snapshot, status, key, reason, capsys):
+    case, saved = make_snapshot(status)
+    run = replay_snapshot(saved)
+    data = load(case)
+    if key == "people":
+        data["people"].reverse()
+    elif key == "aliases":
+        data["people"][0]["aliases"].append("다른 별명")
+    else:
+        data[key] += " "
+    field = "people" if key == "aliases" else key
+    write(case, data)
+    assert cli(case, saved) == 2
+    assert f"snapshot.{field}: {reason}" in capsys.readouterr().err
+    with pytest.raises(FormatError) as error:
+        demo.analyze(
+            data,
+            chat_text=data["chat_text"],
+            people_data={"people": data["people"]},
+            file_name=case.name,
+            input_source="saved",
+            run=run,
+        )
+    assert str(error.value) == f"snapshot.{field}: {reason}"
+
+
+def test_bom_external_chat_pairs_with_saved_output(make_snapshot):
+    case, saved = make_snapshot("ok")
+    data = load(case)
+    chat = case.with_name("mt_chat.txt")
+    chat.write_text(data.pop("chat_text"), encoding="utf-8-sig")
+    write(case.with_name("mt_people.json"), {"people": data.pop("people")})
+    write(case, data)
+    assert chat.read_text(encoding="utf-8-sig") == load(saved)["chat_text"]
+    assert cli(case, saved) == 0
+
+
+@pytest.mark.parametrize("status", ["ok", "all_validation_held"])
+def test_snapshot_reference_requires_manual_origin(make_snapshot, status, capsys):
+    case, saved = make_snapshot(status)
+    data = load(case)
+    data["slots"]["origin"] = "model"
+    write(case, data)
+    assert cli(case, saved) == 2
+    assert "slots.origin" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("expected", [{"onn": {}}, {"changed_people": ["?"]}])
+def test_invalid_expected_precedes_validation_hold(make_snapshot, expected, capsys):
+    case, saved = make_snapshot("all_validation_held")
+    data = load(case)
+    data["expected"].update(expected)
+    assert cli(write(case, data), saved) == 2
+    assert "expected." in capsys.readouterr().err
+
+
+def test_snapshot_option_requires_full_name():
+    with pytest.raises(SystemExit) as error:
+        demo.main([str(MT), "--offline", "--snap", str(SAVED)])
+    assert error.value.code == 2

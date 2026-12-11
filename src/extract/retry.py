@@ -52,6 +52,7 @@ class RunResult:
     case: Case | None = None
     failure: Issue | None = None
     validation_held_ids: tuple[str, ...] = ()
+    snapshot_input: dict | None = None
 
     @property
     def counts(self):

@@ -88,6 +88,10 @@ def render_report(examples: Path = EXAMPLES) -> str:
     results = []
     for case, saved in case_paths(examples):
         result = read_analysis(case, snapshot_path=saved)
+        if result["requested_model_id"] != MODEL:
+            raise FormatError(
+                f"{saved.name}.requested_model_id", f"판정표의 요청 모델은 {MODEL}입니다"
+            )
         if result["case_id"] != case.stem:
             raise FormatError(str(case), "사례 ID가 파일 이름과 다릅니다")
         for mode in MODES:
