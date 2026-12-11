@@ -1,11 +1,15 @@
 """원자 이름을 뜻으로 맞춘 뒤 손정답의 잎과 나무를 매 시점에 비교한다."""
 
 import json
+import sys
+from collections import Counter
 
 import pytest
+from test_sentence_structure import empty_read, entry
 from test_stage_two_demos import DEMOS, demo_input, evidence
 
 from src.dialogue.pipeline import append_message
+from src.dialogue.readers import FakeReader
 
 
 def match_atoms(db, expected, seq):
@@ -43,22 +47,62 @@ def test_demo_formula_after_every_message(db, name):
         mapping = match_atoms(db, gold["atoms"], seq)
         if name == "table_instruction":
             assert list(mapping) == ["dlg_p2_u" + "답변에 표를 넣다".encode().hex() + "_none"]
-        expected = {
-            (p["first_seq"], tuple(p["evidence"])): p
+        expected = Counter(
+            (
+                p["first_seq"],
+                tuple(p["evidence"]),
+                json.dumps(p["formula"], sort_keys=True),
+                p["hearsay"],
+            )
             for p in gold["premises"].values()
             if p["first_seq"] <= seq
-        }
-        matched = []
+        )
+        actual = Counter()
         for row in db.execute("SELECT * FROM sentences WHERE formula IS NOT NULL ORDER BY rowid"):
             key = row["id"]
-            identity = (seen.setdefault(key, seq), tuple(evidence(db, key)))
-            premise = expected[identity]
-            assert gold_ids(json.loads(row["formula"]), mapping) == premise["formula"], (
-                name,
-                seq,
-                key,
-            )
-            assert bool(row["hearsay"]) == premise["hearsay"]
-            matched.append(identity)
-        assert sorted(matched) == sorted(expected)
+            formula = gold_ids(json.loads(row["formula"]), mapping)
+            actual[
+                seen.setdefault(key, seq),
+                tuple(evidence(db, key)),
+                json.dumps(formula, sort_keys=True),
+                bool(row["hearsay"]),
+            ] += 1
+        assert actual == expected, (name, seq)
     reader.finish()
+
+
+@pytest.mark.parametrize("actual", [["발송"], ["발송", "발송"], ["신청", "발송"]])
+def test_demo_comparison_counts_siblings(db, tmp_path, monkeypatch, actual):
+    predicates = ("신청", "발송")
+    gold = dict(atoms={}, premises={})
+    item = entry(1, "신청과 발송")
+    read = empty_read([item])
+    for i, predicate in enumerate(predicates):
+        key = f"a{i}"
+        gold["atoms"][key] = dict(subject="유진", predicate=predicate, event=None, first_seq=1)
+        gold["premises"][key] = dict(
+            first_seq=1, evidence=["m1"], hearsay=False, formula=dict(op="atom", id=key)
+        )
+        read["new_entities"]["targets"].append(
+            dict(
+                ref=f"@t{i + 1}",
+                subject="p1",
+                predicate=predicate,
+                event=None,
+                evidence=item["evidence"],
+            )
+        )
+    item["results"] = [dict(item["results"][0], predicate=p) for p in actual]
+    (tmp_path / "siblings_expected.json").write_text(json.dumps(gold), encoding="utf8")
+    module = sys.modules[__name__]
+    monkeypatch.setattr(module, "DEMOS", tmp_path)
+    monkeypatch.setattr(
+        module,
+        "demo_input",
+        lambda _: ([dict(speaker="유진", text="신청과 발송")], FakeReader([read])),
+    )
+    if list(predicates) == actual:
+        test_demo_formula_after_every_message(db, "siblings")
+    else:
+        with pytest.raises(AssertionError):
+            test_demo_formula_after_every_message(db, "siblings")

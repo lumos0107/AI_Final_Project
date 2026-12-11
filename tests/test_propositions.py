@@ -5,7 +5,6 @@ import pytest
 from test_sentence_structure import empty_read, entry, put
 from test_simple_sentences import FORMS, NAMES
 
-from src.dialogue.atoms import atom_id
 from src.dialogue.propositions import CannotForm, compile_item
 from src.dialogue.sentences import simple_sentence
 
@@ -22,7 +21,7 @@ M, J, S, H, X, Y = [
     atom("dlg_" + key + "_attend_e1") for key in ("p1", "p2", "p3", "p4", "x1", "p6")
 ]
 LIMIT = FORMS[14]["conditions"][0]
-FEE = atom(atom_id(None, "회비 1인당 2만 원 이하", "e1"))
+FEE = atom("dlg_none_ued9a8cebb9842031ec9db8eb8bb92032eba78c20ec9b9020ec9db4ed9598_e1")
 RULE = {"from": "targets", "predicate": "참석", "event": "e1", "exclude_subject": "p1"}
 
 
@@ -48,7 +47,11 @@ RULE = {"from": "targets", "predicate": "참석", "event": "e1", "exclude_subjec
                 op("imp", dict(op="count", cmp="ge", k=3, rule=RULE), M),
                 op("imp", FEE, M),
                 FEE,
-                op("imp", atom(atom_id(None, "입금 확인", None)), atom("dlg_p8_ship_none")),
+                op(
+                    "imp",
+                    atom("dlg_none_uec9e85eab88820ed9995ec9db8_none"),
+                    atom("dlg_p8_ship_none"),
+                ),
             ],
             strict=True,
         )
@@ -124,8 +127,8 @@ def test_value_before_multiple_limits_and_later_limit(db):
     ).fetchall()
     assert len(rows) == 1
     old, raw, heard, spans = rows[0]
-    gt = atom(atom_id(None, "회비 1인당 2만 원 초과", None))
-    le = atom(atom_id(None, "회비 1인당 2만 원 이하", None))
+    gt = atom("dlg_none_ued9a8cebb9842031ec9db8eb8bb92032eba78c20ec9b9020ecb488eab3bc_none")
+    le = atom("dlg_none_ued9a8cebb9842031ec9db8eb8bb92032eba78c20ec9b9020ec9db4ed9598_none")
     assert (old, json.loads(raw), heard, json.loads(spans)[0]["message"]) == (
         "m1.s1",
         op("and", op("not", gt), le),
@@ -143,7 +146,7 @@ def test_value_and_limit_in_same_message(db):
     assert db.execute("SELECT status,formula FROM sentences WHERE id='m1.s1'").fetchone()[:] == (
         "proposition",
         json.dumps(
-            atom(atom_id(None, "회비 1인당 2만 원 이하", None)),
+            atom("dlg_none_ued9a8cebb9842031ec9db8eb8bb92032eba78c20ec9b9020ec9db4ed9598_none"),
             sort_keys=True,
             separators=(",", ":"),
         ),
