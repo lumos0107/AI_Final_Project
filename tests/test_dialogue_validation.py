@@ -1,0 +1,133 @@
+import json
+from copy import deepcopy
+from pathlib import Path
+
+import pytest
+
+from src.dialogue.validation import validate_read
+
+FORMS = json.loads((Path(__file__).parent / "data/dialogue_forms.json").read_text(encoding="utf-8"))
+TYPES = (
+    "if",
+    "only_if",
+    "iff",
+    "both",
+    "either",
+    "negative_if",
+    "negative_result",
+    "both_negative",
+    "claim",
+    "reported",
+    "even_if",
+    "then",
+    "reply",
+    "count",
+    "money_condition",
+    "money_value",
+    "shipping",
+)
+
+
+def inspect(item, discoveries=None, *, other=None, text=None, revisions=None):
+    current = dict(
+        id="m2", seq=2, speaker_id=item["speaker"], text=text or item["evidence"][0]["quote"]
+    )
+    context = dict(
+        message=current,
+        history=[dict(id="m1", seq=1, text="MT 갈 사람?", speaker_id="p1")],
+        sentences=[],
+        known_predicates=["참석"],
+    )
+    groups = dict(
+        people={f"p{i}": {"id": f"p{i}", "name": str(i), "role": "human"} for i in range(1, 9)},
+        events={"e1": {"id": "e1", "name": "MT"}},
+        external={"x1": {"id": "x1", "name": "교수"}},
+        targets={},
+    )
+    new = {k: [] for k in groups}
+    new.update(discoveries or {})
+    root = {"new_entities": new, "items": [item, *(other or [])], "revisions": revisions or []}
+    return validate_read(json.dumps(root), context, groups)
+
+
+@pytest.mark.parametrize("item", FORMS, ids=TYPES)
+def test_form(item):
+    result = inspect(item)
+    assert result.errors == []
+    (row,) = result.items
+    for k in ("results", "conditions", "condition_kind", "hearsay"):
+        assert row[k] == item[k]
+    assert row["evidence"][0]["start"] == 0
+    if item is FORMS[-1]:
+        assert set(result.new_predicates) == {"입금 확인", "발송"}
+
+
+@pytest.mark.parametrize(
+    "change", ["id", "quote", "repeat", "future", "self_fill", "join", "extra", "sentence"]
+)
+def test_item_errors_leave_sibling(change):
+    good = FORMS[0]
+    bad = deepcopy(good)
+    text = good["evidence"][0]["quote"]
+    if change == "id":
+        bad["results"][0]["subject"] = "p55"
+    elif change == "quote":
+        bad["evidence"][0]["quote"] = "없는 글"
+    elif change == "repeat":
+        bad["evidence"][0]["quote"] = "도"
+        text += " 그래도"
+    elif change == "future":
+        bad["evidence"][0]["message"] = "m3"
+    elif change == "self_fill":
+        bad["fills"][0]["from"].update(message="m2", quote=text)
+    elif change == "join":
+        bad["conditions"] = []
+    elif change == "extra":
+        bad["extra"] = True
+    else:
+        bad["fills"][0]["from"]["sentence_id"] = "없는 문장"
+    result = inspect(good, other=[bad], text=text)
+    assert len(result.items) == len(result.holds) == 1
+    assert result.errors[0]["path"].startswith("items[1]")
+
+
+def test_unknown_money_basis_is_held():
+    item = deepcopy(FORMS[-2])
+    item["results"][0]["basis"] = "unknown"
+    result = inspect(item)
+    assert not result.errors and result.held and result.items[0]["kind"] == "held"
+
+
+def test_invalid_declaration_holds_dependents():
+    item = deepcopy(FORMS[0])
+    item["results"][0]["subject"] = "@p1"
+    bad = dict(
+        ref="@p1",
+        name="봄",
+        aliases=[],
+        role="human",
+        evidence=[dict(message="m2", quote="다른 말")],
+    )
+    result = inspect(item, {"people": [bad]}, other=[FORMS[0]])
+    assert [h["owner"] for h in result.holds] == ["new_entities.people[0]", "items[0]"]
+    assert len(result.items) == 1 and not result.new_entities["people"]
+
+
+def test_conditional_question_carries_condition():
+    item = deepcopy(FORMS[0])
+    item["evidence"][0]["quote"] = "그럼 갈게"
+    item["fills"][0]["field"] = "content"
+    msg = dict(id="m1", seq=1, text="수빈이 가면 갈래?", speaker_id="p1")
+    item["fills"][0]["from"]["quote"] = msg["text"]
+    ctx = dict(
+        history=[msg],
+        message=dict(id="m2", seq=2, text="그럼 갈게", speaker_id="p2"),
+        sentences=[],
+        known_predicates=["참석"],
+    )
+    groups = dict(
+        people={k: {} for k in ("p1", "p2", "p3")}, events={"e1": {}}, targets={}, external={}
+    )
+    root = dict(items=[item], new_entities={k: [] for k in groups}, revisions=[])
+    checked = validate_read(json.dumps(root), ctx, groups)
+    assert not checked.errors and checked.items[0]["condition_kind"] == "if"

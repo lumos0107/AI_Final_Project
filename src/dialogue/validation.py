@@ -1,0 +1,282 @@
+"""읽기 스키마와 현재 대화의 참조를 검사하고 발언 단위 결과를 돌려준다."""
+
+import json
+from collections import Counter
+from copy import deepcopy
+from dataclasses import dataclass, field
+
+from src.dialogue.entities import TABLE, add_declaration, is_local_ref
+from src.dialogue.readers import SCHEMA
+from src.formula.tree import FormatError, require_fields
+
+
+def shape(value, schema, path):
+    if "$ref" in schema:
+        return shape(value, SCHEMA["$defs"][schema["$ref"].split("/")[-1]], path)
+    if "anyOf" in schema:
+        for branch in schema["anyOf"]:
+            node = SCHEMA["$defs"][branch["$ref"].split("/")[-1]] if "$ref" in branch else branch
+            if node.get("type") == "object":
+                if (
+                    isinstance(value, dict)
+                    and value.get("kind") in node["properties"]["kind"]["enum"]
+                ):
+                    return shape(value, node, path)
+            elif node["type"] == ("null" if value is None else "string"):
+                return shape(value, node, path)
+        raise FormatError(path, "허용한 값의 종류가 아닙니다")
+    kind = schema["type"]
+    if kind == "object":
+        require_fields(value, schema["required"], path)
+        for key, child in schema["properties"].items():
+            shape(value[key], child, f"{path}.{key}")
+    elif kind == "array":
+        if not isinstance(value, list):
+            raise FormatError(path, "배열이 필요합니다")
+        for i, child in enumerate(value):
+            shape(child, schema["items"], f"{path}[{i}]")
+    elif kind == "string":
+        if (
+            not isinstance(value, str)
+            or not value.strip()
+            or value not in schema.get("enum", [value])
+        ):
+            raise FormatError(path, "비어 있지 않은 허용 문자열이 필요합니다")
+    elif kind == "integer":
+        if type(value) is not int or value < 0:
+            raise FormatError(path, "0 이상의 정수가 필요합니다")
+    elif kind == "boolean" and type(value) is not bool:
+        raise FormatError(path, "참·거짓 값이 필요합니다")
+    elif kind == "null" and value is not None:
+        raise FormatError(path, "null이 필요합니다")
+
+
+@dataclass
+class Checked:
+    new_entities: dict = field(default_factory=lambda: {k: [] for k in TABLE})
+    items: list = field(default_factory=list)
+    revisions: list = field(default_factory=list)
+    holds: list = field(default_factory=list)
+    errors: list = field(default_factory=list)
+    new_predicates: list = field(default_factory=list)
+
+    def reject(self, owner, error, message):
+        issue = dict(path=error.path, reason=str(error).removeprefix(error.path + ": "))
+        self.errors.append(issue)
+        self.holds.append(dict(owner=owner, message=message, **issue))
+
+    def data(self):
+        return dict(
+            new_entities=self.new_entities,
+            items=self.items,
+            revisions=self.revisions,
+            holds=self.holds,
+            new_predicates=self.new_predicates,
+        )
+
+    @property
+    def held(self):
+        return bool(
+            self.holds
+            or any(it["kind"] == "held" for it in self.items)
+            or any(r["replacement"]["kind"] == "held" for r in self.revisions)
+        )
+
+
+class Inspector:
+    def __init__(self, context, groups):
+        self.current = context["message"]
+        self.messages = {m["id"]: m for m in [*context["history"], self.current]}
+        self.sentences = {s["id"]: s for s in context["sentences"]}
+        self.groups = deepcopy(groups)
+        self.known = {
+            k for rows in groups.values() for k, r in rows.items() if not r.get("excluded")
+        }
+        self.local = {}
+        self.known_predicates = set(context["known_predicates"])
+        self.result = Checked()
+
+    def resolve(self, key, kinds, path):
+        if key is None:
+            return None
+        resolved = self.local.get(key, key)
+        if key not in self.local and key not in self.known:
+            raise FormatError(path, "목록에 없는 ID입니다")
+        if not any(resolved in self.groups[kind] for kind in kinds):
+            raise FormatError(path, "참조 ID 종류가 다릅니다")
+        return resolved
+
+    def locate(self, citation, path):
+        msg = self.messages.get(citation["message"])
+        if msg is None:
+            raise FormatError(path + ".message", "없는 메시지 또는 미래 메시지입니다")
+        text, quote = msg["text"], citation["quote"]
+        start = text.find(quote)
+        if start < 0 or text.find(quote, start + 1) >= 0:
+            raise FormatError(path + ".quote", "원문에서 인용 위치 하나를 찾을 수 없습니다")
+        citation.update(start=start, end=start + len(quote))
+        return msg
+
+    def evidence(self, row, path):
+        quotes = row["evidence"]
+        for i, citation in enumerate(quotes):
+            self.locate(citation, f"{path}.evidence[{i}]")
+        seqs = [self.messages[q["message"]]["seq"] for q in quotes]
+        if not seqs or seqs[-1] != self.current["seq"] or seqs != sorted(seqs):
+            raise FormatError(path + ".evidence", "근거는 순서대로 현재 메시지까지 필요합니다")
+
+    def anchor(self, anchor, path):
+        msg = self.locate(anchor, path)
+        if msg["seq"] >= self.current["seq"]:
+            raise FormatError(path + ".message", "앞 메시지만 참조할 수 있습니다")
+        key = anchor["sentence_id"]
+        if key is not None or self.sentences:
+            sentence = self.sentences.get(key)
+            if sentence is None or not any(
+                span["message"] == msg["id"]
+                and span["start"] <= anchor["start"]
+                and anchor["end"] <= span["end"]
+                for span in sentence["spans"]
+            ):
+                raise FormatError(path + ".sentence_id", "인용을 포함하는 앞 문장이 필요합니다")
+        return msg
+
+    def predicates(self, names):
+        for name in names:
+            if name not in self.known_predicates and name not in self.result.new_predicates:
+                self.result.new_predicates.append(name)
+
+    def declaration(self, group, row, path, duplicates):
+        spec = SCHEMA["$defs"]["discoveries"]["properties"][group]["items"]
+        shape(row, spec, path)
+        ref = row.pop("ref")
+        if duplicates[ref] != 1 or not is_local_ref(ref, group):
+            raise FormatError(path + ".ref", "종류에 맞는 고유한 지역 참조가 필요합니다")
+        self.evidence(row, path)
+        if "event" in row:
+            row["event"] = self.resolve(row["event"], ("events",), path + ".event")
+        if "subject" in row:
+            row["subject"] = self.resolve(row["subject"], ("people", "external"), path + ".subject")
+        key, new = add_declaration(group, row, self.groups, path)
+        self.local[ref] = key
+        if new is not None:
+            self.result.new_entities[group].append(new)
+        if "predicate" in row:
+            self.predicates([row["predicate"]])
+
+    def item(self, it, path, speaker):
+        self.evidence(it, path)
+        it["speaker"] = self.resolve(it["speaker"], ("people",), path + ".speaker")
+        if it["speaker"] != speaker:
+            raise FormatError(path + ".speaker", "원문의 화자와 다릅니다")
+        source = it["source"]
+        if it["hearsay"]:
+            if source is None:
+                raise FormatError(path + ".source", "전언 출처 또는 unknown이 필요합니다")
+            if source != "unknown":
+                it["source"] = self.resolve(source, ("people", "external"), path + ".source")
+        elif source != speaker:
+            raise FormatError(path + ".source", "직접 발언의 출처는 화자입니다")
+        for i, fill in enumerate(it["fills"]):
+            self.anchor(fill["from"], f"{path}.fills[{i}].from")
+        if it["relation"]:
+            self.anchor(it["relation"]["prior"], path + ".relation.prior")
+        kind, reason = it["kind"], it["reason"]
+        if (kind == "claim" and (reason is not None or not it["results"])) or (
+            kind == "held" and not reason
+        ):
+            raise FormatError(path + ".reason", "발언 종류와 결과·보류 사유가 맞지 않습니다")
+        if kind == "no_proposition":
+            if (
+                reason not in ("question", "greeting", "cancellation", "other")
+                or it["conditions"]
+                or it["results"]
+            ):
+                raise FormatError(path + ".reason", "명제 없는 말의 종류와 칸이 맞지 않습니다")
+            if reason == "cancellation" and (it["relation"] or {}).get("kind") != "correct":
+                raise FormatError(path + ".relation", "취소한 앞 문장이 필요합니다")
+        if bool(it["conditions"]) != bool(it["condition_kind"]):
+            raise FormatError(path + ".condition_kind", "조건 목록과 조건 종류가 맞지 않습니다")
+        predicates = []
+        for group, join in (("conditions", "condition_join"), ("results", "result_join")):
+            if bool(it[group]) != bool(it[join]):
+                raise FormatError(path + "." + join, "묶음과 목록이 맞지 않습니다")
+            for i, fact in enumerate(it[group]):
+                field_path = f"{path}.{group}[{i}]"
+                if "subject" in fact:
+                    fact["subject"] = self.resolve(
+                        fact["subject"], ("people", "external"), field_path + ".subject"
+                    )
+                    predicates.append(fact["predicate"])
+                if "event" in fact:
+                    fact["event"] = self.resolve(fact["event"], ("events",), field_path + ".event")
+                if fact.get("basis") == "unknown":
+                    it.update(kind="held", reason="금액이 1인당인지 총액인지 알 수 없습니다")
+        self.predicates(predicates)
+
+    def inspect(self, root):
+        require_fields(root, ("new_entities", "items", "revisions"), "output")
+        declarations = require_fields(root["new_entities"], tuple(TABLE), "new_entities")
+        for name, rows in {
+            **declarations,
+            "items": root["items"],
+            "revisions": root["revisions"],
+        }.items():
+            if not isinstance(rows, list):
+                raise FormatError(name, "목록이 필요합니다")
+        if not root["items"] and not root["revisions"]:
+            raise FormatError("items", "발언 또는 변경 제안이 필요합니다")
+        duplicates = Counter(
+            row["ref"]
+            for rows in declarations.values()
+            for row in rows
+            if isinstance(row, dict) and isinstance(row.get("ref"), str)
+        )
+        for group in TABLE:
+            for i, row in enumerate(declarations[group]):
+                path = f"new_entities.{group}[{i}]"
+                try:
+                    self.declaration(group, row, path, duplicates)
+                except FormatError as error:
+                    self.result.reject(path, error, self.current["id"])
+        for group, definition in (("items", "item"), ("revisions", "revision")):
+            for i, row in enumerate(root[group]):
+                path = f"{group}[{i}]"
+                try:
+                    shape(row, SCHEMA["$defs"][definition], path)
+                    if group == "items":
+                        self.item(row, path, self.current["speaker_id"])
+                        self.result.items.append(row)
+                    else:
+                        old = self.anchor(row["prior"], path + ".prior")
+                        if row["kind"] == "merge" and (
+                            old["seq"] + 1 != self.current["seq"]
+                            or old["speaker_id"] != self.current["speaker_id"]
+                        ):
+                            raise FormatError(
+                                path + ".prior", "묶음에는 같은 화자의 이웃한 메시지가 필요합니다"
+                            )
+                        if old["id"] not in [q["message"] for q in row["replacement"]["evidence"]]:
+                            raise FormatError(
+                                path + ".replacement.evidence", "바뀌는 앞 발언의 근거가 필요합니다"
+                            )
+                        self.item(row["replacement"], path + ".replacement", old["speaker_id"])
+                        self.result.revisions.append(row)
+                except FormatError as error:
+                    self.result.reject(path, error, self.current["id"])
+
+
+def validate_read(raw, context, groups):
+    inspector = Inspector(context, groups)
+    try:
+        root = json.loads(raw)
+        inspector.inspect(root)
+    except (ValueError, RecursionError) as error:
+        issue = (
+            error
+            if isinstance(error, FormatError)
+            else FormatError("output", "JSON을 읽을 수 없습니다")
+        )
+        inspector.result = Checked()
+        inspector.result.reject("message", issue, context["message"]["id"])
+    return inspector.result

@@ -1,0 +1,656 @@
+{
+  "type": "object",
+  "properties": {
+    "new_entities": {
+      "$ref": "#/$defs/discoveries"
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/item"
+      }
+    },
+    "revisions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/revision"
+      }
+    }
+  },
+  "required": [
+    "new_entities",
+    "items",
+    "revisions"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "quote": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "message": {
+          "type": "string"
+        },
+        "quote": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "message",
+        "quote"
+      ]
+    },
+    "anchor": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "message": {
+          "type": "string"
+        },
+        "quote": {
+          "type": "string"
+        },
+        "sentence_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "message",
+        "quote",
+        "sentence_id"
+      ]
+    },
+    "person": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ref": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "aliases": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "human",
+            "llm",
+            "tool"
+          ]
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/quote"
+          }
+        }
+      },
+      "required": [
+        "ref",
+        "name",
+        "aliases",
+        "role",
+        "evidence"
+      ]
+    },
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ref": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/quote"
+          }
+        }
+      },
+      "required": [
+        "ref",
+        "name",
+        "evidence"
+      ]
+    },
+    "external": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ref": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "aliases": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "predicate": {
+          "type": "string"
+        },
+        "event": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/quote"
+          }
+        }
+      },
+      "required": [
+        "ref",
+        "name",
+        "aliases",
+        "predicate",
+        "event",
+        "evidence"
+      ]
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ref": {
+          "type": "string"
+        },
+        "subject": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "predicate": {
+          "type": "string"
+        },
+        "event": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/quote"
+          }
+        }
+      },
+      "required": [
+        "ref",
+        "subject",
+        "predicate",
+        "event",
+        "evidence"
+      ]
+    },
+    "discoveries": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "people": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/person"
+          }
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/event"
+          }
+        },
+        "external": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/external"
+          }
+        },
+        "targets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/target"
+          }
+        }
+      },
+      "required": [
+        "people",
+        "events",
+        "external",
+        "targets"
+      ]
+    },
+    "comparison": {
+      "type": "string",
+      "enum": [
+        "ge",
+        "le",
+        "gt",
+        "lt"
+      ]
+    },
+    "basis": {
+      "type": "string",
+      "enum": [
+        "per_person",
+        "total",
+        "unknown"
+      ]
+    },
+    "fact": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "fact"
+          ]
+        },
+        "subject": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "predicate": {
+          "type": "string"
+        },
+        "event": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "negation": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "안",
+                "못",
+                "기타"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "subject",
+        "predicate",
+        "event",
+        "negation"
+      ]
+    },
+    "count": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "count"
+          ]
+        },
+        "k": {
+          "type": "integer"
+        },
+        "cmp": {
+          "$ref": "#/$defs/comparison"
+        },
+        "include_speaker": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "kind",
+        "k",
+        "cmp",
+        "include_speaker"
+      ]
+    },
+    "amount_limit": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "amount_limit"
+          ]
+        },
+        "amount": {
+          "type": "string"
+        },
+        "event": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "basis": {
+          "$ref": "#/$defs/basis"
+        },
+        "cmp": {
+          "$ref": "#/$defs/comparison"
+        },
+        "threshold_won": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind",
+        "amount",
+        "event",
+        "basis",
+        "cmp",
+        "threshold_won"
+      ]
+    },
+    "amount_value": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "amount_value"
+          ]
+        },
+        "amount": {
+          "type": "string"
+        },
+        "event": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "basis": {
+          "$ref": "#/$defs/basis"
+        },
+        "value_won": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind",
+        "amount",
+        "event",
+        "basis",
+        "value_won"
+      ]
+    },
+    "fill": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "from": {
+          "$ref": "#/$defs/anchor"
+        },
+        "field": {
+          "type": "string",
+          "enum": [
+            "subject",
+            "event",
+            "content"
+          ]
+        }
+      },
+      "required": [
+        "from",
+        "field"
+      ]
+    },
+    "relation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "correct",
+            "add"
+          ]
+        },
+        "prior": {
+          "$ref": "#/$defs/anchor"
+        }
+      },
+      "required": [
+        "kind",
+        "prior"
+      ]
+    },
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "claim",
+            "no_proposition",
+            "held"
+          ]
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "speaker": {
+          "type": "string"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/quote"
+          }
+        },
+        "results": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/fact"
+              },
+              {
+                "$ref": "#/$defs/amount_value"
+              }
+            ]
+          }
+        },
+        "result_join": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "all",
+                "any"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "conditions": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/fact"
+              },
+              {
+                "$ref": "#/$defs/count"
+              },
+              {
+                "$ref": "#/$defs/amount_limit"
+              }
+            ]
+          }
+        },
+        "condition_join": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "all",
+                "any"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "condition_kind": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "if",
+                "only_if",
+                "iff",
+                "even_if"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "hearsay": {
+          "type": "boolean"
+        },
+        "source": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "fills": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/fill"
+          }
+        },
+        "relation": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/relation"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "reason",
+        "speaker",
+        "evidence",
+        "results",
+        "result_join",
+        "conditions",
+        "condition_join",
+        "condition_kind",
+        "hearsay",
+        "source",
+        "fills",
+        "relation"
+      ]
+    },
+    "revision": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "merge",
+            "release_hold",
+            "retarget"
+          ]
+        },
+        "prior": {
+          "$ref": "#/$defs/anchor"
+        },
+        "replacement": {
+          "$ref": "#/$defs/item"
+        }
+      },
+      "required": [
+        "kind",
+        "prior",
+        "replacement"
+      ]
+    }
+  }
+}
