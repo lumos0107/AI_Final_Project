@@ -229,7 +229,7 @@ def score_mode(expected, actual, alignment, path):
                     {
                         "path": f"{path}.external.{key}",
                         "unmapped_atom": key,
-                        "target": mapped or alignment["ambiguous_atoms"].get(key),
+                        "target": mapped or alignment.get("ambiguous_atoms", {}).get(key),
                     }
                 )
             else:

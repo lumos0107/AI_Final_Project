@@ -7,6 +7,7 @@ import pytest
 
 from src import demo
 from src.extract.client import ModelCallError
+from src.extract.dialogue import read_dialogue
 from src.extract.retry import run_slot_filling
 from src.extract.snapshot import replay_snapshot, save_snapshot
 from src.formula.tree import FormatError
@@ -206,15 +207,32 @@ def test_snapshot_pair_diagnostics_in_file_and_analyze(make_snapshot, status, ke
     assert str(error.value) == f"snapshot.{field}: {reason}"
 
 
-def test_bom_external_chat_pairs_with_saved_output(make_snapshot):
+def test_bom_external_chat_pairs_with_saved_output(
+    tmp_path, mt_example, mt_output, scripted_client
+):
+    case = write(tmp_path / "mt.json", mt_example)
+    chat = tmp_path / "mt_chat.txt"
+    chat.write_text(
+        (EXAMPLES / "mt_chat.txt").read_text(encoding="utf-8-sig"), encoding="utf-8-sig"
+    )
+    people = load(EXAMPLES / "mt_people.json")
+    write(tmp_path / "mt_people.json", people)
+    source = chat.read_text(encoding="utf-8-sig")
+    run = run_slot_filling(read_dialogue(source, people), scripted_client(mt_output))
+    saved = tmp_path / "saved.json"
+    save_snapshot(saved, case_id="mt", chat_text=source, people_data=people, result=run)
+    assert cli(case, saved) == 0
+
+
+def test_snapshot_only_stored_case_is_compared(make_snapshot, capsys):
     case, saved = make_snapshot("ok")
     data = load(case)
-    chat = case.with_name("mt_chat.txt")
-    chat.write_text(data.pop("chat_text"), encoding="utf-8-sig")
-    write(case.with_name("mt_people.json"), {"people": data.pop("people")})
-    write(case, data)
-    assert chat.read_text(encoding="utf-8-sig") == load(saved)["chat_text"]
-    assert cli(case, saved) == 0
+    del data["expected"]
+    assert cli(write(case, data), saved) == 0
+    assert "대조: 일치" in capsys.readouterr().out
+    data["case"]["premises"].clear()
+    assert cli(write(case, data), saved) == 1
+    assert "case.premises" in capsys.readouterr().out
 
 
 @pytest.mark.parametrize("status", ["ok", "all_validation_held"])

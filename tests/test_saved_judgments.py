@@ -7,6 +7,7 @@ import pytest
 
 from src.demo import _events, read_analysis
 from src.extract.compare import _pairs, _units
+from src.extract.dialogue import read_dialogue
 from src.extract.judgment_compare import judgment_references, predicate_atom_keys, read_aliases
 from src.extract.judgment_report import EXAMPLES, case_paths
 from src.extract.retry import run_slot_filling
@@ -401,8 +402,11 @@ def test_amount_value_selection_depends_on_other_messages(
     assert ("m3.s1" in {p.id for p in run.case.premises}) == emitted
 
 
-def test_unknown_amount_basis_in_model_response_stays_held(case_response, scripted_client):
-    _, dialogue, output = case_response("fee")
+@pytest.mark.parametrize("isolated", [False, True])
+def test_unknown_amount_basis_in_model_response_stays_held(
+    case_response, scripted_client, isolated
+):
+    data, dialogue, output = case_response("fee")
     item = output["messages"][3]["items"][0]
     item.update(
         status="proposition",
@@ -430,11 +434,22 @@ def test_unknown_amount_basis_in_model_response_stays_held(case_response, script
             )
         ],
     )
+    ref = "m4"
+    if isolated:
+        ref = "m2"
+        lines = data["chat_text"].splitlines()
+        dialogue = read_dialogue("\n".join([lines[0], lines[-1]]), {"people": data["people"]})
+        output["messages"] = [output["messages"][0], output["messages"][3]]
+        output["messages"][1]["message"] = ref
+        item["id"] = f"{ref}.s1"
+        item["evidence"][0]["message"] = ref
     run = run_slot_filling(dialogue, scripted_client(output, output))
-    assert run.status == "ok" and run.validation_held_ids == ("m4.s1",)
-    assert run.counts["retry_count"] == 1
-    assert any(h.message == "m4" and "금액 기준" in h.reason for h in run.case.held)
-    assert all("m4" not in p.evidence for p in run.case.premises)
+    assert run.status == ("all_validation_held" if isolated else "ok")
+    assert run.validation_held_ids == (f"{ref}.s1",) and run.counts["retry_count"] == 1
+    assert any(h.message == ref and "금액 기준" in h.reason for h in run.case.held)
+    assert all(ref not in p.evidence for p in run.case.premises)
+    if isolated:
+        assert run.case.premises == ()
 
 
 @pytest.mark.parametrize("extra", [False, True])

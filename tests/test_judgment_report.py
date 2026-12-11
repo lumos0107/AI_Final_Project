@@ -288,7 +288,7 @@ def test_two_success_rows_sum_raw_fractions():
             case_id=case_id,
             snapshot_status="ok",
             premise_count=1,
-            comparison={"status": "match"},
+            comparison={"status": "match" if matched == denominator else "mismatch"},
             same_target=True,
             automatic=[],
             scores={"on": scores, "off": scores},
