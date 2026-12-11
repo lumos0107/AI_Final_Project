@@ -81,3 +81,64 @@ def case_response():
         return data, dialogue, output
 
     return load
+
+
+@pytest.fixture
+def mt_direct(mt_dialogue):
+    def atom(person):
+        return {"op": "atom", "id": f"attend_{person}_mt1"}
+
+    def op(name, *args):
+        return {"op": name, "args": list(args)}
+
+    questions = dict(
+        message="m1", items=[], empty=dict(reason="question", note=None, merged_into=None)
+    )
+    rows = [questions]
+    atoms = []
+    for p in mt_dialogue.people:
+        if p.id in ("jihyun", "subin", "junho", "prof"):
+            atoms.append(
+                dict(
+                    id=atom(p.id)["id"],
+                    label=f"{p.name}의 MT 참석",
+                    kind="fact",
+                    predicate="attend",
+                    subject=p.id,
+                    event="mt1",
+                )
+            )
+    for msg, subject, formula in zip(
+        mt_dialogue.messages[1:],
+        ("jihyun", "subin", "junho", "prof"),
+        (
+            op("imp", atom("subin"), atom("jihyun")),
+            op("imp", op("not", atom("prof")), atom("subin")),
+            op("imp", op("and", atom("jihyun"), atom("subin")), atom("junho")),
+            op("not", atom("prof")),
+        ),
+        strict=True,
+    ):
+        hearsay = msg.id == "m5"
+        item = dict(
+            id=f"{msg.id}.s1",
+            status="proposition",
+            formula=formula,
+            targets=[dict(kind="fact", predicate="attend", subject=subject, event="mt1")],
+            has_condition=not hearsay,
+            evidence=[dict(message=msg.id, fragments=[msg.text])],
+            said_by=msg.said_by,
+            hearsay=hearsay,
+            source="unknown" if hearsay else msg.said_by,
+            relation=None,
+            hold_reason=None,
+            hold_rule=None,
+        )
+        rows.append(dict(message=msg.id, items=[item], empty=None))
+    return dict(
+        origin="model",
+        events=[dict(id="mt1", name="금요일 MT", short_name="MT")],
+        target=dict(predicate="attend", event="mt1", noun="참석"),
+        atoms=atoms,
+        messages=rows,
+    )
