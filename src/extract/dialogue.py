@@ -11,6 +11,7 @@ from src.formula.tree import FormatError, english_id, require_fields
 class Dialogue:
     messages: tuple[Message, ...]
     people: tuple[Person, ...]
+    source_text: str
 
 
 _KOREAN_DATE = r"\d{4}년 \d{1,2}월 \d{1,2}일"
@@ -75,6 +76,13 @@ def _read_people(data):
     return people, names
 
 
+def _message_text(lines):
+    end = len(lines)
+    while end and not lines[end - 1].strip(" \t"):
+        end -= 1
+    return "\n".join(lines[:end])
+
+
 def read_dialogue(text: str, people_data: object) -> Dialogue:
     """첫 메시지의 꼴로 대화를 읽고, 오류에는 원문의 행 번호를 붙인다."""
     people, names = _read_people(people_data)
@@ -88,7 +96,7 @@ def read_dialogue(text: str, people_data: object) -> Dialogue:
     header_line = 0
 
     def finish_message():
-        content = "\n".join(body)
+        content = _message_text(body)
         if not content.strip():
             raise FormatError(f"line[{header_line}]", "메시지 본문이 비었습니다")
         messages.append(Message(f"m{len(messages) + 1}", speaker, content))
@@ -130,5 +138,5 @@ def read_dialogue(text: str, people_data: object) -> Dialogue:
         raise FormatError("line[1]", "대화에 메시지가 없습니다")
     finish_message()
     return Dialogue(
-        tuple(messages), tuple(replace(p, speaker=p.id in speakers) for p in people.values())
+        tuple(messages), tuple(replace(p, speaker=p.id in speakers) for p in people.values()), text
     )

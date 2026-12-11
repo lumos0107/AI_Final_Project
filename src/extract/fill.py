@@ -73,6 +73,8 @@ def _print_attempt(attempt, version):
 
 
 def main() -> int:
+    from src.extract.retry import run_slot_filling
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--chat", type=Path, required=True)
     parser.add_argument("--people", type=Path, required=True)
@@ -83,17 +85,17 @@ def main() -> int:
             args.chat.read_text(encoding="utf-8-sig"),
             json.loads(args.people.read_text(encoding="utf-8-sig")),
         )
-        result = fill_slots(dialogue, OllamaClient(args.model))
-    except FillValidationError as error:
-        _print_attempt(error.attempt, PROMPT_VERSION)
-        print("검사 실패", *getattr(error.error, "__notes__", ["JSON"]), error)
-        print("원래 글자 앞 500자")
-        print(error.attempt.raw_text[:500])
-        return 1
+        result = run_slot_filling(dialogue, OllamaClient(args.model))
     except (OSError, ValueError, ModelCallError) as error:
         print(error)
         return 1
-    _print_attempt(result.attempt, result.prompt_version)
+    for attempt in result.attempts:
+        _print_attempt(attempt, result.prompt_version)
+    if result.failure:
+        print(result.failure.code, result.failure.path, result.failure.reason)
+        if result.attempts[-1].raw_text is not None:
+            print("원래 글자 앞 500자", result.attempts[-1].raw_text[:500])
+        return 1
     print(f"세 검사 통과. 전제 {len(result.case.premises)}개, 보류 {len(result.case.held)}개")
     for premise in result.case.premises:
         print(premise.id, premise.sentence)

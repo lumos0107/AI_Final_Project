@@ -59,6 +59,14 @@ def test_colon_lines_after_kakao_are_body(header, people):
     )
 
 
+def test_trim_blank_lines_only_at_each_message_end(people):
+    text = "하: 첫 문단\n\n다음 문단  \n \t\n\n솔: 알겠어\n\n\t\n"
+    assert read_dialogue(text, people).messages == (
+        Message("m1", "ha", "첫 문단\n\n다음 문단  "),
+        Message("m2", "sol", "알겠어"),
+    )
+
+
 def test_recognized_metadata_only(people):
     text = (
         "하늘 님과 카카오톡 대화\n저장한 날짜 : 2026-12-11 16:00\n"

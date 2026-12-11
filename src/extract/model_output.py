@@ -114,6 +114,14 @@ def _table(rows, name, fields):
     return result
 
 
+def read_event_table(rows: object) -> tuple[tuple[Event, ...], dict[str, str]]:
+    events = _table(rows, "events", ("name", "short_name"))
+    return (
+        tuple(Event(key, row["name"]) for key, row in events.items()),
+        {key: row["short_name"] for key, row in events.items()},
+    )
+
+
 def to_slot_data(output: object) -> tuple[tuple[Event, ...], dict]:
     """목록의 원래 행에서 중복 ID를 거절한 뒤 사건 표와 칸 JSON을 만든다."""
     data = require_fields(
@@ -121,18 +129,18 @@ def to_slot_data(output: object) -> tuple[tuple[Event, ...], dict]:
     )
     if data["origin"] != "model":
         raise FormatError("output.origin", "모델 출력에는 model을 씁니다")
-    events = _table(data["events"], "events", ("name", "short_name"))
+    events, event_names = read_event_table(data["events"])
     predicates = _table(
         data["predicates"],
         "predicates",
         ("statement", "if_form", "only_if_form", "noun", "event_particle"),
     )
     amounts = _table(data["amount_names"], "amount_names", ("name",))
-    return tuple(Event(key, row["name"]) for key, row in events.items()), {
+    return events, {
         "origin": "model",
         "predicates": predicates,
         "amount_names": {key: row["name"] for key, row in amounts.items()},
-        "event_names": {key: row["short_name"] for key, row in events.items()},
+        "event_names": event_names,
         "target": data["target"],
         "messages": data["messages"],
     }
