@@ -5,6 +5,7 @@ from dataclasses import dataclass, field
 
 from src.dialogue.db import InputError, encode, transaction
 from src.dialogue.entities import TABLE, effective_catalog, insert_entity, register_speaker
+from src.dialogue.integrity import check_message
 from src.dialogue.propositions import write_propositions
 from src.dialogue.readers import CallFailure, Request, context_ids
 from src.dialogue.relations import apply_corrections, reprocess_sentences
@@ -136,16 +137,6 @@ def make_propositions(db, checked):
     write_propositions(db, defer_values=bool(checked.revisions))
 
 
-def check_message(db, message, checked):
-    count, last = db.execute("SELECT count(*),max(seq) FROM messages").fetchone()
-    if count != last or last != message["seq"]:
-        raise InputError("메시지 순번이 맞지 않습니다")
-    if db.execute("PRAGMA foreign_key_check").fetchone():
-        raise InputError("존재하지 않는 행을 참조합니다")
-    if db.execute("SELECT 1 FROM sentences WHERE status='new'").fetchone():
-        raise InputError("처리하지 않은 문장이 남았습니다")
-
-
 GENERATION_OPTIONS = frozenset(
     (
         "temperature",
@@ -232,7 +223,7 @@ def append_message(db, speaker, text, *, reader, role="human", hook=None):
                 step = "check"
                 if hook is not None:
                     hook(db, message)
-                check_message(db, message, checked)
+                check_message(db, message)
                 db.execute(
                     "UPDATE messages SET speaker_id=?,status='processed' WHERE id=?",
                     (message["speaker_id"], message["id"]),

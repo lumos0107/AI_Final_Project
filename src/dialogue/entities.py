@@ -39,9 +39,22 @@ def base_catalog(db):
     return groups
 
 
-def effective_catalog(db):
+def effective_catalog(db, *, at_seq=None):
     groups = base_catalog(db)
+    if at_seq is not None:
+        for rows in groups.values():
+            for key, record in list(rows.items()):
+                evidence = record["evidence"]
+                if evidence and any(
+                    "message" in e and int(e["message"][1:]) > at_seq for e in evidence
+                ):
+                    del rows[key]
     for row in db.execute("SELECT * FROM user_edits ORDER BY edit_seq"):
+        # 메시지 n을 검사할 때 쓴 이름표에는 n 처리 뒤의 편집이 없다.
+        if at_seq is not None and row["after_seq"] >= at_seq:
+            if row["operation"] == "add":
+                groups[EDIT_GROUP[row["entity_kind"]]].pop(row["entity_id"], None)
+            continue
         entity = groups[EDIT_GROUP[row["entity_kind"]]][row["entity_id"]]
         op = row["operation"]
         if op in ("rename", "set_aliases"):

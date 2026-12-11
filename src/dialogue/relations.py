@@ -28,14 +28,14 @@ def has_correction(db, key):
     return db.execute("SELECT 1 FROM corrections WHERE earlier_sentence_id=?", (key,)).fetchone()
 
 
-def party_to_hearsay(db, old, who):
+def party_to_hearsay(db, old, who, at_seq=None):
     if not old["hearsay"]:
         return False
     slots = json.loads(old["read_item"])
     subjects = {r.get("subject") for r in slots.get("results", ())}
     if subjects == {who} or old["source_id"] == who:
         return True
-    catalog = effective_catalog(db)
+    catalog = effective_catalog(db, at_seq=at_seq)
     candidates = {old["source_id"]}
     if len(subjects) == 1:
         candidates.update(subjects)
@@ -83,6 +83,22 @@ def withdraws(item, old):
     )
 
 
+def correction_problem(db, item, old, at_seq=None):
+    if item["relation"]["kind"] == "add":
+        return "더함으로 읽은 발언입니다"
+    elif item["kind"] == "no_proposition" and item["reason"] != "cancellation":
+        return "취소하는 발언이 아닙니다"
+    elif item["conditions"] and not item["results"]:
+        return "결과 없는 조건 조각입니다"
+    elif old["speaker_id"] != item["speaker"] and not party_to_hearsay(
+        db, old, item["speaker"], at_seq
+    ):
+        return "같은 화자 또는 전언의 당사자가 아닙니다"
+    elif not withdraws(item, old):
+        return "앞말을 분명히 거두는 표현이 없습니다"
+    return None
+
+
 def apply_corrections(db, batch, checked):
     for key, item in batch.items.items():
         relation = item.get("relation")
@@ -90,19 +106,8 @@ def apply_corrections(db, batch, checked):
             continue
         prior = relation["prior"]["sentence_id"]
         old = sentence(db, prior)
-        if relation["kind"] == "add":
-            reason = "더함으로 읽은 발언입니다"
-        elif item["kind"] == "no_proposition" and item["reason"] != "cancellation":
-            reason = "취소하는 발언이 아닙니다"
-        elif item["conditions"] and not item["results"]:
-            reason = "결과 없는 조건 조각입니다"
-        elif old["speaker_id"] != item["speaker"] and not party_to_hearsay(
-            db, old, item["speaker"]
-        ):
-            reason = "같은 화자 또는 전언의 당사자가 아닙니다"
-        elif not withdraws(item, old):
-            reason = "앞말을 분명히 거두는 표현이 없습니다"
-        else:
+        reason = correction_problem(db, item, old)
+        if not reason:
             # 앞 순번 검사는 anchor에서 끝났다. 다른 정정 행은 지우지 않는다.
             db.execute("INSERT INTO corrections VALUES (?,?)", (key, prior))
             continue
