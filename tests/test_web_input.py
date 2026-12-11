@@ -9,6 +9,8 @@ from src.extract.dialogue import read_dialogue
 from src.extract.retry import run_slot_filling
 from src.formula.tree import FormatError
 
+pytestmark = pytest.mark.usefixtures("web_guard")
+
 
 def test_people_from_editor():
     rows = web.editor_rows(web.mt_input()["people"])
@@ -66,8 +68,8 @@ def test_attempt_header(mt_dialogue, mt_output, scripted_client):
     h = web.run_header("saved", run, "saved.json")
     assert h["requested"] == "기록 없음" and h["filename"] == "saved.json"
     assert h["attempts"] == [
-        dict(seconds=0.5, input=0, output=None),
-        dict(seconds=0.5, input=None, output=12),
+        dict(seconds=0.5, input=0, output=None, response="test-model", failed=True),
+        dict(seconds=0.5, input=None, output=12, response="test-model", failed=False),
     ]
 
 
@@ -88,10 +90,72 @@ def test_run_status_rows(mt_dialogue, mt_output, scripted_client):
         row["items"][0]["source"] = "bad_source"
     held = web.run_pasted(mt_dialogue, scripted_client("{", mt_output), "local")
     assert held.header["status"] == "all_validation_held"
-    assert [r["items"][0]["id"] for r in held.rows[1:]] == ["m2.s1", "m3.s1", "m4.s1", "m5.s1"]
-    assert all(r["items"][0]["validation"] for r in held.rows[1:])
-    assert held.rows[1]["items"][0]["reason"] == (
-        "모델 출력 검사 실패 (slots.messages[1].items[0].source: "
-        "직접 발언의 출처는 말한 사람입니다)"
-    )
-    assert [r["items"][0]["reason"] for r in held.rows[1:]] == [h.reason for h in held.case.held]
+    direct_reason = "직접 발언의 출처는 말한 사람입니다"
+    expected = {
+        "m2.s1": ("slots.messages[1].items[0].source", direct_reason),
+        "m3.s1": ("slots.messages[2].items[0].source", direct_reason),
+        "m4.s1": ("slots.messages[3].items[0].source", direct_reason),
+        "m5.s1": ("slots.messages[4].items[0].source", "목록에 없는 ID 'bad_source'입니다"),
+    }
+    assert {i["id"]: i["reason"] for r in held.rows for i in r["items"] if i["validation"]} == {
+        key: f"모델 출력 검사 실패 ({path}: {reason})" for key, (path, reason) in expected.items()
+    }
+
+
+@pytest.mark.parametrize(
+    "model,expected",
+    [
+        ("org/model_A-1.2:7b", "org/model_A-1.2:7b"),
+        ("a" * 128, "a" * 128),
+        ("a" * 129, "알 수 없는 모델 ID"),
+        ("표식 model", "알 수 없는 모델 ID"),
+        ("abc\nprivate", "알 수 없는 모델 ID"),
+    ],
+)
+def test_response_id_limits(mt_dialogue, mt_output, scripted_client, model, expected):
+    run = run_slot_filling(mt_dialogue, scripted_client(mt_output))
+    run.model_id = model
+    run.attempts[0] = replace(run.attempts[0], model_id=model)
+    header = web.run_header("local", run)
+    assert header["response"] == header["attempts"][0]["response"] == expected
+
+
+def test_empty_people_rows_and_original_error_positions():
+    rows = web.editor_rows(web.mt_input()["people"])
+    blank = dict(id=" ", name=None, aliases="[]", target=False, external=False)
+    rows.insert(0, blank)
+    rows.append({**blank, "aliases": ""})
+    dialogue, people = web.read_editor_dialogue("민수: 안녕", rows)
+    assert [p.id for p in dialogue.people] == [p["id"] for p in rows[1:-1]]
+    assert len(people) == len(rows) - 2
+    for field, value in (("name", "누리"), ("target", True), ("aliases", '["누리"]')):
+        with pytest.raises(FormatError) as exc:
+            web.read_editor_dialogue("민수: 안녕", [blank, {**blank, field: value}])
+        assert exc.value.path == "people[1].id"
+
+
+def test_replaced_running_token_cannot_start_or_commit_over_retry():
+    runs = web.LiveRuns()
+    first = runs.begin("A", False)
+    assert first and runs.begin("A", False) is None
+    runs.interrupt_running()
+    assert runs.get("A")["status"] == "interrupted" and runs.begin("A", False) is None
+    second = runs.begin("A", True)
+    assert second and not runs.finish("A", first, {"status": "success"})
+    assert runs.get("A") is second
+    assert runs.finish("A", second, {"status": "success"})
+    assert not runs.begin("A", True)
+
+
+def test_key_read_guard_normalizes_temporary_path(web_guard, tmp_path):
+    import os
+
+    env = web.openai_client._ENV_PATH
+    env.write_text("temporary", encoding="utf-8")
+    (tmp_path / "alias").mkdir()
+    name = ".ENV" if os.name == "nt" else ".env"
+    alias = tmp_path / "alias" / ".." / name
+    assert alias.read_text(encoding="utf-8") == "temporary"
+    descriptor = os.open(alias, os.O_RDONLY)
+    os.close(descriptor)
+    assert len(web_guard) == 2 and web_guard[0] == web_guard[1]
