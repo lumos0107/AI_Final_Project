@@ -1,0 +1,24 @@
+[project]
+name = "dialogue-proposition"
+version = "0.1.0"
+description = "한국어 대화 속 조건부 약속과 주장을 명제식으로 분석합니다."
+requires-python = ">=3.14"
+dependencies = []
+
+[dependency-groups]
+dev = ["pytest", "ruff"]
+
+[tool.ruff]
+target-version = "py314"
+line-length = 100
+extend-exclude = ["experiments"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.format]
+exclude = ["docs/**/*.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
