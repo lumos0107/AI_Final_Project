@@ -146,3 +146,11 @@ def test_long_item_suffix_reports_id(mt_dialogue, mt_output):
     with pytest.raises(FormatError) as exc:
         validate_output(json.dumps(mt_output), mt_dialogue)
     assert exc.value.path == "slots.messages[1].items[0].id"
+
+
+def test_ollama_http_error_body_read_failure(unreadable_http_error, caplog, capsys):
+    with pytest.raises(ModelCallError) as exc:
+        OllamaClient().call(messages=[], schema={})
+    assert str(exc.value) == "Ollama HTTP 502: 오류 본문을 읽지 못했습니다"
+    captured = capsys.readouterr()
+    assert unreadable_http_error not in str(exc.value) + caplog.text + captured.out + captured.err

@@ -62,7 +62,12 @@ class OllamaClient:
             with request.urlopen(req, timeout=600) as response:
                 envelope = json.loads(response.read())
         except HTTPError as error:
-            detail = error.read(1024).decode("utf-8", errors="replace")
+            try:
+                detail = error.read(1024).decode("utf-8", errors="replace")
+            except OSError, HTTPException:
+                raise ModelCallError(
+                    f"Ollama HTTP {error.code}: 오류 본문을 읽지 못했습니다"
+                ) from None
             raise ModelCallError(f"Ollama HTTP {error.code}: {detail}") from error
         except (OSError, HTTPException, ValueError) as error:
             raise ModelCallError(f"Ollama 응답을 읽지 못했습니다: {error}") from error

@@ -358,3 +358,17 @@ def test_hand_values_allow_judgment_evidence_and_bom(mt_files, monkeypatch, caps
     monkeypatch.setattr(Judgment, "to_data", with_evidence)
     assert main([str(mt_files), "--offline"]) == 0
     assert "대조: 일치" in capsys.readouterr().out
+
+
+def test_render_empty_formula_labels_falls_back_to_case_atoms():
+    data = read(EXAMPLES / "mt.json")
+    result = analyze(
+        data,
+        file_name="mt.json",
+        input_source="manual",
+        chat_text=(EXAMPLES / "mt_chat.txt").read_text(encoding="utf-8"),
+        people_data=read(EXAMPLES / "mt_people.json"),
+    )
+    expected = render(result)
+    assert "(수빈의 MT 참석 → 지현의 MT 참석)" in expected
+    assert render({**result, "formula_labels": {}}) == expected

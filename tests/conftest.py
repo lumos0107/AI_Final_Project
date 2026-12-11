@@ -1,4 +1,7 @@
+import builtins
+import io
 import json
+import os
 from copy import deepcopy
 from pathlib import Path
 
@@ -6,6 +9,53 @@ import pytest
 
 from src.extract.client import ModelAttempt, ModelCallError
 from src.extract.dialogue import read_dialogue
+
+
+@pytest.fixture
+def web_guard(tmp_path, monkeypatch):
+    """웹의 모든 시험에서 실제 설정 파일과 모델 전송을 차단하고 임시 설정 읽기를 센다."""
+    from src.extract import openai_client
+
+    def normalized(path):
+        return os.path.normcase(os.path.realpath(os.fsdecode(path)))
+
+    real = normalized(Path(__file__).resolve().parents[1] / ".env")
+    temporary = tmp_path / ".env"
+    allowed = normalized(temporary)
+    reads = []
+    monkeypatch.setattr(openai_client, "_ENV_PATH", temporary)
+
+    def forbidden(*args, **kwargs):
+        pytest.fail("실제 전송 또는 판정 호출")
+
+    monkeypatch.setattr("urllib.request.urlopen", forbidden)
+    monkeypatch.setattr("socket.create_connection", forbidden)
+    monkeypatch.setattr("src.demo.judge", forbidden)
+    monkeypatch.setattr("src.reason.judge.judge", forbidden)
+
+    def check_path(file, reading):
+        if isinstance(file, (str, bytes, os.PathLike)):
+            path = normalized(file)
+            assert path != real, "실제 설정 파일 접근"
+            if reading and path == allowed:
+                reads.append(path)
+
+    for module in (io, builtins):
+        original = module.open
+
+        def guarded(file, mode="r", *args, _open=original, **kwargs):
+            check_path(file, "r" in mode or "+" in mode)
+            return _open(file, mode, *args, **kwargs)
+
+        monkeypatch.setattr(module, "open", guarded)
+    os_open = os.open
+
+    def guarded_os_open(path, flags, *args, **kwargs):
+        check_path(path, not (flags & os.O_WRONLY))
+        return os_open(path, flags, *args, **kwargs)
+
+    monkeypatch.setattr(os, "open", guarded_os_open)
+    return reads
 
 
 class ScriptedClient:
@@ -142,3 +192,20 @@ def mt_direct(mt_dialogue):
         atoms=atoms,
         messages=rows,
     )
+
+
+@pytest.fixture
+def unreadable_http_error(monkeypatch):
+    from urllib.error import HTTPError
+
+    marker = "private-stream-detail"
+
+    class BrokenBody(io.BytesIO):
+        def read(self, *args):
+            raise OSError(marker)
+
+    def fail(req, *, timeout):
+        raise HTTPError(req.full_url, 502, marker, {}, BrokenBody())
+
+    monkeypatch.setattr("urllib.request.urlopen", fail)
+    return marker
