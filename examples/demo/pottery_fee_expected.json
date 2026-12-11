@@ -1,0 +1,122 @@
+{
+  "dialogue_id": "pottery_fee",
+  "features": ["hearsay", "merge", "release_hold"],
+  "atoms": {
+    "apply_yujin": {"label": "유진이 토요일 도예 수업을 신청한다", "subject": "유진", "predicate": "신청", "event": "토요일 도예 수업", "kind": "target", "first_seq": 1},
+    "fee_le_20000": {"label": "토요일 도예 수업 참가비가 1인당 2만 원 이하이다", "subject": null, "predicate": "참가비 1인당 2만 원 이하", "event": "토요일 도예 수업", "kind": "amount", "first_seq": 2}
+  },
+  "premises": {
+    "p1": {
+      "sentence": "유진이 토요일 도예 수업을 신청한다.",
+      "formula": {"op": "atom", "id": "apply_yujin"},
+      "evidence": ["m1"], "hearsay": false, "first_seq": 1
+    },
+    "p2": {
+      "sentence": "토요일 도예 수업 참가비가 1인당 2만 원 이하이면 유진이 신청한다.",
+      "formula": {"op": "imp", "args": [{"op": "atom", "id": "fee_le_20000"}, {"op": "atom", "id": "apply_yujin"}]},
+      "evidence": ["m1", "m2"], "hearsay": false, "first_seq": 2
+    },
+    "p3": {
+      "sentence": "토요일 도예 수업 참가비가 1인당 2만 원 이하이다.",
+      "formula": {"op": "atom", "id": "fee_le_20000"},
+      "evidence": ["m3"], "hearsay": true, "first_seq": 4
+    }
+  },
+  "assignments": {
+    "fee_low_and_applies": {"apply_yujin": true, "fee_le_20000": true},
+    "fee_high_and_skips": {"apply_yujin": false, "fee_le_20000": false}
+  },
+  "checkpoints": [
+    {
+      "last_seq": 1,
+      "excluded": [],
+      "on": {
+        "status": "normal", "active_premise_ids": ["p1"],
+        "judgments": {"apply_yujin": {"value": true, "evidence": ["m1"]}}
+      },
+      "off": {
+        "status": "normal", "active_premise_ids": ["p1"],
+        "judgments": {"apply_yujin": {"value": true, "evidence": ["m1"]}}
+      },
+      "changed_targets": []
+    },
+    {
+      "last_seq": 2,
+      "excluded": [{"message": "m1", "reason": "replaced", "by": "m2", "detail": "신청 단정에 같은 화자의 조건 조각이 붙어 p2로 묶였다."}],
+      "on": {
+        "status": "normal", "active_premise_ids": ["p2"],
+        "judgments": {
+          "apply_yujin": {
+            "value": null, "evidence": [], "when_true": "fee_low_and_applies", "when_false": "fee_high_and_skips",
+            "conditions": [{"formula": {"op": "atom", "id": "fee_le_20000"}, "evidence": ["m1", "m2"]}]
+          },
+          "fee_le_20000": {"value": null, "evidence": [], "when_true": "fee_low_and_applies", "when_false": "fee_high_and_skips"}
+        }
+      },
+      "off": {
+        "status": "normal", "active_premise_ids": ["p2"],
+        "judgments": {
+          "apply_yujin": {
+            "value": null, "evidence": [], "when_true": "fee_low_and_applies", "when_false": "fee_high_and_skips",
+            "conditions": [{"formula": {"op": "atom", "id": "fee_le_20000"}, "evidence": ["m1", "m2"]}]
+          },
+          "fee_le_20000": {"value": null, "evidence": [], "when_true": "fee_low_and_applies", "when_false": "fee_high_and_skips"}
+        }
+      },
+      "changed_targets": []
+    },
+    {
+      "last_seq": 3,
+      "excluded": [
+        {"message": "m1", "reason": "replaced", "by": "m2", "detail": "단독 신청이 조건부 신청 p2로 바뀌었다."},
+        {"message": "m3", "reason": "held", "detail": "1만 8천 원이 1인당인지 총액인지 모른다."}
+      ],
+      "on": {
+        "status": "normal", "active_premise_ids": ["p2"],
+        "judgments": {
+          "apply_yujin": {
+            "value": null, "evidence": [], "when_true": "fee_low_and_applies", "when_false": "fee_high_and_skips",
+            "conditions": [{"formula": {"op": "atom", "id": "fee_le_20000"}, "evidence": ["m1", "m2"]}]
+          },
+          "fee_le_20000": {"value": null, "evidence": [], "when_true": "fee_low_and_applies", "when_false": "fee_high_and_skips"}
+        }
+      },
+      "off": {
+        "status": "normal", "active_premise_ids": ["p2"],
+        "judgments": {
+          "apply_yujin": {
+            "value": null, "evidence": [], "when_true": "fee_low_and_applies", "when_false": "fee_high_and_skips",
+            "conditions": [{"formula": {"op": "atom", "id": "fee_le_20000"}, "evidence": ["m1", "m2"]}]
+          },
+          "fee_le_20000": {"value": null, "evidence": [], "when_true": "fee_low_and_applies", "when_false": "fee_high_and_skips"}
+        }
+      },
+      "changed_targets": []
+    },
+    {
+      "last_seq": 4,
+      "excluded": [
+        {"message": "m1", "reason": "replaced", "by": "m2", "detail": "단독 신청이 조건부 신청 p2로 바뀌었다."},
+        {"message": "m3", "reason": "replaced", "by": "m4", "detail": "m4에서 1인당임을 밝혀 보류 문장을 p3으로 대체했다. p3은 m3 자리를 물려받는다."}
+      ],
+      "on": {
+        "status": "normal", "active_premise_ids": ["p2", "p3"],
+        "judgments": {
+          "apply_yujin": {"value": true, "evidence": ["m1", "m2", "m3"]},
+          "fee_le_20000": {"value": true, "evidence": ["m3"]}
+        }
+      },
+      "off": {
+        "status": "normal", "active_premise_ids": ["p2"],
+        "judgments": {
+          "apply_yujin": {
+            "value": null, "evidence": [], "when_true": "fee_low_and_applies", "when_false": "fee_high_and_skips",
+            "conditions": [{"formula": {"op": "atom", "id": "fee_le_20000"}, "evidence": ["m1", "m2"]}]
+          },
+          "fee_le_20000": {"value": null, "evidence": [], "when_true": "fee_low_and_applies", "when_false": "fee_high_and_skips"}
+        }
+      },
+      "changed_targets": ["apply_yujin"]
+    }
+  ]
+}

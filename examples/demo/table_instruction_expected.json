@@ -1,0 +1,97 @@
+{
+  "dialogue_id": "table_instruction",
+  "features": ["correction", "no_event", "llm_session"],
+  "compact_after_seq": 4,
+  "atoms": {
+    "include_table": {"label": "AI 도우미가 답변에 표를 넣는다", "subject": "AI 도우미", "predicate": "답변에 표를 넣다", "event": null, "kind": "target", "first_seq": 1}
+  },
+  "premises": {
+    "p1": {
+      "sentence": "AI 도우미는 답변에 표를 넣지 않는다.",
+      "formula": {"op": "not", "args": [{"op": "atom", "id": "include_table"}]},
+      "evidence": ["m1"], "hearsay": false, "first_seq": 1
+    },
+    "p2": {
+      "sentence": "AI 도우미가 답변에 표를 넣는다.",
+      "formula": {"op": "atom", "id": "include_table"},
+      "evidence": ["m2"], "hearsay": false, "first_seq": 2
+    },
+    "p3": {
+      "sentence": "AI 도우미는 답변에 표를 넣지 않는다.",
+      "formula": {"op": "not", "args": [{"op": "atom", "id": "include_table"}]},
+      "evidence": ["m3"], "hearsay": false, "first_seq": 3
+    }
+  },
+  "assignments": {},
+  "checkpoints": [
+    {
+      "last_seq": 1, "excluded": [],
+      "on": {
+        "status": "normal", "active_premise_ids": ["p1"],
+        "judgments": {"include_table": {"value": false, "evidence": ["m1"]}}
+      },
+      "off": {
+        "status": "normal", "active_premise_ids": ["p1"],
+        "judgments": {"include_table": {"value": false, "evidence": ["m1"]}}
+      },
+      "changed_targets": []
+    },
+    {
+      "last_seq": 2, "excluded": [],
+      "on": {
+        "status": "conflict", "active_premise_ids": ["p1", "p2"], "judgments": {},
+        "conflict": {"premise_ids": ["p1", "p2"], "evidence": ["m1", "m2"]}
+      },
+      "off": {
+        "status": "conflict", "active_premise_ids": ["p1", "p2"], "judgments": {},
+        "conflict": {"premise_ids": ["p1", "p2"], "evidence": ["m1", "m2"]}
+      },
+      "changed_targets": []
+    },
+    {
+      "last_seq": 3, "excluded": [],
+      "on": {
+        "status": "conflict", "active_premise_ids": ["p1", "p2", "p3"], "judgments": {},
+        "conflict": {"premise_ids": ["p2", "p3"], "evidence": ["m2", "m3"]}
+      },
+      "off": {
+        "status": "conflict", "active_premise_ids": ["p1", "p2", "p3"], "judgments": {},
+        "conflict": {"premise_ids": ["p2", "p3"], "evidence": ["m2", "m3"]}
+      },
+      "changed_targets": []
+    },
+    {
+      "last_seq": 4,
+      "excluded": [
+        {"message": "m2", "reason": "corrected", "by": "m4", "detail": "도우미가 자기 답을 거뒀다."},
+        {"message": "m4", "reason": "no_proposition", "detail": "취소만 했다."}
+      ],
+      "on": {
+        "status": "normal", "active_premise_ids": ["p1", "p3"],
+        "judgments": {"include_table": {"value": false, "evidence": ["m3"]}}
+      },
+      "off": {
+        "status": "normal", "active_premise_ids": ["p1", "p3"],
+        "judgments": {"include_table": {"value": false, "evidence": ["m3"]}}
+      },
+      "changed_targets": []
+    },
+    {
+      "last_seq": 5,
+      "excluded": [
+        {"message": "m2", "reason": "corrected", "by": "m4", "detail": "도우미가 자기 답을 거뒀다."},
+        {"message": "m4", "reason": "no_proposition", "detail": "취소만 했다."},
+        {"message": "m5", "reason": "no_proposition", "detail": "앱의 요약 뒤 유효한 지시를 묻는 질문이다."}
+      ],
+      "on": {
+        "status": "normal", "active_premise_ids": ["p1", "p3"],
+        "judgments": {"include_table": {"value": false, "evidence": ["m3"]}}
+      },
+      "off": {
+        "status": "normal", "active_premise_ids": ["p1", "p3"],
+        "judgments": {"include_table": {"value": false, "evidence": ["m3"]}}
+      },
+      "changed_targets": []
+    }
+  ]
+}
