@@ -13,6 +13,12 @@ TABLE = {
     "targets": "targets",
 }
 PREFIX = {"people": "p", "events": "e", "external": "x", "targets": "t"}
+EDIT_GROUP = {
+    "participant": "people",
+    "event": "events",
+    "external": "external",
+    "target": "targets",
+}
 
 
 def base_catalog(db):
@@ -35,7 +41,7 @@ def base_catalog(db):
 def effective_catalog(db):
     groups = base_catalog(db)
     for row in db.execute("SELECT * FROM user_edits ORDER BY edit_seq"):
-        entity = groups[row["entity_kind"]][row["entity_id"]]
+        entity = groups[EDIT_GROUP[row["entity_kind"]]][row["entity_id"]]
         op = row["operation"]
         if op in ("rename", "set_aliases"):
             entity.update(json.loads(row["payload"]))
@@ -92,6 +98,18 @@ def add_declaration(kind, fields, groups, path):
         if len(set(names)) != len(names):
             raise FormatError(path, "이름·별명이 겹칩니다")
         matches = named(records, names)
+        if (
+            kind == "external"
+            and not matches
+            and any(
+                r.get("excluded")
+                and set(names).intersection([r["name"], *r["aliases"]])
+                and r["predicate"] == fields["predicate"]
+                and r["event"] == fields["event"]
+                for r in records.values()
+            )
+        ):
+            raise FormatError(path, "사용자가 제외한 외부 사실입니다")
     if len(matches) > 1:
         raise FormatError(path, "같은 이름으로 가리킬 수 있는 항목이 여럿입니다")
     if matches:
