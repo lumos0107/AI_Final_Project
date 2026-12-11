@@ -179,6 +179,45 @@ def _formula(prepared, atoms, targets, thresholds):
     return Operation(op, args)
 
 
+def _prepare_items(slots, messages, target_count):
+    items = []
+    held = []
+    for item, path in _ordered_items(slots, messages):
+        if item.status == "correction_only":
+            raise FormatError(f"{path}.status", "정정만 하는 항목을 계산 입력에 옮길 수 없습니다")
+        indices, impossible = _select_conditions(item, target_count)
+        hold_reason = item.hold_reason or (impossible if item.condition_kind == "if" else None)
+        if hold_reason:
+            _check_omitted_correction(item, path)
+            held.append(Held(item.evidence[-1].message, hold_reason))
+            continue
+        if len(indices) != len(item.conditions):
+            item = replace(
+                item,
+                conditions=tuple(item.conditions[i] for i in indices),
+                condition_kind=item.condition_kind if indices else None,
+                join=item.join if indices else None,
+            )
+        items.append(_PreparedItem(item, path, indices, negate_result=impossible is not None))
+
+    return items, held
+
+
+def amount_items_without_threshold(slots, messages, people):
+    """계산에 쓰는 조건을 기준으로 적용할 문턱이 없는 금액 단정 ID를 구한다."""
+    items, _ = _prepare_items(slots, messages, sum(person.target for person in people))
+    thresholds = _amount_thresholds(items)
+    omitted = set()
+    for prepared in items:
+        value = prepared.item.results[0]
+        if (
+            isinstance(value, AmountValue)
+            and (value.amount, value.basis, value.event) not in thresholds
+        ):
+            omitted.add(prepared.item.id)
+    return omitted
+
+
 def build_case(
     slots: Slots, messages: Sequence[Message], people: Sequence[Person], events: Sequence[Event]
 ) -> Case:
@@ -201,26 +240,7 @@ def build_case(
                 target_id = atom.id
         case_people.append(replace(person, target_atom_id=target_id))
 
-    items = []
-    held = []
-    for item, path in _ordered_items(slots, messages):
-        if item.status == "correction_only":
-            raise FormatError(f"{path}.status", "정정만 하는 항목을 계산 입력에 옮길 수 없습니다")
-        indices, impossible = _select_conditions(item, len(targets))
-        hold_reason = item.hold_reason or (impossible if item.condition_kind == "if" else None)
-        if hold_reason:
-            _check_omitted_correction(item, path)
-            held.append(Held(item.evidence[-1].message, hold_reason))
-            continue
-        if len(indices) != len(item.conditions):
-            item = replace(
-                item,
-                conditions=tuple(item.conditions[i] for i in indices),
-                condition_kind=item.condition_kind if indices else None,
-                join=item.join if indices else None,
-            )
-        items.append(_PreparedItem(item, path, indices, negate_result=impossible is not None))
-
+    items, held = _prepare_items(slots, messages, len(targets))
     # 문턱을 먼저 찾되 원자 등록은 원문 순회에서 처음 쓸 때 한다.
     thresholds = _amount_thresholds(items)
     premises = []

@@ -5,7 +5,7 @@ from dataclasses import asdict
 
 from src.extract.direct_case import display_labels
 from src.extract.direct_output import DirectOutput
-from src.extract.slots import AmountValue
+from src.formula.build import amount_items_without_threshold
 from src.formula.case import case_to_data
 from src.formula.display import formula_text
 
@@ -13,7 +13,7 @@ from src.formula.display import formula_text
 def case_message_rows(case_data, empty_by_message, *, direct=False, labels=None):
     """판 1 계산 입력의 전제·보류를 마지막 근거 행에 놓는다."""
     names = {p["id"]: p["name"] for p in case_data["people"]}
-    if labels is None:
+    if not labels:
         labels = {a["id"]: a["label"] for a in case_data["atoms"]}
     rows = {
         m["id"]: dict(
@@ -60,6 +60,11 @@ def build_message_rows(dialogue, case, extracted, validation_held_ids=()):
         direct=direct,
         labels=display_labels(extracted) if direct else None,
     )
+    no_threshold = (
+        set()
+        if direct
+        else amount_items_without_threshold(extracted, dialogue.messages, dialogue.people)
+    )
     held_ids = set(validation_held_ids)
     for row in rows:
         premise_ids = {p["id"] for p in row["items"]}
@@ -73,7 +78,7 @@ def build_message_rows(dialogue, case, extracted, validation_held_ids=()):
                 )
                 known_reasons[item.hold_reason] += 1
             elif item.status == "amount_without_threshold" or (
-                any(isinstance(r, AmountValue) for r in item.results) and item.id not in premise_ids
+                item.id in no_threshold and item.id not in premise_ids
             ):
                 entry = dict(kind="amount_without_threshold")
             else:

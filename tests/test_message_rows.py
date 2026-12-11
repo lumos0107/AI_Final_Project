@@ -2,6 +2,8 @@ import json
 from copy import deepcopy
 from dataclasses import replace
 
+import pytest
+
 from src import web_input as web
 from src.demo import _events
 from src.extract.direct_output import validate_direct_output
@@ -10,6 +12,8 @@ from src.extract.slots import parse_slots
 from src.formula.build import build_case
 from src.formula.case import Held
 from src.message_rows import build_message_rows
+
+pytestmark = pytest.mark.usefixtures("web_guard")
 
 
 def test_manual_mt_rows():
@@ -109,3 +113,23 @@ def test_direct_formula_rows(mt_dialogue, mt_direct):
     item = build_message_rows(mt_dialogue, case, output)[1]["items"][0]
     assert item["sentence"] is None
     assert item["formula"] == "(참석 [attend_subin_mt1] → 참석 [attend_jihyun_mt1])"
+
+
+def test_missing_amount_premise_with_threshold_is_not_labeled(mt_output, mt_dialogue):
+    amount = dict(amount="fee", basis="per_person", event="mt1")
+    mt_output["amount_names"] = [{"id": "fee", "name": "회비"}]
+    mt_output["messages"][1]["items"][0].update(
+        results=[dict(kind="amount_value", value_won=4000, **amount)],
+        conditions=[],
+        condition_kind=None,
+        join=None,
+    )
+    mt_output["messages"][2]["items"][0]["conditions"] = [
+        dict(kind="amount_condition", threshold_won=5000, cmp="le", **amount)
+    ]
+    slots, _, case = validate_output(json.dumps(mt_output), mt_dialogue)
+    assert case.premises[0].id == "m2.s1"
+    # 다른 사유로 이 전제가 빠져도, 실제 계산에는 적용할 문턱이 있다.
+    case = replace(case, premises=case.premises[1:], held=(Held("m2", "별도 사유"),))
+    row = build_message_rows(mt_dialogue, case, slots)[1]
+    assert not row["items"] and row["row_held"] == ["별도 사유"]
