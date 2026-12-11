@@ -178,6 +178,10 @@ def _read_item(value, path, people, events, atoms):
         len(item.targets) != 1 or item.targets[0]["kind"] != "amount" or item.has_condition
     ):
         raise FormatError(f"{path}.targets", "문턱 없는 금액 단정에는 금액 대상 하나가 필요합니다")
+    if any(t["kind"] == "amount" for t in item.targets) and (
+        len(item.targets) != 1 or item.has_condition
+    ):
+        raise FormatError(f"{path}.targets", "금액 단정은 조건 없는 유일한 결과여야 합니다")
     if item.status == "correction_only" and (not item.relation or item.relation.kind != "correct"):
         raise FormatError(f"{path}.relation", "정정만 항목에는 고침 관계가 필요합니다")
     if not item.hearsay and item.source != item.said_by:
@@ -254,11 +258,11 @@ def validate_direct_output(raw_text, dialogue):
         case = build_direct_case(output, dialogue)
         return output, output.events, case
     except FormatError as error:
-        path = error.path.replace("slots.messages", "output.messages", 1).removesuffix(
-            ".conditions"
-        )
-        if error.path.endswith(".conditions"):
-            path += ".has_condition"
+        path = error.path
+        if path.startswith("slots.messages"):
+            path = path.replace("slots.messages", "output.messages", 1)
+            if path.endswith(".conditions"):
+                path = path.removesuffix(".conditions") + ".has_condition"
         mapped = FormatError(path, str(error).removeprefix(f"{error.path}: "))
         mapped.add_note("direct_output")
         raise mapped from error

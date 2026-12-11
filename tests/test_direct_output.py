@@ -174,3 +174,52 @@ def test_amount_without_threshold_and_later_correction(mt_direct, mt_dialogue):
     row["items"][1] = {**deepcopy(item), "id": "m2.s2", "relation": extra["relation"]}
     with pytest.raises(FormatError, match="새 전제가 없는"):
         check(mt_direct, mt_dialogue)
+
+
+@pytest.mark.parametrize("with_condition", [True, False])
+def test_amount_is_an_unconditional_single_result(
+    mt_output, mt_direct, mt_dialogue, with_condition
+):
+    for raw, read in ((mt_output, validate_output), (mt_direct, validate_direct_output)):
+        item = raw["messages"][1]["items"][0]
+        common = dict(amount="fee", basis="total", event="mt1")
+        if raw is mt_direct:
+            amounts = [dict(kind="amount", **common)]
+            item.update(
+                targets=amounts if with_condition else [*amounts, *item["targets"]],
+                has_condition=with_condition,
+            )
+        else:
+            raw["amount_names"] = [{"id": "fee", "name": "회비"}]
+            amounts = [dict(kind="amount_value", value_won=4000, **common)]
+            if with_condition:
+                item["results"] = amounts
+            else:
+                item.update(
+                    results=[*amounts, *item["results"]],
+                    conditions=[],
+                    join=None,
+                    condition_kind=None,
+                )
+        with pytest.raises(FormatError, match="금액 단정"):
+            read(json.dumps(raw), mt_dialogue)
+
+
+@pytest.mark.parametrize(
+    "args",
+    [
+        [{"op": "atom", "id": "attend_prof_mt1"}],
+        [{"op": "atom", "id": "attend_subin_mt1"}] * 2,
+        [{"op": "not", "args": [{"op": "atom", "id": "attend_subin_mt1"}]}],
+    ],
+)
+def test_count_members_report_original_item_path(mt_direct, mt_dialogue, args):
+    mt_direct["messages"][1]["items"][0]["formula"] = {
+        "op": "count",
+        "cmp": "ge",
+        "k": 0,
+        "args": args,
+    }
+    with pytest.raises(FormatError) as issue:
+        check(mt_direct, mt_dialogue)
+    assert issue.value.path.startswith("output.messages[1].items[0].formula.args")
