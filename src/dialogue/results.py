@@ -44,6 +44,22 @@ def message_result(db, message_id):
                 spans=json.loads(row["spans"]),
                 hearsay=bool(row["hearsay"]),
                 formula=json.loads(row["formula"]) if row["formula"] else None,
+                corrects=[
+                    r[0]
+                    for r in db.execute(
+                        "SELECT earlier_sentence_id FROM corrections WHERE later_sentence_id=? "
+                        "ORDER BY earlier_sentence_id",
+                        (key,),
+                    )
+                ],
+                corrected_by=[
+                    r[0]
+                    for r in db.execute(
+                        "SELECT later_sentence_id FROM corrections WHERE earlier_sentence_id=? "
+                        "ORDER BY later_sentence_id",
+                        (key,),
+                    )
+                ],
                 merge_sources=[
                     r[0]
                     for r in db.execute(

@@ -58,3 +58,14 @@ def test_failed_and_missing_message_results(db):
     assert result["failure"] == dict(code="call", reason="시험 중단")
     with pytest.raises(InputError, match="없는 메시지"):
         message_result(db, "m2")
+
+
+def test_lookup_exposes_both_correction_directions(db):
+    messages, reader = demo_input("table_instruction")
+    append_dialogue(db, messages, reader=reader)
+    leaves = [message_result(db, mid)["sentences"][0] for mid in ("m1", "m2", "m4")]
+    assert [(s["corrects"], s["corrected_by"]) for s in leaves] == [
+        ([], []),
+        ([], ["m4.s1"]),
+        (["m2.s1"], []),
+    ]
