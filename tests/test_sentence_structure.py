@@ -131,3 +131,69 @@ def test_split_only_independent_results(db, join, condition_kind, count):
     rows = db.execute("SELECT read_item FROM sentences WHERE status='simple'").fetchall()
     assert len(rows) == count
     assert all(json.loads(row[0])["conditions"] == msg["conditions"] for row in rows)
+
+
+def anchor(seq, quote, key=None):
+    return dict(message=f"m{seq}", quote=quote, sentence_id=key)
+
+
+@pytest.mark.parametrize(
+    ("second", "who", "relation", "fragment", "allowed"),
+    [
+        ("아까 말 취소할게", "유진", "correct", False, True),
+        ("아까 말 취소할게", "수빈", "correct", False, False),
+        ("나는 신청해", "유진", "correct", False, False),
+        ("취소하지 않을게", "유진", "correct", False, False),
+        ("나도 신청할게", "유진", "add", False, False),
+        ("아니, 수빈이 가면", "유진", "correct", True, False),
+    ],
+)
+def test_correction_requires_all_conditions(db, second, who, relation, fragment, allowed):
+    put(db, "유진", "신청해", empty_read([entry(1, "신청해")]))
+    item = entry(2, second, speaker="p1" if who == "유진" else "p2")
+    item["relation"] = dict(kind=relation, prior=anchor(1, "신청해"))
+    if fragment:
+        item.update(
+            kind="held",
+            reason="결과 없음",
+            conditions=item["results"],
+            condition_kind="if",
+            condition_join="all",
+            results=[],
+            result_join=None,
+        )
+    read = put(db, who, second, empty_read([item]))
+    links = [tuple(r) for r in db.execute("SELECT * FROM corrections")]
+    assert links == ([("m2.s1", "m1.s1")] if allowed else [])
+    assert bool(read["processing_notes"]) != allowed
+
+
+def test_party_to_report_can_correct_and_later_cancel_without_restoring(db):
+    item = entry(1, "수빈은 못 온대")
+    item.update(hearsay=True, source="unknown")
+    item["results"][0].update(subject="@p1", negation="못", predicate="참석")
+    read = empty_read([item])
+    read["new_entities"]["people"] = [
+        dict(ref="@p1", name="수빈", role="human", aliases=[], evidence=item["evidence"])
+    ]
+    put(db, "유진", "수빈은 못 온대", read)
+    correction = entry(2, "아니, 나는 가", speaker="p2", predicate="참석")
+    correction["relation"] = dict(kind="correct", prior=anchor(1, "수빈은 못 온대"))
+    put(db, "수빈", "아니, 나는 가", empty_read([correction]))
+    cancellation = entry(3, "방금 말 취소", speaker="p2")
+    cancellation.update(
+        kind="no_proposition",
+        reason="cancellation",
+        results=[],
+        result_join=None,
+        relation=dict(kind="correct", prior=anchor(2, "나는 가")),
+    )
+    put(db, "수빈", "방금 말 취소", empty_read([cancellation]))
+    assert [tuple(r) for r in db.execute("SELECT * FROM corrections ORDER BY rowid")] == [
+        ("m2.s1", "m1.s1"),
+        ("m3.s1", "m2.s1"),
+    ]
+    assert (
+        db.execute("SELECT status FROM sentences WHERE id='m3.s1'").fetchone()[0]
+        == "no_proposition"
+    )
