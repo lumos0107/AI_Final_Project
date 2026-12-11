@@ -8,6 +8,7 @@ from tempfile import NamedTemporaryFile
 
 from src.extract.client import ModelAttempt, ModelCallError
 from src.extract.dialogue import read_dialogue
+from src.extract.direct_retry import DirectRun
 from src.extract.json_input import read_json
 from src.extract.retry import Attempt, Issue, RunResult, run_slot_filling
 from src.formula.tree import FormatError, require_fields
@@ -106,7 +107,7 @@ def _restore(data, *, migrate=False, requested_model_id=None):
 
         return restore_direct(data)
     if type(version) is not int or version not in (1, 2):
-        raise FormatError("version", "지원하는 저장본 형식 판은 1과 2입니다")
+        raise FormatError("version", "지원하는 저장본 형식 판은 1, 2, 3입니다")
     columns = (
         "version",
         "case_id",
@@ -211,7 +212,7 @@ def check_snapshot_pair(saved, expected):
             raise FormatError(path, reason) from error
 
 
-def replay_snapshot(path: Path, *, expected_input: dict | None = None) -> RunResult:
+def replay_snapshot(path: Path, *, expected_input: dict | None = None) -> RunResult | DirectRun:
     """원응답을 재생하고, 짝이 주어지면 같은 원문과 순서 있는 사람 목록인지 확인한다."""
     try:
         data = read_json(path.read_text(encoding="utf-8"), "snapshot")

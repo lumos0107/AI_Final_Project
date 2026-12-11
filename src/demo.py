@@ -8,6 +8,7 @@ from dataclasses import asdict
 from pathlib import Path
 
 from src.extract.dialogue import read_dialogue
+from src.extract.direct_retry import DirectRun
 from src.extract.json_input import read_json
 from src.extract.judgment_compare import (
     _answer_values,
@@ -20,11 +21,13 @@ from src.extract.judgment_compare import (
     read_aliases,
     score_mode,
 )
+from src.extract.method_compare import method_alignment
 from src.extract.retry import RunResult
 from src.extract.slots import parse_slots
 from src.extract.snapshot import check_snapshot_pair, replay_snapshot
 from src.formula.build import build_case
 from src.formula.case import Event, case_to_data
+from src.formula.display import formula_text as _formula_text
 from src.formula.tree import FormatError, english_id, require_fields
 from src.reason.judge import Query, judge
 
@@ -125,7 +128,8 @@ def analyze(
     people_data: dict,
     file_name: str,
     input_source: str,
-    run: RunResult | None = None,
+    run: RunResult | DirectRun | None = None,
+    alignment: dict | None = None,
 ) -> dict:
     """칸과 대화에서 두 설정을 판정하고 화면에서 함께 쓸 JSON 자료를 돌려준다."""
     if not isinstance(chat_text, str):
@@ -146,10 +150,12 @@ def analyze(
     modes = expected_modes(data)
     slots, case = gold, gold_case
     result = {"file_name": file_name, "input_source": input_source, "event_source": event_source}
-    alignment = None
     if run is not None:
         aliases = read_aliases(data, gold)
-        slots, case = run.final_slots, run.case
+        direct = isinstance(run, DirectRun)
+        slots, case = run.output if direct else run.final_slots, run.case
+        if direct:
+            result["method"] = "direct"
         result.update(
             case_id=data["case_id"],
             snapshot_status=run.status,
@@ -163,7 +169,12 @@ def analyze(
             expected_people={mode: len(row.get("people", {})) for mode, row in modes.items()},
         )
         if slots is not None:
-            alignment = judgment_alignment(gold, gold_case, run, aliases)
+            if alignment is None:
+                alignment = (
+                    method_alignment(gold, gold_case, slots, case, aliases)
+                    if direct
+                    else judgment_alignment(gold, gold_case, run, aliases)
+                )
             result["same_target"] = alignment["same_target"]
         result["automatic"] = alignment["automatic"] if alignment else None
         if run.status in ("processing_failed", "all_validation_held"):
@@ -208,20 +219,6 @@ def analyze(
     }
 
 
-def _formula_text(node, labels):
-    op = node["op"]
-    if op == "atom":
-        return labels[node["id"]]
-    args = [_formula_text(child, labels) for child in node["args"]]
-    if op == "not":
-        return f"아님({args[0]})"
-    if op == "count":
-        bound = "이상" if node["cmp"] == "ge" else "이하"
-        return f"참인 수({', '.join(args) or '대상 없음'})가 {node['k']}명 {bound}"
-    symbol = {"and": " ∧ ", "or": " ∨ ", "imp": " → ", "iff": " ↔ "}[op]
-    return f"({symbol.join(args)})"
-
-
 def _message_lines(result, names, labels):
     case = result["case"]
     details = defaultdict(list)
@@ -235,7 +232,7 @@ def _message_lines(result, names, labels):
         fields = [
             p["id"],
             f"근거 {', '.join(evidence)}",
-            p["sentence"],
+            *([] if result.get("method") == "direct" else [p["sentence"]]),
             _formula_text(p["formula"], labels),
             "전언" if p["hearsay"] else "전언 아님",
         ]
@@ -305,6 +302,8 @@ def render(result: dict) -> str:
             f"지시문 판: {result['prompt_version']}",
             f"저장본 상태: {result['snapshot_status']}",
         ]
+        if result.get("method") == "direct":
+            lines.extend(("방식: 직접 방식", "직접 방식: 단순 문장 없음"))
         count = result["premise_count"]
         lines.append(f"전제 수: {count if count is not None else '산출 불가'}")
         lines.append(f"자동 대응: {automatic_text(result['automatic'])}")
