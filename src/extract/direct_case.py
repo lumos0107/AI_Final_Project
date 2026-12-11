@@ -1,6 +1,7 @@
 """검사한 직접 출력에서 판정 원자와 계산 입력을 만든다."""
 
 import re
+from collections import Counter
 from dataclasses import replace
 
 from src.formula.build import _ordered_items
@@ -9,7 +10,7 @@ from src.formula.display import formula_text
 from src.formula.tree import FormatError, tree_to_data
 
 
-def _decision_atoms(output, dialogue):
+def _decision_atoms(output, dialogue, original_indices):
     by_key = {key: atom_id for atom_id, key in output.atom_keys.items()}
     atoms = {}
     people = []
@@ -23,7 +24,8 @@ def _decision_atoms(output, dialogue):
                 atom_id = f"{target.predicate}_{person.id}_{target.event}"
                 if atom_id in output.atom_keys:
                     raise FormatError(
-                        "output.atoms", f"판정 원자 ID {atom_id!r}가 다른 의미키와 겹칩니다"
+                        f"output.atoms[{original_indices[atom_id]}].id",
+                        f"판정 원자 ID {atom_id!r}가 다른 의미키와 겹칩니다",
                     )
                 label = f"{person.name}의 {output.event_names[target.event]} {target.noun}"
                 output.atoms[atom_id] = CaseAtom(atom_id, label, person.id, target.event)
@@ -36,9 +38,25 @@ def _decision_atoms(output, dialogue):
     return tuple(people), atoms
 
 
+def display_labels(output):
+    counts = Counter(row.label for row in output.atoms.values())
+    labels = {}
+    for atom_id, atom in output.atoms.items():
+        label = atom.label
+        if counts[label] > 1:
+            label += f" [{atom_id}]"
+        key = output.atom_keys[atom_id]
+        if key[0] == "amount":
+            symbol = "≤" if key[3] == "le" else "≥"
+            label += f" ({symbol} {key[4]}원)"
+        labels[atom_id] = label
+    return labels
+
+
 def build_direct_case(output, dialogue):
-    people, atoms = _decision_atoms(output, dialogue)
-    labels = {key: row.label for key, row in atoms.items()}
+    original_indices = {row["id"]: i for i, row in enumerate(output.raw["atoms"])}
+    people, atoms = _decision_atoms(output, dialogue, original_indices)
+    labels = display_labels(output)
     premises, held, paths = [], [], []
     emitted = set()
     for item, path in _ordered_items(output, dialogue.messages):
@@ -82,7 +100,15 @@ def build_direct_case(output, dialogue):
         return parse_case(case_to_data(case))
     except FormatError as error:
         match = re.fullmatch(r"premises\[(\d+)\](.*)", error.path)
-        if not match:
+        if match:
+            suffix = ".relation.item" if match[2] == ".replaces" else match[2]
+            path = paths[int(match[1])] + suffix
+        elif match := re.fullmatch(r"atoms\[(\d+)\](.*)", error.path):
+            atom = case.atoms[int(match[1])]
+            if atom.id in original_indices:
+                path = f"output.atoms[{original_indices[atom.id]}]{match[2]}"
+            else:
+                path = "output.target.noun" if match[2] == ".label" else "output.target"
+        else:
             raise
-        path = paths[int(match[1])] + match[2]
         raise FormatError(path, str(error).removeprefix(f"{error.path}: ")) from error

@@ -81,3 +81,30 @@ def test_pair_and_migration(direct_file, mt_direct, field):
     with pytest.raises(FormatError, match="직접 저장본"):
         migrate_snapshot(path)
     assert path.read_bytes() == before
+
+
+def test_invalid_model_credential_clears_requested_id(mt_dialogue, scripted_client, tmp_path):
+    from src.extract.client import InvalidModelCredential
+    from src.extract.direct_runs import EXAMPLES, read_pair
+
+    marker = "credential_fixture"
+    client = scripted_client(InvalidModelCredential(marker))
+    client.model = marker
+    run = run_direct(mt_dialogue, client)
+    path = tmp_path / "failed.json"
+    save_direct_snapshot(
+        path, read_pair(EXAMPLES / "mt.json"), run, dict(digest="a" * 64, options=OLLAMA_OPTIONS)
+    )
+    assert marker not in path.read_text(encoding="utf8")
+    restored = replay_snapshot(path)
+    assert restored.requested_model_id is run.requested_model_id is None
+    assert restored.failure == run.failure and run.failure.code == "call_failed"
+
+
+def test_old_prompt_version_names_both_versions(direct_file, mt_direct):
+    path, _, _ = direct_file(mt_direct)
+    saved = json.loads(path.read_text(encoding="utf8"))
+    saved["prompt_version"] = "direct-v1"
+    path.write_text(json.dumps(saved), encoding="utf8")
+    with pytest.raises(FormatError, match="저장본 판 direct-v1, 지금 direct-v2, 다시 만들어야 함"):
+        replay_snapshot(path)

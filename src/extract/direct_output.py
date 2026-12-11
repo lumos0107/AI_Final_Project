@@ -7,6 +7,8 @@ from src.extract.json_input import read_json
 from src.extract.model_output import read_event_table
 from src.formula.case import CaseAtom
 from src.formula.tree import (
+    Atom,
+    Count,
     FormatError,
     Tree,
     atom_references,
@@ -209,12 +211,81 @@ def _links(output, dialogue):
                 slots._known(item.source, people, f"{field}.source")
             _, offset = slots._check_evidence(item, field, row.message, messages, order, rows)
             anchors.append((int(item.id.split(".s")[1]), offset, field))
-            slots._check_relation(item, field, items, order)
         previous = -1
         for _, offset, field in sorted(anchors):
             if offset < previous:
                 raise FormatError(f"{field}.id", "항목 번호와 원문 조각의 순서가 다릅니다")
             previous = offset
+
+    for row, path in rows.values():
+        for j, item in enumerate(row.items):
+            slots._check_relation(item, f"{path}.items[{j}]", items, order)
+
+
+def _contains_count(tree):
+    if isinstance(tree, Atom):
+        return False
+    return isinstance(tree, Count) or any(_contains_count(child) for child in tree.args)
+
+
+def _amount_key(target):
+    return target["amount"], target["basis"], target["event"]
+
+
+def _check_count_subject(item, people, path):
+    if len(item.targets) != 1 or item.targets[0]["kind"] != "fact":
+        raise FormatError(f"{path}.targets", "인원 조건에는 일반 사실 결과 하나가 필요합니다")
+    subject = item.targets[0]["subject"]
+    field = f"{path}.targets[0].subject"
+    if subject is None or not people[subject].target:
+        raise FormatError(field, "인원 조건 결과의 주체는 판정할 사람이어야 합니다")
+    if not item.hearsay and subject != item.said_by:
+        raise FormatError(field, "직접 발언의 인원 조건 주체는 말한 사람입니다")
+
+
+def _check_formula_targets(output, dialogue):
+    people = {p.id: p for p in dialogue.people}
+    used_thresholds = set()
+    without_threshold = []
+    for i, row in enumerate(output.messages):
+        for j, item in enumerate(row.items):
+            path = f"output.messages[{i}].items[{j}]"
+            if item.status == "amount_without_threshold":
+                without_threshold.append((_amount_key(item.targets[0]), path))
+            if item.formula is None:
+                continue
+            refs = [
+                (output.atom_keys[key], location)
+                for key, location in atom_references(item.formula, f"{path}.formula")
+            ]
+            if _contains_count(item.formula):
+                _check_count_subject(item, people, path)
+            meanings = {key for key, _ in refs}
+            for index, target in enumerate(item.targets):
+                if target["kind"] == "fact":
+                    if (
+                        "fact",
+                        target["predicate"],
+                        target["subject"],
+                        target["event"],
+                    ) not in meanings:
+                        raise FormatError(
+                            f"{path}.targets[{index}]", "결과 대상의 사실 원자가 식에 없습니다"
+                        )
+                else:
+                    for key, location in refs:
+                        if key[0] != "amount" or (key[1], key[2], key[-1]) != _amount_key(target):
+                            raise FormatError(
+                                location, "금액 단정에는 같은 금액·기준·사건의 원자가 필요합니다"
+                            )
+            used_thresholds.update(
+                (key[1], key[2], key[-1]) for key in meanings if key[0] == "amount"
+            )
+    for key, path in without_threshold:
+        if key in used_thresholds:
+            raise FormatError(
+                f"{path}.status", "다른 명제 식에 같은 금액·기준·사건의 문턱이 있습니다"
+            )
 
 
 def _parse(data, dialogue):
@@ -246,6 +317,7 @@ def _parse(data, dialogue):
     rows = slots._items(read_row)(data["messages"], "output.messages")
     output = DirectOutput(data, events, names, target, rows, atoms, keys)
     _links(output, dialogue)
+    _check_formula_targets(output, dialogue)
     return output
 
 

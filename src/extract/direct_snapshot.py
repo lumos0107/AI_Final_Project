@@ -46,8 +46,13 @@ def restore_direct(data):
         "failure",
     )
     require_fields(data, fields, "snapshot")
-    if data["method"] != "direct" or data["prompt_version"] != PROMPT_VERSION:
-        raise FormatError("snapshot.method", "판 3에는 direct와 direct-v1이 필요합니다")
+    if data["method"] != "direct":
+        raise FormatError("snapshot.method", "판 3에는 직접 방식이 필요합니다")
+    if data["prompt_version"] != PROMPT_VERSION:
+        raise FormatError(
+            "snapshot.prompt_version",
+            f"저장본 판 {data['prompt_version']}, 지금 {PROMPT_VERSION}, 다시 만들어야 함",
+        )
     execution = require_fields(data["execution"], ("digest", "options"), "execution")
     if not isinstance(execution["digest"], str) or not re.fullmatch(
         r"[a-f0-9]{64}", execution["digest"]
@@ -60,7 +65,6 @@ def restore_direct(data):
         raise FormatError("execution.options", "수치로 된 실행 옵션이 필요합니다")
     _text(data["case_id"], "case_id")
     dialogue = read_dialogue(_text(data["chat_text"], "chat_text"), {"people": data["people"]})
-    requested = _text(data["requested_model_id"], "requested_model_id")
     rows = data["attempts"]
     if not isinstance(rows, list) or len(rows) not in (1, 2):
         raise FormatError("attempts", "한 번 또는 두 번의 시도가 필요합니다")
@@ -68,6 +72,9 @@ def restore_direct(data):
     for i, a in enumerate(attempts):
         if a.raw_text is None and a.model_id is not None:
             raise FormatError(f"attempts[{i}].model_id", "응답 전 실패에는 응답 모델 ID가 없습니다")
+    requested = data["requested_model_id"]
+    if requested is not None or attempts[-1].raw_text is not None:
+        _text(requested, "requested_model_id")
     client = _RecordedClient(requested, attempts)
     run = run_direct(dialogue, client)
     if client.used != len(attempts):
