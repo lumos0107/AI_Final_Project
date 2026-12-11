@@ -1,0 +1,543 @@
+{
+  "version": 3,
+  "method": "direct",
+  "prompt_version": "direct-v1",
+  "case_id": "d05",
+  "chat_text": "유나: 금요일 저녁에 영화 볼 사람\n건우: 나 그날 못 갈 듯\n다은: 혹시 유나 가면\n다은: 나도 갈래\n건우: 아 알바 바뀌었다 나 갈 수 있어 갈게\n시우: 건우 가면 나도",
+  "people": [
+    {
+      "id": "yuna",
+      "name": "유나",
+      "aliases": [],
+      "target": true,
+      "external": false
+    },
+    {
+      "id": "gunwoo",
+      "name": "건우",
+      "aliases": [],
+      "target": true,
+      "external": false
+    },
+    {
+      "id": "daeun",
+      "name": "다은",
+      "aliases": [],
+      "target": true,
+      "external": false
+    },
+    {
+      "id": "siwoo",
+      "name": "시우",
+      "aliases": [],
+      "target": true,
+      "external": false
+    }
+  ],
+  "requested_model_id": "qwen2.5:7b",
+  "execution": {
+    "digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+    "options": {
+      "temperature": 0,
+      "num_ctx": 16384,
+      "num_predict": 6144
+    }
+  },
+  "attempts": [
+    {
+      "model_id": "qwen2.5:7b",
+      "raw_text": "{\"origin\": \"model\", \"events\": [{\"id\": \"movie\", \"name\": \"금요일 저녁 영화\", \"short_name\": \"영화\"}], \"target\": {\"predicate\": \"attend\", \"event\": \"movie\", \"noun\": \"참석\"}, \"atoms\": [{\"id\": \"yuna\", \"label\": \"유나의 영화 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"yuna\", \"event\": \"movie\"}, {\"id\": \"gunwoo\", \"label\": \"건우의 영화 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"gunwoo\", \"event\": \"movie\"}, {\"id\": \"daeun\", \"label\": \"다은의 영화 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"daeun\", \"event\": \"movie\"}, {\"id\": \"siwoo\", \"label\": \"시우의 영화 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"siwoo\", \"event\": \"movie\"}], \"messages\": [{\"message\": \"m1\", \"items\": [], \"empty\": {\"reason\": \"question\", \"note\": null, \"merged_into\": null}}, {\"message\": \"m2\", \"items\": [{\"id\": \"m2.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"atom\", \"id\": \"gunwoo\"}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"gunwoo\", \"event\": \"movie\"}], \"has_condition\": false, \"evidence\": [{\"message\": \"m2\", \"fragments\": [\"나 그날 못 갈 듯\"]}], \"said_by\": \"gunwoo\", \"hearsay\": false, \"source\": \"gunwoo\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}, {\"message\": \"m3\", \"items\": [{\"id\": \"m3.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"imp\", \"args\": [{\"op\": \"atom\", \"id\": \"yuna\"}, {\"op\": \"atom\", \"id\": \"daeun\"}]}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"daeun\", \"event\": \"movie\"}], \"has_condition\": true, \"evidence\": [{\"message\": \"m3\", \"fragments\": [\"혹시 유나 가면\"]}], \"said_by\": \"daeun\", \"hearsay\": false, \"source\": \"daeun\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}, {\"message\": \"m4\", \"items\": [{\"id\": \"m4.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"atom\", \"id\": \"daeun\"}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"daeun\", \"event\": \"movie\"}], \"has_condition\": false, \"evidence\": [{\"message\": \"m4\", \"fragments\": [\"나도 갈래\"]}], \"said_by\": \"daeun\", \"hearsay\": false, \"source\": \"daeun\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}, {\"message\": \"m5\", \"items\": [{\"id\": \"m5.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"atom\", \"id\": \"gunwoo\"}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"gunwoo\", \"event\": \"movie\"}], \"has_condition\": false, \"evidence\": [{\"message\": \"m5\", \"fragments\": [\"아 알바 바뀌었다 나 갈 수 있어 갈게\"]}], \"said_by\": \"gunwoo\", \"hearsay\": false, \"source\": \"gunwoo\", \"relation\": {\"kind\": \"correct\", \"item\": \"m2.s1\"}, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}, {\"message\": \"m6\", \"items\": [{\"id\": \"m6.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"imp\", \"args\": [{\"op\": \"atom\", \"id\": \"gunwoo\"}, {\"op\": \"atom\", \"id\": \"siwoo\"}]}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"siwoo\", \"event\": \"movie\"}], \"has_condition\": true, \"evidence\": [{\"message\": \"m6\", \"fragments\": [\"건우 가면 나도\"]}], \"said_by\": \"siwoo\", \"hearsay\": false, \"source\": \"siwoo\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}]}",
+      "elapsed_seconds": 10.66114139999263,
+      "usage": {
+        "prompt_eval_count": 3652,
+        "eval_count": 1062
+      },
+      "error": null
+    }
+  ],
+  "model_id": "qwen2.5:7b",
+  "events": [
+    {
+      "id": "movie",
+      "name": "금요일 저녁 영화"
+    }
+  ],
+  "final_output": {
+    "origin": "model",
+    "events": [
+      {
+        "id": "movie",
+        "name": "금요일 저녁 영화",
+        "short_name": "영화"
+      }
+    ],
+    "target": {
+      "predicate": "attend",
+      "event": "movie",
+      "noun": "참석"
+    },
+    "atoms": [
+      {
+        "id": "yuna",
+        "label": "유나의 영화 참석",
+        "kind": "fact",
+        "predicate": "attend",
+        "subject": "yuna",
+        "event": "movie"
+      },
+      {
+        "id": "gunwoo",
+        "label": "건우의 영화 참석",
+        "kind": "fact",
+        "predicate": "attend",
+        "subject": "gunwoo",
+        "event": "movie"
+      },
+      {
+        "id": "daeun",
+        "label": "다은의 영화 참석",
+        "kind": "fact",
+        "predicate": "attend",
+        "subject": "daeun",
+        "event": "movie"
+      },
+      {
+        "id": "siwoo",
+        "label": "시우의 영화 참석",
+        "kind": "fact",
+        "predicate": "attend",
+        "subject": "siwoo",
+        "event": "movie"
+      }
+    ],
+    "messages": [
+      {
+        "message": "m1",
+        "items": [],
+        "empty": {
+          "reason": "question",
+          "note": null,
+          "merged_into": null
+        }
+      },
+      {
+        "message": "m2",
+        "items": [
+          {
+            "id": "m2.s1",
+            "status": "proposition",
+            "formula": {
+              "op": "atom",
+              "id": "gunwoo"
+            },
+            "targets": [
+              {
+                "kind": "fact",
+                "predicate": "attend",
+                "subject": "gunwoo",
+                "event": "movie"
+              }
+            ],
+            "has_condition": false,
+            "evidence": [
+              {
+                "message": "m2",
+                "fragments": [
+                  "나 그날 못 갈 듯"
+                ]
+              }
+            ],
+            "said_by": "gunwoo",
+            "hearsay": false,
+            "source": "gunwoo",
+            "relation": null,
+            "hold_reason": null,
+            "hold_rule": null
+          }
+        ],
+        "empty": null
+      },
+      {
+        "message": "m3",
+        "items": [
+          {
+            "id": "m3.s1",
+            "status": "proposition",
+            "formula": {
+              "op": "imp",
+              "args": [
+                {
+                  "op": "atom",
+                  "id": "yuna"
+                },
+                {
+                  "op": "atom",
+                  "id": "daeun"
+                }
+              ]
+            },
+            "targets": [
+              {
+                "kind": "fact",
+                "predicate": "attend",
+                "subject": "daeun",
+                "event": "movie"
+              }
+            ],
+            "has_condition": true,
+            "evidence": [
+              {
+                "message": "m3",
+                "fragments": [
+                  "혹시 유나 가면"
+                ]
+              }
+            ],
+            "said_by": "daeun",
+            "hearsay": false,
+            "source": "daeun",
+            "relation": null,
+            "hold_reason": null,
+            "hold_rule": null
+          }
+        ],
+        "empty": null
+      },
+      {
+        "message": "m4",
+        "items": [
+          {
+            "id": "m4.s1",
+            "status": "proposition",
+            "formula": {
+              "op": "atom",
+              "id": "daeun"
+            },
+            "targets": [
+              {
+                "kind": "fact",
+                "predicate": "attend",
+                "subject": "daeun",
+                "event": "movie"
+              }
+            ],
+            "has_condition": false,
+            "evidence": [
+              {
+                "message": "m4",
+                "fragments": [
+                  "나도 갈래"
+                ]
+              }
+            ],
+            "said_by": "daeun",
+            "hearsay": false,
+            "source": "daeun",
+            "relation": null,
+            "hold_reason": null,
+            "hold_rule": null
+          }
+        ],
+        "empty": null
+      },
+      {
+        "message": "m5",
+        "items": [
+          {
+            "id": "m5.s1",
+            "status": "proposition",
+            "formula": {
+              "op": "atom",
+              "id": "gunwoo"
+            },
+            "targets": [
+              {
+                "kind": "fact",
+                "predicate": "attend",
+                "subject": "gunwoo",
+                "event": "movie"
+              }
+            ],
+            "has_condition": false,
+            "evidence": [
+              {
+                "message": "m5",
+                "fragments": [
+                  "아 알바 바뀌었다 나 갈 수 있어 갈게"
+                ]
+              }
+            ],
+            "said_by": "gunwoo",
+            "hearsay": false,
+            "source": "gunwoo",
+            "relation": {
+              "kind": "correct",
+              "item": "m2.s1"
+            },
+            "hold_reason": null,
+            "hold_rule": null
+          }
+        ],
+        "empty": null
+      },
+      {
+        "message": "m6",
+        "items": [
+          {
+            "id": "m6.s1",
+            "status": "proposition",
+            "formula": {
+              "op": "imp",
+              "args": [
+                {
+                  "op": "atom",
+                  "id": "gunwoo"
+                },
+                {
+                  "op": "atom",
+                  "id": "siwoo"
+                }
+              ]
+            },
+            "targets": [
+              {
+                "kind": "fact",
+                "predicate": "attend",
+                "subject": "siwoo",
+                "event": "movie"
+              }
+            ],
+            "has_condition": true,
+            "evidence": [
+              {
+                "message": "m6",
+                "fragments": [
+                  "건우 가면 나도"
+                ]
+              }
+            ],
+            "said_by": "siwoo",
+            "hearsay": false,
+            "source": "siwoo",
+            "relation": null,
+            "hold_reason": null,
+            "hold_rule": null
+          }
+        ],
+        "empty": null
+      }
+    ]
+  },
+  "case": {
+    "version": 1,
+    "events": [
+      {
+        "id": "movie",
+        "name": "금요일 저녁 영화"
+      }
+    ],
+    "people": [
+      {
+        "id": "yuna",
+        "name": "유나",
+        "aliases": [],
+        "speaker": true,
+        "target": true,
+        "external": false,
+        "target_atom_id": "yuna"
+      },
+      {
+        "id": "gunwoo",
+        "name": "건우",
+        "aliases": [],
+        "speaker": true,
+        "target": true,
+        "external": false,
+        "target_atom_id": "gunwoo"
+      },
+      {
+        "id": "daeun",
+        "name": "다은",
+        "aliases": [],
+        "speaker": true,
+        "target": true,
+        "external": false,
+        "target_atom_id": "daeun"
+      },
+      {
+        "id": "siwoo",
+        "name": "시우",
+        "aliases": [],
+        "speaker": true,
+        "target": true,
+        "external": false,
+        "target_atom_id": "siwoo"
+      }
+    ],
+    "atoms": [
+      {
+        "id": "yuna",
+        "label": "유나의 영화 참석",
+        "person": "yuna",
+        "event": "movie"
+      },
+      {
+        "id": "gunwoo",
+        "label": "건우의 영화 참석",
+        "person": "gunwoo",
+        "event": "movie"
+      },
+      {
+        "id": "daeun",
+        "label": "다은의 영화 참석",
+        "person": "daeun",
+        "event": "movie"
+      },
+      {
+        "id": "siwoo",
+        "label": "시우의 영화 참석",
+        "person": "siwoo",
+        "event": "movie"
+      }
+    ],
+    "messages": [
+      {
+        "id": "m1",
+        "said_by": "yuna",
+        "text": "금요일 저녁에 영화 볼 사람"
+      },
+      {
+        "id": "m2",
+        "said_by": "gunwoo",
+        "text": "나 그날 못 갈 듯"
+      },
+      {
+        "id": "m3",
+        "said_by": "daeun",
+        "text": "혹시 유나 가면"
+      },
+      {
+        "id": "m4",
+        "said_by": "daeun",
+        "text": "나도 갈래"
+      },
+      {
+        "id": "m5",
+        "said_by": "gunwoo",
+        "text": "아 알바 바뀌었다 나 갈 수 있어 갈게"
+      },
+      {
+        "id": "m6",
+        "said_by": "siwoo",
+        "text": "건우 가면 나도"
+      }
+    ],
+    "premises": [
+      {
+        "id": "m2.s1",
+        "sentence": "건우의 영화 참석",
+        "formula": {
+          "op": "atom",
+          "id": "gunwoo"
+        },
+        "said_by": "gunwoo",
+        "source": "gunwoo",
+        "hearsay": false,
+        "evidence": [
+          "m2"
+        ],
+        "replaces": null
+      },
+      {
+        "id": "m3.s1",
+        "sentence": "(유나의 영화 참석 → 다은의 영화 참석)",
+        "formula": {
+          "op": "imp",
+          "args": [
+            {
+              "op": "atom",
+              "id": "yuna"
+            },
+            {
+              "op": "atom",
+              "id": "daeun"
+            }
+          ]
+        },
+        "said_by": "daeun",
+        "source": "daeun",
+        "hearsay": false,
+        "evidence": [
+          "m3"
+        ],
+        "replaces": null
+      },
+      {
+        "id": "m4.s1",
+        "sentence": "다은의 영화 참석",
+        "formula": {
+          "op": "atom",
+          "id": "daeun"
+        },
+        "said_by": "daeun",
+        "source": "daeun",
+        "hearsay": false,
+        "evidence": [
+          "m4"
+        ],
+        "replaces": null
+      },
+      {
+        "id": "m5.s1",
+        "sentence": "건우의 영화 참석",
+        "formula": {
+          "op": "atom",
+          "id": "gunwoo"
+        },
+        "said_by": "gunwoo",
+        "source": "gunwoo",
+        "hearsay": false,
+        "evidence": [
+          "m5"
+        ],
+        "replaces": "m2.s1"
+      },
+      {
+        "id": "m6.s1",
+        "sentence": "(건우의 영화 참석 → 시우의 영화 참석)",
+        "formula": {
+          "op": "imp",
+          "args": [
+            {
+              "op": "atom",
+              "id": "gunwoo"
+            },
+            {
+              "op": "atom",
+              "id": "siwoo"
+            }
+          ]
+        },
+        "said_by": "siwoo",
+        "source": "siwoo",
+        "hearsay": false,
+        "evidence": [
+          "m6"
+        ],
+        "replaces": null
+      }
+    ],
+    "held": []
+  },
+  "status": "ok",
+  "validation_held_ids": [],
+  "counts": {
+    "first_validation_failed": 0,
+    "retry_count": 0,
+    "validation_held_count": 0,
+    "processing_failed": 0,
+    "meaning_held_count": 0,
+    "count_rule_held_count": 0
+  },
+  "failure": null
+}

@@ -1,0 +1,481 @@
+{
+  "version": 3,
+  "method": "direct",
+  "prompt_version": "direct-v1",
+  "case_id": "d08",
+  "chat_text": "가은: 다음 주 화요일 동아리 MT 신청받아요\n도현: 연우 가면 나도 갈게\n연우: 도현이 가면 갈게ㅋㅋ\n세아: 저는 연우 갈 때만요\n연우: 아 근데 나 그 주에 시험이라 안 될 것 같아",
+  "people": [
+    {
+      "id": "gaeun",
+      "name": "가은",
+      "aliases": [],
+      "target": true,
+      "external": false
+    },
+    {
+      "id": "dohyun",
+      "name": "도현",
+      "aliases": [],
+      "target": true,
+      "external": false
+    },
+    {
+      "id": "yeonwoo",
+      "name": "연우",
+      "aliases": [],
+      "target": true,
+      "external": false
+    },
+    {
+      "id": "sea",
+      "name": "세아",
+      "aliases": [],
+      "target": true,
+      "external": false
+    }
+  ],
+  "requested_model_id": "qwen2.5:7b",
+  "execution": {
+    "digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+    "options": {
+      "temperature": 0,
+      "num_ctx": 16384,
+      "num_predict": 6144
+    }
+  },
+  "attempts": [
+    {
+      "model_id": "qwen2.5:7b",
+      "raw_text": "{\"origin\": \"model\", \"events\": [{\"id\": \"mt\", \"name\": \"동아리 MT\", \"short_name\": \"MT\"}], \"target\": {\"predicate\": \"attend\", \"event\": \"mt\", \"noun\": \"참석\"}, \"atoms\": [{\"id\": \"gaeun\", \"label\": \"가은의 MT 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"gaeun\", \"event\": \"mt\"}, {\"id\": \"dohyun\", \"label\": \"도현의 MT 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"dohyun\", \"event\": \"mt\"}, {\"id\": \"yeonwoo\", \"label\": \"연우의 MT 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"yeonwoo\", \"event\": \"mt\"}, {\"id\": \"sea\", \"label\": \"세아의 MT 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"sea\", \"event\": \"mt\"}], \"messages\": [{\"message\": \"m1\", \"items\": [], \"empty\": {\"reason\": \"question\", \"note\": null, \"merged_into\": null}}, {\"message\": \"m2\", \"items\": [{\"id\": \"m2.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"imp\", \"args\": [{\"op\": \"atom\", \"id\": \"yeonwoo\"}, {\"op\": \"atom\", \"id\": \"dohyun\"}]}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"dohyun\", \"event\": \"mt\"}], \"has_condition\": true, \"evidence\": [{\"message\": \"m2\", \"fragments\": [\"연우 가면 나도 갈게\"]}], \"said_by\": \"dohyun\", \"hearsay\": false, \"source\": \"dohyun\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}, {\"message\": \"m3\", \"items\": [{\"id\": \"m3.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"imp\", \"args\": [{\"op\": \"atom\", \"id\": \"dohyun\"}, {\"op\": \"atom\", \"id\": \"yeonwoo\"}]}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"yeonwoo\", \"event\": \"mt\"}], \"has_condition\": true, \"evidence\": [{\"message\": \"m3\", \"fragments\": [\"도현이 가면 갈게\"]}], \"said_by\": \"yeonwoo\", \"hearsay\": false, \"source\": \"yeonwoo\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}, {\"message\": \"m4\", \"items\": [{\"id\": \"m4.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"imp\", \"args\": [{\"op\": \"atom\", \"id\": \"yeonwoo\"}, {\"op\": \"atom\", \"id\": \"sea\"}]}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"sea\", \"event\": \"mt\"}], \"has_condition\": true, \"evidence\": [{\"message\": \"m4\", \"fragments\": [\"저는 연우 갈 때만요\"]}], \"said_by\": \"sea\", \"hearsay\": false, \"source\": \"sea\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}, {\"message\": \"m5\", \"items\": [{\"id\": \"m5.s1\", \"status\": \"held\", \"formula\": null, \"targets\": [], \"has_condition\": false, \"evidence\": [{\"message\": \"m5\", \"fragments\": [\"아 근데 나 그 주에 시험이라 안 될 것 같아\"]}], \"said_by\": \"yeonwoo\", \"hearsay\": true, \"source\": \"unknown\", \"relation\": null, \"hold_reason\": \"연우가 그 주에 시험을 봐서 참석할 수 없을 것 같아.\", \"hold_rule\": null}], \"empty\": null}]}",
+      "elapsed_seconds": 9.585986599966418,
+      "usage": {
+        "prompt_eval_count": 3647,
+        "eval_count": 928
+      },
+      "error": null
+    }
+  ],
+  "model_id": "qwen2.5:7b",
+  "events": [
+    {
+      "id": "mt",
+      "name": "동아리 MT"
+    }
+  ],
+  "final_output": {
+    "origin": "model",
+    "events": [
+      {
+        "id": "mt",
+        "name": "동아리 MT",
+        "short_name": "MT"
+      }
+    ],
+    "target": {
+      "predicate": "attend",
+      "event": "mt",
+      "noun": "참석"
+    },
+    "atoms": [
+      {
+        "id": "gaeun",
+        "label": "가은의 MT 참석",
+        "kind": "fact",
+        "predicate": "attend",
+        "subject": "gaeun",
+        "event": "mt"
+      },
+      {
+        "id": "dohyun",
+        "label": "도현의 MT 참석",
+        "kind": "fact",
+        "predicate": "attend",
+        "subject": "dohyun",
+        "event": "mt"
+      },
+      {
+        "id": "yeonwoo",
+        "label": "연우의 MT 참석",
+        "kind": "fact",
+        "predicate": "attend",
+        "subject": "yeonwoo",
+        "event": "mt"
+      },
+      {
+        "id": "sea",
+        "label": "세아의 MT 참석",
+        "kind": "fact",
+        "predicate": "attend",
+        "subject": "sea",
+        "event": "mt"
+      }
+    ],
+    "messages": [
+      {
+        "message": "m1",
+        "items": [],
+        "empty": {
+          "reason": "question",
+          "note": null,
+          "merged_into": null
+        }
+      },
+      {
+        "message": "m2",
+        "items": [
+          {
+            "id": "m2.s1",
+            "status": "proposition",
+            "formula": {
+              "op": "imp",
+              "args": [
+                {
+                  "op": "atom",
+                  "id": "yeonwoo"
+                },
+                {
+                  "op": "atom",
+                  "id": "dohyun"
+                }
+              ]
+            },
+            "targets": [
+              {
+                "kind": "fact",
+                "predicate": "attend",
+                "subject": "dohyun",
+                "event": "mt"
+              }
+            ],
+            "has_condition": true,
+            "evidence": [
+              {
+                "message": "m2",
+                "fragments": [
+                  "연우 가면 나도 갈게"
+                ]
+              }
+            ],
+            "said_by": "dohyun",
+            "hearsay": false,
+            "source": "dohyun",
+            "relation": null,
+            "hold_reason": null,
+            "hold_rule": null
+          }
+        ],
+        "empty": null
+      },
+      {
+        "message": "m3",
+        "items": [
+          {
+            "id": "m3.s1",
+            "status": "proposition",
+            "formula": {
+              "op": "imp",
+              "args": [
+                {
+                  "op": "atom",
+                  "id": "dohyun"
+                },
+                {
+                  "op": "atom",
+                  "id": "yeonwoo"
+                }
+              ]
+            },
+            "targets": [
+              {
+                "kind": "fact",
+                "predicate": "attend",
+                "subject": "yeonwoo",
+                "event": "mt"
+              }
+            ],
+            "has_condition": true,
+            "evidence": [
+              {
+                "message": "m3",
+                "fragments": [
+                  "도현이 가면 갈게"
+                ]
+              }
+            ],
+            "said_by": "yeonwoo",
+            "hearsay": false,
+            "source": "yeonwoo",
+            "relation": null,
+            "hold_reason": null,
+            "hold_rule": null
+          }
+        ],
+        "empty": null
+      },
+      {
+        "message": "m4",
+        "items": [
+          {
+            "id": "m4.s1",
+            "status": "proposition",
+            "formula": {
+              "op": "imp",
+              "args": [
+                {
+                  "op": "atom",
+                  "id": "yeonwoo"
+                },
+                {
+                  "op": "atom",
+                  "id": "sea"
+                }
+              ]
+            },
+            "targets": [
+              {
+                "kind": "fact",
+                "predicate": "attend",
+                "subject": "sea",
+                "event": "mt"
+              }
+            ],
+            "has_condition": true,
+            "evidence": [
+              {
+                "message": "m4",
+                "fragments": [
+                  "저는 연우 갈 때만요"
+                ]
+              }
+            ],
+            "said_by": "sea",
+            "hearsay": false,
+            "source": "sea",
+            "relation": null,
+            "hold_reason": null,
+            "hold_rule": null
+          }
+        ],
+        "empty": null
+      },
+      {
+        "message": "m5",
+        "items": [
+          {
+            "id": "m5.s1",
+            "status": "held",
+            "formula": null,
+            "targets": [],
+            "has_condition": false,
+            "evidence": [
+              {
+                "message": "m5",
+                "fragments": [
+                  "아 근데 나 그 주에 시험이라 안 될 것 같아"
+                ]
+              }
+            ],
+            "said_by": "yeonwoo",
+            "hearsay": true,
+            "source": "unknown",
+            "relation": null,
+            "hold_reason": "연우가 그 주에 시험을 봐서 참석할 수 없을 것 같아.",
+            "hold_rule": null
+          }
+        ],
+        "empty": null
+      }
+    ]
+  },
+  "case": {
+    "version": 1,
+    "events": [
+      {
+        "id": "mt",
+        "name": "동아리 MT"
+      }
+    ],
+    "people": [
+      {
+        "id": "gaeun",
+        "name": "가은",
+        "aliases": [],
+        "speaker": true,
+        "target": true,
+        "external": false,
+        "target_atom_id": "gaeun"
+      },
+      {
+        "id": "dohyun",
+        "name": "도현",
+        "aliases": [],
+        "speaker": true,
+        "target": true,
+        "external": false,
+        "target_atom_id": "dohyun"
+      },
+      {
+        "id": "yeonwoo",
+        "name": "연우",
+        "aliases": [],
+        "speaker": true,
+        "target": true,
+        "external": false,
+        "target_atom_id": "yeonwoo"
+      },
+      {
+        "id": "sea",
+        "name": "세아",
+        "aliases": [],
+        "speaker": true,
+        "target": true,
+        "external": false,
+        "target_atom_id": "sea"
+      }
+    ],
+    "atoms": [
+      {
+        "id": "gaeun",
+        "label": "가은의 MT 참석",
+        "person": "gaeun",
+        "event": "mt"
+      },
+      {
+        "id": "dohyun",
+        "label": "도현의 MT 참석",
+        "person": "dohyun",
+        "event": "mt"
+      },
+      {
+        "id": "yeonwoo",
+        "label": "연우의 MT 참석",
+        "person": "yeonwoo",
+        "event": "mt"
+      },
+      {
+        "id": "sea",
+        "label": "세아의 MT 참석",
+        "person": "sea",
+        "event": "mt"
+      }
+    ],
+    "messages": [
+      {
+        "id": "m1",
+        "said_by": "gaeun",
+        "text": "다음 주 화요일 동아리 MT 신청받아요"
+      },
+      {
+        "id": "m2",
+        "said_by": "dohyun",
+        "text": "연우 가면 나도 갈게"
+      },
+      {
+        "id": "m3",
+        "said_by": "yeonwoo",
+        "text": "도현이 가면 갈게ㅋㅋ"
+      },
+      {
+        "id": "m4",
+        "said_by": "sea",
+        "text": "저는 연우 갈 때만요"
+      },
+      {
+        "id": "m5",
+        "said_by": "yeonwoo",
+        "text": "아 근데 나 그 주에 시험이라 안 될 것 같아"
+      }
+    ],
+    "premises": [
+      {
+        "id": "m2.s1",
+        "sentence": "(연우의 MT 참석 → 도현의 MT 참석)",
+        "formula": {
+          "op": "imp",
+          "args": [
+            {
+              "op": "atom",
+              "id": "yeonwoo"
+            },
+            {
+              "op": "atom",
+              "id": "dohyun"
+            }
+          ]
+        },
+        "said_by": "dohyun",
+        "source": "dohyun",
+        "hearsay": false,
+        "evidence": [
+          "m2"
+        ],
+        "replaces": null
+      },
+      {
+        "id": "m3.s1",
+        "sentence": "(도현의 MT 참석 → 연우의 MT 참석)",
+        "formula": {
+          "op": "imp",
+          "args": [
+            {
+              "op": "atom",
+              "id": "dohyun"
+            },
+            {
+              "op": "atom",
+              "id": "yeonwoo"
+            }
+          ]
+        },
+        "said_by": "yeonwoo",
+        "source": "yeonwoo",
+        "hearsay": false,
+        "evidence": [
+          "m3"
+        ],
+        "replaces": null
+      },
+      {
+        "id": "m4.s1",
+        "sentence": "(연우의 MT 참석 → 세아의 MT 참석)",
+        "formula": {
+          "op": "imp",
+          "args": [
+            {
+              "op": "atom",
+              "id": "yeonwoo"
+            },
+            {
+              "op": "atom",
+              "id": "sea"
+            }
+          ]
+        },
+        "said_by": "sea",
+        "source": "sea",
+        "hearsay": false,
+        "evidence": [
+          "m4"
+        ],
+        "replaces": null
+      }
+    ],
+    "held": [
+      {
+        "message": "m5",
+        "reason": "연우가 그 주에 시험을 봐서 참석할 수 없을 것 같아."
+      }
+    ]
+  },
+  "status": "ok",
+  "validation_held_ids": [],
+  "counts": {
+    "first_validation_failed": 0,
+    "retry_count": 0,
+    "validation_held_count": 0,
+    "processing_failed": 0,
+    "meaning_held_count": 1,
+    "count_rule_held_count": 0
+  },
+  "failure": null
+}
