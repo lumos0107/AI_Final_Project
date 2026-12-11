@@ -123,20 +123,31 @@ def _compare_mode(expected, actual, path):
                 yield from _diff(f"{path}.{key}", values, actual_values)
 
 
+def _expected(data):
+    expected = _object(data.get("expected", {}), "expected")
+    for key in expected:
+        if key not in ("on", "off", "changed_people", "sources", "conditions", "wrong_goal"):
+            raise FormatError(f"expected.{key}", "알 수 없는 정답 칸입니다")
+    if "changed_people" in expected:
+        for i, key in enumerate(_ids(expected["changed_people"], "expected.changed_people")):
+            english_id(key, f"expected.changed_people[{i}]")
+    return expected
+
+
 def _comparison(data, case_data, on, off, changed):
-    if "case" not in data and "expected" not in data:
+    expected = _expected(data)
+    if "case" not in data and not ({"on", "off"} & expected.keys()):
         return {"status": "absent", "differences": []}
     differences = []
     if "case" in data:
         differences.extend(_diff("case", data["case"], case_data))
-    expected = _object(data.get("expected", {}), "expected")
     both_normal = changed is not None
     for mode, actual in (("on", on), ("off", off)):
         if mode in expected:
             differences.extend(_compare_mode(expected[mode], actual, f"expected.{mode}"))
             both_normal = both_normal and expected[mode]["status"] == "normal"
     if both_normal and "changed_people" in expected:
-        ids = _ids(expected["changed_people"], "expected.changed_people")
+        ids = expected["changed_people"]
         if set(ids) != set(changed):
             differences.append(
                 {"path": "expected.changed_people", "expected": ids, "actual": changed}
@@ -290,7 +301,7 @@ def render(result: dict) -> str:
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("case_file", type=Path, metavar="사례파일")
     parser.add_argument("--offline", action="store_true", help="파일에 든 손 칸을 사용합니다")
     args = parser.parse_args(argv)

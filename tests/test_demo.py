@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 
 from src.demo import analyze, main, render
+from src.reason.judge import Judgment
 
 ROOT = Path(__file__).resolve().parents[1]
 EXAMPLES = ROOT / "examples"
@@ -300,3 +301,50 @@ def test_message_items_display_in_numeric_order(tmp_path, capsys):
     assert main([str(write(tmp_path / "순서.json", data)), "--offline"]) == 0
     out = capsys.readouterr().out
     assert out.index("  m2.s2 |") < out.index("  m2.s10 |") < out.index("\nm3 ")
+
+
+@pytest.mark.parametrize(
+    "expected", [{}, {"sources": [], "conditions": {}, "wrong_goal": {}}, {"changed_people": ["a"]}]
+)
+def test_empty_expected_sections(tmp_path, expected, capsys):
+    data = read(REGRESSION / "d05.json")
+    data["expected"] = expected
+    assert main([str(write(tmp_path / "case.json", data)), "--offline"]) == 0
+    assert "대조: 기대값 없음" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(
+    "invalid,path",
+    [
+        ({"onn": {}}, "expected.onn"),
+        ({"changed_people": 42}, "expected.changed_people"),
+        ({"changed_people": ["?"]}, "expected.changed_people[0]"),
+    ],
+)
+def test_expected_header_before_conflict(tmp_path, invalid, path, capsys):
+    data = read(REGRESSION / "direct_conflict.json")
+    data["expected"].update(invalid)
+    assert main([str(write(tmp_path / "case.json", data)), "--offline"]) == 2
+    assert path in capsys.readouterr().err
+
+
+def test_option_requires_full_name():
+    with pytest.raises(SystemExit) as error:
+        main([str(EXAMPLES / "mt.json"), "--off"])
+    assert error.value.code == 2
+
+
+def test_hand_values_allow_judgment_evidence_and_bom(mt_files, monkeypatch, capsys):
+    chat = mt_files.with_name("mt_chat.txt")
+    chat.write_text(chat.read_text(encoding="utf-8-sig"), encoding="utf-8-sig")
+    original = Judgment.to_data
+
+    def with_evidence(self):
+        data = original(self)
+        for row in (*data["people"].values(), *data["external"].values()):
+            row["evidence"] = ["m2"]
+        return data
+
+    monkeypatch.setattr(Judgment, "to_data", with_evidence)
+    assert main([str(mt_files), "--offline"]) == 0
+    assert "대조: 일치" in capsys.readouterr().out
