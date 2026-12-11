@@ -7,8 +7,8 @@ from contextlib import closing, contextmanager
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-SCHEMA_VERSION = 1
-RULE_VERSION = "dialogue-1"
+SCHEMA_VERSION = 2
+RULE_VERSION = "dialogue-2"
 PROMPT_VERSION = "read-1"
 ROLES = ("human", "llm", "tool")
 TABLES = (
@@ -82,6 +82,9 @@ def _protect(db):
     db.execute("""CREATE TRIGGER message_transition BEFORE UPDATE ON messages
                   WHEN OLD.status != 'pending' OR NEW.status = 'pending'
                   BEGIN SELECT RAISE(ABORT,'마감한 메시지'); END""")
+    db.execute("""CREATE TRIGGER sentence_start BEFORE INSERT ON sentences
+                  WHEN NEW.status != 'new' OR NEW.simple_text IS NOT NULL OR NEW.formula IS NOT NULL
+                  BEGIN SELECT RAISE(ABORT,'새 문장 상태 오류'); END""")
     db.execute("""CREATE TRIGGER sentence_transition BEFORE UPDATE ON sentences
                   WHEN (NEW.simple_text IS NOT OLD.simple_text AND
                         (OLD.simple_text IS NOT NULL OR NEW.status != 'simple'))
@@ -91,7 +94,11 @@ def _protect(db):
                         (OLD.status='new' AND
                          NEW.status IN ('split','simple','no_proposition','held'))
                         OR (OLD.status='simple' AND NEW.status IN ('proposition','held'))
-                        OR (OLD.status IN ('held','proposition') AND NEW.status='replaced')))
+                        OR (OLD.status IN ('simple','held','proposition') AND NEW.status='replaced'
+                            AND EXISTS (SELECT 1 FROM sentences WHERE replaced_id=OLD.id
+                                        AND origin IN ('rebuilt','merge') AND id!=OLD.id))))
+                    OR (NEW.status='simple' AND NEW.simple_text IS NULL)
+                    OR (NEW.status='held' AND nullif(NEW.hold_reason,'') IS NULL)
                   BEGIN SELECT RAISE(ABORT,'문장 상태 또는 내용 변경 오류'); END""")
 
 

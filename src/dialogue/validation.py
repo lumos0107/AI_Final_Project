@@ -64,6 +64,7 @@ class Checked:
     holds: list = field(default_factory=list)
     errors: list = field(default_factory=list)
     new_predicates: list = field(default_factory=list)
+    processing_notes: list = field(default_factory=list)
 
     def reject(self, owner, error, message):
         issue = dict(path=error.path, reason=str(error).removeprefix(error.path + ": "))
@@ -77,6 +78,7 @@ class Checked:
             revisions=self.revisions,
             holds=self.holds,
             new_predicates=self.new_predicates,
+            processing_notes=self.processing_notes,
         )
 
     @property
@@ -151,15 +153,30 @@ class Inspector:
         if msg["seq"] >= self.current["seq"]:
             raise FormatError(path + ".message", "앞 메시지만 참조할 수 있습니다")
         key = anchor["sentence_id"]
-        if key is not None or self.sentences:
-            sentence = self.sentences.get(key)
-            if sentence is None or not any(
+        candidates = {
+            s["id"]
+            for s in self.sentences.values()
+            if s["status"] != "replaced"
+            and any(
                 span["message"] == msg["id"]
                 and span["start"] <= anchor["start"]
                 and anchor["end"] <= span["end"]
-                for span in sentence["spans"]
-            ):
+                for span in s["spans"]
+            )
+        }
+        if key is not None:
+            if key not in candidates:
                 raise FormatError(path + ".sentence_id", "인용을 포함하는 앞 문장이 필요합니다")
+        else:
+            leaves = candidates.copy()
+            for candidate in candidates:
+                parent = self.sentences[candidate]["parent_id"]
+                while parent is not None:
+                    leaves.discard(parent)
+                    parent = self.sentences[parent]["parent_id"]
+            if len(leaves) != 1:
+                raise FormatError(path + ".sentence_id", "인용으로 앞 문장 하나를 정할 수 없습니다")
+            anchor["sentence_id"] = leaves.pop()
         return msg
 
     def predicates(self, names):
