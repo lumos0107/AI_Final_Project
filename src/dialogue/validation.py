@@ -299,7 +299,8 @@ class Inspector:
                         if row["kind"] == "release_hold" and prior["status"] != "held":
                             raise FormatError(path + ".prior", "보류 중인 앞 문장이 필요합니다")
                         if row["kind"] == "merge" and (
-                            prior.get("has_conditions", False) == prior.get("has_results", False)
+                            prior["status"] not in ("simple", "held", "proposition")
+                            or prior.get("has_conditions", False) == prior.get("has_results", False)
                             or old["seq"] + 1 != self.current["seq"]
                             or old["speaker_id"] != self.current["speaker_id"]
                             or not row["replacement"]["conditions"]

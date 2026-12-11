@@ -226,7 +226,9 @@ def install_replacement(db, mid, source, change, old, names):
             fills = [f for f in fills if (f["field"], f["from"]["sentence_id"]) not in obsolete]
             old_fills = [f for f in old_fills if f["field"] not in changed]
     explicit = {f["field"] for f in fills}
-    fills.extend(f for f in old_fills if f["field"] not in explicit)
+    for fill in old_fills:
+        if (merge or fill["field"] not in explicit) and fill not in fills:
+            fills.append(fill)
     item = dict(item, fills=fills)
     position = mid if merge else old["id"].split(".")[0]
     key = next_leaf(db, position)
