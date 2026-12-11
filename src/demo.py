@@ -1,33 +1,32 @@
-"""손으로 쓴 칸에서 계산 입력을 만들고 전언 켬·끔 판정을 대조한다."""
+"""손 칸이나 저장한 모델 출력에서 계산 입력을 만들고 전언 켬·끔 판정을 대조한다."""
 
 import argparse
 import json
 import sys
 from collections import defaultdict
-from itertools import zip_longest
+from dataclasses import asdict
 from pathlib import Path
 
 from src.extract.dialogue import read_dialogue
 from src.extract.json_input import read_json
+from src.extract.judgment_compare import (
+    _answer_values,
+    _diff,
+    _field,
+    _object,
+    automatic_text,
+    expected_modes,
+    judgment_alignment,
+    read_aliases,
+    score_mode,
+)
+from src.extract.retry import RunResult
 from src.extract.slots import parse_slots
+from src.extract.snapshot import check_snapshot_pair, replay_snapshot
 from src.formula.build import build_case
 from src.formula.case import Event, case_to_data
 from src.formula.tree import FormatError, english_id, require_fields
 from src.reason.judge import Query, judge
-
-_MISSING = object()
-
-
-def _object(value, path):
-    if not isinstance(value, dict):
-        raise FormatError(path, "객체가 필요합니다")
-    return value
-
-
-def _field(data, key, path=""):
-    if key not in data:
-        raise FormatError(f"{path}.{key}" if path else key, "필수 칸이 없습니다")
-    return data[key]
 
 
 def _read_text(path):
@@ -37,11 +36,12 @@ def _read_text(path):
         raise FormatError(str(path), f"파일을 읽을 수 없습니다 ({error})") from error
 
 
-def _read_hand_case(path):
+def read_analysis(path: Path, *, snapshot_path: Path | None = None) -> dict:
     data = _object(read_json(_read_text(path), str(path)), str(path))
-    slots = _object(_field(data, "slots"), "slots")
-    if _field(slots, "origin", "slots") != "manual":
-        raise FormatError("slots.origin", "손 칸 파일에는 manual이 필요합니다")
+    if snapshot_path is None:
+        slots = _object(_field(data, "slots"), "slots")
+        if _field(slots, "origin", "slots") != "manual":
+            raise FormatError("slots.origin", "손 칸 파일에는 manual이 필요합니다")
     if "chat_text" in data or "people" in data:
         chat = _field(data, "chat_text")
         people = {"people": _field(data, "people")}
@@ -49,8 +49,21 @@ def _read_hand_case(path):
         chat = _read_text(path.with_name(f"{path.stem}_chat.txt"))
         people_path = path.with_name(f"{path.stem}_people.json")
         people = read_json(_read_text(people_path), str(people_path))
+    run = None
+    if snapshot_path is not None:
+        pair = {
+            "case_id": _field(data, "case_id"),
+            "chat_text": chat,
+            "people": _field(_object(people, "people"), "people"),
+        }
+        run = replay_snapshot(snapshot_path, expected_input=pair)
     return analyze(
-        data, chat_text=chat, people_data=people, file_name=path.name, input_source="manual"
+        data,
+        chat_text=chat,
+        people_data=people,
+        file_name=path.name,
+        input_source="manual" if run is None else "saved",
+        run=run,
     )
 
 
@@ -70,101 +83,99 @@ def _events(data):
     return source, events
 
 
-def _diff(path, expected, actual):
-    if isinstance(expected, dict) and isinstance(actual, dict):
-        for key in sorted(expected.keys() | actual.keys()):
-            yield from _diff(
-                f"{path}.{key}", expected.get(key, _MISSING), actual.get(key, _MISSING)
-            )
-    elif isinstance(expected, list) and isinstance(actual, list):
-        for i, (left, right) in enumerate(zip_longest(expected, actual, fillvalue=_MISSING)):
-            yield from _diff(f"{path}[{i}]", left, right)
-    elif type(expected) is not type(actual) or expected != actual:
-        difference = {"path": path}
-        if expected is not _MISSING:
-            difference["expected"] = expected
-        if actual is not _MISSING:
-            difference["actual"] = actual
-        yield difference
-
-
-def _ids(value, path):
-    if not isinstance(value, list) or not all(isinstance(key, str) for key in value):
-        raise FormatError(path, "ID 배열이 필요합니다")
-    return value
-
-
-def _answer_values(table, path):
-    values = {}
-    for key, answer in _object(table, path).items():
-        at = f"{path}.{key}"
-        value = _field(_object(answer, at), "value", at)
-        if value is not None and type(value) is not bool:
-            raise FormatError(f"{at}.value", "참·거짓 또는 null이 필요합니다")
-        values[key] = {"value": value}
-    return values
-
-
-def _compare_mode(expected, actual, path):
-    _object(expected, path)
-    status = _field(expected, "status", path)
-    if status not in ("normal", "conflict"):
-        raise FormatError(f"{path}.status", "normal 또는 conflict가 필요합니다")
-    active = _ids(_field(expected, "active_premise_ids", path), f"{path}.active_premise_ids")
-    yield from _diff(f"{path}.status", status, actual["status"])
-    yield from _diff(f"{path}.active_premise_ids", active, actual["active_premise_ids"])
-    if status == "normal":
-        for key in ("people", "external"):
-            if key == "external" and key not in expected:
-                continue
-            values = _answer_values(_field(expected, key, path), f"{path}.{key}")
-            if actual["status"] == "normal":
-                actual_values = {k: {"value": row["value"]} for k, row in actual[key].items()}
-                yield from _diff(f"{path}.{key}", values, actual_values)
-
-
-def _expected(data):
-    expected = _object(data.get("expected", {}), "expected")
-    for key in expected:
-        if key not in ("on", "off", "changed_people", "sources", "conditions", "wrong_goal"):
-            raise FormatError(f"expected.{key}", "알 수 없는 정답 칸입니다")
-    if "changed_people" in expected:
-        for i, key in enumerate(_ids(expected["changed_people"], "expected.changed_people")):
-            english_id(key, f"expected.changed_people[{i}]")
-    return expected
-
-
-def _comparison(data, case_data, on, off, changed):
-    expected = _expected(data)
-    if "case" not in data and not ({"on", "off"} & expected.keys()):
-        return {"status": "absent", "differences": []}
+def _comparison(data, modes, case_data, on, off, changed, alignment):
+    if "case" not in data and not modes:
+        return {"status": "absent", "differences": []}, {}
     differences = []
+    scores = {}
     if "case" in data:
         differences.extend(_diff("case", data["case"], case_data))
-    both_normal = changed is not None
     for mode, actual in (("on", on), ("off", off)):
-        if mode in expected:
-            differences.extend(_compare_mode(expected[mode], actual, f"expected.{mode}"))
-            both_normal = both_normal and expected[mode]["status"] == "normal"
-    if both_normal and "changed_people" in expected:
-        ids = expected["changed_people"]
-        if set(ids) != set(changed):
-            differences.append(
-                {"path": "expected.changed_people", "expected": ids, "actual": changed}
-            )
-    return {"status": "mismatch" if differences else "match", "differences": differences}
+        if mode not in modes:
+            continue
+        expected = modes[mode]
+        path = f"expected.{mode}"
+        if alignment is not None:
+            scores[mode], errors = score_mode(expected, actual, alignment, path)
+            differences.extend(errors)
+        else:
+            for key, value in expected.items():
+                if key in ("people", "external") and actual["status"] != "normal":
+                    continue
+                observed = actual[key]
+                if key in ("people", "external"):
+                    observed = _answer_values(observed, f"{path}.{key}")
+                differences.extend(_diff(f"{path}.{key}", value, observed))
+    expected = data.get("expected", {})
+    if changed is not None and all(m["status"] == "normal" for m in modes.values()):
+        if "changed_people" in expected:
+            ids = expected["changed_people"]
+            if set(ids) != set(changed):
+                differences.append(
+                    {"path": "expected.changed_people", "expected": ids, "actual": changed}
+                )
+    status = "mismatch" if differences else "match"
+    return {"status": status, "differences": differences}, scores
 
 
 def analyze(
-    data: dict, *, chat_text: str, people_data: dict, file_name: str, input_source: str
+    data: dict,
+    *,
+    chat_text: str,
+    people_data: dict,
+    file_name: str,
+    input_source: str,
+    run: RunResult | None = None,
 ) -> dict:
     """칸과 대화에서 두 설정을 판정하고 화면에서 함께 쓸 JSON 자료를 돌려준다."""
     if not isinstance(chat_text, str):
         raise FormatError("chat_text", "대화 문자열이 필요합니다")
+    if run is not None:
+        pair = {
+            "case_id": _field(data, "case_id"),
+            "chat_text": chat_text,
+            "people": _field(_object(people_data, "input"), "people"),
+        }
+        check_snapshot_pair(run.snapshot_input, pair)
     dialogue = read_dialogue(chat_text, people_data)
     event_source, events = _events(data)
-    slots = parse_slots(_field(data, "slots"))
-    case = build_case(slots, dialogue.messages, dialogue.people, events)
+    gold = parse_slots(_field(data, "slots"))
+    if run is not None and gold.origin != "manual":
+        raise FormatError("slots.origin", "정답 칸에는 manual이 필요합니다")
+    gold_case = build_case(gold, dialogue.messages, dialogue.people, events)
+    modes = expected_modes(data)
+    slots, case = gold, gold_case
+    result = {"file_name": file_name, "input_source": input_source, "event_source": event_source}
+    alignment = None
+    if run is not None:
+        aliases = read_aliases(data, gold)
+        slots, case = run.final_slots, run.case
+        result.update(
+            case_id=data["case_id"],
+            snapshot_status=run.status,
+            requested_model_id=run.requested_model_id,
+            model_id=run.model_id,
+            prompt_version=run.prompt_version,
+            event_source="run.events",
+            events=[asdict(e) for e in run.events] if run.events is not None else None,
+            premise_count=len(case.premises) if case is not None else None,
+            failure=asdict(run.failure) if run.failure else None,
+            expected_people={mode: len(row.get("people", {})) for mode, row in modes.items()},
+        )
+        if slots is not None:
+            alignment = judgment_alignment(gold, gold_case, run, aliases)
+            result["same_target"] = alignment["same_target"]
+        result["automatic"] = alignment["automatic"] if alignment else None
+        if run.status in ("processing_failed", "all_validation_held"):
+            return {
+                **result,
+                "case": case_to_data(case) if case is not None else None,
+                "on": None,
+                "off": None,
+                "changed_people": None,
+                "scores": {},
+                "comparison": {"status": "skipped", "differences": []},
+            }
     on = judge(case, Query("on")).to_data()
     off = judge(case, Query("off")).to_data()
     # Todo 2-6의 켬·끔 차이 함수가 생기면 이 계산을 교체한다.
@@ -176,10 +187,12 @@ def analyze(
             if p.target and on["people"][p.id]["value"] != off["people"][p.id]["value"]
         ]
     case_data = case_to_data(case)
+    comparison, scores = _comparison(data, modes, case_data, on, off, changed, alignment)
+    if run is not None:
+        result["scores"] = scores
     return {
-        "file_name": file_name,
-        "input_source": input_source,
-        "event_source": event_source,
+        **result,
+        "attendance": alignment["attendance"] if alignment else slots.target.predicate == "attend",
         "target_predicate": slots.target.predicate,
         "target_event": slots.target.event,
         "case": case_data,
@@ -191,7 +204,7 @@ def analyze(
         "on": on,
         "off": off,
         "changed_people": changed,
-        "comparison": _comparison(data, case_data, on, off, changed),
+        "comparison": comparison,
     }
 
 
@@ -252,7 +265,7 @@ def _judgment_lines(result, mode, title, names, labels):
     yield f"전언 {title} · {'정상' if normal else '전제 충돌'} | 활성 전제 {ids}"
     if not normal:
         return
-    attendance = result["target_predicate"] == "attend"
+    attendance = result["attendance"]
     for p in result["case"]["people"]:
         if p["target"]:
             name = p["name"] if attendance else labels[p["target_atom_id"]]
@@ -261,13 +274,21 @@ def _judgment_lines(result, mode, title, names, labels):
         key = atom["id"]
         if key in answer["external"]:
             who = atom["person"]
-            target_attendance = attendance and key == f"attend_{who}_{result['target_event']}"
+            target_attendance = (
+                attendance and key == f"{result['target_predicate']}_{who}_{result['target_event']}"
+            )
             name = names[who] if target_attendance else atom["label"]
             value = _value_text(answer["external"][key]["value"], target_attendance)
             yield f"  외부 사실: {name} {value}"
 
 
 def _difference_text(difference):
+    if "unmapped_atom" in difference:
+        reason = (
+            f"정답 원자 {difference['target']}에 중복" if difference["target"] else "정답 원자 없음"
+        )
+        return f"  {difference['path']} | 대응 불가({difference['unmapped_atom']}) | {reason}"
+
     def show(key):
         return json.dumps(difference[key], ensure_ascii=False) if key in difference else "누락"
 
@@ -275,18 +296,39 @@ def _difference_text(difference):
 
 
 def render(result: dict) -> str:
+    if "snapshot_status" in result:
+        lines = [
+            "입력: 저장한 모델 출력",
+            f"파일: {result['file_name']}",
+            f"요청 모델 ID: {result['requested_model_id'] or '기록 없음'}",
+            f"응답 모델 ID: {result['model_id'] or '응답 전 실패'}",
+            f"지시문 판: {result['prompt_version']}",
+            f"저장본 상태: {result['snapshot_status']}",
+        ]
+        count = result["premise_count"]
+        lines.append(f"전제 수: {count if count is not None else '산출 불가'}")
+        lines.append(f"자동 대응: {automatic_text(result['automatic'])}")
+        if result["failure"]:
+            issue = result["failure"]
+            lines.append(f"처리 실패: {issue['path']} | {issue['reason']}")
+            return "\n".join(lines)
+        lines.append("사건 표: 저장본 run.events")
+        if result["snapshot_status"] == "all_validation_held":
+            lines.append("모든 항목이 검사에서 보류됨")
+            return "\n".join(lines)
+    else:
+        source = result["input_source"]
+        lines = [
+            f"입력: {'손으로 쓴 칸' if source == 'manual' else source}",
+            f"파일: {result['file_name']}",
+            f"사건 표: 사례 파일 {result['event_source']}",
+        ]
     case = result["case"]
     names = {p["id"]: p["name"] for p in case["people"]}
     labels = {a["id"]: a["label"] for a in case["atoms"]}
-    source = result["input_source"]
-    lines = [
-        f"입력: {'손으로 쓴 칸' if source == 'manual' else source}",
-        f"파일: {result['file_name']}",
-        f"사건 표: 사례 파일 {result['event_source']}",
-        *_message_lines(result, names, labels),
-        *_judgment_lines(result, "on", "켬", names, labels),
-        *_judgment_lines(result, "off", "끔", names, labels),
-    ]
+    lines.extend(_message_lines(result, names, labels))
+    lines.extend(_judgment_lines(result, "on", "켬", names, labels))
+    lines.extend(_judgment_lines(result, "off", "끔", names, labels))
     changed = result["changed_people"]
     if changed is None:
         states = {"conflict": "충돌", "normal": "정상"}
@@ -304,16 +346,21 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("case_file", type=Path, metavar="사례파일")
     parser.add_argument("--offline", action="store_true", help="파일에 든 손 칸을 사용합니다")
+    parser.add_argument(
+        "--snapshot", type=Path, metavar="저장본", help="저장한 모델 출력을 재생합니다"
+    )
     args = parser.parse_args(argv)
     if not args.offline:
         print("지금은 --offline만 됩니다", file=sys.stderr)
         return 2
     try:
-        result = _read_hand_case(args.case_file)
+        result = read_analysis(args.case_file, snapshot_path=args.snapshot)
     except FormatError as error:
         print(f"입력 오류: {error}", file=sys.stderr)
         return 2
     print(render(result))
+    if result["comparison"]["status"] == "skipped":
+        return 3
     return int(result["comparison"]["status"] == "mismatch")
 
 
