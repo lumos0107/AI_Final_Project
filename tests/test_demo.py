@@ -64,10 +64,20 @@ def test_mt_command_from_hand_slots():
         "입력: 손으로 쓴 칸\n파일: mt.json\n사건 표: 사례 파일 case.events\n"
     )
     assert "m1 민수: 이번 주 금요일 MT 갈 사람?\n  질문\n" in run.stdout
-    for i in range(2, 6):
+    expected = [
+        ("수빈이 MT에 가면 지현이 MT에 간다", "(수빈의 MT 참석 → 지현의 MT 참석)"),
+        ("교수가 MT에 안 가면 수빈이 MT에 간다", "(아님(교수의 MT 참석) → 수빈의 MT 참석)"),
+        (
+            "지현과 수빈이 둘 다 MT에 가면 준호가 MT에 간다",
+            "((지현의 MT 참석 ∧ 수빈의 MT 참석) → 준호의 MT 참석)",
+        ),
+        ("교수가 MT에 못 간다", "아님(교수의 MT 참석)"),
+    ]
+    for i, (sentence, formula) in enumerate(expected, 2):
         header, premise = run.stdout.split(f"\nm{i} ", 1)[1].splitlines()[:2]
-        assert header and premise.startswith(f"  m{i}.s1 | 근거 m{i} | ")
-    assert "교수가 MT에 못 간다 | 아님(교수의 MT 참석) | 전언\n" in run.stdout
+        assert header
+        hearsay = "전언" if i == 5 else "전언 아님"
+        assert premise == f"  m{i}.s1 | 근거 m{i} | {sentence} | {formula} | {hearsay}"
     assert run.stdout.endswith(f"{ON}\n{OFF}\n바뀐 사람: 지현, 수빈, 준호\n대조: 일치\n")
 
 
