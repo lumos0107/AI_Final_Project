@@ -8,6 +8,7 @@ from tempfile import NamedTemporaryFile
 
 from src.extract.client import ModelAttempt, ModelCallError
 from src.extract.dialogue import read_dialogue
+from src.extract.direct_retry import DirectRun
 from src.extract.json_input import read_json
 from src.extract.retry import Attempt, Issue, RunResult, run_slot_filling
 from src.formula.tree import FormatError, require_fields
@@ -99,8 +100,14 @@ def _derived(run):
 
 def _restore(data, *, migrate=False, requested_model_id=None):
     version = data.get("version") if isinstance(data, dict) else None
+    if type(version) is int and version == 3:
+        if migrate:
+            raise FormatError("version", "직접 저장본은 칸 저장본으로 옮길 수 없습니다")
+        from src.extract.direct_snapshot import restore_direct
+
+        return restore_direct(data)
     if type(version) is not int or version not in (1, 2):
-        raise FormatError("version", "지원하는 저장본 형식 판은 1과 2입니다")
+        raise FormatError("version", "지원하는 저장본 형식 판은 1, 2, 3입니다")
     columns = (
         "version",
         "case_id",
@@ -174,6 +181,10 @@ def save_snapshot(
     serialized = json.dumps(data, ensure_ascii=False, indent=2, allow_nan=False) + "\n"
     if _restore(read_json(serialized, "snapshot")).case != result.case:
         raise FormatError("case", "원응답에서 얻은 계산 결과가 실행 당시와 다릅니다")
+    _write_snapshot(path, serialized)
+
+
+def _write_snapshot(path, serialized):
     temp = NamedTemporaryFile(dir=path.parent, mode="w", encoding="utf-8", delete=False)
     temp_path = Path(temp.name)
     try:
@@ -201,7 +212,7 @@ def check_snapshot_pair(saved, expected):
             raise FormatError(path, reason) from error
 
 
-def replay_snapshot(path: Path, *, expected_input: dict | None = None) -> RunResult:
+def replay_snapshot(path: Path, *, expected_input: dict | None = None) -> RunResult | DirectRun:
     """원응답을 재생하고, 짝이 주어지면 같은 원문과 순서 있는 사람 목록인지 확인한다."""
     try:
         data = read_json(path.read_text(encoding="utf-8"), "snapshot")

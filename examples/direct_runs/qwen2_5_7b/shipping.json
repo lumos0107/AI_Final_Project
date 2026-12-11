@@ -1,0 +1,322 @@
+{
+  "version": 3,
+  "method": "direct",
+  "prompt_version": "direct-v2",
+  "case_id": "shipping",
+  "chat_text": "구매자: 17번 주문은 언제 발송하나요?\n판매자: 입금 확인되면 바로 발송할게요.\n경리: 17번 주문 입금이 확인됐습니다.",
+  "people": [
+    {
+      "id": "buyer",
+      "name": "구매자",
+      "aliases": [],
+      "target": false,
+      "external": false
+    },
+    {
+      "id": "seller",
+      "name": "판매자",
+      "aliases": [],
+      "target": true,
+      "external": false
+    },
+    {
+      "id": "accounts",
+      "name": "경리",
+      "aliases": [],
+      "target": false,
+      "external": false
+    }
+  ],
+  "requested_model_id": "qwen2.5:7b",
+  "execution": {
+    "digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+    "options": {
+      "temperature": 0,
+      "num_ctx": 16384,
+      "num_predict": 6144
+    }
+  },
+  "attempts": [
+    {
+      "model_id": "qwen2.5:7b",
+      "raw_text": "{\"origin\": \"model\", \"events\": [{\"id\": \"shipping\", \"name\": \"발송\", \"short_name\": \"발송\"}], \"target\": {\"predicate\": \"ship\", \"event\": \"shipping\", \"noun\": \"발송\"}, \"atoms\": [{\"id\": \"buyer\", \"label\": \"구매자의 17번 주문 발송\", \"kind\": \"fact\", \"predicate\": \"ship\", \"subject\": \"buyer\", \"event\": \"shipping\"}, {\"id\": \"seller\", \"label\": \"판매자의 17번 주문 발송\", \"kind\": \"fact\", \"predicate\": \"ship\", \"subject\": \"seller\", \"event\": \"shipping\"}, {\"id\": \"accounts\", \"label\": \"경리의 17번 주문 입금 확인\", \"kind\": \"fact\", \"predicate\": \"confirm\", \"subject\": \"accounts\", \"event\": \"shipping\"}], \"messages\": [{\"message\": \"m1\", \"items\": [], \"empty\": {\"reason\": \"question\", \"note\": null, \"merged_into\": null}}, {\"message\": \"m2\", \"items\": [{\"id\": \"m2.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"imp\", \"args\": [{\"op\": \"atom\", \"id\": \"accounts\"}, {\"op\": \"atom\", \"id\": \"seller\"}]}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"ship\", \"subject\": \"seller\", \"event\": \"shipping\"}], \"has_condition\": false, \"evidence\": [{\"message\": \"m2\", \"fragments\": [\"입금 확인되면 바로 발송할게요.\"]}], \"said_by\": \"seller\", \"hearsay\": false, \"source\": \"seller\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}, {\"message\": \"m3\", \"items\": [{\"id\": \"m3.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"atom\", \"id\": \"accounts\"}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"confirm\", \"subject\": \"accounts\", \"event\": \"shipping\"}], \"has_condition\": false, \"evidence\": [{\"message\": \"m3\", \"fragments\": [\"17번 주문 입금이 확인됐습니다.\"]}], \"said_by\": \"accounts\", \"hearsay\": false, \"source\": \"accounts\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}]}",
+      "elapsed_seconds": 6.576085500011686,
+      "usage": {
+        "prompt_eval_count": 3722,
+        "eval_count": 545
+      },
+      "error": null
+    }
+  ],
+  "model_id": "qwen2.5:7b",
+  "events": [
+    {
+      "id": "shipping",
+      "name": "발송"
+    }
+  ],
+  "final_output": {
+    "origin": "model",
+    "events": [
+      {
+        "id": "shipping",
+        "name": "발송",
+        "short_name": "발송"
+      }
+    ],
+    "target": {
+      "predicate": "ship",
+      "event": "shipping",
+      "noun": "발송"
+    },
+    "atoms": [
+      {
+        "id": "buyer",
+        "label": "구매자의 17번 주문 발송",
+        "kind": "fact",
+        "predicate": "ship",
+        "subject": "buyer",
+        "event": "shipping"
+      },
+      {
+        "id": "seller",
+        "label": "판매자의 17번 주문 발송",
+        "kind": "fact",
+        "predicate": "ship",
+        "subject": "seller",
+        "event": "shipping"
+      },
+      {
+        "id": "accounts",
+        "label": "경리의 17번 주문 입금 확인",
+        "kind": "fact",
+        "predicate": "confirm",
+        "subject": "accounts",
+        "event": "shipping"
+      }
+    ],
+    "messages": [
+      {
+        "message": "m1",
+        "items": [],
+        "empty": {
+          "reason": "question",
+          "note": null,
+          "merged_into": null
+        }
+      },
+      {
+        "message": "m2",
+        "items": [
+          {
+            "id": "m2.s1",
+            "status": "proposition",
+            "formula": {
+              "op": "imp",
+              "args": [
+                {
+                  "op": "atom",
+                  "id": "accounts"
+                },
+                {
+                  "op": "atom",
+                  "id": "seller"
+                }
+              ]
+            },
+            "targets": [
+              {
+                "kind": "fact",
+                "predicate": "ship",
+                "subject": "seller",
+                "event": "shipping"
+              }
+            ],
+            "has_condition": false,
+            "evidence": [
+              {
+                "message": "m2",
+                "fragments": [
+                  "입금 확인되면 바로 발송할게요."
+                ]
+              }
+            ],
+            "said_by": "seller",
+            "hearsay": false,
+            "source": "seller",
+            "relation": null,
+            "hold_reason": null,
+            "hold_rule": null
+          }
+        ],
+        "empty": null
+      },
+      {
+        "message": "m3",
+        "items": [
+          {
+            "id": "m3.s1",
+            "status": "proposition",
+            "formula": {
+              "op": "atom",
+              "id": "accounts"
+            },
+            "targets": [
+              {
+                "kind": "fact",
+                "predicate": "confirm",
+                "subject": "accounts",
+                "event": "shipping"
+              }
+            ],
+            "has_condition": false,
+            "evidence": [
+              {
+                "message": "m3",
+                "fragments": [
+                  "17번 주문 입금이 확인됐습니다."
+                ]
+              }
+            ],
+            "said_by": "accounts",
+            "hearsay": false,
+            "source": "accounts",
+            "relation": null,
+            "hold_reason": null,
+            "hold_rule": null
+          }
+        ],
+        "empty": null
+      }
+    ]
+  },
+  "case": {
+    "version": 1,
+    "events": [
+      {
+        "id": "shipping",
+        "name": "발송"
+      }
+    ],
+    "people": [
+      {
+        "id": "buyer",
+        "name": "구매자",
+        "aliases": [],
+        "speaker": true,
+        "target": false,
+        "external": false,
+        "target_atom_id": null
+      },
+      {
+        "id": "seller",
+        "name": "판매자",
+        "aliases": [],
+        "speaker": true,
+        "target": true,
+        "external": false,
+        "target_atom_id": "seller"
+      },
+      {
+        "id": "accounts",
+        "name": "경리",
+        "aliases": [],
+        "speaker": true,
+        "target": false,
+        "external": false,
+        "target_atom_id": null
+      }
+    ],
+    "atoms": [
+      {
+        "id": "seller",
+        "label": "판매자의 17번 주문 발송",
+        "person": "seller",
+        "event": "shipping"
+      },
+      {
+        "id": "buyer",
+        "label": "구매자의 17번 주문 발송",
+        "person": "buyer",
+        "event": "shipping"
+      },
+      {
+        "id": "accounts",
+        "label": "경리의 17번 주문 입금 확인",
+        "person": "accounts",
+        "event": "shipping"
+      }
+    ],
+    "messages": [
+      {
+        "id": "m1",
+        "said_by": "buyer",
+        "text": "17번 주문은 언제 발송하나요?"
+      },
+      {
+        "id": "m2",
+        "said_by": "seller",
+        "text": "입금 확인되면 바로 발송할게요."
+      },
+      {
+        "id": "m3",
+        "said_by": "accounts",
+        "text": "17번 주문 입금이 확인됐습니다."
+      }
+    ],
+    "premises": [
+      {
+        "id": "m2.s1",
+        "sentence": "(경리의 17번 주문 입금 확인 → 판매자의 17번 주문 발송)",
+        "formula": {
+          "op": "imp",
+          "args": [
+            {
+              "op": "atom",
+              "id": "accounts"
+            },
+            {
+              "op": "atom",
+              "id": "seller"
+            }
+          ]
+        },
+        "said_by": "seller",
+        "source": "seller",
+        "hearsay": false,
+        "evidence": [
+          "m2"
+        ],
+        "replaces": null
+      },
+      {
+        "id": "m3.s1",
+        "sentence": "경리의 17번 주문 입금 확인",
+        "formula": {
+          "op": "atom",
+          "id": "accounts"
+        },
+        "said_by": "accounts",
+        "source": "accounts",
+        "hearsay": false,
+        "evidence": [
+          "m3"
+        ],
+        "replaces": null
+      }
+    ],
+    "held": []
+  },
+  "status": "ok",
+  "validation_held_ids": [],
+  "counts": {
+    "first_validation_failed": 0,
+    "retry_count": 0,
+    "validation_held_count": 0,
+    "temporary_held_count": 0,
+    "processing_failed": 0,
+    "meaning_held_count": 0,
+    "count_rule_held_count": 0
+  },
+  "failure": null
+}

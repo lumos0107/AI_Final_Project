@@ -1,0 +1,323 @@
+{
+  "version": 2,
+  "case_id": "mt",
+  "chat_text": "민수: 이번 주 금요일 MT 갈 사람?\n지현: 수빈이 가면 나도 감\n수빈: ㅇㅇ 교수님 안 오시면 ㄱㄱ\n준호: 지현이랑 수빈이 둘 다 가면 나도\n조교: 교수님 이번엔 못 오신대요\n",
+  "people": [
+    {
+      "id": "minsu",
+      "name": "민수",
+      "aliases": [],
+      "target": true,
+      "external": false
+    },
+    {
+      "id": "jihyun",
+      "name": "지현",
+      "aliases": [],
+      "target": true,
+      "external": false
+    },
+    {
+      "id": "subin",
+      "name": "수빈",
+      "aliases": [],
+      "target": true,
+      "external": false
+    },
+    {
+      "id": "junho",
+      "name": "준호",
+      "aliases": [],
+      "target": true,
+      "external": false
+    },
+    {
+      "id": "ta",
+      "name": "조교",
+      "aliases": [],
+      "target": false,
+      "external": false
+    },
+    {
+      "id": "prof",
+      "name": "교수",
+      "aliases": [
+        "교수님"
+      ],
+      "target": false,
+      "external": true
+    }
+  ],
+  "requested_model_id": "gpt-6.2-astra",
+  "prompt_version": "v1",
+  "attempts": [
+    {
+      "model_id": "gpt-6.2-astra",
+      "raw_text": "{\n  \"origin\": \"model\",\n  \"events\": [\n    {\"id\": \"mt\", \"name\": \"이번 주 금요일 MT\", \"short_name\": \"MT\"}\n  ],\n  \"predicates\": [\n    {\"id\": \"go\", \"statement\": \"간다\", \"if_form\": \"가면\", \"only_if_form\": \"갈 때만\", \"noun\": \"감\", \"event_particle\": \"에\"},\n    {\"id\": \"come\", \"statement\": \"온다\", \"if_form\": \"오면\", \"only_if_form\": \"올 때만\", \"noun\": \"옴\", \"event_particle\": \"에\"}\n  ],\n  \"amount_names\": [],\n  \"target\": {\"predicate\": \"go\", \"event\": \"mt\"},\n  \"messages\": [\n    {\"message\": \"m1\", \"items\": [], \"empty\": {\"reason\": \"question\", \"note\": null, \"merged_into\": null}},\n    {\"message\": \"m2\", \"items\": [\n      {\"id\": \"m2.s1\", \"status\": \"proposition\", \"evidence\": [{\"message\": \"m2\", \"fragments\": [\"수빈이 가면 나도 감\"]}], \"said_by\": \"jihyun\", \"hearsay\": false, \"source\": \"jihyun\", \"results\": [{\"kind\": \"fact\", \"subject\": \"jihyun\", \"predicate\": \"go\", \"event\": \"mt\", \"negated\": false, \"negation\": null}], \"conditions\": [{\"kind\": \"fact\", \"subject\": \"subin\", \"predicate\": \"go\", \"event\": \"mt\", \"negated\": false, \"negation\": null}], \"condition_kind\": \"if\", \"join\": \"all\", \"fills\": [{\"message\": \"m1\", \"field\": \"event\"}], \"relation\": null, \"hold_reason\": null}\n    ], \"empty\": null},\n    {\"message\": \"m3\", \"items\": [\n      {\"id\": \"m3.s1\", \"status\": \"proposition\", \"evidence\": [{\"message\": \"m3\", \"fragments\": [\"ㅇㅇ 교수님 안 오시면 ㄱㄱ\"]}], \"said_by\": \"subin\", \"hearsay\": false, \"source\": \"subin\", \"results\": [{\"kind\": \"fact\", \"subject\": \"subin\", \"predicate\": \"go\", \"event\": \"mt\", \"negated\": false, \"negation\": null}], \"conditions\": [{\"kind\": \"fact\", \"subject\": \"prof\", \"predicate\": \"come\", \"event\": \"mt\", \"negated\": true, \"negation\": \"안\"}], \"condition_kind\": \"if\", \"join\": \"all\", \"fills\": [{\"message\": \"m1\", \"field\": \"event\"}], \"relation\": null, \"hold_reason\": null}\n    ], \"empty\": null},\n    {\"message\": \"m4\", \"items\": [\n      {\"id\": \"m4.s1\", \"status\": \"proposition\", \"evidence\": [{\"message\": \"m4\", \"fragments\": [\"지현이랑 수빈이 둘 다 가면 나도\"]}], \"said_by\": \"junho\", \"hearsay\": false, \"source\": \"junho\", \"results\": [{\"kind\": \"fact\", \"subject\": \"junho\", \"predicate\": \"go\", \"event\": \"mt\", \"negated\": false, \"negation\": null}], \"conditions\": [{\"kind\": \"fact\", \"subject\": \"jihyun\", \"predicate\": \"go\", \"event\": \"mt\", \"negated\": false, \"negation\": null}, {\"kind\": \"fact\", \"subject\": \"subin\", \"predicate\": \"go\", \"event\": \"mt\", \"negated\": false, \"negation\": null}], \"condition_kind\": \"if\", \"join\": \"all\", \"fills\": [{\"message\": \"m1\", \"field\": \"event\"}], \"relation\": null, \"hold_reason\": null}\n    ], \"empty\": null},\n    {\"message\": \"m5\", \"items\": [\n      {\"id\": \"m5.s1\", \"status\": \"proposition\", \"evidence\": [{\"message\": \"m5\", \"fragments\": [\"교수님 이번엔 못 오신대요\"]}], \"said_by\": \"ta\", \"hearsay\": true, \"source\": \"unknown\", \"results\": [{\"kind\": \"fact\", \"subject\": \"prof\", \"predicate\": \"come\", \"event\": \"mt\", \"negated\": true, \"negation\": \"못\"}], \"conditions\": [], \"condition_kind\": null, \"join\": null, \"fills\": [{\"message\": \"m1\", \"field\": \"event\"}], \"relation\": null, \"hold_reason\": null}\n    ], \"empty\": null}\n  ]\n}",
+      "elapsed_seconds": 21.6,
+      "usage": {
+        "input_tokens": 4523,
+        "output_tokens": 1119
+      },
+      "error": null
+    }
+  ],
+  "model_id": "gpt-6.2-astra",
+  "events": [
+    {
+      "id": "mt",
+      "name": "이번 주 금요일 MT"
+    }
+  ],
+  "final_slots": {
+    "origin": "model",
+    "predicates": {
+      "go": {
+        "statement": "간다",
+        "if_form": "가면",
+        "only_if_form": "갈 때만",
+        "noun": "감",
+        "event_particle": "에"
+      },
+      "come": {
+        "statement": "온다",
+        "if_form": "오면",
+        "only_if_form": "올 때만",
+        "noun": "옴",
+        "event_particle": "에"
+      }
+    },
+    "amount_names": {},
+    "event_names": {
+      "mt": "MT"
+    },
+    "target": {
+      "predicate": "go",
+      "event": "mt"
+    },
+    "messages": [
+      {
+        "message": "m1",
+        "items": [],
+        "empty": {
+          "reason": "question",
+          "note": null,
+          "merged_into": null
+        }
+      },
+      {
+        "message": "m2",
+        "items": [
+          {
+            "id": "m2.s1",
+            "status": "proposition",
+            "evidence": [
+              {
+                "message": "m2",
+                "fragments": [
+                  "수빈이 가면 나도 감"
+                ]
+              }
+            ],
+            "said_by": "jihyun",
+            "hearsay": false,
+            "source": "jihyun",
+            "results": [
+              {
+                "kind": "fact",
+                "subject": "jihyun",
+                "predicate": "go",
+                "event": "mt",
+                "negated": false,
+                "negation": null
+              }
+            ],
+            "conditions": [
+              {
+                "kind": "fact",
+                "subject": "subin",
+                "predicate": "go",
+                "event": "mt",
+                "negated": false,
+                "negation": null
+              }
+            ],
+            "condition_kind": "if",
+            "join": "all",
+            "fills": [
+              {
+                "message": "m1",
+                "field": "event"
+              }
+            ],
+            "relation": null,
+            "hold_reason": null
+          }
+        ],
+        "empty": null
+      },
+      {
+        "message": "m3",
+        "items": [
+          {
+            "id": "m3.s1",
+            "status": "proposition",
+            "evidence": [
+              {
+                "message": "m3",
+                "fragments": [
+                  "ㅇㅇ 교수님 안 오시면 ㄱㄱ"
+                ]
+              }
+            ],
+            "said_by": "subin",
+            "hearsay": false,
+            "source": "subin",
+            "results": [
+              {
+                "kind": "fact",
+                "subject": "subin",
+                "predicate": "go",
+                "event": "mt",
+                "negated": false,
+                "negation": null
+              }
+            ],
+            "conditions": [
+              {
+                "kind": "fact",
+                "subject": "prof",
+                "predicate": "come",
+                "event": "mt",
+                "negated": true,
+                "negation": "안"
+              }
+            ],
+            "condition_kind": "if",
+            "join": "all",
+            "fills": [
+              {
+                "message": "m1",
+                "field": "event"
+              }
+            ],
+            "relation": null,
+            "hold_reason": null
+          }
+        ],
+        "empty": null
+      },
+      {
+        "message": "m4",
+        "items": [
+          {
+            "id": "m4.s1",
+            "status": "proposition",
+            "evidence": [
+              {
+                "message": "m4",
+                "fragments": [
+                  "지현이랑 수빈이 둘 다 가면 나도"
+                ]
+              }
+            ],
+            "said_by": "junho",
+            "hearsay": false,
+            "source": "junho",
+            "results": [
+              {
+                "kind": "fact",
+                "subject": "junho",
+                "predicate": "go",
+                "event": "mt",
+                "negated": false,
+                "negation": null
+              }
+            ],
+            "conditions": [
+              {
+                "kind": "fact",
+                "subject": "jihyun",
+                "predicate": "go",
+                "event": "mt",
+                "negated": false,
+                "negation": null
+              },
+              {
+                "kind": "fact",
+                "subject": "subin",
+                "predicate": "go",
+                "event": "mt",
+                "negated": false,
+                "negation": null
+              }
+            ],
+            "condition_kind": "if",
+            "join": "all",
+            "fills": [
+              {
+                "message": "m1",
+                "field": "event"
+              }
+            ],
+            "relation": null,
+            "hold_reason": null
+          }
+        ],
+        "empty": null
+      },
+      {
+        "message": "m5",
+        "items": [
+          {
+            "id": "m5.s1",
+            "status": "proposition",
+            "evidence": [
+              {
+                "message": "m5",
+                "fragments": [
+                  "교수님 이번엔 못 오신대요"
+                ]
+              }
+            ],
+            "said_by": "ta",
+            "hearsay": true,
+            "source": "unknown",
+            "results": [
+              {
+                "kind": "fact",
+                "subject": "prof",
+                "predicate": "come",
+                "event": "mt",
+                "negated": true,
+                "negation": "못"
+              }
+            ],
+            "conditions": [],
+            "condition_kind": null,
+            "join": null,
+            "fills": [
+              {
+                "message": "m1",
+                "field": "event"
+              }
+            ],
+            "relation": null,
+            "hold_reason": null
+          }
+        ],
+        "empty": null
+      }
+    ]
+  },
+  "validation_held_ids": [],
+  "counts": {
+    "first_validation_failed": 0,
+    "retry_count": 0,
+    "validation_held_count": 0,
+    "processing_failed": 0,
+    "meaning_held_count": 0,
+    "count_rule_held_count": 0
+  },
+  "failure": null
+}

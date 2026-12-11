@@ -1,0 +1,302 @@
+{
+  "version": 3,
+  "method": "direct",
+  "prompt_version": "direct-v2",
+  "case_id": "direct_conflict",
+  "chat_text": "다온: 토요일 합창 연습에 보람이가 갔어?\n솔: 현장에서 직접 확인했어. 보람이는 토요일 합창 연습에 갔어.\n나리: 출석을 직접 확인했어. 보람이는 토요일 합창 연습에 안 갔어.",
+  "people": [
+    {
+      "id": "daon",
+      "name": "다온",
+      "aliases": [],
+      "target": false,
+      "external": false
+    },
+    {
+      "id": "sol",
+      "name": "솔",
+      "aliases": [],
+      "target": false,
+      "external": false
+    },
+    {
+      "id": "nari",
+      "name": "나리",
+      "aliases": [],
+      "target": false,
+      "external": false
+    },
+    {
+      "id": "boram",
+      "name": "보람",
+      "aliases": [],
+      "target": true,
+      "external": false
+    }
+  ],
+  "requested_model_id": "qwen2.5:7b",
+  "execution": {
+    "digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+    "options": {
+      "temperature": 0,
+      "num_ctx": 16384,
+      "num_predict": 6144
+    }
+  },
+  "attempts": [
+    {
+      "model_id": "qwen2.5:7b",
+      "raw_text": "{\"origin\": \"model\", \"events\": [{\"id\": \"choir_practice\", \"name\": \"토요일 합창 연습\", \"short_name\": \"합창 연습\"}], \"target\": {\"predicate\": \"attend\", \"event\": \"choir_practice\", \"noun\": \"참석\"}, \"atoms\": [{\"id\": \"boram\", \"label\": \"보람의 토요일 합창 연습 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"boram\", \"event\": \"choir_practice\"}], \"messages\": [{\"message\": \"m1\", \"items\": [], \"empty\": {\"reason\": \"question\", \"note\": null, \"merged_into\": null}}, {\"message\": \"m2\", \"items\": [{\"id\": \"m2.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"atom\", \"id\": \"boram\"}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"boram\", \"event\": \"choir_practice\"}], \"has_condition\": false, \"evidence\": [{\"message\": \"m2\", \"fragments\": [\"보람이는 토요일 합창 연습에 갔어.\"]}], \"said_by\": \"sol\", \"hearsay\": false, \"source\": \"sol\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}, {\"message\": \"m3\", \"items\": [{\"id\": \"m3.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"not\", \"args\": [{\"op\": \"atom\", \"id\": \"boram\"}]}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"boram\", \"event\": \"choir_practice\"}], \"has_condition\": false, \"evidence\": [{\"message\": \"m3\", \"fragments\": [\"보람이는 토요일 합창 연습에 안 갔어.\"]}], \"said_by\": \"nari\", \"hearsay\": false, \"source\": \"nari\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}]}",
+      "elapsed_seconds": 6.188351200020406,
+      "usage": {
+        "prompt_eval_count": 3790,
+        "eval_count": 489
+      },
+      "error": null
+    }
+  ],
+  "model_id": "qwen2.5:7b",
+  "events": [
+    {
+      "id": "choir_practice",
+      "name": "토요일 합창 연습"
+    }
+  ],
+  "final_output": {
+    "origin": "model",
+    "events": [
+      {
+        "id": "choir_practice",
+        "name": "토요일 합창 연습",
+        "short_name": "합창 연습"
+      }
+    ],
+    "target": {
+      "predicate": "attend",
+      "event": "choir_practice",
+      "noun": "참석"
+    },
+    "atoms": [
+      {
+        "id": "boram",
+        "label": "보람의 토요일 합창 연습 참석",
+        "kind": "fact",
+        "predicate": "attend",
+        "subject": "boram",
+        "event": "choir_practice"
+      }
+    ],
+    "messages": [
+      {
+        "message": "m1",
+        "items": [],
+        "empty": {
+          "reason": "question",
+          "note": null,
+          "merged_into": null
+        }
+      },
+      {
+        "message": "m2",
+        "items": [
+          {
+            "id": "m2.s1",
+            "status": "proposition",
+            "formula": {
+              "op": "atom",
+              "id": "boram"
+            },
+            "targets": [
+              {
+                "kind": "fact",
+                "predicate": "attend",
+                "subject": "boram",
+                "event": "choir_practice"
+              }
+            ],
+            "has_condition": false,
+            "evidence": [
+              {
+                "message": "m2",
+                "fragments": [
+                  "보람이는 토요일 합창 연습에 갔어."
+                ]
+              }
+            ],
+            "said_by": "sol",
+            "hearsay": false,
+            "source": "sol",
+            "relation": null,
+            "hold_reason": null,
+            "hold_rule": null
+          }
+        ],
+        "empty": null
+      },
+      {
+        "message": "m3",
+        "items": [
+          {
+            "id": "m3.s1",
+            "status": "proposition",
+            "formula": {
+              "op": "not",
+              "args": [
+                {
+                  "op": "atom",
+                  "id": "boram"
+                }
+              ]
+            },
+            "targets": [
+              {
+                "kind": "fact",
+                "predicate": "attend",
+                "subject": "boram",
+                "event": "choir_practice"
+              }
+            ],
+            "has_condition": false,
+            "evidence": [
+              {
+                "message": "m3",
+                "fragments": [
+                  "보람이는 토요일 합창 연습에 안 갔어."
+                ]
+              }
+            ],
+            "said_by": "nari",
+            "hearsay": false,
+            "source": "nari",
+            "relation": null,
+            "hold_reason": null,
+            "hold_rule": null
+          }
+        ],
+        "empty": null
+      }
+    ]
+  },
+  "case": {
+    "version": 1,
+    "events": [
+      {
+        "id": "choir_practice",
+        "name": "토요일 합창 연습"
+      }
+    ],
+    "people": [
+      {
+        "id": "daon",
+        "name": "다온",
+        "aliases": [],
+        "speaker": true,
+        "target": false,
+        "external": false,
+        "target_atom_id": null
+      },
+      {
+        "id": "sol",
+        "name": "솔",
+        "aliases": [],
+        "speaker": true,
+        "target": false,
+        "external": false,
+        "target_atom_id": null
+      },
+      {
+        "id": "nari",
+        "name": "나리",
+        "aliases": [],
+        "speaker": true,
+        "target": false,
+        "external": false,
+        "target_atom_id": null
+      },
+      {
+        "id": "boram",
+        "name": "보람",
+        "aliases": [],
+        "speaker": false,
+        "target": true,
+        "external": false,
+        "target_atom_id": "boram"
+      }
+    ],
+    "atoms": [
+      {
+        "id": "boram",
+        "label": "보람의 토요일 합창 연습 참석",
+        "person": "boram",
+        "event": "choir_practice"
+      }
+    ],
+    "messages": [
+      {
+        "id": "m1",
+        "said_by": "daon",
+        "text": "토요일 합창 연습에 보람이가 갔어?"
+      },
+      {
+        "id": "m2",
+        "said_by": "sol",
+        "text": "현장에서 직접 확인했어. 보람이는 토요일 합창 연습에 갔어."
+      },
+      {
+        "id": "m3",
+        "said_by": "nari",
+        "text": "출석을 직접 확인했어. 보람이는 토요일 합창 연습에 안 갔어."
+      }
+    ],
+    "premises": [
+      {
+        "id": "m2.s1",
+        "sentence": "보람의 토요일 합창 연습 참석",
+        "formula": {
+          "op": "atom",
+          "id": "boram"
+        },
+        "said_by": "sol",
+        "source": "sol",
+        "hearsay": false,
+        "evidence": [
+          "m2"
+        ],
+        "replaces": null
+      },
+      {
+        "id": "m3.s1",
+        "sentence": "아님(보람의 토요일 합창 연습 참석)",
+        "formula": {
+          "op": "not",
+          "args": [
+            {
+              "op": "atom",
+              "id": "boram"
+            }
+          ]
+        },
+        "said_by": "nari",
+        "source": "nari",
+        "hearsay": false,
+        "evidence": [
+          "m3"
+        ],
+        "replaces": null
+      }
+    ],
+    "held": []
+  },
+  "status": "ok",
+  "validation_held_ids": [],
+  "counts": {
+    "first_validation_failed": 0,
+    "retry_count": 0,
+    "validation_held_count": 0,
+    "temporary_held_count": 0,
+    "processing_failed": 0,
+    "meaning_held_count": 0,
+    "count_rule_held_count": 0
+  },
+  "failure": null
+}

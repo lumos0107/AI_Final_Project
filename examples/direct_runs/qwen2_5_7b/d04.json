@@ -1,0 +1,448 @@
+{
+  "version": 3,
+  "method": "direct",
+  "prompt_version": "direct-v2",
+  "case_id": "d04",
+  "chat_text": "지호: 일요일 스터디 할 사람?\n수아: 나 그날 시간은 돼\n민재: ㅇㅇ 나 감\n하린: ㄴㄴ 난 못 감\n지호: 그럼 나도 ㄱㄱ",
+  "people": [
+    {
+      "id": "jiho",
+      "name": "지호",
+      "aliases": [],
+      "target": true,
+      "external": false
+    },
+    {
+      "id": "sua",
+      "name": "수아",
+      "aliases": [],
+      "target": true,
+      "external": false
+    },
+    {
+      "id": "minjae",
+      "name": "민재",
+      "aliases": [],
+      "target": true,
+      "external": false
+    },
+    {
+      "id": "harin",
+      "name": "하린",
+      "aliases": [],
+      "target": true,
+      "external": false
+    }
+  ],
+  "requested_model_id": "qwen2.5:7b",
+  "execution": {
+    "digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+    "options": {
+      "temperature": 0,
+      "num_ctx": 16384,
+      "num_predict": 6144
+    }
+  },
+  "attempts": [
+    {
+      "model_id": "qwen2.5:7b",
+      "raw_text": "{\"origin\": \"model\", \"events\": [{\"id\": \"study\", \"name\": \"일요일 스터디\", \"short_name\": \"스터디\"}], \"target\": {\"predicate\": \"participate\", \"event\": \"study\", \"noun\": \"참여\"}, \"atoms\": [{\"id\": \"jiho\", \"label\": \"지호의 스터디 참여\", \"kind\": \"fact\", \"predicate\": \"participate\", \"subject\": \"jiho\", \"event\": \"study\"}, {\"id\": \"sua\", \"label\": \"수아의 스터디 참여\", \"kind\": \"fact\", \"predicate\": \"participate\", \"subject\": \"sua\", \"event\": \"study\"}, {\"id\": \"minjae\", \"label\": \"민재의 스터디 참여\", \"kind\": \"fact\", \"predicate\": \"participate\", \"subject\": \"minjae\", \"event\": \"study\"}, {\"id\": \"harin\", \"label\": \"하린의 스터디 참여\", \"kind\": \"fact\", \"predicate\": \"participate\", \"subject\": \"harin\", \"event\": \"study\"}], \"messages\": [{\"message\": \"m1\", \"items\": [], \"empty\": {\"reason\": \"question\", \"note\": null, \"merged_into\": null}}, {\"message\": \"m2\", \"items\": [{\"id\": \"m2.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"atom\", \"id\": \"sua\"}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"participate\", \"subject\": \"sua\", \"event\": \"study\"}], \"has_condition\": false, \"evidence\": [{\"message\": \"m2\", \"fragments\": [\"나 그날 시간은 돼\"]}], \"said_by\": \"sua\", \"hearsay\": false, \"source\": \"sua\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}, {\"message\": \"m3\", \"items\": [{\"id\": \"m3.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"atom\", \"id\": \"minjae\"}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"participate\", \"subject\": \"minjae\", \"event\": \"study\"}], \"has_condition\": false, \"evidence\": [{\"message\": \"m3\", \"fragments\": [\"ㅇㅇ 나 감\"]}], \"said_by\": \"minjae\", \"hearsay\": false, \"source\": \"minjae\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}, {\"message\": \"m4\", \"items\": [{\"id\": \"m4.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"atom\", \"id\": \"harin\"}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"participate\", \"subject\": \"harin\", \"event\": \"study\"}], \"has_condition\": false, \"evidence\": [{\"message\": \"m4\", \"fragments\": [\"ㄴㄴ 난 못 감\"]}], \"said_by\": \"harin\", \"hearsay\": false, \"source\": \"harin\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}, {\"message\": \"m5\", \"items\": [{\"id\": \"m5.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"atom\", \"id\": \"jiho\"}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"participate\", \"subject\": \"jiho\", \"event\": \"study\"}], \"has_condition\": false, \"evidence\": [{\"message\": \"m5\", \"fragments\": [\"그럼 나도 ㄱㄱ\"]}], \"said_by\": \"jiho\", \"hearsay\": false, \"source\": \"jiho\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}]}",
+      "elapsed_seconds": 9.352816099999472,
+      "usage": {
+        "prompt_eval_count": 3798,
+        "eval_count": 878
+      },
+      "error": null
+    }
+  ],
+  "model_id": "qwen2.5:7b",
+  "events": [
+    {
+      "id": "study",
+      "name": "일요일 스터디"
+    }
+  ],
+  "final_output": {
+    "origin": "model",
+    "events": [
+      {
+        "id": "study",
+        "name": "일요일 스터디",
+        "short_name": "스터디"
+      }
+    ],
+    "target": {
+      "predicate": "participate",
+      "event": "study",
+      "noun": "참여"
+    },
+    "atoms": [
+      {
+        "id": "jiho",
+        "label": "지호의 스터디 참여",
+        "kind": "fact",
+        "predicate": "participate",
+        "subject": "jiho",
+        "event": "study"
+      },
+      {
+        "id": "sua",
+        "label": "수아의 스터디 참여",
+        "kind": "fact",
+        "predicate": "participate",
+        "subject": "sua",
+        "event": "study"
+      },
+      {
+        "id": "minjae",
+        "label": "민재의 스터디 참여",
+        "kind": "fact",
+        "predicate": "participate",
+        "subject": "minjae",
+        "event": "study"
+      },
+      {
+        "id": "harin",
+        "label": "하린의 스터디 참여",
+        "kind": "fact",
+        "predicate": "participate",
+        "subject": "harin",
+        "event": "study"
+      }
+    ],
+    "messages": [
+      {
+        "message": "m1",
+        "items": [],
+        "empty": {
+          "reason": "question",
+          "note": null,
+          "merged_into": null
+        }
+      },
+      {
+        "message": "m2",
+        "items": [
+          {
+            "id": "m2.s1",
+            "status": "proposition",
+            "formula": {
+              "op": "atom",
+              "id": "sua"
+            },
+            "targets": [
+              {
+                "kind": "fact",
+                "predicate": "participate",
+                "subject": "sua",
+                "event": "study"
+              }
+            ],
+            "has_condition": false,
+            "evidence": [
+              {
+                "message": "m2",
+                "fragments": [
+                  "나 그날 시간은 돼"
+                ]
+              }
+            ],
+            "said_by": "sua",
+            "hearsay": false,
+            "source": "sua",
+            "relation": null,
+            "hold_reason": null,
+            "hold_rule": null
+          }
+        ],
+        "empty": null
+      },
+      {
+        "message": "m3",
+        "items": [
+          {
+            "id": "m3.s1",
+            "status": "proposition",
+            "formula": {
+              "op": "atom",
+              "id": "minjae"
+            },
+            "targets": [
+              {
+                "kind": "fact",
+                "predicate": "participate",
+                "subject": "minjae",
+                "event": "study"
+              }
+            ],
+            "has_condition": false,
+            "evidence": [
+              {
+                "message": "m3",
+                "fragments": [
+                  "ㅇㅇ 나 감"
+                ]
+              }
+            ],
+            "said_by": "minjae",
+            "hearsay": false,
+            "source": "minjae",
+            "relation": null,
+            "hold_reason": null,
+            "hold_rule": null
+          }
+        ],
+        "empty": null
+      },
+      {
+        "message": "m4",
+        "items": [
+          {
+            "id": "m4.s1",
+            "status": "proposition",
+            "formula": {
+              "op": "atom",
+              "id": "harin"
+            },
+            "targets": [
+              {
+                "kind": "fact",
+                "predicate": "participate",
+                "subject": "harin",
+                "event": "study"
+              }
+            ],
+            "has_condition": false,
+            "evidence": [
+              {
+                "message": "m4",
+                "fragments": [
+                  "ㄴㄴ 난 못 감"
+                ]
+              }
+            ],
+            "said_by": "harin",
+            "hearsay": false,
+            "source": "harin",
+            "relation": null,
+            "hold_reason": null,
+            "hold_rule": null
+          }
+        ],
+        "empty": null
+      },
+      {
+        "message": "m5",
+        "items": [
+          {
+            "id": "m5.s1",
+            "status": "proposition",
+            "formula": {
+              "op": "atom",
+              "id": "jiho"
+            },
+            "targets": [
+              {
+                "kind": "fact",
+                "predicate": "participate",
+                "subject": "jiho",
+                "event": "study"
+              }
+            ],
+            "has_condition": false,
+            "evidence": [
+              {
+                "message": "m5",
+                "fragments": [
+                  "그럼 나도 ㄱㄱ"
+                ]
+              }
+            ],
+            "said_by": "jiho",
+            "hearsay": false,
+            "source": "jiho",
+            "relation": null,
+            "hold_reason": null,
+            "hold_rule": null
+          }
+        ],
+        "empty": null
+      }
+    ]
+  },
+  "case": {
+    "version": 1,
+    "events": [
+      {
+        "id": "study",
+        "name": "일요일 스터디"
+      }
+    ],
+    "people": [
+      {
+        "id": "jiho",
+        "name": "지호",
+        "aliases": [],
+        "speaker": true,
+        "target": true,
+        "external": false,
+        "target_atom_id": "jiho"
+      },
+      {
+        "id": "sua",
+        "name": "수아",
+        "aliases": [],
+        "speaker": true,
+        "target": true,
+        "external": false,
+        "target_atom_id": "sua"
+      },
+      {
+        "id": "minjae",
+        "name": "민재",
+        "aliases": [],
+        "speaker": true,
+        "target": true,
+        "external": false,
+        "target_atom_id": "minjae"
+      },
+      {
+        "id": "harin",
+        "name": "하린",
+        "aliases": [],
+        "speaker": true,
+        "target": true,
+        "external": false,
+        "target_atom_id": "harin"
+      }
+    ],
+    "atoms": [
+      {
+        "id": "jiho",
+        "label": "지호의 스터디 참여",
+        "person": "jiho",
+        "event": "study"
+      },
+      {
+        "id": "sua",
+        "label": "수아의 스터디 참여",
+        "person": "sua",
+        "event": "study"
+      },
+      {
+        "id": "minjae",
+        "label": "민재의 스터디 참여",
+        "person": "minjae",
+        "event": "study"
+      },
+      {
+        "id": "harin",
+        "label": "하린의 스터디 참여",
+        "person": "harin",
+        "event": "study"
+      }
+    ],
+    "messages": [
+      {
+        "id": "m1",
+        "said_by": "jiho",
+        "text": "일요일 스터디 할 사람?"
+      },
+      {
+        "id": "m2",
+        "said_by": "sua",
+        "text": "나 그날 시간은 돼"
+      },
+      {
+        "id": "m3",
+        "said_by": "minjae",
+        "text": "ㅇㅇ 나 감"
+      },
+      {
+        "id": "m4",
+        "said_by": "harin",
+        "text": "ㄴㄴ 난 못 감"
+      },
+      {
+        "id": "m5",
+        "said_by": "jiho",
+        "text": "그럼 나도 ㄱㄱ"
+      }
+    ],
+    "premises": [
+      {
+        "id": "m2.s1",
+        "sentence": "수아의 스터디 참여",
+        "formula": {
+          "op": "atom",
+          "id": "sua"
+        },
+        "said_by": "sua",
+        "source": "sua",
+        "hearsay": false,
+        "evidence": [
+          "m2"
+        ],
+        "replaces": null
+      },
+      {
+        "id": "m3.s1",
+        "sentence": "민재의 스터디 참여",
+        "formula": {
+          "op": "atom",
+          "id": "minjae"
+        },
+        "said_by": "minjae",
+        "source": "minjae",
+        "hearsay": false,
+        "evidence": [
+          "m3"
+        ],
+        "replaces": null
+      },
+      {
+        "id": "m4.s1",
+        "sentence": "하린의 스터디 참여",
+        "formula": {
+          "op": "atom",
+          "id": "harin"
+        },
+        "said_by": "harin",
+        "source": "harin",
+        "hearsay": false,
+        "evidence": [
+          "m4"
+        ],
+        "replaces": null
+      },
+      {
+        "id": "m5.s1",
+        "sentence": "지호의 스터디 참여",
+        "formula": {
+          "op": "atom",
+          "id": "jiho"
+        },
+        "said_by": "jiho",
+        "source": "jiho",
+        "hearsay": false,
+        "evidence": [
+          "m5"
+        ],
+        "replaces": null
+      }
+    ],
+    "held": []
+  },
+  "status": "ok",
+  "validation_held_ids": [],
+  "counts": {
+    "first_validation_failed": 0,
+    "retry_count": 0,
+    "validation_held_count": 0,
+    "temporary_held_count": 0,
+    "processing_failed": 0,
+    "meaning_held_count": 0,
+    "count_rule_held_count": 0
+  },
+  "failure": null
+}

@@ -1,0 +1,284 @@
+{
+  "version": 3,
+  "method": "direct",
+  "prompt_version": "direct-v2",
+  "case_id": "hearsay_conflict",
+  "chat_text": "윤: 일요일 산책 모임에 누가 갈래?\n가람: 나 갈게.\n봄: 가람이는 못 간다던데.",
+  "people": [
+    {
+      "id": "yun",
+      "name": "윤",
+      "aliases": [],
+      "target": true,
+      "external": false
+    },
+    {
+      "id": "garam",
+      "name": "가람",
+      "aliases": [],
+      "target": true,
+      "external": false
+    },
+    {
+      "id": "bom",
+      "name": "봄",
+      "aliases": [],
+      "target": true,
+      "external": false
+    }
+  ],
+  "requested_model_id": "qwen2.5:7b",
+  "execution": {
+    "digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+    "options": {
+      "temperature": 0,
+      "num_ctx": 16384,
+      "num_predict": 6144
+    }
+  },
+  "attempts": [
+    {
+      "model_id": "qwen2.5:7b",
+      "raw_text": "{\"origin\": \"model\", \"events\": [{\"id\": \"walk\", \"name\": \"일요일 산책 모임\", \"short_name\": \"산책 모임\"}], \"target\": {\"predicate\": \"attend\", \"event\": \"walk\", \"noun\": \"참석\"}, \"atoms\": [{\"id\": \"yun\", \"label\": \"윤의 산책 모임 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"yun\", \"event\": \"walk\"}, {\"id\": \"garam\", \"label\": \"가람의 산책 모임 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"garam\", \"event\": \"walk\"}, {\"id\": \"bom\", \"label\": \"봄의 산책 모임 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"bom\", \"event\": \"walk\"}], \"messages\": [{\"message\": \"m1\", \"items\": [], \"empty\": {\"reason\": \"question\", \"note\": null, \"merged_into\": null}}, {\"message\": \"m2\", \"items\": [{\"id\": \"m2.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"atom\", \"id\": \"garam\"}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"garam\", \"event\": \"walk\"}], \"has_condition\": false, \"evidence\": [{\"message\": \"m2\", \"fragments\": [\"나 갈게.\"]}], \"said_by\": \"garam\", \"hearsay\": false, \"source\": \"garam\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}, {\"message\": \"m3\", \"items\": [{\"id\": \"m3.s1\", \"status\": \"held\", \"formula\": null, \"targets\": [], \"has_condition\": false, \"evidence\": [{\"message\": \"m3\", \"fragments\": [\"가람이는 못 간다던데.\"]}], \"said_by\": \"bom\", \"hearsay\": true, \"source\": \"unknown\", \"relation\": null, \"hold_reason\": \"가람이 산책 모임에 참석하지 않을 것임을 명시하지 않았습니다.\", \"hold_rule\": null}], \"empty\": null}]}",
+      "elapsed_seconds": 6.336525899998378,
+      "usage": {
+        "prompt_eval_count": 3716,
+        "eval_count": 512
+      },
+      "error": null
+    }
+  ],
+  "model_id": "qwen2.5:7b",
+  "events": [
+    {
+      "id": "walk",
+      "name": "일요일 산책 모임"
+    }
+  ],
+  "final_output": {
+    "origin": "model",
+    "events": [
+      {
+        "id": "walk",
+        "name": "일요일 산책 모임",
+        "short_name": "산책 모임"
+      }
+    ],
+    "target": {
+      "predicate": "attend",
+      "event": "walk",
+      "noun": "참석"
+    },
+    "atoms": [
+      {
+        "id": "yun",
+        "label": "윤의 산책 모임 참석",
+        "kind": "fact",
+        "predicate": "attend",
+        "subject": "yun",
+        "event": "walk"
+      },
+      {
+        "id": "garam",
+        "label": "가람의 산책 모임 참석",
+        "kind": "fact",
+        "predicate": "attend",
+        "subject": "garam",
+        "event": "walk"
+      },
+      {
+        "id": "bom",
+        "label": "봄의 산책 모임 참석",
+        "kind": "fact",
+        "predicate": "attend",
+        "subject": "bom",
+        "event": "walk"
+      }
+    ],
+    "messages": [
+      {
+        "message": "m1",
+        "items": [],
+        "empty": {
+          "reason": "question",
+          "note": null,
+          "merged_into": null
+        }
+      },
+      {
+        "message": "m2",
+        "items": [
+          {
+            "id": "m2.s1",
+            "status": "proposition",
+            "formula": {
+              "op": "atom",
+              "id": "garam"
+            },
+            "targets": [
+              {
+                "kind": "fact",
+                "predicate": "attend",
+                "subject": "garam",
+                "event": "walk"
+              }
+            ],
+            "has_condition": false,
+            "evidence": [
+              {
+                "message": "m2",
+                "fragments": [
+                  "나 갈게."
+                ]
+              }
+            ],
+            "said_by": "garam",
+            "hearsay": false,
+            "source": "garam",
+            "relation": null,
+            "hold_reason": null,
+            "hold_rule": null
+          }
+        ],
+        "empty": null
+      },
+      {
+        "message": "m3",
+        "items": [
+          {
+            "id": "m3.s1",
+            "status": "held",
+            "formula": null,
+            "targets": [],
+            "has_condition": false,
+            "evidence": [
+              {
+                "message": "m3",
+                "fragments": [
+                  "가람이는 못 간다던데."
+                ]
+              }
+            ],
+            "said_by": "bom",
+            "hearsay": true,
+            "source": "unknown",
+            "relation": null,
+            "hold_reason": "가람이 산책 모임에 참석하지 않을 것임을 명시하지 않았습니다.",
+            "hold_rule": null
+          }
+        ],
+        "empty": null
+      }
+    ]
+  },
+  "case": {
+    "version": 1,
+    "events": [
+      {
+        "id": "walk",
+        "name": "일요일 산책 모임"
+      }
+    ],
+    "people": [
+      {
+        "id": "yun",
+        "name": "윤",
+        "aliases": [],
+        "speaker": true,
+        "target": true,
+        "external": false,
+        "target_atom_id": "yun"
+      },
+      {
+        "id": "garam",
+        "name": "가람",
+        "aliases": [],
+        "speaker": true,
+        "target": true,
+        "external": false,
+        "target_atom_id": "garam"
+      },
+      {
+        "id": "bom",
+        "name": "봄",
+        "aliases": [],
+        "speaker": true,
+        "target": true,
+        "external": false,
+        "target_atom_id": "bom"
+      }
+    ],
+    "atoms": [
+      {
+        "id": "yun",
+        "label": "윤의 산책 모임 참석",
+        "person": "yun",
+        "event": "walk"
+      },
+      {
+        "id": "garam",
+        "label": "가람의 산책 모임 참석",
+        "person": "garam",
+        "event": "walk"
+      },
+      {
+        "id": "bom",
+        "label": "봄의 산책 모임 참석",
+        "person": "bom",
+        "event": "walk"
+      }
+    ],
+    "messages": [
+      {
+        "id": "m1",
+        "said_by": "yun",
+        "text": "일요일 산책 모임에 누가 갈래?"
+      },
+      {
+        "id": "m2",
+        "said_by": "garam",
+        "text": "나 갈게."
+      },
+      {
+        "id": "m3",
+        "said_by": "bom",
+        "text": "가람이는 못 간다던데."
+      }
+    ],
+    "premises": [
+      {
+        "id": "m2.s1",
+        "sentence": "가람의 산책 모임 참석",
+        "formula": {
+          "op": "atom",
+          "id": "garam"
+        },
+        "said_by": "garam",
+        "source": "garam",
+        "hearsay": false,
+        "evidence": [
+          "m2"
+        ],
+        "replaces": null
+      }
+    ],
+    "held": [
+      {
+        "message": "m3",
+        "reason": "가람이 산책 모임에 참석하지 않을 것임을 명시하지 않았습니다."
+      }
+    ]
+  },
+  "status": "ok",
+  "validation_held_ids": [],
+  "counts": {
+    "first_validation_failed": 0,
+    "retry_count": 0,
+    "validation_held_count": 0,
+    "temporary_held_count": 0,
+    "processing_failed": 0,
+    "meaning_held_count": 1,
+    "count_rule_held_count": 0
+  },
+  "failure": null
+}

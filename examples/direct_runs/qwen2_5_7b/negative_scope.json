@@ -1,0 +1,394 @@
+{
+  "version": 3,
+  "method": "direct",
+  "prompt_version": "direct-v2",
+  "case_id": "negative_scope",
+  "chat_text": "진: 금요일 답사에 누가 갈래?\n영진: 교수님 안 오시면 갈게요.\n다솜: 교수님 오시면 저는 안 갈게요.",
+  "people": [
+    {
+      "id": "jin",
+      "name": "진",
+      "aliases": [],
+      "target": true,
+      "external": false
+    },
+    {
+      "id": "yeongjin",
+      "name": "영진",
+      "aliases": [],
+      "target": true,
+      "external": false
+    },
+    {
+      "id": "dasom",
+      "name": "다솜",
+      "aliases": [],
+      "target": true,
+      "external": false
+    },
+    {
+      "id": "prof",
+      "name": "교수",
+      "aliases": [
+        "교수님"
+      ],
+      "target": false,
+      "external": true
+    }
+  ],
+  "requested_model_id": "qwen2.5:7b",
+  "execution": {
+    "digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+    "options": {
+      "temperature": 0,
+      "num_ctx": 16384,
+      "num_predict": 6144
+    }
+  },
+  "attempts": [
+    {
+      "model_id": "qwen2.5:7b",
+      "raw_text": "{\"origin\": \"model\", \"events\": [{\"id\": \"field_trip\", \"name\": \"금요일 답사\", \"short_name\": \"답사\"}], \"target\": {\"predicate\": \"go\", \"event\": \"field_trip\", \"noun\": \"참여\"}, \"atoms\": [{\"id\": \"jin\", \"label\": \"진의 답사 참여\", \"kind\": \"fact\", \"predicate\": \"go\", \"subject\": \"jin\", \"event\": \"field_trip\"}, {\"id\": \"yeongjin\", \"label\": \"영진의 답사 참여\", \"kind\": \"fact\", \"predicate\": \"go\", \"subject\": \"yeongjin\", \"event\": \"field_trip\"}, {\"id\": \"prof\", \"label\": \"교수의 답사 참여\", \"kind\": \"fact\", \"predicate\": \"go\", \"subject\": \"prof\", \"event\": \"field_trip\"}, {\"id\": \"dasom\", \"label\": \"다솜의 답사 참여\", \"kind\": \"fact\", \"predicate\": \"go\", \"subject\": \"dasom\", \"event\": \"field_trip\"}], \"messages\": [{\"message\": \"m1\", \"items\": [], \"empty\": {\"reason\": \"question\", \"note\": null, \"merged_into\": null}}, {\"message\": \"m2\", \"items\": [{\"id\": \"m2.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"imp\", \"args\": [{\"op\": \"not\", \"args\": [{\"op\": \"atom\", \"id\": \"prof\"}]}, {\"op\": \"atom\", \"id\": \"yeongjin\"}]}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"go\", \"subject\": \"yeongjin\", \"event\": \"field_trip\"}], \"has_condition\": true, \"evidence\": [{\"message\": \"m2\", \"fragments\": [\"교수님 안 오시면 갈게요.\"]}], \"said_by\": \"yeongjin\", \"hearsay\": false, \"source\": \"yeongjin\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}, {\"message\": \"m3\", \"items\": [{\"id\": \"m3.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"imp\", \"args\": [{\"op\": \"atom\", \"id\": \"prof\"}, {\"op\": \"not\", \"args\": [{\"op\": \"atom\", \"id\": \"dasom\"}]}]}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"go\", \"subject\": \"dasom\", \"event\": \"field_trip\"}], \"has_condition\": true, \"evidence\": [{\"message\": \"m3\", \"fragments\": [\"교수님 오시면 저는 안 갈게요.\"]}], \"said_by\": \"dasom\", \"hearsay\": false, \"source\": \"dasom\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}]}",
+      "elapsed_seconds": 7.36527519999072,
+      "usage": {
+        "prompt_eval_count": 3762,
+        "eval_count": 642
+      },
+      "error": null
+    }
+  ],
+  "model_id": "qwen2.5:7b",
+  "events": [
+    {
+      "id": "field_trip",
+      "name": "금요일 답사"
+    }
+  ],
+  "final_output": {
+    "origin": "model",
+    "events": [
+      {
+        "id": "field_trip",
+        "name": "금요일 답사",
+        "short_name": "답사"
+      }
+    ],
+    "target": {
+      "predicate": "go",
+      "event": "field_trip",
+      "noun": "참여"
+    },
+    "atoms": [
+      {
+        "id": "jin",
+        "label": "진의 답사 참여",
+        "kind": "fact",
+        "predicate": "go",
+        "subject": "jin",
+        "event": "field_trip"
+      },
+      {
+        "id": "yeongjin",
+        "label": "영진의 답사 참여",
+        "kind": "fact",
+        "predicate": "go",
+        "subject": "yeongjin",
+        "event": "field_trip"
+      },
+      {
+        "id": "prof",
+        "label": "교수의 답사 참여",
+        "kind": "fact",
+        "predicate": "go",
+        "subject": "prof",
+        "event": "field_trip"
+      },
+      {
+        "id": "dasom",
+        "label": "다솜의 답사 참여",
+        "kind": "fact",
+        "predicate": "go",
+        "subject": "dasom",
+        "event": "field_trip"
+      }
+    ],
+    "messages": [
+      {
+        "message": "m1",
+        "items": [],
+        "empty": {
+          "reason": "question",
+          "note": null,
+          "merged_into": null
+        }
+      },
+      {
+        "message": "m2",
+        "items": [
+          {
+            "id": "m2.s1",
+            "status": "proposition",
+            "formula": {
+              "op": "imp",
+              "args": [
+                {
+                  "op": "not",
+                  "args": [
+                    {
+                      "op": "atom",
+                      "id": "prof"
+                    }
+                  ]
+                },
+                {
+                  "op": "atom",
+                  "id": "yeongjin"
+                }
+              ]
+            },
+            "targets": [
+              {
+                "kind": "fact",
+                "predicate": "go",
+                "subject": "yeongjin",
+                "event": "field_trip"
+              }
+            ],
+            "has_condition": true,
+            "evidence": [
+              {
+                "message": "m2",
+                "fragments": [
+                  "교수님 안 오시면 갈게요."
+                ]
+              }
+            ],
+            "said_by": "yeongjin",
+            "hearsay": false,
+            "source": "yeongjin",
+            "relation": null,
+            "hold_reason": null,
+            "hold_rule": null
+          }
+        ],
+        "empty": null
+      },
+      {
+        "message": "m3",
+        "items": [
+          {
+            "id": "m3.s1",
+            "status": "proposition",
+            "formula": {
+              "op": "imp",
+              "args": [
+                {
+                  "op": "atom",
+                  "id": "prof"
+                },
+                {
+                  "op": "not",
+                  "args": [
+                    {
+                      "op": "atom",
+                      "id": "dasom"
+                    }
+                  ]
+                }
+              ]
+            },
+            "targets": [
+              {
+                "kind": "fact",
+                "predicate": "go",
+                "subject": "dasom",
+                "event": "field_trip"
+              }
+            ],
+            "has_condition": true,
+            "evidence": [
+              {
+                "message": "m3",
+                "fragments": [
+                  "교수님 오시면 저는 안 갈게요."
+                ]
+              }
+            ],
+            "said_by": "dasom",
+            "hearsay": false,
+            "source": "dasom",
+            "relation": null,
+            "hold_reason": null,
+            "hold_rule": null
+          }
+        ],
+        "empty": null
+      }
+    ]
+  },
+  "case": {
+    "version": 1,
+    "events": [
+      {
+        "id": "field_trip",
+        "name": "금요일 답사"
+      }
+    ],
+    "people": [
+      {
+        "id": "jin",
+        "name": "진",
+        "aliases": [],
+        "speaker": true,
+        "target": true,
+        "external": false,
+        "target_atom_id": "jin"
+      },
+      {
+        "id": "yeongjin",
+        "name": "영진",
+        "aliases": [],
+        "speaker": true,
+        "target": true,
+        "external": false,
+        "target_atom_id": "yeongjin"
+      },
+      {
+        "id": "dasom",
+        "name": "다솜",
+        "aliases": [],
+        "speaker": true,
+        "target": true,
+        "external": false,
+        "target_atom_id": "dasom"
+      },
+      {
+        "id": "prof",
+        "name": "교수",
+        "aliases": [
+          "교수님"
+        ],
+        "speaker": false,
+        "target": false,
+        "external": true,
+        "target_atom_id": null
+      }
+    ],
+    "atoms": [
+      {
+        "id": "jin",
+        "label": "진의 답사 참여",
+        "person": "jin",
+        "event": "field_trip"
+      },
+      {
+        "id": "yeongjin",
+        "label": "영진의 답사 참여",
+        "person": "yeongjin",
+        "event": "field_trip"
+      },
+      {
+        "id": "dasom",
+        "label": "다솜의 답사 참여",
+        "person": "dasom",
+        "event": "field_trip"
+      },
+      {
+        "id": "prof",
+        "label": "교수의 답사 참여",
+        "person": "prof",
+        "event": "field_trip"
+      }
+    ],
+    "messages": [
+      {
+        "id": "m1",
+        "said_by": "jin",
+        "text": "금요일 답사에 누가 갈래?"
+      },
+      {
+        "id": "m2",
+        "said_by": "yeongjin",
+        "text": "교수님 안 오시면 갈게요."
+      },
+      {
+        "id": "m3",
+        "said_by": "dasom",
+        "text": "교수님 오시면 저는 안 갈게요."
+      }
+    ],
+    "premises": [
+      {
+        "id": "m2.s1",
+        "sentence": "(아님(교수의 답사 참여) → 영진의 답사 참여)",
+        "formula": {
+          "op": "imp",
+          "args": [
+            {
+              "op": "not",
+              "args": [
+                {
+                  "op": "atom",
+                  "id": "prof"
+                }
+              ]
+            },
+            {
+              "op": "atom",
+              "id": "yeongjin"
+            }
+          ]
+        },
+        "said_by": "yeongjin",
+        "source": "yeongjin",
+        "hearsay": false,
+        "evidence": [
+          "m2"
+        ],
+        "replaces": null
+      },
+      {
+        "id": "m3.s1",
+        "sentence": "(교수의 답사 참여 → 아님(다솜의 답사 참여))",
+        "formula": {
+          "op": "imp",
+          "args": [
+            {
+              "op": "atom",
+              "id": "prof"
+            },
+            {
+              "op": "not",
+              "args": [
+                {
+                  "op": "atom",
+                  "id": "dasom"
+                }
+              ]
+            }
+          ]
+        },
+        "said_by": "dasom",
+        "source": "dasom",
+        "hearsay": false,
+        "evidence": [
+          "m3"
+        ],
+        "replaces": null
+      }
+    ],
+    "held": []
+  },
+  "status": "ok",
+  "validation_held_ids": [],
+  "counts": {
+    "first_validation_failed": 0,
+    "retry_count": 0,
+    "validation_held_count": 0,
+    "temporary_held_count": 0,
+    "processing_failed": 0,
+    "meaning_held_count": 0,
+    "count_rule_held_count": 0
+  },
+  "failure": null
+}

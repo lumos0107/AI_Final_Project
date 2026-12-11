@@ -8,6 +8,8 @@ from dataclasses import asdict
 from pathlib import Path
 
 from src.extract.dialogue import read_dialogue
+from src.extract.direct_case import display_labels
+from src.extract.direct_retry import DirectRun
 from src.extract.json_input import read_json
 from src.extract.judgment_compare import (
     _answer_values,
@@ -20,11 +22,13 @@ from src.extract.judgment_compare import (
     read_aliases,
     score_mode,
 )
+from src.extract.method_compare import formula_counts, method_alignment
 from src.extract.retry import RunResult
 from src.extract.slots import parse_slots
 from src.extract.snapshot import check_snapshot_pair, replay_snapshot
 from src.formula.build import build_case
 from src.formula.case import Event, case_to_data
+from src.formula.display import formula_text as _formula_text
 from src.formula.tree import FormatError, english_id, require_fields
 from src.reason.judge import Query, judge
 
@@ -83,13 +87,19 @@ def _events(data):
     return source, events
 
 
-def _comparison(data, modes, case_data, on, off, changed, alignment):
-    if "case" not in data and not modes:
+def _comparison(data, modes, case_data, on, off, changed, alignment, direct_counts=None):
+    if direct_counts is None and "case" not in data and not modes:
         return {"status": "absent", "differences": []}, {}
     differences = []
     scores = {}
+    raw_differences = []
     if "case" in data:
-        differences.extend(_diff("case", data["case"], case_data))
+        raw_differences = list(_diff("case", data["case"], case_data))
+    if direct_counts is None:
+        differences.extend(raw_differences)
+    else:
+        for name, count in zip(("불일치", "빠뜨림", "더함"), direct_counts[3:], strict=True):
+            differences.extend(_diff(f"식.{name}", 0, count))
     for mode, actual in (("on", on), ("off", off)):
         if mode not in modes:
             continue
@@ -107,7 +117,11 @@ def _comparison(data, modes, case_data, on, off, changed, alignment):
                     observed = _answer_values(observed, f"{path}.{key}")
                 differences.extend(_diff(f"{path}.{key}", value, observed))
     expected = data.get("expected", {})
-    if changed is not None and all(m["status"] == "normal" for m in modes.values()):
+    if (
+        direct_counts is None
+        and changed is not None
+        and all(m["status"] == "normal" for m in modes.values())
+    ):
         if "changed_people" in expected:
             ids = expected["changed_people"]
             if set(ids) != set(changed):
@@ -115,7 +129,10 @@ def _comparison(data, modes, case_data, on, off, changed, alignment):
                     {"path": "expected.changed_people", "expected": ids, "actual": changed}
                 )
     status = "mismatch" if differences else "match"
-    return {"status": status, "differences": differences}, scores
+    comparison = {"status": status, "differences": differences}
+    if direct_counts is not None:
+        comparison["raw_case_differences"] = raw_differences
+    return comparison, scores
 
 
 def analyze(
@@ -125,7 +142,8 @@ def analyze(
     people_data: dict,
     file_name: str,
     input_source: str,
-    run: RunResult | None = None,
+    run: RunResult | DirectRun | None = None,
+    alignment: dict | None = None,
 ) -> dict:
     """칸과 대화에서 두 설정을 판정하고 화면에서 함께 쓸 JSON 자료를 돌려준다."""
     if not isinstance(chat_text, str):
@@ -146,10 +164,12 @@ def analyze(
     modes = expected_modes(data)
     slots, case = gold, gold_case
     result = {"file_name": file_name, "input_source": input_source, "event_source": event_source}
-    alignment = None
     if run is not None:
         aliases = read_aliases(data, gold)
-        slots, case = run.final_slots, run.case
+        direct = isinstance(run, DirectRun)
+        slots, case = run.output if direct else run.final_slots, run.case
+        if direct:
+            result["method"] = "direct"
         result.update(
             case_id=data["case_id"],
             snapshot_status=run.status,
@@ -163,7 +183,12 @@ def analyze(
             expected_people={mode: len(row.get("people", {})) for mode, row in modes.items()},
         )
         if slots is not None:
-            alignment = judgment_alignment(gold, gold_case, run, aliases)
+            if alignment is None:
+                alignment = (
+                    method_alignment(gold, gold_case, slots, case, aliases)
+                    if direct
+                    else judgment_alignment(gold, gold_case, run, aliases)
+                )
             result["same_target"] = alignment["same_target"]
         result["automatic"] = alignment["automatic"] if alignment else None
         if run.status in ("processing_failed", "all_validation_held"):
@@ -187,7 +212,14 @@ def analyze(
             if p.target and on["people"][p.id]["value"] != off["people"][p.id]["value"]
         ]
     case_data = case_to_data(case)
-    comparison, scores = _comparison(data, modes, case_data, on, off, changed, alignment)
+    direct_counts = None
+    if isinstance(run, DirectRun):
+        direct_counts = formula_counts(gold_case, case, alignment)
+        result["formula_labels"] = display_labels(run.output)
+        result["formula_counts"] = direct_counts
+    comparison, scores = _comparison(
+        data, modes, case_data, on, off, changed, alignment, direct_counts
+    )
     if run is not None:
         result["scores"] = scores
     return {
@@ -208,20 +240,6 @@ def analyze(
     }
 
 
-def _formula_text(node, labels):
-    op = node["op"]
-    if op == "atom":
-        return labels[node["id"]]
-    args = [_formula_text(child, labels) for child in node["args"]]
-    if op == "not":
-        return f"아님({args[0]})"
-    if op == "count":
-        bound = "이상" if node["cmp"] == "ge" else "이하"
-        return f"참인 수({', '.join(args) or '대상 없음'})가 {node['k']}명 {bound}"
-    symbol = {"and": " ∧ ", "or": " ∨ ", "imp": " → ", "iff": " ↔ "}[op]
-    return f"({symbol.join(args)})"
-
-
 def _message_lines(result, names, labels):
     case = result["case"]
     details = defaultdict(list)
@@ -235,7 +253,7 @@ def _message_lines(result, names, labels):
         fields = [
             p["id"],
             f"근거 {', '.join(evidence)}",
-            p["sentence"],
+            *([] if result.get("method") == "direct" else [p["sentence"]]),
             _formula_text(p["formula"], labels),
             "전언" if p["hearsay"] else "전언 아님",
         ]
@@ -305,6 +323,8 @@ def render(result: dict) -> str:
             f"지시문 판: {result['prompt_version']}",
             f"저장본 상태: {result['snapshot_status']}",
         ]
+        if result.get("method") == "direct":
+            lines.extend(("방식: 직접 방식", "직접 방식: 단순 문장 없음"))
         count = result["premise_count"]
         lines.append(f"전제 수: {count if count is not None else '산출 불가'}")
         lines.append(f"자동 대응: {automatic_text(result['automatic'])}")
@@ -325,7 +345,7 @@ def render(result: dict) -> str:
         ]
     case = result["case"]
     names = {p["id"]: p["name"] for p in case["people"]}
-    labels = {a["id"]: a["label"] for a in case["atoms"]}
+    labels = result.get("formula_labels") or {a["id"]: a["label"] for a in case["atoms"]}
     lines.extend(_message_lines(result, names, labels))
     lines.extend(_judgment_lines(result, "on", "켬", names, labels))
     lines.extend(_judgment_lines(result, "off", "끔", names, labels))
@@ -339,6 +359,9 @@ def render(result: dict) -> str:
     status = {"match": "일치", "mismatch": "불일치", "absent": "기대값 없음"}
     lines.append(f"대조: {status[comparison['status']]}")
     lines.extend(_difference_text(diff) for diff in comparison["differences"])
+    if comparison.get("raw_case_differences"):
+        lines.append("참고: 원시 Case 차이")
+        lines.extend(_difference_text(diff) for diff in comparison["raw_case_differences"])
     return "\n".join(lines)
 
 
