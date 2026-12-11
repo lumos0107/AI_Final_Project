@@ -36,6 +36,11 @@ def shape(value, schema, path):
         for i, child in enumerate(value):
             shape(child, schema["items"], f"{path}[{i}]")
     elif kind == "string":
+        if isinstance(value, str):
+            try:
+                value.encode("utf-8")
+            except UnicodeEncodeError:
+                raise FormatError(path, "저장할 수 없는 문자열입니다") from None
         if (
             not isinstance(value, str)
             or not value.strip()
@@ -299,10 +304,51 @@ class Inspector:
                     self.hold_entry(path, error, source)
 
 
+def unique_fields(pairs):
+    fields = {}
+    for key, value in pairs:
+        if key in fields:
+            raise FormatError("output", "JSON 객체에 같은 키가 두 번 있습니다")
+        try:
+            key.encode("utf-8")
+        except UnicodeEncodeError:
+            raise FormatError("output", "저장할 수 없는 JSON 키입니다") from None
+        fields[key] = value
+    return fields
+
+
+def utterance_spans(checked, mid):
+    rows = checked.items + [r["replacement"] for r in checked.revisions]
+    rows += [h for h in checked.holds if h["owner"].startswith(("items[", "revisions[", "retry["))]
+    return {
+        (s["start"], s["end"]): s
+        for row in rows
+        for s in row.get("evidence", ())
+        if s["message"] == mid
+    }
+
+
+def keep_missing_spans(before, after, mid):
+    previous = utterance_spans(before, mid)
+    current = sorted(utterance_spans(after, mid))
+    for (start, end), span in sorted(previous.items()):
+        covered = start
+        for left, right in current:
+            if left > covered:
+                break
+            covered = max(covered, right)
+        if covered < end:
+            owner = f"retry[{start}:{end}]"
+            after.reject(
+                owner, FormatError(owner, "둘째 응답에서 앞 발언의 인용이 빠졌습니다"), mid
+            )
+            after.holds[-1]["evidence"] = [span]
+
+
 def validate_read(raw, context, groups):
     inspector = Inspector(context, groups)
     try:
-        root = json.loads(raw)
+        root = json.loads(raw, object_pairs_hook=unique_fields)
         inspector.inspect(root)
     except (ValueError, RecursionError) as error:
         issue = (

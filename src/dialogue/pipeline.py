@@ -6,7 +6,7 @@ from dataclasses import dataclass, field
 from src.dialogue.db import InputError, encode, transaction
 from src.dialogue.entities import TABLE, effective_catalog, insert_entity, register_speaker
 from src.dialogue.readers import CallFailure, Request, context_ids
-from src.dialogue.validation import validate_read
+from src.dialogue.validation import keep_missing_spans, validate_read
 
 
 def revision(db):
@@ -89,6 +89,7 @@ class Attempt:
 def read_message(reader, context, groups):
     req = Request(context)
     attempts = []
+    previous = None
     for number in (1, 2):
         try:
             reply = reader.read(req)
@@ -101,6 +102,9 @@ def read_message(reader, context, groups):
             checked = validate_read(reply.raw, context, groups)
         except Exception as error:
             return attempts, None, ("validation", str(error))
+        if previous is not None:
+            keep_missing_spans(previous, checked, context["message"]["id"])
+        previous = checked
         attempt.errors = checked.errors
         attempt.new_predicates = checked.new_predicates
         if not checked.errors or number == 2:

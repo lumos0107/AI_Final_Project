@@ -114,6 +114,8 @@ def add_declaration(kind, fields, groups, path):
         raise FormatError(path, "같은 이름으로 가리킬 수 있는 항목이 여럿입니다")
     if matches:
         old = matches[0]
+        if kind == "people" and not set(names) <= {old["name"], *old.get("aliases", [])}:
+            raise FormatError(path, "새 이름 또는 별명이 기존 참여자와 겹칩니다")
         if old.get("excluded") or any(
             k in fields and fields[k] != old[k] for k in ("role", "predicate", "event")
         ):
