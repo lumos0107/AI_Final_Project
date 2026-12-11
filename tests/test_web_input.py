@@ -91,6 +91,7 @@ def test_run_status_rows(mt_dialogue, mt_output, scripted_client):
     assert [r["items"][0]["id"] for r in held.rows[1:]] == ["m2.s1", "m3.s1", "m4.s1", "m5.s1"]
     assert all(r["items"][0]["validation"] for r in held.rows[1:])
     assert held.rows[1]["items"][0]["reason"] == (
-        "모델 출력 검사 실패 (slots.messages[1].items[0].source: 직접 발언의 출처는 말한 사람입니다)"
+        "모델 출력 검사 실패 (slots.messages[1].items[0].source: "
+        "직접 발언의 출처는 말한 사람입니다)"
     )
     assert [r["items"][0]["reason"] for r in held.rows[1:]] == [h.reason for h in held.case.held]
