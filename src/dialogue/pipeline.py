@@ -6,6 +6,8 @@ from dataclasses import dataclass, field
 from src.dialogue.db import InputError, encode, transaction
 from src.dialogue.entities import TABLE, effective_catalog, insert_entity, register_speaker
 from src.dialogue.readers import CallFailure, Request, context_ids
+from src.dialogue.relations import apply_corrections, reprocess_sentences
+from src.dialogue.sentence_store import make_sentences
 from src.dialogue.validation import Checked, keep_missing_spans, validate_read
 from src.formula.tree import FormatError
 
@@ -50,10 +52,17 @@ def prepare_context(db, speaker, text, role):
             )
         ]
         sentences = [
-            dict(row) for row in db.execute("SELECT id,spans,status FROM sentences ORDER BY rowid")
+            dict(row)
+            for row in db.execute(
+                """SELECT id,spans,status,speaker_id,parent_id,simple_text,read_item
+                   FROM sentences ORDER BY rowid"""
+            )
         ]
         for row in sentences:
             row["spans"] = json.loads(row["spans"])
+            item = json.loads(row.pop("read_item") or "{}")
+            row["has_conditions"] = bool(item.get("conditions"))
+            row["has_results"] = bool(item.get("results"))
         info = db.execute(
             "SELECT dialogue_id,rule_version,prompt_version FROM dialogue_info"
         ).fetchone()
@@ -122,21 +131,8 @@ def read_message(reader, context, groups):
     raise AssertionError("읽기 시도 횟수")
 
 
-def make_sentences(db, message, checked):
-    """2단계에서 검사한 발언으로 문장 목록을 만든다."""
-    return []
-
-
 def make_propositions(db, sentences, checked):
     """3단계에서 명제식과 원자 연결을 채운다."""
-
-
-def apply_corrections(db, sentences, checked):
-    """2단계에서 문장 사이 정정을 연결한다."""
-
-
-def reprocess_sentences(db, message, revisions):
-    """2·3단계에서 바뀐 앞 문장을 다시 처리한다."""
 
 
 def check_message(db, message, checked):
@@ -231,7 +227,7 @@ def append_message(db, speaker, text, *, reader, role="human", hook=None):
                 step = "corrections"
                 apply_corrections(db, sentences, checked)
                 step = "reprocess"
-                reprocess_sentences(db, message, checked.revisions)
+                reprocess_sentences(db, message, sentences, checked)
                 step = "check"
                 if hook is not None:
                     hook(db, message)

@@ -44,7 +44,9 @@ def test_every_message_gets_its_prefix_and_vocabulary(db):
         "[]",
     ]
     assert db.execute("SELECT count(*) FROM participants").fetchone()[0] == 5
-    for table in ("sentences", "atoms", "merge_sources", "fills", "corrections", "sentence_atoms"):
+    assert db.execute("SELECT count(*) FROM sentences").fetchone()[0] == 5
+    assert db.execute("SELECT count(*) FROM fills").fetchone()[0] == 4
+    for table in ("atoms", "merge_sources", "corrections", "sentence_atoms"):
         assert db.execute(f"SELECT count(*) FROM {table}").fetchone()[0] == 0
 
 
