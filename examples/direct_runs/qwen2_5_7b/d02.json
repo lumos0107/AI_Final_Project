@@ -1,7 +1,7 @@
 {
   "version": 3,
   "method": "direct",
-  "prompt_version": "direct-v1",
+  "prompt_version": "direct-v2",
   "case_id": "d02",
   "chat_text": "민지: 이번 주 목요일 회식 다들 올 수 있어?\n서준: 난 가\n예린: 서준이나 민지 중에 한 명이라도 오면 나도 갈게\n태호: 예린이랑 서준이 둘 다 오면 나도\n민지: 나는 이번엔 빠질게ㅠ",
   "people": [
@@ -46,474 +46,54 @@
   "attempts": [
     {
       "model_id": "qwen2.5:7b",
-      "raw_text": "{\"origin\": \"model\", \"events\": [{\"id\": \"dinner\", \"name\": \"회식\", \"short_name\": \"회식\"}], \"target\": {\"predicate\": \"attend\", \"event\": \"dinner\", \"noun\": \"참석\"}, \"atoms\": [{\"id\": \"minji\", \"label\": \"민지의 회식 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"minji\", \"event\": \"dinner\"}, {\"id\": \"seojun\", \"label\": \"서준의 회식 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"seojun\", \"event\": \"dinner\"}, {\"id\": \"yerin\", \"label\": \"예린의 회식 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"yerin\", \"event\": \"dinner\"}, {\"id\": \"taeho\", \"label\": \"태호의 회식 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"taeho\", \"event\": \"dinner\"}], \"messages\": [{\"message\": \"m1\", \"items\": [], \"empty\": {\"reason\": \"question\", \"note\": null, \"merged_into\": null}}, {\"message\": \"m2\", \"items\": [{\"id\": \"m2.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"atom\", \"id\": \"seojun\"}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"seojun\", \"event\": \"dinner\"}], \"has_condition\": false, \"evidence\": [{\"message\": \"m2\", \"fragments\": [\"난 가\"]}], \"said_by\": \"seojun\", \"hearsay\": false, \"source\": \"seojun\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}, {\"message\": \"m3\", \"items\": [{\"id\": \"m3.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"imp\", \"args\": [{\"op\": \"or\", \"args\": [{\"op\": \"atom\", \"id\": \"minji\"}, {\"op\": \"atom\", \"id\": \"seojun\"}]}, {\"op\": \"atom\", \"id\": \"yerin\"}]}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"yerin\", \"event\": \"dinner\"}], \"has_condition\": true, \"evidence\": [{\"message\": \"m3\", \"fragments\": [\"서준이나 민지 중에 한 명이라도 오면 나도 갈게\"]}], \"said_by\": \"yerin\", \"hearsay\": false, \"source\": \"yerin\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}, {\"message\": \"m4\", \"items\": [{\"id\": \"m4.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"imp\", \"args\": [{\"op\": \"and\", \"args\": [{\"op\": \"atom\", \"id\": \"yerin\"}, {\"op\": \"atom\", \"id\": \"seojun\"}]}, {\"op\": \"atom\", \"id\": \"taeho\"}]}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"taeho\", \"event\": \"dinner\"}], \"has_condition\": true, \"evidence\": [{\"message\": \"m4\", \"fragments\": [\"예린이랑 서준이 둘 다 오면 나도\"]}], \"said_by\": \"taeho\", \"hearsay\": false, \"source\": \"taeho\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}, {\"message\": \"m5\", \"items\": [{\"id\": \"m5.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"atom\", \"id\": \"minji\"}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"minji\", \"event\": \"dinner\"}], \"has_condition\": false, \"evidence\": [{\"message\": \"m5\", \"fragments\": [\"나는 이번엔 빠질게ㅠ\"]}], \"said_by\": \"minji\", \"hearsay\": false, \"source\": \"minji\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}]}",
-      "elapsed_seconds": 10.06114330003038,
+      "raw_text": "{\"origin\": \"model\", \"events\": [{\"id\": \"dinner\", \"name\": \"회식\", \"short_name\": \"회식\"}], \"target\": {\"predicate\": \"attend\", \"event\": \"dinner\", \"noun\": \"참석\"}, \"atoms\": [{\"id\": \"minji\", \"label\": \"민지의 회식 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"minji\", \"event\": \"dinner\"}, {\"id\": \"seojun\", \"label\": \"서준의 회식 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"seojun\", \"event\": \"dinner\"}, {\"id\": \"yerin\", \"label\": \"예린의 회식 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"yerin\", \"event\": \"dinner\"}, {\"id\": \"taeho\", \"label\": \"태호의 회식 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"taeho\", \"event\": \"dinner\"}], \"messages\": [{\"message\": \"m1\", \"items\": [], \"empty\": {\"reason\": \"question\", \"note\": null, \"merged_into\": null}}, {\"message\": \"m2\", \"items\": [{\"id\": \"m2.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"atom\", \"id\": \"seojun\"}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"seojun\", \"event\": \"dinner\"}], \"has_condition\": false, \"evidence\": [{\"message\": \"m2\", \"fragments\": [\"난 가\"]}], \"said_by\": \"seojun\", \"hearsay\": false, \"source\": \"seojun\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}, {\"message\": \"m3\", \"items\": [{\"id\": \"m3.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"imp\", \"args\": [{\"op\": \"or\", \"args\": [{\"op\": \"atom\", \"id\": \"minji\"}, {\"op\": \"atom\", \"id\": \"seojun\"}]}, {\"op\": \"atom\", \"id\": \"yerin\"}]}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"yerin\", \"event\": \"dinner\"}], \"has_condition\": true, \"evidence\": [{\"message\": \"m3\", \"fragments\": [\"서준이나 민지 중에 한 명이라도 오면 나도 갈게\"]}], \"said_by\": \"yerin\", \"hearsay\": false, \"source\": \"yerin\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}, {\"message\": \"m4\", \"items\": [{\"id\": \"m4.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"imp\", \"args\": [{\"op\": \"and\", \"args\": [{\"op\": \"atom\", \"id\": \"seojun\"}, {\"op\": \"atom\", \"id\": \"yerin\"}]}, {\"op\": \"atom\", \"id\": \"taeho\"}]}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"taeho\", \"event\": \"dinner\"}], \"has_condition\": true, \"evidence\": [{\"message\": \"m4\", \"fragments\": [\"예린이랑 서준이 둘 다 오면 나도\"]}], \"said_by\": \"taeho\", \"hearsay\": false, \"source\": \"taeho\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}, {\"message\": \"m5\", \"items\": [{\"id\": \"m5.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"atom\", \"id\": \"minji\"}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"minji\", \"event\": \"dinner\"}], \"has_condition\": false, \"evidence\": [{\"message\": \"m5\", \"fragments\": [\"나는 이번엔 빠질게ㅠ\"]}], \"said_by\": \"minji\", \"hearsay\": false, \"source\": \"minji\", \"relation\": {\"kind\": \"correct\", \"item\": \"m1.s1\"}, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}]}",
+      "elapsed_seconds": 10.29424239997752,
       "usage": {
-        "prompt_eval_count": 3648,
-        "eval_count": 987
+        "prompt_eval_count": 3828,
+        "eval_count": 1000
       },
-      "error": null
+      "error": {
+        "code": "validation",
+        "stage": "direct_output",
+        "path": "output.messages[4].items[0].relation.item",
+        "reason": "목록에 없는 ID 'm1.s1'입니다"
+      }
+    },
+    {
+      "model_id": "qwen2.5:7b",
+      "raw_text": "{\"origin\": \"model\", \"events\": [{\"id\": \"dinner\", \"name\": \"회식\", \"short_name\": \"회식\"}], \"target\": {\"predicate\": \"attend\", \"event\": \"dinner\", \"noun\": \"참석\"}, \"atoms\": [{\"id\": \"minji\", \"label\": \"민지의 회식 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"minji\", \"event\": \"dinner\"}, {\"id\": \"seojun\", \"label\": \"서준의 회식 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"seojun\", \"event\": \"dinner\"}, {\"id\": \"yerin\", \"label\": \"예린의 회식 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"yerin\", \"event\": \"dinner\"}, {\"id\": \"taeho\", \"label\": \"태호의 회식 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"taeho\", \"event\": \"dinner\"}], \"messages\": [{\"message\": \"m1\", \"items\": [], \"empty\": {\"reason\": \"question\", \"note\": null, \"merged_into\": null}}, {\"message\": \"m2\", \"items\": [{\"id\": \"m2.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"atom\", \"id\": \"seojun\"}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"seojun\", \"event\": \"dinner\"}], \"has_condition\": false, \"evidence\": [{\"message\": \"m2\", \"fragments\": [\"난 가\"]}], \"said_by\": \"seojun\", \"hearsay\": false, \"source\": \"seojun\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}, {\"message\": \"m3\", \"items\": [{\"id\": \"m3.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"imp\", \"args\": [{\"op\": \"or\", \"args\": [{\"op\": \"atom\", \"id\": \"minji\"}, {\"op\": \"atom\", \"id\": \"seojun\"}]}, {\"op\": \"atom\", \"id\": \"yerin\"}]}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"yerin\", \"event\": \"dinner\"}], \"has_condition\": true, \"evidence\": [{\"message\": \"m3\", \"fragments\": [\"서준이나 민지 중에 한 명이라도 오면 나도 갈게\"]}], \"said_by\": \"yerin\", \"hearsay\": false, \"source\": \"yerin\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}, {\"message\": \"m4\", \"items\": [{\"id\": \"m4.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"imp\", \"args\": [{\"op\": \"and\", \"args\": [{\"op\": \"atom\", \"id\": \"seojun\"}, {\"op\": \"atom\", \"id\": \"yerin\"}]}, {\"op\": \"atom\", \"id\": \"taeho\"}]}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"taeho\", \"event\": \"dinner\"}], \"has_condition\": true, \"evidence\": [{\"message\": \"m4\", \"fragments\": [\"예린이랑 서준이 둘 다 오면 나도\"]}], \"said_by\": \"taeho\", \"hearsay\": false, \"source\": \"taeho\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}, {\"message\": \"m5\", \"items\": [{\"id\": \"m5.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"atom\", \"id\": \"minji\"}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"minji\", \"event\": \"dinner\"}], \"has_condition\": false, \"evidence\": [{\"message\": \"m5\", \"fragments\": [\"나는 이번엔 빠질게ㅠ\"]}], \"said_by\": \"minji\", \"hearsay\": false, \"source\": \"minji\", \"relation\": {\"kind\": \"correct\", \"item\": \"m1.s1\"}, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}]}",
+      "elapsed_seconds": 10.373909800022375,
+      "usage": {
+        "prompt_eval_count": 5208,
+        "eval_count": 1000
+      },
+      "error": {
+        "code": "validation",
+        "stage": "direct_output",
+        "path": "output.messages[4].items[0].relation.item",
+        "reason": "목록에 없는 ID 'm1.s1'입니다"
+      }
     }
   ],
   "model_id": "qwen2.5:7b",
-  "events": [
-    {
-      "id": "dinner",
-      "name": "회식"
-    }
-  ],
-  "final_output": {
-    "origin": "model",
-    "events": [
-      {
-        "id": "dinner",
-        "name": "회식",
-        "short_name": "회식"
-      }
-    ],
-    "target": {
-      "predicate": "attend",
-      "event": "dinner",
-      "noun": "참석"
-    },
-    "atoms": [
-      {
-        "id": "minji",
-        "label": "민지의 회식 참석",
-        "kind": "fact",
-        "predicate": "attend",
-        "subject": "minji",
-        "event": "dinner"
-      },
-      {
-        "id": "seojun",
-        "label": "서준의 회식 참석",
-        "kind": "fact",
-        "predicate": "attend",
-        "subject": "seojun",
-        "event": "dinner"
-      },
-      {
-        "id": "yerin",
-        "label": "예린의 회식 참석",
-        "kind": "fact",
-        "predicate": "attend",
-        "subject": "yerin",
-        "event": "dinner"
-      },
-      {
-        "id": "taeho",
-        "label": "태호의 회식 참석",
-        "kind": "fact",
-        "predicate": "attend",
-        "subject": "taeho",
-        "event": "dinner"
-      }
-    ],
-    "messages": [
-      {
-        "message": "m1",
-        "items": [],
-        "empty": {
-          "reason": "question",
-          "note": null,
-          "merged_into": null
-        }
-      },
-      {
-        "message": "m2",
-        "items": [
-          {
-            "id": "m2.s1",
-            "status": "proposition",
-            "formula": {
-              "op": "atom",
-              "id": "seojun"
-            },
-            "targets": [
-              {
-                "kind": "fact",
-                "predicate": "attend",
-                "subject": "seojun",
-                "event": "dinner"
-              }
-            ],
-            "has_condition": false,
-            "evidence": [
-              {
-                "message": "m2",
-                "fragments": [
-                  "난 가"
-                ]
-              }
-            ],
-            "said_by": "seojun",
-            "hearsay": false,
-            "source": "seojun",
-            "relation": null,
-            "hold_reason": null,
-            "hold_rule": null
-          }
-        ],
-        "empty": null
-      },
-      {
-        "message": "m3",
-        "items": [
-          {
-            "id": "m3.s1",
-            "status": "proposition",
-            "formula": {
-              "op": "imp",
-              "args": [
-                {
-                  "op": "or",
-                  "args": [
-                    {
-                      "op": "atom",
-                      "id": "minji"
-                    },
-                    {
-                      "op": "atom",
-                      "id": "seojun"
-                    }
-                  ]
-                },
-                {
-                  "op": "atom",
-                  "id": "yerin"
-                }
-              ]
-            },
-            "targets": [
-              {
-                "kind": "fact",
-                "predicate": "attend",
-                "subject": "yerin",
-                "event": "dinner"
-              }
-            ],
-            "has_condition": true,
-            "evidence": [
-              {
-                "message": "m3",
-                "fragments": [
-                  "서준이나 민지 중에 한 명이라도 오면 나도 갈게"
-                ]
-              }
-            ],
-            "said_by": "yerin",
-            "hearsay": false,
-            "source": "yerin",
-            "relation": null,
-            "hold_reason": null,
-            "hold_rule": null
-          }
-        ],
-        "empty": null
-      },
-      {
-        "message": "m4",
-        "items": [
-          {
-            "id": "m4.s1",
-            "status": "proposition",
-            "formula": {
-              "op": "imp",
-              "args": [
-                {
-                  "op": "and",
-                  "args": [
-                    {
-                      "op": "atom",
-                      "id": "yerin"
-                    },
-                    {
-                      "op": "atom",
-                      "id": "seojun"
-                    }
-                  ]
-                },
-                {
-                  "op": "atom",
-                  "id": "taeho"
-                }
-              ]
-            },
-            "targets": [
-              {
-                "kind": "fact",
-                "predicate": "attend",
-                "subject": "taeho",
-                "event": "dinner"
-              }
-            ],
-            "has_condition": true,
-            "evidence": [
-              {
-                "message": "m4",
-                "fragments": [
-                  "예린이랑 서준이 둘 다 오면 나도"
-                ]
-              }
-            ],
-            "said_by": "taeho",
-            "hearsay": false,
-            "source": "taeho",
-            "relation": null,
-            "hold_reason": null,
-            "hold_rule": null
-          }
-        ],
-        "empty": null
-      },
-      {
-        "message": "m5",
-        "items": [
-          {
-            "id": "m5.s1",
-            "status": "proposition",
-            "formula": {
-              "op": "atom",
-              "id": "minji"
-            },
-            "targets": [
-              {
-                "kind": "fact",
-                "predicate": "attend",
-                "subject": "minji",
-                "event": "dinner"
-              }
-            ],
-            "has_condition": false,
-            "evidence": [
-              {
-                "message": "m5",
-                "fragments": [
-                  "나는 이번엔 빠질게ㅠ"
-                ]
-              }
-            ],
-            "said_by": "minji",
-            "hearsay": false,
-            "source": "minji",
-            "relation": null,
-            "hold_reason": null,
-            "hold_rule": null
-          }
-        ],
-        "empty": null
-      }
-    ]
-  },
-  "case": {
-    "version": 1,
-    "events": [
-      {
-        "id": "dinner",
-        "name": "회식"
-      }
-    ],
-    "people": [
-      {
-        "id": "minji",
-        "name": "민지",
-        "aliases": [],
-        "speaker": true,
-        "target": true,
-        "external": false,
-        "target_atom_id": "minji"
-      },
-      {
-        "id": "seojun",
-        "name": "서준",
-        "aliases": [],
-        "speaker": true,
-        "target": true,
-        "external": false,
-        "target_atom_id": "seojun"
-      },
-      {
-        "id": "yerin",
-        "name": "예린",
-        "aliases": [],
-        "speaker": true,
-        "target": true,
-        "external": false,
-        "target_atom_id": "yerin"
-      },
-      {
-        "id": "taeho",
-        "name": "태호",
-        "aliases": [],
-        "speaker": true,
-        "target": true,
-        "external": false,
-        "target_atom_id": "taeho"
-      }
-    ],
-    "atoms": [
-      {
-        "id": "minji",
-        "label": "민지의 회식 참석",
-        "person": "minji",
-        "event": "dinner"
-      },
-      {
-        "id": "seojun",
-        "label": "서준의 회식 참석",
-        "person": "seojun",
-        "event": "dinner"
-      },
-      {
-        "id": "yerin",
-        "label": "예린의 회식 참석",
-        "person": "yerin",
-        "event": "dinner"
-      },
-      {
-        "id": "taeho",
-        "label": "태호의 회식 참석",
-        "person": "taeho",
-        "event": "dinner"
-      }
-    ],
-    "messages": [
-      {
-        "id": "m1",
-        "said_by": "minji",
-        "text": "이번 주 목요일 회식 다들 올 수 있어?"
-      },
-      {
-        "id": "m2",
-        "said_by": "seojun",
-        "text": "난 가"
-      },
-      {
-        "id": "m3",
-        "said_by": "yerin",
-        "text": "서준이나 민지 중에 한 명이라도 오면 나도 갈게"
-      },
-      {
-        "id": "m4",
-        "said_by": "taeho",
-        "text": "예린이랑 서준이 둘 다 오면 나도"
-      },
-      {
-        "id": "m5",
-        "said_by": "minji",
-        "text": "나는 이번엔 빠질게ㅠ"
-      }
-    ],
-    "premises": [
-      {
-        "id": "m2.s1",
-        "sentence": "서준의 회식 참석",
-        "formula": {
-          "op": "atom",
-          "id": "seojun"
-        },
-        "said_by": "seojun",
-        "source": "seojun",
-        "hearsay": false,
-        "evidence": [
-          "m2"
-        ],
-        "replaces": null
-      },
-      {
-        "id": "m3.s1",
-        "sentence": "((민지의 회식 참석 ∨ 서준의 회식 참석) → 예린의 회식 참석)",
-        "formula": {
-          "op": "imp",
-          "args": [
-            {
-              "op": "or",
-              "args": [
-                {
-                  "op": "atom",
-                  "id": "minji"
-                },
-                {
-                  "op": "atom",
-                  "id": "seojun"
-                }
-              ]
-            },
-            {
-              "op": "atom",
-              "id": "yerin"
-            }
-          ]
-        },
-        "said_by": "yerin",
-        "source": "yerin",
-        "hearsay": false,
-        "evidence": [
-          "m3"
-        ],
-        "replaces": null
-      },
-      {
-        "id": "m4.s1",
-        "sentence": "((예린의 회식 참석 ∧ 서준의 회식 참석) → 태호의 회식 참석)",
-        "formula": {
-          "op": "imp",
-          "args": [
-            {
-              "op": "and",
-              "args": [
-                {
-                  "op": "atom",
-                  "id": "yerin"
-                },
-                {
-                  "op": "atom",
-                  "id": "seojun"
-                }
-              ]
-            },
-            {
-              "op": "atom",
-              "id": "taeho"
-            }
-          ]
-        },
-        "said_by": "taeho",
-        "source": "taeho",
-        "hearsay": false,
-        "evidence": [
-          "m4"
-        ],
-        "replaces": null
-      },
-      {
-        "id": "m5.s1",
-        "sentence": "민지의 회식 참석",
-        "formula": {
-          "op": "atom",
-          "id": "minji"
-        },
-        "said_by": "minji",
-        "source": "minji",
-        "hearsay": false,
-        "evidence": [
-          "m5"
-        ],
-        "replaces": null
-      }
-    ],
-    "held": []
-  },
-  "status": "ok",
+  "events": null,
+  "final_output": null,
+  "case": null,
+  "status": "processing_failed",
   "validation_held_ids": [],
   "counts": {
-    "first_validation_failed": 0,
-    "retry_count": 0,
+    "first_validation_failed": 1,
+    "retry_count": 1,
     "validation_held_count": 0,
-    "processing_failed": 0,
+    "temporary_held_count": 0,
+    "processing_failed": 1,
     "meaning_held_count": 0,
     "count_rule_held_count": 0
   },
-  "failure": null
+  "failure": {
+    "code": "correction_would_be_lost",
+    "stage": "direct_output",
+    "path": "output.messages[4].items[0].relation.item",
+    "reason": "m5.s1를 보류하면 앞 전제를 고친 관계가 사라집니다 (목록에 없는 ID 'm1.s1'입니다)"
+  }
 }

@@ -1,7 +1,7 @@
 {
   "version": 3,
   "method": "direct",
-  "prompt_version": "direct-v1",
+  "prompt_version": "direct-v2",
   "case_id": "shipping",
   "chat_text": "구매자: 17번 주문은 언제 발송하나요?\n판매자: 입금 확인되면 바로 발송할게요.\n경리: 17번 주문 입금이 확인됐습니다.",
   "people": [
@@ -39,10 +39,10 @@
   "attempts": [
     {
       "model_id": "qwen2.5:7b",
-      "raw_text": "{\"origin\": \"model\", \"events\": [{\"id\": \"shipping\", \"name\": \"발송\", \"short_name\": \"발송\"}], \"target\": {\"predicate\": \"ship\", \"event\": \"shipping\", \"noun\": \"발송\"}, \"atoms\": [{\"id\": \"buyer\", \"label\": \"구매자의 17번 주문 발송\", \"kind\": \"fact\", \"predicate\": \"ship\", \"subject\": \"buyer\", \"event\": \"shipping\"}, {\"id\": \"seller\", \"label\": \"판매자의 17번 주문 발송\", \"kind\": \"fact\", \"predicate\": \"ship\", \"subject\": \"seller\", \"event\": \"shipping\"}, {\"id\": \"accounts\", \"label\": \"경리의 17번 주문 입금 확인\", \"kind\": \"fact\", \"predicate\": \"confirm\", \"subject\": \"accounts\", \"event\": \"shipping\"}], \"messages\": [{\"message\": \"m1\", \"items\": [], \"empty\": {\"reason\": \"question\", \"note\": null, \"merged_into\": null}}, {\"message\": \"m2\", \"items\": [{\"id\": \"m2.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"imp\", \"args\": [{\"op\": \"atom\", \"id\": \"accounts\"}, {\"op\": \"atom\", \"id\": \"seller\"}]}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"ship\", \"subject\": \"seller\", \"event\": \"shipping\"}], \"has_condition\": true, \"evidence\": [{\"message\": \"m2\", \"fragments\": [\"입금 확인되면 바로 발송할게요.\"]}], \"said_by\": \"seller\", \"hearsay\": false, \"source\": \"seller\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}, {\"message\": \"m3\", \"items\": [{\"id\": \"m3.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"atom\", \"id\": \"accounts\"}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"confirm\", \"subject\": \"accounts\", \"event\": \"shipping\"}], \"has_condition\": false, \"evidence\": [{\"message\": \"m3\", \"fragments\": [\"17번 주문 입금이 확인됐습니다.\"]}], \"said_by\": \"accounts\", \"hearsay\": false, \"source\": \"accounts\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}]}",
-      "elapsed_seconds": 6.492817799968179,
+      "raw_text": "{\"origin\": \"model\", \"events\": [{\"id\": \"shipping\", \"name\": \"발송\", \"short_name\": \"발송\"}], \"target\": {\"predicate\": \"ship\", \"event\": \"shipping\", \"noun\": \"발송\"}, \"atoms\": [{\"id\": \"buyer\", \"label\": \"구매자의 17번 주문 발송\", \"kind\": \"fact\", \"predicate\": \"ship\", \"subject\": \"buyer\", \"event\": \"shipping\"}, {\"id\": \"seller\", \"label\": \"판매자의 17번 주문 발송\", \"kind\": \"fact\", \"predicate\": \"ship\", \"subject\": \"seller\", \"event\": \"shipping\"}, {\"id\": \"accounts\", \"label\": \"경리의 17번 주문 입금 확인\", \"kind\": \"fact\", \"predicate\": \"confirm\", \"subject\": \"accounts\", \"event\": \"shipping\"}], \"messages\": [{\"message\": \"m1\", \"items\": [], \"empty\": {\"reason\": \"question\", \"note\": null, \"merged_into\": null}}, {\"message\": \"m2\", \"items\": [{\"id\": \"m2.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"imp\", \"args\": [{\"op\": \"atom\", \"id\": \"accounts\"}, {\"op\": \"atom\", \"id\": \"seller\"}]}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"ship\", \"subject\": \"seller\", \"event\": \"shipping\"}], \"has_condition\": false, \"evidence\": [{\"message\": \"m2\", \"fragments\": [\"입금 확인되면 바로 발송할게요.\"]}], \"said_by\": \"seller\", \"hearsay\": false, \"source\": \"seller\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}, {\"message\": \"m3\", \"items\": [{\"id\": \"m3.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"atom\", \"id\": \"accounts\"}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"confirm\", \"subject\": \"accounts\", \"event\": \"shipping\"}], \"has_condition\": false, \"evidence\": [{\"message\": \"m3\", \"fragments\": [\"17번 주문 입금이 확인됐습니다.\"]}], \"said_by\": \"accounts\", \"hearsay\": false, \"source\": \"accounts\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}]}",
+      "elapsed_seconds": 6.576085500011686,
       "usage": {
-        "prompt_eval_count": 3542,
+        "prompt_eval_count": 3722,
         "eval_count": 545
       },
       "error": null
@@ -132,7 +132,7 @@
                 "event": "shipping"
               }
             ],
-            "has_condition": true,
+            "has_condition": false,
             "evidence": [
               {
                 "message": "m2",
@@ -313,6 +313,7 @@
     "first_validation_failed": 0,
     "retry_count": 0,
     "validation_held_count": 0,
+    "temporary_held_count": 0,
     "processing_failed": 0,
     "meaning_held_count": 0,
     "count_rule_held_count": 0

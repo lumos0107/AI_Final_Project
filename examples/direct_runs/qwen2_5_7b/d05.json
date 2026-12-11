@@ -1,7 +1,7 @@
 {
   "version": 3,
   "method": "direct",
-  "prompt_version": "direct-v1",
+  "prompt_version": "direct-v2",
   "case_id": "d05",
   "chat_text": "유나: 금요일 저녁에 영화 볼 사람\n건우: 나 그날 못 갈 듯\n다은: 혹시 유나 가면\n다은: 나도 갈래\n건우: 아 알바 바뀌었다 나 갈 수 있어 갈게\n시우: 건우 가면 나도",
   "people": [
@@ -46,11 +46,11 @@
   "attempts": [
     {
       "model_id": "qwen2.5:7b",
-      "raw_text": "{\"origin\": \"model\", \"events\": [{\"id\": \"movie\", \"name\": \"금요일 저녁 영화\", \"short_name\": \"영화\"}], \"target\": {\"predicate\": \"attend\", \"event\": \"movie\", \"noun\": \"참석\"}, \"atoms\": [{\"id\": \"yuna\", \"label\": \"유나의 영화 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"yuna\", \"event\": \"movie\"}, {\"id\": \"gunwoo\", \"label\": \"건우의 영화 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"gunwoo\", \"event\": \"movie\"}, {\"id\": \"daeun\", \"label\": \"다은의 영화 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"daeun\", \"event\": \"movie\"}, {\"id\": \"siwoo\", \"label\": \"시우의 영화 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"siwoo\", \"event\": \"movie\"}], \"messages\": [{\"message\": \"m1\", \"items\": [], \"empty\": {\"reason\": \"question\", \"note\": null, \"merged_into\": null}}, {\"message\": \"m2\", \"items\": [{\"id\": \"m2.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"atom\", \"id\": \"gunwoo\"}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"gunwoo\", \"event\": \"movie\"}], \"has_condition\": false, \"evidence\": [{\"message\": \"m2\", \"fragments\": [\"나 그날 못 갈 듯\"]}], \"said_by\": \"gunwoo\", \"hearsay\": false, \"source\": \"gunwoo\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}, {\"message\": \"m3\", \"items\": [{\"id\": \"m3.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"imp\", \"args\": [{\"op\": \"atom\", \"id\": \"yuna\"}, {\"op\": \"atom\", \"id\": \"daeun\"}]}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"daeun\", \"event\": \"movie\"}], \"has_condition\": true, \"evidence\": [{\"message\": \"m3\", \"fragments\": [\"혹시 유나 가면\"]}], \"said_by\": \"daeun\", \"hearsay\": false, \"source\": \"daeun\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}, {\"message\": \"m4\", \"items\": [{\"id\": \"m4.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"atom\", \"id\": \"daeun\"}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"daeun\", \"event\": \"movie\"}], \"has_condition\": false, \"evidence\": [{\"message\": \"m4\", \"fragments\": [\"나도 갈래\"]}], \"said_by\": \"daeun\", \"hearsay\": false, \"source\": \"daeun\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}, {\"message\": \"m5\", \"items\": [{\"id\": \"m5.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"atom\", \"id\": \"gunwoo\"}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"gunwoo\", \"event\": \"movie\"}], \"has_condition\": false, \"evidence\": [{\"message\": \"m5\", \"fragments\": [\"아 알바 바뀌었다 나 갈 수 있어 갈게\"]}], \"said_by\": \"gunwoo\", \"hearsay\": false, \"source\": \"gunwoo\", \"relation\": {\"kind\": \"correct\", \"item\": \"m2.s1\"}, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}, {\"message\": \"m6\", \"items\": [{\"id\": \"m6.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"imp\", \"args\": [{\"op\": \"atom\", \"id\": \"gunwoo\"}, {\"op\": \"atom\", \"id\": \"siwoo\"}]}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"siwoo\", \"event\": \"movie\"}], \"has_condition\": true, \"evidence\": [{\"message\": \"m6\", \"fragments\": [\"건우 가면 나도\"]}], \"said_by\": \"siwoo\", \"hearsay\": false, \"source\": \"siwoo\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}]}",
-      "elapsed_seconds": 10.66114139999263,
+      "raw_text": "{\"origin\": \"model\", \"events\": [{\"id\": \"movie\", \"name\": \"금요일 저녁 영화\", \"short_name\": \"영화\"}], \"target\": {\"predicate\": \"attend\", \"event\": \"movie\", \"noun\": \"참석\"}, \"atoms\": [{\"id\": \"yuna\", \"label\": \"유나의 영화 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"yuna\", \"event\": \"movie\"}, {\"id\": \"gunwoo\", \"label\": \"건우의 영화 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"gunwoo\", \"event\": \"movie\"}, {\"id\": \"daeun\", \"label\": \"다은의 영화 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"daeun\", \"event\": \"movie\"}, {\"id\": \"siwoo\", \"label\": \"시우의 영화 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"siwoo\", \"event\": \"movie\"}], \"messages\": [{\"message\": \"m1\", \"items\": [], \"empty\": {\"reason\": \"question\", \"note\": null, \"merged_into\": null}}, {\"message\": \"m2\", \"items\": [{\"id\": \"m2.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"atom\", \"id\": \"gunwoo\"}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"gunwoo\", \"event\": \"movie\"}], \"has_condition\": false, \"evidence\": [{\"message\": \"m2\", \"fragments\": [\"나 그날 못 갈 듯\"]}], \"said_by\": \"gunwoo\", \"hearsay\": false, \"source\": \"gunwoo\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}, {\"message\": \"m3\", \"items\": [{\"id\": \"m3.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"imp\", \"args\": [{\"op\": \"atom\", \"id\": \"yuna\"}, {\"op\": \"atom\", \"id\": \"daeun\"}]}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"daeun\", \"event\": \"movie\"}], \"has_condition\": true, \"evidence\": [{\"message\": \"m3\", \"fragments\": [\"혹시 유나 가면\"]}], \"said_by\": \"daeun\", \"hearsay\": false, \"source\": \"daeun\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}, {\"message\": \"m4\", \"items\": [{\"id\": \"m4.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"atom\", \"id\": \"daeun\"}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"daeun\", \"event\": \"movie\"}], \"has_condition\": false, \"evidence\": [{\"message\": \"m4\", \"fragments\": [\"나도 갈래\"]}], \"said_by\": \"daeun\", \"hearsay\": false, \"source\": \"daeun\", \"relation\": {\"kind\": \"add\", \"item\": \"m3.s1\"}, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}, {\"message\": \"m5\", \"items\": [{\"id\": \"m5.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"atom\", \"id\": \"gunwoo\"}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"gunwoo\", \"event\": \"movie\"}], \"has_condition\": false, \"evidence\": [{\"message\": \"m5\", \"fragments\": [\"아 알바 바뀌었다 나 갈 수 있어 갈게\"]}], \"said_by\": \"gunwoo\", \"hearsay\": false, \"source\": \"gunwoo\", \"relation\": {\"kind\": \"correct\", \"item\": \"m2.s1\"}, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}, {\"message\": \"m6\", \"items\": [{\"id\": \"m6.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"imp\", \"args\": [{\"op\": \"atom\", \"id\": \"gunwoo\"}, {\"op\": \"atom\", \"id\": \"siwoo\"}]}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"siwoo\", \"event\": \"movie\"}], \"has_condition\": true, \"evidence\": [{\"message\": \"m6\", \"fragments\": [\"건우 가면 나도\"]}], \"said_by\": \"siwoo\", \"hearsay\": false, \"source\": \"siwoo\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}]}",
+      "elapsed_seconds": 10.913344299944583,
       "usage": {
-        "prompt_eval_count": 3652,
-        "eval_count": 1062
+        "prompt_eval_count": 3832,
+        "eval_count": 1075
       },
       "error": null
     }
@@ -233,7 +233,10 @@
             "said_by": "daeun",
             "hearsay": false,
             "source": "daeun",
-            "relation": null,
+            "relation": {
+              "kind": "add",
+              "item": "m3.s1"
+            },
             "hold_reason": null,
             "hold_rule": null
           }
@@ -535,6 +538,7 @@
     "first_validation_failed": 0,
     "retry_count": 0,
     "validation_held_count": 0,
+    "temporary_held_count": 0,
     "processing_failed": 0,
     "meaning_held_count": 0,
     "count_rule_held_count": 0

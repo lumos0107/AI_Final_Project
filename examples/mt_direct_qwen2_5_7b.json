@@ -1,7 +1,7 @@
 {
   "version": 3,
   "method": "direct",
-  "prompt_version": "direct-v1",
+  "prompt_version": "direct-v2",
   "case_id": "mt",
   "chat_text": "민수: 이번 주 금요일 MT 갈 사람?\n지현: 수빈이 가면 나도 감\n수빈: ㅇㅇ 교수님 안 오시면 ㄱㄱ\n준호: 지현이랑 수빈이 둘 다 가면 나도\n조교: 교수님 이번엔 못 오신대요\n",
   "people": [
@@ -62,20 +62,40 @@
   "attempts": [
     {
       "model_id": "qwen2.5:7b",
-      "raw_text": "{\"origin\": \"model\", \"events\": [{\"id\": \"mt\", \"name\": \" 이번 주 금요일 MT\", \"short_name\": \"MT\"}], \"target\": {\"predicate\": \"attend\", \"event\": \"mt\", \"noun\": \"참석\"}, \"atoms\": [{\"id\": \"minsu\", \"label\": \"민수의 MT 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"minsu\", \"event\": \"mt\"}, {\"id\": \"jihyun\", \"label\": \"지현의 MT 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"jihyun\", \"event\": \"mt\"}, {\"id\": \"subin\", \"label\": \"수빈의 MT 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"subin\", \"event\": \"mt\"}, {\"id\": \"junho\", \"label\": \"준호의 MT 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"junho\", \"event\": \"mt\"}, {\"id\": \"prof\", \"label\": \"교수의 MT 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"prof\", \"event\": \"mt\"}], \"messages\": [{\"message\": \"m1\", \"items\": [], \"empty\": {\"reason\": \"question\", \"note\": null, \"merged_into\": null}}, {\"message\": \"m2\", \"items\": [{\"id\": \"m2.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"imp\", \"args\": [{\"op\": \"atom\", \"id\": \"subin\"}, {\"op\": \"atom\", \"id\": \"jihyun\"}]}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"jihyun\", \"event\": \"mt\"}], \"has_condition\": true, \"evidence\": [{\"message\": \"m2\", \"fragments\": [\"수빈이 가면 나도 감\"]}], \"said_by\": \"jihyun\", \"hearsay\": false, \"source\": \"jihyun\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}, {\"message\": \"m3\", \"items\": [{\"id\": \"m3.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"imp\", \"args\": [{\"op\": \"atom\", \"id\": \"prof\"}, {\"op\": \"atom\", \"id\": \"subin\"}]}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"subin\", \"event\": \"mt\"}], \"has_condition\": true, \"evidence\": [{\"message\": \"m3\", \"fragments\": [\"ㅇㅇ 교수님 안 오시면 ㄱㄱ\"]}], \"said_by\": \"subin\", \"hearsay\": false, \"source\": \"subin\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}, {\"message\": \"m4\", \"items\": [{\"id\": \"m4.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"imp\", \"args\": [{\"op\": \"and\", \"args\": [{\"op\": \"atom\", \"id\": \"jihyun\"}, {\"op\": \"atom\", \"id\": \"subin\"}]}, {\"op\": \"atom\", \"id\": \"junho\"}]}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"junho\", \"event\": \"mt\"}], \"has_condition\": true, \"evidence\": [{\"message\": \"m4\", \"fragments\": [\"지현이랑 수빈이 둘 다 가면 나도\"]}], \"said_by\": \"junho\", \"hearsay\": false, \"source\": \"junho\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}, {\"message\": \"m5\", \"items\": [{\"id\": \"m5.s1\", \"status\": \"held\", \"formula\": null, \"targets\": [], \"has_condition\": false, \"evidence\": [{\"message\": \"m5\", \"fragments\": [\"교수님 이번엔 못 오신대요\"]}], \"said_by\": \"ta\", \"hearsay\": true, \"source\": \"unknown\", \"relation\": null, \"hold_reason\": \"교수님의 참석 여부가 결정되었습니다.\", \"hold_rule\": null}], \"empty\": null}]}",
-      "elapsed_seconds": 12.785655099956784,
+      "raw_text": "{\"origin\": \"model\", \"events\": [{\"id\": \"mt\", \"name\": \"MT\", \"short_name\": \"MT\"}], \"target\": {\"predicate\": \"attend\", \"event\": \"mt\", \"noun\": \"참석\"}, \"atoms\": [{\"id\": \"minsu\", \"label\": \"민수의 MT 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"minsu\", \"event\": \"mt\"}, {\"id\": \"jihyun\", \"label\": \"지현의 MT 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"jihyun\", \"event\": \"mt\"}, {\"id\": \"subin\", \"label\": \"수빈의 MT 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"subin\", \"event\": \"mt\"}, {\"id\": \"junho\", \"label\": \"준호의 MT 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"junho\", \"event\": \"mt\"}, {\"id\": \"prof\", \"label\": \"교수의 MT 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"prof\", \"event\": \"mt\"}], \"messages\": [{\"message\": \"m1\", \"items\": [], \"empty\": {\"reason\": \"question\", \"note\": null, \"merged_into\": null}}, {\"message\": \"m2\", \"items\": [{\"id\": \"m2.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"imp\", \"args\": [{\"op\": \"atom\", \"id\": \"subin\"}, {\"op\": \"atom\", \"id\": \"jihyun\"}]}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"jihyun\", \"event\": \"mt\"}], \"has_condition\": true, \"evidence\": [{\"message\": \"m2\", \"fragments\": [\"수빈이 가면 나도 감\"]}], \"said_by\": \"jihyun\", \"hearsay\": false, \"source\": \"jihyun\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}, {\"message\": \"m3\", \"items\": [{\"id\": \"m3.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"imp\", \"args\": [{\"op\": \"atom\", \"id\": \"prof\"}, {\"op\": \"atom\", \"id\": \"subin\"}]}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"subin\", \"event\": \"mt\"}], \"has_condition\": true, \"evidence\": [{\"message\": \"m3\", \"fragments\": [\"ㅇㅇ 교수님 안 오시면 ㄱㄱ\"]}], \"said_by\": \"subin\", \"hearsay\": false, \"source\": \"subin\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}, {\"message\": \"m4\", \"items\": [{\"id\": \"m4.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"imp\", \"args\": [{\"op\": \"and\", \"args\": [{\"op\": \"atom\", \"id\": \"jihyun\"}, {\"op\": \"atom\", \"id\": \"subin\"}]}, {\"op\": \"atom\", \"id\": \"junho\"}]}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"junho\", \"event\": \"mt\"}], \"has_condition\": true, \"evidence\": [{\"message\": \"m4\", \"fragments\": [\"지현이랑 수빈이 둘 다 가면 나도\"]}], \"said_by\": \"junho\", \"hearsay\": false, \"source\": \"junho\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}, {\"message\": \"m5\", \"items\": [{\"id\": \"m5.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"not\", \"args\": [{\"op\": \"atom\", \"id\": \"prof\"}]}, \"targets\": [], \"has_condition\": false, \"evidence\": [{\"message\": \"m5\", \"fragments\": [\"교수님 이번엔 못 오신대요\"]}], \"said_by\": \"ta\", \"hearsay\": false, \"source\": \"ta\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}]}",
+      "elapsed_seconds": 12.893220900034066,
       "usage": {
-        "prompt_eval_count": 3708,
-        "eval_count": 980
+        "prompt_eval_count": 3888,
+        "eval_count": 984
       },
-      "error": null
+      "error": {
+        "code": "validation",
+        "stage": "direct_output",
+        "path": "output.messages[4].items[0].targets",
+        "reason": "항목 상태와 결과 대상이 다릅니다"
+      }
+    },
+    {
+      "model_id": "qwen2.5:7b",
+      "raw_text": "{\"origin\": \"model\", \"events\": [{\"id\": \"mt\", \"name\": \"MT\", \"short_name\": \"MT\"}], \"target\": {\"predicate\": \"attend\", \"event\": \"mt\", \"noun\": \"참석\"}, \"atoms\": [{\"id\": \"minsu\", \"label\": \"민수의 MT 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"minsu\", \"event\": \"mt\"}, {\"id\": \"jihyun\", \"label\": \"지현의 MT 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"jihyun\", \"event\": \"mt\"}, {\"id\": \"subin\", \"label\": \"수빈의 MT 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"subin\", \"event\": \"mt\"}, {\"id\": \"junho\", \"label\": \"준호의 MT 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"junho\", \"event\": \"mt\"}, {\"id\": \"prof\", \"label\": \"교수의 MT 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"prof\", \"event\": \"mt\"}], \"messages\": [{\"message\": \"m1\", \"items\": [], \"empty\": {\"reason\": \"question\", \"note\": null, \"merged_into\": null}}, {\"message\": \"m2\", \"items\": [{\"id\": \"m2.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"imp\", \"args\": [{\"op\": \"atom\", \"id\": \"subin\"}, {\"op\": \"atom\", \"id\": \"jihyun\"}]}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"jihyun\", \"event\": \"mt\"}], \"has_condition\": true, \"evidence\": [{\"message\": \"m2\", \"fragments\": [\"수빈이 가면 나도 감\"]}], \"said_by\": \"jihyun\", \"hearsay\": false, \"source\": \"jihyun\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}, {\"message\": \"m3\", \"items\": [{\"id\": \"m3.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"imp\", \"args\": [{\"op\": \"atom\", \"id\": \"prof\"}, {\"op\": \"atom\", \"id\": \"subin\"}]}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"subin\", \"event\": \"mt\"}], \"has_condition\": true, \"evidence\": [{\"message\": \"m3\", \"fragments\": [\"ㅇㅇ 교수님 안 오시면 ㄱㄱ\"]}], \"said_by\": \"subin\", \"hearsay\": false, \"source\": \"subin\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}, {\"message\": \"m4\", \"items\": [{\"id\": \"m4.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"imp\", \"args\": [{\"op\": \"and\", \"args\": [{\"op\": \"atom\", \"id\": \"jihyun\"}, {\"op\": \"atom\", \"id\": \"subin\"}]}, {\"op\": \"atom\", \"id\": \"junho\"}]}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"junho\", \"event\": \"mt\"}], \"has_condition\": true, \"evidence\": [{\"message\": \"m4\", \"fragments\": [\"지현이랑 수빈이 둘 다 가면 나도\"]}], \"said_by\": \"junho\", \"hearsay\": false, \"source\": \"junho\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}, {\"message\": \"m5\", \"items\": [{\"id\": \"m5.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"not\", \"args\": [{\"op\": \"atom\", \"id\": \"prof\"}]}, \"targets\": [], \"has_condition\": false, \"evidence\": [{\"message\": \"m5\", \"fragments\": [\"교수님 이번엔 못 오신대요\"]}], \"said_by\": \"ta\", \"hearsay\": false, \"source\": \"ta\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}]}",
+      "elapsed_seconds": 10.271813100029249,
+      "usage": {
+        "prompt_eval_count": 5310,
+        "eval_count": 984
+      },
+      "error": {
+        "code": "validation",
+        "stage": "direct_output",
+        "path": "output.messages[4].items[0].targets",
+        "reason": "항목 상태와 결과 대상이 다릅니다"
+      }
     }
   ],
   "model_id": "qwen2.5:7b",
   "events": [
     {
       "id": "mt",
-      "name": " 이번 주 금요일 MT"
+      "name": "MT"
     }
   ],
   "final_output": {
@@ -83,7 +103,7 @@
     "events": [
       {
         "id": "mt",
-        "name": " 이번 주 금요일 MT",
+        "name": "MT",
         "short_name": "MT"
       }
     ],
@@ -297,9 +317,6 @@
           {
             "id": "m5.s1",
             "status": "held",
-            "formula": null,
-            "targets": [],
-            "has_condition": false,
             "evidence": [
               {
                 "message": "m5",
@@ -309,10 +326,13 @@
               }
             ],
             "said_by": "ta",
-            "hearsay": true,
-            "source": "unknown",
+            "hearsay": false,
+            "source": "ta",
             "relation": null,
-            "hold_reason": "교수님의 참석 여부가 결정되었습니다.",
+            "hold_reason": "모델 출력 검사 실패 (output.messages[4].items[0].targets: 항목 상태와 결과 대상이 다릅니다)",
+            "formula": null,
+            "targets": [],
+            "has_condition": false,
             "hold_rule": null
           }
         ],
@@ -325,7 +345,7 @@
     "events": [
       {
         "id": "mt",
-        "name": " 이번 주 금요일 MT"
+        "name": "MT"
       }
     ],
     "people": [
@@ -531,18 +551,21 @@
     "held": [
       {
         "message": "m5",
-        "reason": "교수님의 참석 여부가 결정되었습니다."
+        "reason": "모델 출력 검사 실패 (output.messages[4].items[0].targets: 항목 상태와 결과 대상이 다릅니다)"
       }
     ]
   },
   "status": "ok",
-  "validation_held_ids": [],
+  "validation_held_ids": [
+    "m5.s1"
+  ],
   "counts": {
-    "first_validation_failed": 0,
-    "retry_count": 0,
-    "validation_held_count": 0,
+    "first_validation_failed": 1,
+    "retry_count": 1,
+    "validation_held_count": 1,
+    "temporary_held_count": 0,
     "processing_failed": 0,
-    "meaning_held_count": 1,
+    "meaning_held_count": 0,
     "count_rule_held_count": 0
   },
   "failure": null

@@ -1,7 +1,7 @@
 {
   "version": 3,
   "method": "direct",
-  "prompt_version": "direct-v1",
+  "prompt_version": "direct-v2",
   "case_id": "d04",
   "chat_text": "지호: 일요일 스터디 할 사람?\n수아: 나 그날 시간은 돼\n민재: ㅇㅇ 나 감\n하린: ㄴㄴ 난 못 감\n지호: 그럼 나도 ㄱㄱ",
   "people": [
@@ -47,9 +47,9 @@
     {
       "model_id": "qwen2.5:7b",
       "raw_text": "{\"origin\": \"model\", \"events\": [{\"id\": \"study\", \"name\": \"일요일 스터디\", \"short_name\": \"스터디\"}], \"target\": {\"predicate\": \"participate\", \"event\": \"study\", \"noun\": \"참여\"}, \"atoms\": [{\"id\": \"jiho\", \"label\": \"지호의 스터디 참여\", \"kind\": \"fact\", \"predicate\": \"participate\", \"subject\": \"jiho\", \"event\": \"study\"}, {\"id\": \"sua\", \"label\": \"수아의 스터디 참여\", \"kind\": \"fact\", \"predicate\": \"participate\", \"subject\": \"sua\", \"event\": \"study\"}, {\"id\": \"minjae\", \"label\": \"민재의 스터디 참여\", \"kind\": \"fact\", \"predicate\": \"participate\", \"subject\": \"minjae\", \"event\": \"study\"}, {\"id\": \"harin\", \"label\": \"하린의 스터디 참여\", \"kind\": \"fact\", \"predicate\": \"participate\", \"subject\": \"harin\", \"event\": \"study\"}], \"messages\": [{\"message\": \"m1\", \"items\": [], \"empty\": {\"reason\": \"question\", \"note\": null, \"merged_into\": null}}, {\"message\": \"m2\", \"items\": [{\"id\": \"m2.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"atom\", \"id\": \"sua\"}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"participate\", \"subject\": \"sua\", \"event\": \"study\"}], \"has_condition\": false, \"evidence\": [{\"message\": \"m2\", \"fragments\": [\"나 그날 시간은 돼\"]}], \"said_by\": \"sua\", \"hearsay\": false, \"source\": \"sua\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}, {\"message\": \"m3\", \"items\": [{\"id\": \"m3.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"atom\", \"id\": \"minjae\"}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"participate\", \"subject\": \"minjae\", \"event\": \"study\"}], \"has_condition\": false, \"evidence\": [{\"message\": \"m3\", \"fragments\": [\"ㅇㅇ 나 감\"]}], \"said_by\": \"minjae\", \"hearsay\": false, \"source\": \"minjae\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}, {\"message\": \"m4\", \"items\": [{\"id\": \"m4.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"atom\", \"id\": \"harin\"}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"participate\", \"subject\": \"harin\", \"event\": \"study\"}], \"has_condition\": false, \"evidence\": [{\"message\": \"m4\", \"fragments\": [\"ㄴㄴ 난 못 감\"]}], \"said_by\": \"harin\", \"hearsay\": false, \"source\": \"harin\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}, {\"message\": \"m5\", \"items\": [{\"id\": \"m5.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"atom\", \"id\": \"jiho\"}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"participate\", \"subject\": \"jiho\", \"event\": \"study\"}], \"has_condition\": false, \"evidence\": [{\"message\": \"m5\", \"fragments\": [\"그럼 나도 ㄱㄱ\"]}], \"said_by\": \"jiho\", \"hearsay\": false, \"source\": \"jiho\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}]}",
-      "elapsed_seconds": 9.154341100016609,
+      "elapsed_seconds": 9.352816099999472,
       "usage": {
-        "prompt_eval_count": 3618,
+        "prompt_eval_count": 3798,
         "eval_count": 878
       },
       "error": null
@@ -439,6 +439,7 @@
     "first_validation_failed": 0,
     "retry_count": 0,
     "validation_held_count": 0,
+    "temporary_held_count": 0,
     "processing_failed": 0,
     "meaning_held_count": 0,
     "count_rule_held_count": 0

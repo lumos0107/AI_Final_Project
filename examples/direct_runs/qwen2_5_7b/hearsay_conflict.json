@@ -1,7 +1,7 @@
 {
   "version": 3,
   "method": "direct",
-  "prompt_version": "direct-v1",
+  "prompt_version": "direct-v2",
   "case_id": "hearsay_conflict",
   "chat_text": "윤: 일요일 산책 모임에 누가 갈래?\n가람: 나 갈게.\n봄: 가람이는 못 간다던데.",
   "people": [
@@ -39,11 +39,11 @@
   "attempts": [
     {
       "model_id": "qwen2.5:7b",
-      "raw_text": "{\"origin\": \"model\", \"events\": [{\"id\": \"walk\", \"name\": \"일요일 산책 모임\", \"short_name\": \"산책 모임\"}], \"target\": {\"predicate\": \"attend\", \"event\": \"walk\", \"noun\": \"참가\"}, \"atoms\": [{\"id\": \"yun\", \"label\": \"윤의 산책 모임 참가\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"yun\", \"event\": \"walk\"}, {\"id\": \"garam\", \"label\": \"가람의 산책 모임 참가\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"garam\", \"event\": \"walk\"}, {\"id\": \"bom\", \"label\": \"봄의 산책 모임 참가\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"bom\", \"event\": \"walk\"}], \"messages\": [{\"message\": \"m1\", \"items\": [], \"empty\": {\"reason\": \"question\", \"note\": null, \"merged_into\": null}}, {\"message\": \"m2\", \"items\": [{\"id\": \"m2.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"atom\", \"id\": \"garam\"}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"garam\", \"event\": \"walk\"}], \"has_condition\": false, \"evidence\": [{\"message\": \"m2\", \"fragments\": [\"나 갈게.\"]}], \"said_by\": \"garam\", \"hearsay\": false, \"source\": \"garam\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}, {\"message\": \"m3\", \"items\": [{\"id\": \"m3.s1\", \"status\": \"held\", \"formula\": null, \"targets\": [], \"has_condition\": false, \"evidence\": [{\"message\": \"m3\", \"fragments\": [\"가람이는 못 간다던데.\"]}], \"said_by\": \"bom\", \"hearsay\": true, \"source\": \"unknown\", \"relation\": null, \"hold_reason\": \"가람이 산책 모임에 참가하지 않을 것임을 명시적으로 말하지 않았으므로, 참가 여부는 불확실합니다.\", \"hold_rule\": null}], \"empty\": null}]}",
-      "elapsed_seconds": 6.356405200029258,
+      "raw_text": "{\"origin\": \"model\", \"events\": [{\"id\": \"walk\", \"name\": \"일요일 산책 모임\", \"short_name\": \"산책 모임\"}], \"target\": {\"predicate\": \"attend\", \"event\": \"walk\", \"noun\": \"참석\"}, \"atoms\": [{\"id\": \"yun\", \"label\": \"윤의 산책 모임 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"yun\", \"event\": \"walk\"}, {\"id\": \"garam\", \"label\": \"가람의 산책 모임 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"garam\", \"event\": \"walk\"}, {\"id\": \"bom\", \"label\": \"봄의 산책 모임 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"bom\", \"event\": \"walk\"}], \"messages\": [{\"message\": \"m1\", \"items\": [], \"empty\": {\"reason\": \"question\", \"note\": null, \"merged_into\": null}}, {\"message\": \"m2\", \"items\": [{\"id\": \"m2.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"atom\", \"id\": \"garam\"}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"garam\", \"event\": \"walk\"}], \"has_condition\": false, \"evidence\": [{\"message\": \"m2\", \"fragments\": [\"나 갈게.\"]}], \"said_by\": \"garam\", \"hearsay\": false, \"source\": \"garam\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}, {\"message\": \"m3\", \"items\": [{\"id\": \"m3.s1\", \"status\": \"held\", \"formula\": null, \"targets\": [], \"has_condition\": false, \"evidence\": [{\"message\": \"m3\", \"fragments\": [\"가람이는 못 간다던데.\"]}], \"said_by\": \"bom\", \"hearsay\": true, \"source\": \"unknown\", \"relation\": null, \"hold_reason\": \"가람이 산책 모임에 참석하지 않을 것임을 명시하지 않았습니다.\", \"hold_rule\": null}], \"empty\": null}]}",
+      "elapsed_seconds": 6.336525899998378,
       "usage": {
-        "prompt_eval_count": 3536,
-        "eval_count": 525
+        "prompt_eval_count": 3716,
+        "eval_count": 512
       },
       "error": null
     }
@@ -67,12 +67,12 @@
     "target": {
       "predicate": "attend",
       "event": "walk",
-      "noun": "참가"
+      "noun": "참석"
     },
     "atoms": [
       {
         "id": "yun",
-        "label": "윤의 산책 모임 참가",
+        "label": "윤의 산책 모임 참석",
         "kind": "fact",
         "predicate": "attend",
         "subject": "yun",
@@ -80,7 +80,7 @@
       },
       {
         "id": "garam",
-        "label": "가람의 산책 모임 참가",
+        "label": "가람의 산책 모임 참석",
         "kind": "fact",
         "predicate": "attend",
         "subject": "garam",
@@ -88,7 +88,7 @@
       },
       {
         "id": "bom",
-        "label": "봄의 산책 모임 참가",
+        "label": "봄의 산책 모임 참석",
         "kind": "fact",
         "predicate": "attend",
         "subject": "bom",
@@ -163,7 +163,7 @@
             "hearsay": true,
             "source": "unknown",
             "relation": null,
-            "hold_reason": "가람이 산책 모임에 참가하지 않을 것임을 명시적으로 말하지 않았으므로, 참가 여부는 불확실합니다.",
+            "hold_reason": "가람이 산책 모임에 참석하지 않을 것임을 명시하지 않았습니다.",
             "hold_rule": null
           }
         ],
@@ -211,19 +211,19 @@
     "atoms": [
       {
         "id": "yun",
-        "label": "윤의 산책 모임 참가",
+        "label": "윤의 산책 모임 참석",
         "person": "yun",
         "event": "walk"
       },
       {
         "id": "garam",
-        "label": "가람의 산책 모임 참가",
+        "label": "가람의 산책 모임 참석",
         "person": "garam",
         "event": "walk"
       },
       {
         "id": "bom",
-        "label": "봄의 산책 모임 참가",
+        "label": "봄의 산책 모임 참석",
         "person": "bom",
         "event": "walk"
       }
@@ -248,7 +248,7 @@
     "premises": [
       {
         "id": "m2.s1",
-        "sentence": "가람의 산책 모임 참가",
+        "sentence": "가람의 산책 모임 참석",
         "formula": {
           "op": "atom",
           "id": "garam"
@@ -265,7 +265,7 @@
     "held": [
       {
         "message": "m3",
-        "reason": "가람이 산책 모임에 참가하지 않을 것임을 명시적으로 말하지 않았으므로, 참가 여부는 불확실합니다."
+        "reason": "가람이 산책 모임에 참석하지 않을 것임을 명시하지 않았습니다."
       }
     ]
   },
@@ -275,6 +275,7 @@
     "first_validation_failed": 0,
     "retry_count": 0,
     "validation_held_count": 0,
+    "temporary_held_count": 0,
     "processing_failed": 0,
     "meaning_held_count": 1,
     "count_rule_held_count": 0

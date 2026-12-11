@@ -1,7 +1,7 @@
 {
   "version": 3,
   "method": "direct",
-  "prompt_version": "direct-v1",
+  "prompt_version": "direct-v2",
   "case_id": "d09",
   "chat_text": "우진: 토요일 하윤이 생일파티 올 사람~\n시은: 동하 못 온대 아까 동하가 말해줌\n동하: 아냐 나 갈 수 있어! 갈게\n하윤: 고마워 나는 당연히 가지\n시은: 동하 오면 나도 감",
   "people": [
@@ -46,53 +46,400 @@
   "attempts": [
     {
       "model_id": "qwen2.5:7b",
-      "raw_text": "{\"origin\": \"model\", \"events\": [{\"id\": \"party\", \"name\": \"토요일 생일파티\", \"short_name\": \"생일파티\"}], \"target\": {\"predicate\": \"attend\", \"event\": \"party\", \"noun\": \"참석\"}, \"atoms\": [{\"id\": \"woojin\", \"label\": \"우진의 생일파티 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"woojin\", \"event\": \"party\"}, {\"id\": \"hayoon\", \"label\": \"하윤의 생일파티 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"hayoon\", \"event\": \"party\"}, {\"id\": \"dongha\", \"label\": \"동하의 생일파티 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"dongha\", \"event\": \"party\"}], \"messages\": [{\"message\": \"m1\", \"items\": [], \"empty\": {\"reason\": \"question\", \"note\": null, \"merged_into\": null}}, {\"message\": \"m2\", \"items\": [{\"id\": \"m2.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"not\", \"args\": [{\"op\": \"atom\", \"id\": \"dongha\"}]}, \"targets\": [], \"has_condition\": false, \"evidence\": [{\"message\": \"m2\", \"fragments\": [\"동하 못 온대 아까 동하가 말해줌\"]}], \"said_by\": \"sieun\", \"hearsay\": true, \"source\": \"dongha\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}, {\"message\": \"m3\", \"items\": [{\"id\": \"m3.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"atom\", \"id\": \"dongha\"}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"dongha\", \"event\": \"party\"}], \"has_condition\": false, \"evidence\": [{\"message\": \"m3\", \"fragments\": [\"아냐 나 갈 수 있어! 갈게\"]}], \"said_by\": \"dongha\", \"hearsay\": false, \"source\": \"dongha\", \"relation\": {\"kind\": \"correct\", \"item\": \"m2.s1\"}, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}, {\"message\": \"m4\", \"items\": [{\"id\": \"m4.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"atom\", \"id\": \"hayoon\"}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"hayoon\", \"event\": \"party\"}], \"has_condition\": false, \"evidence\": [{\"message\": \"m4\", \"fragments\": [\"고마워 나는 당연히 가지\"]}], \"said_by\": \"hayoon\", \"hearsay\": false, \"source\": \"hayoon\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}, {\"message\": \"m5\", \"items\": [{\"id\": \"m5.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"imp\", \"args\": [{\"op\": \"atom\", \"id\": \"dongha\"}, {\"op\": \"atom\", \"id\": \"sieun\"}]}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"sieun\", \"event\": \"party\"}], \"has_condition\": true, \"evidence\": [{\"message\": \"m5\", \"fragments\": [\"동하 오면 나도 감\"]}], \"said_by\": \"sieun\", \"hearsay\": false, \"source\": \"sieun\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}]}",
-      "elapsed_seconds": 9.000180599978194,
+      "raw_text": "{\"origin\": \"model\", \"events\": [{\"id\": \"party\", \"name\": \"토요일 생일파티\", \"short_name\": \"생일파티\"}], \"target\": {\"predicate\": \"attend\", \"event\": \"party\", \"noun\": \"참석\"}, \"atoms\": [{\"id\": \"woojin\", \"label\": \"우진의 생일파티 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"woojin\", \"event\": \"party\"}, {\"id\": \"hayoon\", \"label\": \"하윤의 생일파티 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"hayoon\", \"event\": \"party\"}, {\"id\": \"dongha\", \"label\": \"동하의 생일파티 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"dongha\", \"event\": \"party\"}], \"messages\": [{\"message\": \"m1\", \"items\": [], \"empty\": {\"reason\": \"greeting\", \"note\": null, \"merged_into\": null}}, {\"message\": \"m2\", \"items\": [{\"id\": \"m2.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"atom\", \"id\": \"dongha\"}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"dongha\", \"event\": \"party\"}], \"has_condition\": false, \"evidence\": [{\"message\": \"m2\", \"fragments\": [\"동하 못 온대 아까 동하가 말해줌\"]}], \"said_by\": \"sieun\", \"hearsay\": true, \"source\": \"dongha\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}, {\"message\": \"m3\", \"items\": [{\"id\": \"m3.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"atom\", \"id\": \"dongha\"}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"dongha\", \"event\": \"party\"}], \"has_condition\": false, \"evidence\": [{\"message\": \"m3\", \"fragments\": [\"아냐 나 갈 수 있어! 갈게\"]}], \"said_by\": \"dongha\", \"hearsay\": false, \"source\": \"dongha\", \"relation\": {\"kind\": \"correct\", \"item\": \"m2.s1\"}, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}, {\"message\": \"m4\", \"items\": [{\"id\": \"m4.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"atom\", \"id\": \"hayoon\"}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"hayoon\", \"event\": \"party\"}], \"has_condition\": false, \"evidence\": [{\"message\": \"m4\", \"fragments\": [\"고마워 나는 당연히 가지\"]}], \"said_by\": \"hayoon\", \"hearsay\": false, \"source\": \"hayoon\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}, {\"message\": \"m5\", \"items\": [{\"id\": \"m5.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"imp\", \"args\": [{\"op\": \"atom\", \"id\": \"dongha\"}, {\"op\": \"atom\", \"id\": \"sieun\"}]}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"sieun\", \"event\": \"party\"}], \"has_condition\": true, \"evidence\": [{\"message\": \"m5\", \"fragments\": [\"동하 오면 나도 감\"]}], \"said_by\": \"sieun\", \"hearsay\": false, \"source\": \"sieun\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}]}",
+      "elapsed_seconds": 9.278140600014012,
       "usage": {
-        "prompt_eval_count": 3639,
-        "eval_count": 857
+        "prompt_eval_count": 3819,
+        "eval_count": 873
       },
       "error": {
         "code": "validation",
         "stage": "direct_output",
-        "path": "output.messages[1].items[0].targets",
-        "reason": "항목 상태와 결과 대상이 다릅니다"
+        "path": "output.messages[4].items[0].formula.args[1].id",
+        "reason": "목록에 없는 ID 'sieun'입니다"
       }
     },
     {
       "model_id": "qwen2.5:7b",
-      "raw_text": "{\"origin\": \"model\", \"events\": [{\"id\": \"party\", \"name\": \"토요일 생일파티\", \"short_name\": \"생일파티\"}], \"target\": {\"predicate\": \"attend\", \"event\": \"party\", \"noun\": \"참석\"}, \"atoms\": [{\"id\": \"woojin\", \"label\": \"우진의 생일파티 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"woojin\", \"event\": \"party\"}, {\"id\": \"hayoon\", \"label\": \"하윤의 생일파티 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"hayoon\", \"event\": \"party\"}, {\"id\": \"dongha\", \"label\": \"동하의 생일파티 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"dongha\", \"event\": \"party\"}], \"messages\": [{\"message\": \"m1\", \"items\": [], \"empty\": {\"reason\": \"question\", \"note\": null, \"merged_into\": null}}, {\"message\": \"m2\", \"items\": [{\"id\": \"m2.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"not\", \"args\": [{\"op\": \"atom\", \"id\": \"dongha\"}]}, \"targets\": [], \"has_condition\": false, \"evidence\": [{\"message\": \"m2\", \"fragments\": [\"동하 못 온대 아까 동하가 말해줌\"]}], \"said_by\": \"sieun\", \"hearsay\": true, \"source\": \"dongha\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}, {\"message\": \"m3\", \"items\": [{\"id\": \"m3.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"atom\", \"id\": \"dongha\"}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"dongha\", \"event\": \"party\"}], \"has_condition\": false, \"evidence\": [{\"message\": \"m3\", \"fragments\": [\"아냐 나 갈 수 있어! 갈게\"]}], \"said_by\": \"dongha\", \"hearsay\": false, \"source\": \"dongha\", \"relation\": {\"kind\": \"correct\", \"item\": \"m2.s1\"}, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}, {\"message\": \"m4\", \"items\": [{\"id\": \"m4.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"atom\", \"id\": \"hayoon\"}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"hayoon\", \"event\": \"party\"}], \"has_condition\": false, \"evidence\": [{\"message\": \"m4\", \"fragments\": [\"고마워 나는 당연히 가지\"]}], \"said_by\": \"hayoon\", \"hearsay\": false, \"source\": \"hayoon\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}, {\"message\": \"m5\", \"items\": [{\"id\": \"m5.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"imp\", \"args\": [{\"op\": \"atom\", \"id\": \"dongha\"}, {\"op\": \"atom\", \"id\": \"sieun\"}]}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"sieun\", \"event\": \"party\"}], \"has_condition\": true, \"evidence\": [{\"message\": \"m5\", \"fragments\": [\"동하 오면 나도 감\"]}], \"said_by\": \"sieun\", \"hearsay\": false, \"source\": \"sieun\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}]}",
-      "elapsed_seconds": 9.185036199982278,
+      "raw_text": "{\"origin\": \"model\", \"events\": [{\"id\": \"party\", \"name\": \"토요일 생일파티\", \"short_name\": \"생일파티\"}], \"target\": {\"predicate\": \"attend\", \"event\": \"party\", \"noun\": \"참석\"}, \"atoms\": [{\"id\": \"woojin\", \"label\": \"우진의 생일파티 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"woojin\", \"event\": \"party\"}, {\"id\": \"hayoon\", \"label\": \"하윤의 생일파티 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"hayoon\", \"event\": \"party\"}, {\"id\": \"dongha\", \"label\": \"동하의 생일파티 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"dongha\", \"event\": \"party\"}], \"messages\": [{\"message\": \"m1\", \"items\": [], \"empty\": {\"reason\": \"greeting\", \"note\": null, \"merged_into\": null}}, {\"message\": \"m2\", \"items\": [{\"id\": \"m2.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"atom\", \"id\": \"dongha\"}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"dongha\", \"event\": \"party\"}], \"has_condition\": false, \"evidence\": [{\"message\": \"m2\", \"fragments\": [\"동하 못 온대 아까 동하가 말해줌\"]}], \"said_by\": \"sieun\", \"hearsay\": true, \"source\": \"dongha\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}, {\"message\": \"m3\", \"items\": [{\"id\": \"m3.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"atom\", \"id\": \"dongha\"}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"dongha\", \"event\": \"party\"}], \"has_condition\": false, \"evidence\": [{\"message\": \"m3\", \"fragments\": [\"아냐 나 갈 수 있어! 갈게\"]}], \"said_by\": \"dongha\", \"hearsay\": false, \"source\": \"dongha\", \"relation\": {\"kind\": \"correct\", \"item\": \"m2.s1\"}, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}, {\"message\": \"m4\", \"items\": [{\"id\": \"m4.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"atom\", \"id\": \"hayoon\"}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"hayoon\", \"event\": \"party\"}], \"has_condition\": false, \"evidence\": [{\"message\": \"m4\", \"fragments\": [\"고마워 나는 당연히 가지\"]}], \"said_by\": \"hayoon\", \"hearsay\": false, \"source\": \"hayoon\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}, {\"message\": \"m5\", \"items\": [{\"id\": \"m5.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"imp\", \"args\": [{\"op\": \"atom\", \"id\": \"dongha\"}, {\"op\": \"atom\", \"id\": \"sieun\"}]}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"sieun\", \"event\": \"party\"}], \"has_condition\": true, \"evidence\": [{\"message\": \"m5\", \"fragments\": [\"동하 오면 나도 감\"]}], \"said_by\": \"sieun\", \"hearsay\": false, \"source\": \"sieun\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}]}",
+      "elapsed_seconds": 9.299007599998731,
       "usage": {
-        "prompt_eval_count": 4865,
-        "eval_count": 857
+        "prompt_eval_count": 5065,
+        "eval_count": 873
       },
       "error": {
         "code": "validation",
         "stage": "direct_output",
-        "path": "output.messages[1].items[0].targets",
-        "reason": "항목 상태와 결과 대상이 다릅니다"
+        "path": "output.messages[4].items[0].formula.args[1].id",
+        "reason": "목록에 없는 ID 'sieun'입니다"
       }
     }
   ],
   "model_id": "qwen2.5:7b",
-  "events": null,
-  "final_output": null,
-  "case": null,
-  "status": "processing_failed",
-  "validation_held_ids": [],
+  "events": [
+    {
+      "id": "party",
+      "name": "토요일 생일파티"
+    }
+  ],
+  "final_output": {
+    "origin": "model",
+    "events": [
+      {
+        "id": "party",
+        "name": "토요일 생일파티",
+        "short_name": "생일파티"
+      }
+    ],
+    "target": {
+      "predicate": "attend",
+      "event": "party",
+      "noun": "참석"
+    },
+    "atoms": [
+      {
+        "id": "woojin",
+        "label": "우진의 생일파티 참석",
+        "kind": "fact",
+        "predicate": "attend",
+        "subject": "woojin",
+        "event": "party"
+      },
+      {
+        "id": "hayoon",
+        "label": "하윤의 생일파티 참석",
+        "kind": "fact",
+        "predicate": "attend",
+        "subject": "hayoon",
+        "event": "party"
+      },
+      {
+        "id": "dongha",
+        "label": "동하의 생일파티 참석",
+        "kind": "fact",
+        "predicate": "attend",
+        "subject": "dongha",
+        "event": "party"
+      }
+    ],
+    "messages": [
+      {
+        "message": "m1",
+        "items": [],
+        "empty": {
+          "reason": "greeting",
+          "note": null,
+          "merged_into": null
+        }
+      },
+      {
+        "message": "m2",
+        "items": [
+          {
+            "id": "m2.s1",
+            "status": "proposition",
+            "formula": {
+              "op": "atom",
+              "id": "dongha"
+            },
+            "targets": [
+              {
+                "kind": "fact",
+                "predicate": "attend",
+                "subject": "dongha",
+                "event": "party"
+              }
+            ],
+            "has_condition": false,
+            "evidence": [
+              {
+                "message": "m2",
+                "fragments": [
+                  "동하 못 온대 아까 동하가 말해줌"
+                ]
+              }
+            ],
+            "said_by": "sieun",
+            "hearsay": true,
+            "source": "dongha",
+            "relation": null,
+            "hold_reason": null,
+            "hold_rule": null
+          }
+        ],
+        "empty": null
+      },
+      {
+        "message": "m3",
+        "items": [
+          {
+            "id": "m3.s1",
+            "status": "proposition",
+            "formula": {
+              "op": "atom",
+              "id": "dongha"
+            },
+            "targets": [
+              {
+                "kind": "fact",
+                "predicate": "attend",
+                "subject": "dongha",
+                "event": "party"
+              }
+            ],
+            "has_condition": false,
+            "evidence": [
+              {
+                "message": "m3",
+                "fragments": [
+                  "아냐 나 갈 수 있어! 갈게"
+                ]
+              }
+            ],
+            "said_by": "dongha",
+            "hearsay": false,
+            "source": "dongha",
+            "relation": {
+              "kind": "correct",
+              "item": "m2.s1"
+            },
+            "hold_reason": null,
+            "hold_rule": null
+          }
+        ],
+        "empty": null
+      },
+      {
+        "message": "m4",
+        "items": [
+          {
+            "id": "m4.s1",
+            "status": "proposition",
+            "formula": {
+              "op": "atom",
+              "id": "hayoon"
+            },
+            "targets": [
+              {
+                "kind": "fact",
+                "predicate": "attend",
+                "subject": "hayoon",
+                "event": "party"
+              }
+            ],
+            "has_condition": false,
+            "evidence": [
+              {
+                "message": "m4",
+                "fragments": [
+                  "고마워 나는 당연히 가지"
+                ]
+              }
+            ],
+            "said_by": "hayoon",
+            "hearsay": false,
+            "source": "hayoon",
+            "relation": null,
+            "hold_reason": null,
+            "hold_rule": null
+          }
+        ],
+        "empty": null
+      },
+      {
+        "message": "m5",
+        "items": [
+          {
+            "id": "m5.s1",
+            "status": "held",
+            "evidence": [
+              {
+                "message": "m5",
+                "fragments": [
+                  "동하 오면 나도 감"
+                ]
+              }
+            ],
+            "said_by": "sieun",
+            "hearsay": false,
+            "source": "sieun",
+            "relation": null,
+            "hold_reason": "모델 출력 검사 실패 (output.messages[4].items[0].formula.args[1].id: 목록에 없는 ID 'sieun'입니다)",
+            "formula": null,
+            "targets": [],
+            "has_condition": false,
+            "hold_rule": null
+          }
+        ],
+        "empty": null
+      }
+    ]
+  },
+  "case": {
+    "version": 1,
+    "events": [
+      {
+        "id": "party",
+        "name": "토요일 생일파티"
+      }
+    ],
+    "people": [
+      {
+        "id": "woojin",
+        "name": "우진",
+        "aliases": [],
+        "speaker": true,
+        "target": true,
+        "external": false,
+        "target_atom_id": "woojin"
+      },
+      {
+        "id": "hayoon",
+        "name": "하윤",
+        "aliases": [],
+        "speaker": true,
+        "target": true,
+        "external": false,
+        "target_atom_id": "hayoon"
+      },
+      {
+        "id": "sieun",
+        "name": "시은",
+        "aliases": [],
+        "speaker": true,
+        "target": true,
+        "external": false,
+        "target_atom_id": "attend_sieun_party"
+      },
+      {
+        "id": "dongha",
+        "name": "동하",
+        "aliases": [],
+        "speaker": true,
+        "target": true,
+        "external": false,
+        "target_atom_id": "dongha"
+      }
+    ],
+    "atoms": [
+      {
+        "id": "woojin",
+        "label": "우진의 생일파티 참석",
+        "person": "woojin",
+        "event": "party"
+      },
+      {
+        "id": "hayoon",
+        "label": "하윤의 생일파티 참석",
+        "person": "hayoon",
+        "event": "party"
+      },
+      {
+        "id": "attend_sieun_party",
+        "label": "시은의 생일파티 참석",
+        "person": "sieun",
+        "event": "party"
+      },
+      {
+        "id": "dongha",
+        "label": "동하의 생일파티 참석",
+        "person": "dongha",
+        "event": "party"
+      }
+    ],
+    "messages": [
+      {
+        "id": "m1",
+        "said_by": "woojin",
+        "text": "토요일 하윤이 생일파티 올 사람~"
+      },
+      {
+        "id": "m2",
+        "said_by": "sieun",
+        "text": "동하 못 온대 아까 동하가 말해줌"
+      },
+      {
+        "id": "m3",
+        "said_by": "dongha",
+        "text": "아냐 나 갈 수 있어! 갈게"
+      },
+      {
+        "id": "m4",
+        "said_by": "hayoon",
+        "text": "고마워 나는 당연히 가지"
+      },
+      {
+        "id": "m5",
+        "said_by": "sieun",
+        "text": "동하 오면 나도 감"
+      }
+    ],
+    "premises": [
+      {
+        "id": "m2.s1",
+        "sentence": "동하의 생일파티 참석",
+        "formula": {
+          "op": "atom",
+          "id": "dongha"
+        },
+        "said_by": "sieun",
+        "source": "dongha",
+        "hearsay": true,
+        "evidence": [
+          "m2"
+        ],
+        "replaces": null
+      },
+      {
+        "id": "m3.s1",
+        "sentence": "동하의 생일파티 참석",
+        "formula": {
+          "op": "atom",
+          "id": "dongha"
+        },
+        "said_by": "dongha",
+        "source": "dongha",
+        "hearsay": false,
+        "evidence": [
+          "m3"
+        ],
+        "replaces": "m2.s1"
+      },
+      {
+        "id": "m4.s1",
+        "sentence": "하윤의 생일파티 참석",
+        "formula": {
+          "op": "atom",
+          "id": "hayoon"
+        },
+        "said_by": "hayoon",
+        "source": "hayoon",
+        "hearsay": false,
+        "evidence": [
+          "m4"
+        ],
+        "replaces": null
+      }
+    ],
+    "held": [
+      {
+        "message": "m5",
+        "reason": "모델 출력 검사 실패 (output.messages[4].items[0].formula.args[1].id: 목록에 없는 ID 'sieun'입니다)"
+      }
+    ]
+  },
+  "status": "ok",
+  "validation_held_ids": [
+    "m5.s1"
+  ],
   "counts": {
     "first_validation_failed": 1,
     "retry_count": 1,
-    "validation_held_count": 0,
-    "processing_failed": 1,
+    "validation_held_count": 1,
+    "temporary_held_count": 0,
+    "processing_failed": 0,
     "meaning_held_count": 0,
     "count_rule_held_count": 0
   },
-  "failure": {
-    "code": "correction_would_be_lost",
-    "stage": "direct_output",
-    "path": "output.messages[2].items[0].relation.item",
-    "reason": "m3.s1를 보류하면 앞 전제를 고친 관계가 사라집니다"
-  }
+  "failure": null
 }

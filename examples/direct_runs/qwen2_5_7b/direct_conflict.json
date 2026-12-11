@@ -1,7 +1,7 @@
 {
   "version": 3,
   "method": "direct",
-  "prompt_version": "direct-v1",
+  "prompt_version": "direct-v2",
   "case_id": "direct_conflict",
   "chat_text": "다온: 토요일 합창 연습에 보람이가 갔어?\n솔: 현장에서 직접 확인했어. 보람이는 토요일 합창 연습에 갔어.\n나리: 출석을 직접 확인했어. 보람이는 토요일 합창 연습에 안 갔어.",
   "people": [
@@ -47,9 +47,9 @@
     {
       "model_id": "qwen2.5:7b",
       "raw_text": "{\"origin\": \"model\", \"events\": [{\"id\": \"choir_practice\", \"name\": \"토요일 합창 연습\", \"short_name\": \"합창 연습\"}], \"target\": {\"predicate\": \"attend\", \"event\": \"choir_practice\", \"noun\": \"참석\"}, \"atoms\": [{\"id\": \"boram\", \"label\": \"보람의 토요일 합창 연습 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"boram\", \"event\": \"choir_practice\"}], \"messages\": [{\"message\": \"m1\", \"items\": [], \"empty\": {\"reason\": \"question\", \"note\": null, \"merged_into\": null}}, {\"message\": \"m2\", \"items\": [{\"id\": \"m2.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"atom\", \"id\": \"boram\"}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"boram\", \"event\": \"choir_practice\"}], \"has_condition\": false, \"evidence\": [{\"message\": \"m2\", \"fragments\": [\"보람이는 토요일 합창 연습에 갔어.\"]}], \"said_by\": \"sol\", \"hearsay\": false, \"source\": \"sol\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}, {\"message\": \"m3\", \"items\": [{\"id\": \"m3.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"not\", \"args\": [{\"op\": \"atom\", \"id\": \"boram\"}]}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"boram\", \"event\": \"choir_practice\"}], \"has_condition\": false, \"evidence\": [{\"message\": \"m3\", \"fragments\": [\"보람이는 토요일 합창 연습에 안 갔어.\"]}], \"said_by\": \"nari\", \"hearsay\": false, \"source\": \"nari\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}]}",
-      "elapsed_seconds": 6.09782779996749,
+      "elapsed_seconds": 6.188351200020406,
       "usage": {
-        "prompt_eval_count": 3610,
+        "prompt_eval_count": 3790,
         "eval_count": 489
       },
       "error": null
@@ -293,6 +293,7 @@
     "first_validation_failed": 0,
     "retry_count": 0,
     "validation_held_count": 0,
+    "temporary_held_count": 0,
     "processing_failed": 0,
     "meaning_held_count": 0,
     "count_rule_held_count": 0

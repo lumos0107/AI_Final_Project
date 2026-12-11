@@ -1,7 +1,7 @@
 {
   "version": 3,
   "method": "direct",
-  "prompt_version": "direct-v1",
+  "prompt_version": "direct-v2",
   "case_id": "count",
   "chat_text": "호수: 토요일 별 관측 모임에 누가 갈래?\n소리: 나는 갈게.\n산: 나도 가.\n해: 나도 참석할게.\n호수: 나 빼고 세 명 이상 가면 나도 갈게.",
   "people": [
@@ -46,11 +46,11 @@
   "attempts": [
     {
       "model_id": "qwen2.5:7b",
-      "raw_text": "{\"origin\": \"model\", \"events\": [{\"id\": \"star_gazing\", \"name\": \"토요일 별 관측 모임\", \"short_name\": \"별 관측 모임\"}], \"target\": {\"predicate\": \"attend\", \"event\": \"star_gazing\", \"noun\": \"참석\"}, \"atoms\": [{\"id\": \"hosu\", \"label\": \"호수의 별 관측 모임 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"hosu\", \"event\": \"star_gazing\"}, {\"id\": \"sori\", \"label\": \"소리의 별 관측 모임 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"sori\", \"event\": \"star_gazing\"}, {\"id\": \"san\", \"label\": \"산의 별 관측 모임 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"san\", \"event\": \"star_gazing\"}, {\"id\": \"hae\", \"label\": \"해의 별 관측 모임 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"hae\", \"event\": \"star_gazing\"}], \"messages\": [{\"message\": \"m1\", \"items\": [], \"empty\": {\"reason\": \"question\", \"note\": null, \"merged_into\": null}}, {\"message\": \"m2\", \"items\": [{\"id\": \"m2.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"atom\", \"id\": \"sori\"}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"sori\", \"event\": \"star_gazing\"}], \"has_condition\": false, \"evidence\": [{\"message\": \"m2\", \"fragments\": [\"나는 갈게.\"]}], \"said_by\": \"sori\", \"hearsay\": false, \"source\": \"sori\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}, {\"message\": \"m3\", \"items\": [{\"id\": \"m3.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"atom\", \"id\": \"san\"}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"san\", \"event\": \"star_gazing\"}], \"has_condition\": false, \"evidence\": [{\"message\": \"m3\", \"fragments\": [\"나도 가.\"]}], \"said_by\": \"san\", \"hearsay\": false, \"source\": \"san\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}, {\"message\": \"m4\", \"items\": [{\"id\": \"m4.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"atom\", \"id\": \"hae\"}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"hae\", \"event\": \"star_gazing\"}], \"has_condition\": false, \"evidence\": [{\"message\": \"m4\", \"fragments\": [\"나도 참석할게.\"]}], \"said_by\": \"hae\", \"hearsay\": false, \"source\": \"hae\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}, {\"message\": \"m5\", \"items\": [{\"id\": \"m5.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"imp\", \"args\": [{\"op\": \"count\", \"cmp\": \"ge\", \"k\": 3, \"args\": [{\"op\": \"atom\", \"id\": \"sori\"}, {\"op\": \"atom\", \"id\": \"san\"}, {\"op\": \"atom\", \"id\": \"hae\"}]}, {\"op\": \"atom\", \"id\": \"hosu\"}]}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"hosu\", \"event\": \"star_gazing\"}], \"has_condition\": true, \"evidence\": [{\"message\": \"m5\", \"fragments\": [\"나 빼고 세 명 이상 가면 나도 갈게.\"]}], \"said_by\": \"hosu\", \"hearsay\": true, \"source\": \"unknown\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}]}",
-      "elapsed_seconds": 9.820041699975263,
+      "raw_text": "{\"origin\": \"model\", \"events\": [{\"id\": \"star_gazing\", \"name\": \"토요일 별 관측 모임\", \"short_name\": \"별 관측 모임\"}], \"target\": {\"predicate\": \"attend\", \"event\": \"star_gazing\", \"noun\": \"참석\"}, \"atoms\": [{\"id\": \"hosu\", \"label\": \"호수의 별 관측 모임 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"hosu\", \"event\": \"star_gazing\"}, {\"id\": \"sori\", \"label\": \"소리의 별 관측 모임 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"sori\", \"event\": \"star_gazing\"}, {\"id\": \"san\", \"label\": \"산의 별 관측 모임 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"san\", \"event\": \"star_gazing\"}, {\"id\": \"hae\", \"label\": \"해의 별 관측 모임 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"hae\", \"event\": \"star_gazing\"}], \"messages\": [{\"message\": \"m1\", \"items\": [], \"empty\": {\"reason\": \"question\", \"note\": null, \"merged_into\": null}}, {\"message\": \"m2\", \"items\": [{\"id\": \"m2.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"atom\", \"id\": \"sori\"}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"sori\", \"event\": \"star_gazing\"}], \"has_condition\": false, \"evidence\": [{\"message\": \"m2\", \"fragments\": [\"나는 갈게.\"]}], \"said_by\": \"sori\", \"hearsay\": false, \"source\": \"sori\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}, {\"message\": \"m3\", \"items\": [{\"id\": \"m3.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"atom\", \"id\": \"san\"}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"san\", \"event\": \"star_gazing\"}], \"has_condition\": false, \"evidence\": [{\"message\": \"m3\", \"fragments\": [\"나도 가.\"]}], \"said_by\": \"san\", \"hearsay\": false, \"source\": \"san\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}, {\"message\": \"m4\", \"items\": [{\"id\": \"m4.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"atom\", \"id\": \"hae\"}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"hae\", \"event\": \"star_gazing\"}], \"has_condition\": false, \"evidence\": [{\"message\": \"m4\", \"fragments\": [\"나도 참석할게.\"]}], \"said_by\": \"hae\", \"hearsay\": false, \"source\": \"hae\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}, {\"message\": \"m5\", \"items\": [{\"id\": \"m5.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"imp\", \"args\": [{\"op\": \"count\", \"cmp\": \"ge\", \"k\": 2, \"args\": [{\"op\": \"atom\", \"id\": \"sori\"}, {\"op\": \"atom\", \"id\": \"san\"}, {\"op\": \"atom\", \"id\": \"hae\"}]}, {\"op\": \"atom\", \"id\": \"hosu\"}]}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"hosu\", \"event\": \"star_gazing\"}], \"has_condition\": true, \"evidence\": [{\"message\": \"m5\", \"fragments\": [\"나 빼고 세 명 이상 가면 나도 갈게.\"]}], \"said_by\": \"hosu\", \"hearsay\": false, \"source\": \"hosu\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}]}",
+      "elapsed_seconds": 10.062878899974748,
       "usage": {
-        "prompt_eval_count": 3628,
-        "eval_count": 961
+        "prompt_eval_count": 3808,
+        "eval_count": 962
       },
       "error": null
     }
@@ -243,7 +243,7 @@
                 {
                   "op": "count",
                   "cmp": "ge",
-                  "k": 3,
+                  "k": 2,
                   "args": [
                     {
                       "op": "atom",
@@ -283,8 +283,8 @@
               }
             ],
             "said_by": "hosu",
-            "hearsay": true,
-            "source": "unknown",
+            "hearsay": false,
+            "source": "hosu",
             "relation": null,
             "hold_reason": null,
             "hold_rule": null
@@ -441,7 +441,7 @@
       },
       {
         "id": "m5.s1",
-        "sentence": "(참인 수(소리의 별 관측 모임 참석, 산의 별 관측 모임 참석, 해의 별 관측 모임 참석)가 3명 이상 → 호수의 별 관측 모임 참석)",
+        "sentence": "(참인 수(소리의 별 관측 모임 참석, 산의 별 관측 모임 참석, 해의 별 관측 모임 참석)가 2명 이상 → 호수의 별 관측 모임 참석)",
         "formula": {
           "op": "imp",
           "args": [
@@ -462,7 +462,7 @@
                 }
               ],
               "cmp": "ge",
-              "k": 3
+              "k": 2
             },
             {
               "op": "atom",
@@ -471,8 +471,8 @@
           ]
         },
         "said_by": "hosu",
-        "source": "unknown",
-        "hearsay": true,
+        "source": "hosu",
+        "hearsay": false,
         "evidence": [
           "m5"
         ],
@@ -487,6 +487,7 @@
     "first_validation_failed": 0,
     "retry_count": 0,
     "validation_held_count": 0,
+    "temporary_held_count": 0,
     "processing_failed": 0,
     "meaning_held_count": 0,
     "count_rule_held_count": 0

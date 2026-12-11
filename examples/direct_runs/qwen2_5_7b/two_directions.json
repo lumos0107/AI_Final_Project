@@ -1,7 +1,7 @@
 {
   "version": 3,
   "method": "direct",
-  "prompt_version": "direct-v1",
+  "prompt_version": "direct-v2",
   "case_id": "two_directions",
   "chat_text": "누리: 토요일 전시 해설회에 누가 갈래?\n별: 강이가 가면 나도 가고, 강이가 안 가면 나도 안 가. 우리 둘은 꼭 같이 움직여.\n강: 비가 와도 나는 갈게.\n강: 하나 더, 끝나고 의자도 정리할게.",
   "people": [
@@ -39,13 +39,33 @@
   "attempts": [
     {
       "model_id": "qwen2.5:7b",
-      "raw_text": "{\"origin\": \"model\", \"events\": [{\"id\": \"exhibition\", \"name\": \"토요일 전시 해설\", \"short_name\": \"해설회\"}], \"target\": {\"predicate\": \"attend\", \"event\": \"exhibition\", \"noun\": \"참석\"}, \"atoms\": [{\"id\": \"nuri\", \"label\": \"누리의 해설회 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"nuri\", \"event\": \"exhibition\"}, {\"id\": \"byeol\", \"label\": \"별의 해설회 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"byeol\", \"event\": \"exhibition\"}, {\"id\": \"gang\", \"label\": \"강의 해설회 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"gang\", \"event\": \"exhibition\"}], \"messages\": [{\"message\": \"m1\", \"items\": [], \"empty\": {\"reason\": \"question\", \"note\": null, \"merged_into\": null}}, {\"message\": \"m2\", \"items\": [{\"id\": \"m2.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"iff\", \"args\": [{\"op\": \"atom\", \"id\": \"gang\"}, {\"op\": \"atom\", \"id\": \"byeol\"}]}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"byeol\", \"event\": \"exhibition\"}, {\"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"gang\", \"event\": \"exhibition\"}], \"has_condition\": true, \"evidence\": [{\"message\": \"m2\", \"fragments\": [\"강이가 가면 나도 가고, 강이가 안 가면 나도 안 가. 우리 둘은 꼭 같이 움직여.\"]}], \"said_by\": \"byeol\", \"hearsay\": false, \"source\": \"byeol\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}, {\"message\": \"m3\", \"items\": [{\"id\": \"m3.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"atom\", \"id\": \"gang\"}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"gang\", \"event\": \"exhibition\"}], \"has_condition\": false, \"evidence\": [{\"message\": \"m3\", \"fragments\": [\"비가 와도 나는 갈게.\"]}], \"said_by\": \"gang\", \"hearsay\": false, \"source\": \"gang\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}, {\"message\": \"m4\", \"items\": [{\"id\": \"m4.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"atom\", \"id\": \"gang\"}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"clean\", \"subject\": \"gang\", \"event\": \"exhibition\"}], \"has_condition\": false, \"evidence\": [{\"message\": \"m4\", \"fragments\": [\"하나 더, 끝나고 의자도 정리할게.\"]}], \"said_by\": \"gang\", \"hearsay\": false, \"source\": \"gang\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}]}",
-      "elapsed_seconds": 8.157203699985985,
+      "raw_text": "{\"origin\": \"model\", \"events\": [{\"id\": \"exhibition\", \"name\": \"토요일 전시 해설\", \"short_name\": \"해설회\"}], \"target\": {\"predicate\": \"go\", \"event\": \"exhibition\", \"noun\": \"참가\"}, \"atoms\": [{\"id\": \"nuri\", \"label\": \"누리의 해설회 참가\", \"kind\": \"fact\", \"predicate\": \"go\", \"subject\": \"nuri\", \"event\": \"exhibition\"}, {\"id\": \"byeol\", \"label\": \"별의 해설회 참가\", \"kind\": \"fact\", \"predicate\": \"go\", \"subject\": \"byeol\", \"event\": \"exhibition\"}, {\"id\": \"gang\", \"label\": \"강의 해설회 참가\", \"kind\": \"fact\", \"predicate\": \"go\", \"subject\": \"gang\", \"event\": \"exhibition\"}], \"messages\": [{\"message\": \"m1\", \"items\": [], \"empty\": {\"reason\": \"question\", \"note\": null, \"merged_into\": null}}, {\"message\": \"m2\", \"items\": [{\"id\": \"m2.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"imp\", \"args\": [{\"op\": \"atom\", \"id\": \"gang\"}, {\"op\": \"atom\", \"id\": \"byeol\"}]}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"go\", \"subject\": \"byeol\", \"event\": \"exhibition\"}], \"has_condition\": true, \"evidence\": [{\"message\": \"m2\", \"fragments\": [\"강이가 가면 나도 가고, 강이가 안 가면 나도 안 가. 우리 둘은 꼭 같이 움직여.\"]}], \"said_by\": \"byeol\", \"hearsay\": false, \"source\": \"byeol\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}, {\"message\": \"m3\", \"items\": [{\"id\": \"m3.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"atom\", \"id\": \"gang\"}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"go\", \"subject\": \"gang\", \"event\": \"exhibition\"}], \"has_condition\": false, \"evidence\": [{\"message\": \"m3\", \"fragments\": [\"비가 와도 나는 갈게.\"]}], \"said_by\": \"gang\", \"hearsay\": false, \"source\": \"gang\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}, {\"message\": \"m4\", \"items\": [{\"id\": \"m4.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"atom\", \"id\": \"gang\"}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"clean\", \"subject\": \"gang\", \"event\": \"exhibition\"}], \"has_condition\": false, \"evidence\": [{\"message\": \"m4\", \"fragments\": [\"하나 더, 끝나고 의자도 정리할게.\"]}], \"said_by\": \"gang\", \"hearsay\": false, \"source\": \"gang\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}]}",
+      "elapsed_seconds": 8.148876000021119,
       "usage": {
-        "prompt_eval_count": 3603,
-        "eval_count": 753
+        "prompt_eval_count": 3783,
+        "eval_count": 728
       },
-      "error": null
+      "error": {
+        "code": "validation",
+        "stage": "direct_output",
+        "path": "output.messages[3].items[0].targets[0]",
+        "reason": "결과 대상의 사실 원자가 식에 없습니다"
+      }
+    },
+    {
+      "model_id": "qwen2.5:7b",
+      "raw_text": "{\"origin\": \"model\", \"events\": [{\"id\": \"exhibition\", \"name\": \"토요일 전시 해설\", \"short_name\": \"해설회\"}], \"target\": {\"predicate\": \"go\", \"event\": \"exhibition\", \"noun\": \"참가\"}, \"atoms\": [{\"id\": \"nuri\", \"label\": \"누리의 해설회 참가\", \"kind\": \"fact\", \"predicate\": \"go\", \"subject\": \"nuri\", \"event\": \"exhibition\"}, {\"id\": \"byeol\", \"label\": \"별의 해설회 참가\", \"kind\": \"fact\", \"predicate\": \"go\", \"subject\": \"byeol\", \"event\": \"exhibition\"}, {\"id\": \"gang\", \"label\": \"강의 해설회 참가\", \"kind\": \"fact\", \"predicate\": \"go\", \"subject\": \"gang\", \"event\": \"exhibition\"}], \"messages\": [{\"message\": \"m1\", \"items\": [], \"empty\": {\"reason\": \"question\", \"note\": null, \"merged_into\": null}}, {\"message\": \"m2\", \"items\": [{\"id\": \"m2.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"imp\", \"args\": [{\"op\": \"atom\", \"id\": \"gang\"}, {\"op\": \"atom\", \"id\": \"byeol\"}]}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"go\", \"subject\": \"byeol\", \"event\": \"exhibition\"}], \"has_condition\": true, \"evidence\": [{\"message\": \"m2\", \"fragments\": [\"강이가 가면 나도 가고, 강이가 안 가면 나도 안 가. 우리 둘은 꼭 같이 움직여.\"]}], \"said_by\": \"byeol\", \"hearsay\": false, \"source\": \"byeol\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}, {\"message\": \"m3\", \"items\": [{\"id\": \"m3.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"atom\", \"id\": \"gang\"}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"go\", \"subject\": \"gang\", \"event\": \"exhibition\"}], \"has_condition\": false, \"evidence\": [{\"message\": \"m3\", \"fragments\": [\"비가 와도 나는 갈게.\"]}], \"said_by\": \"gang\", \"hearsay\": false, \"source\": \"gang\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}, {\"message\": \"m4\", \"items\": [{\"id\": \"m4.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"atom\", \"id\": \"gang\"}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"clean\", \"subject\": \"gang\", \"event\": \"exhibition\"}], \"has_condition\": false, \"evidence\": [{\"message\": \"m4\", \"fragments\": [\"하나 더, 끝나고 의자도 정리할게.\"]}], \"said_by\": \"gang\", \"hearsay\": false, \"source\": \"gang\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}]}",
+      "elapsed_seconds": 8.353936400031671,
+      "usage": {
+        "prompt_eval_count": 4853,
+        "eval_count": 735
+      },
+      "error": {
+        "code": "validation",
+        "stage": "direct_output",
+        "path": "output.messages[3].items[0].targets[0]",
+        "reason": "결과 대상의 사실 원자가 식에 없습니다"
+      }
     }
   ],
   "model_id": "qwen2.5:7b",
@@ -65,32 +85,32 @@
       }
     ],
     "target": {
-      "predicate": "attend",
+      "predicate": "go",
       "event": "exhibition",
-      "noun": "참석"
+      "noun": "참가"
     },
     "atoms": [
       {
         "id": "nuri",
-        "label": "누리의 해설회 참석",
+        "label": "누리의 해설회 참가",
         "kind": "fact",
-        "predicate": "attend",
+        "predicate": "go",
         "subject": "nuri",
         "event": "exhibition"
       },
       {
         "id": "byeol",
-        "label": "별의 해설회 참석",
+        "label": "별의 해설회 참가",
         "kind": "fact",
-        "predicate": "attend",
+        "predicate": "go",
         "subject": "byeol",
         "event": "exhibition"
       },
       {
         "id": "gang",
-        "label": "강의 해설회 참석",
+        "label": "강의 해설회 참가",
         "kind": "fact",
-        "predicate": "attend",
+        "predicate": "go",
         "subject": "gang",
         "event": "exhibition"
       }
@@ -112,7 +132,7 @@
             "id": "m2.s1",
             "status": "proposition",
             "formula": {
-              "op": "iff",
+              "op": "imp",
               "args": [
                 {
                   "op": "atom",
@@ -127,14 +147,8 @@
             "targets": [
               {
                 "kind": "fact",
-                "predicate": "attend",
+                "predicate": "go",
                 "subject": "byeol",
-                "event": "exhibition"
-              },
-              {
-                "kind": "fact",
-                "predicate": "attend",
-                "subject": "gang",
                 "event": "exhibition"
               }
             ],
@@ -170,7 +184,7 @@
             "targets": [
               {
                 "kind": "fact",
-                "predicate": "attend",
+                "predicate": "go",
                 "subject": "gang",
                 "event": "exhibition"
               }
@@ -199,20 +213,7 @@
         "items": [
           {
             "id": "m4.s1",
-            "status": "proposition",
-            "formula": {
-              "op": "atom",
-              "id": "gang"
-            },
-            "targets": [
-              {
-                "kind": "fact",
-                "predicate": "clean",
-                "subject": "gang",
-                "event": "exhibition"
-              }
-            ],
-            "has_condition": false,
+            "status": "held",
             "evidence": [
               {
                 "message": "m4",
@@ -225,7 +226,10 @@
             "hearsay": false,
             "source": "gang",
             "relation": null,
-            "hold_reason": null,
+            "hold_reason": "모델 출력 검사 실패 (output.messages[3].items[0].targets[0]: 결과 대상의 사실 원자가 식에 없습니다)",
+            "formula": null,
+            "targets": [],
+            "has_condition": false,
             "hold_rule": null
           }
         ],
@@ -273,19 +277,19 @@
     "atoms": [
       {
         "id": "nuri",
-        "label": "누리의 해설회 참석",
+        "label": "누리의 해설회 참가",
         "person": "nuri",
         "event": "exhibition"
       },
       {
         "id": "byeol",
-        "label": "별의 해설회 참석",
+        "label": "별의 해설회 참가",
         "person": "byeol",
         "event": "exhibition"
       },
       {
         "id": "gang",
-        "label": "강의 해설회 참석",
+        "label": "강의 해설회 참가",
         "person": "gang",
         "event": "exhibition"
       }
@@ -315,9 +319,9 @@
     "premises": [
       {
         "id": "m2.s1",
-        "sentence": "(강의 해설회 참석 ↔ 별의 해설회 참석)",
+        "sentence": "(강의 해설회 참가 → 별의 해설회 참가)",
         "formula": {
-          "op": "iff",
+          "op": "imp",
           "args": [
             {
               "op": "atom",
@@ -339,7 +343,7 @@
       },
       {
         "id": "m3.s1",
-        "sentence": "강의 해설회 참석",
+        "sentence": "강의 해설회 참가",
         "formula": {
           "op": "atom",
           "id": "gang"
@@ -351,31 +355,24 @@
           "m3"
         ],
         "replaces": null
-      },
-      {
-        "id": "m4.s1",
-        "sentence": "강의 해설회 참석",
-        "formula": {
-          "op": "atom",
-          "id": "gang"
-        },
-        "said_by": "gang",
-        "source": "gang",
-        "hearsay": false,
-        "evidence": [
-          "m4"
-        ],
-        "replaces": null
       }
     ],
-    "held": []
+    "held": [
+      {
+        "message": "m4",
+        "reason": "모델 출력 검사 실패 (output.messages[3].items[0].targets[0]: 결과 대상의 사실 원자가 식에 없습니다)"
+      }
+    ]
   },
   "status": "ok",
-  "validation_held_ids": [],
+  "validation_held_ids": [
+    "m4.s1"
+  ],
   "counts": {
-    "first_validation_failed": 0,
-    "retry_count": 0,
-    "validation_held_count": 0,
+    "first_validation_failed": 1,
+    "retry_count": 1,
+    "validation_held_count": 1,
+    "temporary_held_count": 0,
     "processing_failed": 0,
     "meaning_held_count": 0,
     "count_rule_held_count": 0

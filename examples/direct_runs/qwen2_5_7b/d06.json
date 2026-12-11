@@ -1,7 +1,7 @@
 {
   "version": 3,
   "method": "direct",
-  "prompt_version": "direct-v1",
+  "prompt_version": "direct-v2",
   "case_id": "d06",
   "chat_text": "준서: 내일 3시 팀플 회의 대면으로 하려는데 다들 되세요?\n채원: 아 저 그 시간에 다른 팀플 회의가ㅠ\n승민: 넵 참석하겠습니다\n나연: 저도요\n승민: 교수님도 오신대요",
   "people": [
@@ -56,9 +56,9 @@
     {
       "model_id": "qwen2.5:7b",
       "raw_text": "{\"origin\": \"model\", \"events\": [{\"id\": \"team_meeting\", \"name\": \"팀플 회의\", \"short_name\": \"팀플 회의\"}], \"target\": {\"predicate\": \"attend\", \"event\": \"team_meeting\", \"noun\": \"참석\"}, \"atoms\": [{\"id\": \"junseo\", \"label\": \"준서의 팀플 회의 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"junseo\", \"event\": \"team_meeting\"}, {\"id\": \"chaewon\", \"label\": \"채원의 팀플 회의 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"chaewon\", \"event\": \"team_meeting\"}, {\"id\": \"seungmin\", \"label\": \"승민의 팀플 회의 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"seungmin\", \"event\": \"team_meeting\"}, {\"id\": \"nayeon\", \"label\": \"나연의 팀플 회의 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"nayeon\", \"event\": \"team_meeting\"}, {\"id\": \"prof\", \"label\": \"교수의 팀플 회의 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"prof\", \"event\": \"team_meeting\"}], \"messages\": [{\"message\": \"m1\", \"items\": [], \"empty\": {\"reason\": \"question\", \"note\": null, \"merged_into\": null}}, {\"message\": \"m2\", \"items\": [{\"id\": \"m2.s1\", \"status\": \"held\", \"formula\": null, \"targets\": [], \"has_condition\": false, \"evidence\": [{\"message\": \"m2\", \"fragments\": [\"아 저 그 시간에 다른 팀플 회의가ㅠ\"]}], \"said_by\": \"chaewon\", \"hearsay\": true, \"source\": \"unknown\", \"relation\": null, \"hold_reason\": \"채원이 다른 팀플 회의에 참석할 수 없다는 이유로 참석하지 않을 것임.\", \"hold_rule\": null}], \"empty\": null}, {\"message\": \"m3\", \"items\": [{\"id\": \"m3.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"atom\", \"id\": \"seungmin\"}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"seungmin\", \"event\": \"team_meeting\"}], \"has_condition\": false, \"evidence\": [{\"message\": \"m3\", \"fragments\": [\"네참석하겠습니다\"]}],\"said_by\": \"seungmin\", \"hearsay\": false, \"source\": \"seungmin\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}, {\"message\": \"m4\", \"items\": [{\"id\": \"m4.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"atom\", \"id\": \"nayeon\"}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"nayeon\", \"event\": \"team_meeting\"}], \"has_condition\": false, \"evidence\": [{\"message\": \"m4\", \"fragments\": [\"저도요\"]}],\"said_by\": \"nayeon\", \"hearsay\": false, \"source\": \"nayeon\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}, {\"message\": \"m5\", \"items\": [{\"id\": \"m5.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"atom\", \"id\": \"prof\"}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"prof\", \"event\": \"team_meeting\"}], \"has_condition\": false, \"evidence\": [{\"message\": \"m5\", \"fragments\": [\"교수님도 오신대요\"]}],\"said_by\": \"seungmin\", \"hearsay\": true, \"source\": \"unknown\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}]}",
-      "elapsed_seconds": 9.658836800022982,
+      "elapsed_seconds": 9.772105999989435,
       "usage": {
-        "prompt_eval_count": 3675,
+        "prompt_eval_count": 3855,
         "eval_count": 930
       },
       "error": {
@@ -71,9 +71,9 @@
     {
       "model_id": "qwen2.5:7b",
       "raw_text": "{\"origin\": \"model\", \"events\": [{\"id\": \"team_meeting\", \"name\": \"팀플 회의\", \"short_name\": \"팀플 회의\"}], \"target\": {\"predicate\": \"attend\", \"event\": \"team_meeting\", \"noun\": \"참석\"}, \"atoms\": [{\"id\": \"junseo\", \"label\": \"준서의 팀플 회의 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"junseo\", \"event\": \"team_meeting\"}, {\"id\": \"chaewon\", \"label\": \"채원의 팀플 회의 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"chaewon\", \"event\": \"team_meeting\"}, {\"id\": \"seungmin\", \"label\": \"승민의 팀플 회의 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"seungmin\", \"event\": \"team_meeting\"}, {\"id\": \"nayeon\", \"label\": \"나연의 팀플 회의 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"nayeon\", \"event\": \"team_meeting\"}, {\"id\": \"prof\", \"label\": \"교수의 팀플 회의 참석\", \"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"prof\", \"event\": \"team_meeting\"}], \"messages\": [{\"message\": \"m1\", \"items\": [], \"empty\": {\"reason\": \"question\", \"note\": null, \"merged_into\": null}}, {\"message\": \"m2\", \"items\": [{\"id\": \"m2.s1\", \"status\": \"held\", \"formula\": null, \"targets\": [], \"has_condition\": false, \"evidence\": [{\"message\": \"m2\", \"fragments\": [\"아 저 그 시간에 다른 팀플 회의가ㅠ\"]}], \"said_by\": \"chaewon\", \"hearsay\": true, \"source\": \"unknown\", \"relation\": null, \"hold_reason\": \"채원이 다른 팀플 회의에 참석할 수 없다는 이유로 참석하지 않을 것임.\", \"hold_rule\": null}], \"empty\": null}, {\"message\": \"m3\", \"items\": [{\"id\": \"m3.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"atom\", \"id\": \"seungmin\"}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"seungmin\", \"event\": \"team_meeting\"}], \"has_condition\": false, \"evidence\": [{\"message\": \"m3\", \"fragments\": [\"네참석하겠습니다\"]}],\"said_by\": \"seungmin\", \"hearsay\": false, \"source\": \"seungmin\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}, {\"message\": \"m4\", \"items\": [{\"id\": \"m4.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"atom\", \"id\": \"nayeon\"}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"nayeon\", \"event\": \"team_meeting\"}], \"has_condition\": false, \"evidence\": [{\"message\": \"m4\", \"fragments\": [\"저도요\"]}],\"said_by\": \"nayeon\", \"hearsay\": false, \"source\": \"nayeon\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}, {\"message\": \"m5\", \"items\": [{\"id\": \"m5.s1\", \"status\": \"proposition\", \"formula\": {\"op\": \"atom\", \"id\": \"prof\"}, \"targets\": [{\"kind\": \"fact\", \"predicate\": \"attend\", \"subject\": \"prof\", \"event\": \"team_meeting\"}], \"has_condition\": false, \"evidence\": [{\"message\": \"m5\", \"fragments\": [\"교수님도 오신대요\"]}],\"said_by\": \"seungmin\", \"hearsay\": true, \"source\": \"unknown\", \"relation\": null, \"hold_reason\": null, \"hold_rule\": null}], \"empty\": null}]}",
-      "elapsed_seconds": 9.7991297999979,
+      "elapsed_seconds": 9.841904499975499,
       "usage": {
-        "prompt_eval_count": 5014,
+        "prompt_eval_count": 5194,
         "eval_count": 930
       },
       "error": {
@@ -454,6 +454,7 @@
     "first_validation_failed": 1,
     "retry_count": 1,
     "validation_held_count": 1,
+    "temporary_held_count": 0,
     "processing_failed": 0,
     "meaning_held_count": 1,
     "count_rule_held_count": 0
