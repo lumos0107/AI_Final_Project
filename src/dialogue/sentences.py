@@ -1,16 +1,5 @@
 """검사한 발언을 고정된 한국어 문장 틀로 읽는다."""
 
-from src.dialogue.entities import effective_catalog
-
-
-def names_in(db):
-    return {
-        key: row["name"]
-        for group in effective_catalog(db).values()
-        for key, row in group.items()
-        if "name" in row
-    }
-
 
 def particle(name, consonant, vowel):
     last = ord(name[-1]) - ord("가")

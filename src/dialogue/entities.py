@@ -3,6 +3,7 @@
 import json
 import re
 
+from src.dialogue.atoms import ensure_atom
 from src.dialogue.db import ROLES, InputError, encode
 from src.formula.tree import FormatError
 
@@ -48,6 +49,15 @@ def effective_catalog(db):
         elif op in ("exclude", "include"):
             entity["excluded"] = op == "exclude"
     return groups
+
+
+def names_in(db):
+    return {
+        key: row["name"]
+        for group in effective_catalog(db).values()
+        for key, row in group.items()
+        if "name" in row
+    }
 
 
 def next_id(kind, records):
@@ -135,6 +145,9 @@ def insert_entity(db, kind, record):
     columns = ", ".join(fields)
     values = ", ".join("?" for _ in fields)
     db.execute(f"INSERT INTO {TABLE[kind]} ({columns}) VALUES ({values})", tuple(fields.values()))
+    if kind in ("targets", "external"):
+        subject = record["id"] if kind == "external" else record["subject"]
+        ensure_atom(db, subject, record["predicate"], record["event"], names_in(db))
 
 
 def is_local_ref(value, kind):

@@ -3,7 +3,8 @@
 from dataclasses import dataclass, field
 
 from src.dialogue.db import encode
-from src.dialogue.sentences import names_in, simple_sentence
+from src.dialogue.entities import names_in
+from src.dialogue.sentences import simple_sentence
 
 
 @dataclass

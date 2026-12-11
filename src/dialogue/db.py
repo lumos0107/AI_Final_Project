@@ -8,7 +8,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 SCHEMA_VERSION = 2
-RULE_VERSION = "dialogue-2"
+RULE_VERSION = "dialogue-3"
 PROMPT_VERSION = "read-1"
 ROLES = ("human", "llm", "tool")
 TABLES = (

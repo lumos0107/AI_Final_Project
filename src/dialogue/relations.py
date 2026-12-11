@@ -4,7 +4,7 @@ import json
 import re
 from collections import Counter
 
-from src.dialogue.entities import effective_catalog
+from src.dialogue.entities import effective_catalog, names_in
 from src.dialogue.sentence_store import (
     contains,
     finish_sentence,
@@ -13,7 +13,6 @@ from src.dialogue.sentence_store import (
     next_leaf,
     other_half,
 )
-from src.dialogue.sentences import names_in
 
 
 def note(checked, path, prior, reason):
