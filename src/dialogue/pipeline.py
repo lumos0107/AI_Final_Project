@@ -5,8 +5,11 @@ from dataclasses import dataclass, field
 
 from src.dialogue.db import InputError, encode, transaction
 from src.dialogue.entities import TABLE, effective_catalog, insert_entity, register_speaker
+from src.dialogue.integrity import check_message
+from src.dialogue.propositions import write_propositions
 from src.dialogue.readers import CallFailure, Request, context_ids
 from src.dialogue.relations import apply_corrections, reprocess_sentences
+from src.dialogue.results import message_result
 from src.dialogue.sentence_store import make_sentences
 from src.dialogue.validation import Checked, keep_missing_spans, validate_read
 from src.formula.tree import FormatError
@@ -131,18 +134,8 @@ def read_message(reader, context, groups):
     raise AssertionError("읽기 시도 횟수")
 
 
-def make_propositions(db, sentences, checked):
-    """3단계에서 명제식과 원자 연결을 채운다."""
-
-
-def check_message(db, message, checked):
-    count, last = db.execute("SELECT count(*),max(seq) FROM messages").fetchone()
-    if count != last or last != message["seq"]:
-        raise InputError("메시지 순번이 맞지 않습니다")
-    if db.execute("PRAGMA foreign_key_check").fetchone():
-        raise InputError("존재하지 않는 행을 참조합니다")
-    if db.execute("SELECT 1 FROM sentences WHERE status='new'").fetchone():
-        raise InputError("처리하지 않은 문장이 남았습니다")
+def make_propositions(db, checked):
+    write_propositions(db, defer_values=bool(checked.revisions))
 
 
 GENERATION_OPTIONS = frozenset(
@@ -223,7 +216,7 @@ def append_message(db, speaker, text, *, reader, role="human", hook=None):
                 step = "sentences"
                 sentences = make_sentences(db, message, checked)
                 step = "propositions"
-                make_propositions(db, sentences, checked)
+                make_propositions(db, checked)
                 step = "corrections"
                 apply_corrections(db, sentences, checked)
                 step = "reprocess"
@@ -231,7 +224,7 @@ def append_message(db, speaker, text, *, reader, role="human", hook=None):
                 step = "check"
                 if hook is not None:
                     hook(db, message)
-                check_message(db, message, checked)
+                check_message(db, message)
                 db.execute(
                     "UPDATE messages SET speaker_id=?,status='processed' WHERE id=?",
                     (message["speaker_id"], message["id"]),
@@ -247,7 +240,9 @@ def append_message(db, speaker, text, *, reader, role="human", hook=None):
             )
         write_calls(db, context, attempts, checked)
         db.execute("UPDATE dialogue_info SET last_seq=?", (message["seq"],))
+        result = message_result(db, message["id"])
     return dict(
+        result=result,
         message=message["id"],
         status="failed" if failure else "processed",
         read=checked.data() if checked is not None and failure is None else None,

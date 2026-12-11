@@ -3,6 +3,7 @@
 import json
 import re
 
+from src.dialogue.atoms import ensure_atom
 from src.dialogue.db import ROLES, InputError, encode
 from src.formula.tree import FormatError
 
@@ -38,9 +39,22 @@ def base_catalog(db):
     return groups
 
 
-def effective_catalog(db):
+def effective_catalog(db, *, at_seq=None):
     groups = base_catalog(db)
+    if at_seq is not None:
+        for rows in groups.values():
+            for key, record in list(rows.items()):
+                evidence = record["evidence"]
+                if evidence and any(
+                    "message" in e and int(e["message"][1:]) > at_seq for e in evidence
+                ):
+                    del rows[key]
     for row in db.execute("SELECT * FROM user_edits ORDER BY edit_seq"):
+        # 메시지 n을 검사할 때 쓴 이름표에는 n 처리 뒤의 편집이 없다.
+        if at_seq is not None and row["after_seq"] >= at_seq:
+            if row["operation"] == "add":
+                groups[EDIT_GROUP[row["entity_kind"]]].pop(row["entity_id"], None)
+            continue
         entity = groups[EDIT_GROUP[row["entity_kind"]]][row["entity_id"]]
         op = row["operation"]
         if op in ("rename", "set_aliases"):
@@ -48,6 +62,15 @@ def effective_catalog(db):
         elif op in ("exclude", "include"):
             entity["excluded"] = op == "exclude"
     return groups
+
+
+def names_in(db):
+    return {
+        key: row["name"]
+        for group in effective_catalog(db).values()
+        for key, row in group.items()
+        if "name" in row
+    }
 
 
 def next_id(kind, records):
@@ -135,6 +158,9 @@ def insert_entity(db, kind, record):
     columns = ", ".join(fields)
     values = ", ".join("?" for _ in fields)
     db.execute(f"INSERT INTO {TABLE[kind]} ({columns}) VALUES ({values})", tuple(fields.values()))
+    if kind in ("targets", "external"):
+        subject = record["id"] if kind == "external" else record["subject"]
+        ensure_atom(db, subject, record["predicate"], record["event"], names_in(db))
 
 
 def is_local_ref(value, kind):

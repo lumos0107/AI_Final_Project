@@ -1,16 +1,5 @@
 """검사한 발언을 고정된 한국어 문장 틀로 읽는다."""
 
-from src.dialogue.entities import effective_catalog
-
-
-def names_in(db):
-    return {
-        key: row["name"]
-        for group in effective_catalog(db).values()
-        for key, row in group.items()
-        if "name" in row
-    }
-
 
 def particle(name, consonant, vowel):
     last = ord(name[-1]) - ord("가")
@@ -25,7 +14,18 @@ def phrase(fact, names, speaker):
         scope = "포함하고" if fact["include_speaker"] else "제외하고"
         cmp = {"ge": "이상", "le": "이하", "gt": "초과", "lt": "미만"}[fact["cmp"]]
         counted = f"{fact['k']}명 {particle(cmp, '이', '가')}"
-        return f"{particle(speaker, '을', '를')} {scope} {counted} 참석한다"
+        action = phrase(
+            dict(
+                kind="fact",
+                subject=None,
+                predicate=fact["predicate"],
+                event=fact.get("event"),
+                negation=None,
+            ),
+            names,
+            speaker,
+        )
+        return f"{particle(speaker, '을', '를')} {scope} {counted} {action}"
     if kind in ("amount_limit", "amount_value"):
         amount = " ".join(filter(None, (event, fact["amount"])))
         basis = {"per_person": "1인당", "total": "총액"}[fact["basis"]]
@@ -56,13 +56,25 @@ def phrase(fact, names, speaker):
     return prefix + event_text + verb
 
 
-def joined(facts, join, names, speaker):
+def joined(facts, join, names, speaker, shown):
+    def render(fact):
+        event = fact.get("event")
+        if shown is not None and event in shown:
+            fact = dict(fact, event=None)
+        elif shown is not None and event is not None:
+            shown.add(event)
+        return phrase(fact, names, speaker)
+
     if len(facts) == 1:
-        return phrase(facts[0], names, speaker)
+        return render(facts[0])
     first = facts[0]
-    if first["kind"] == "fact" and all(
-        fact.get("subject") and dict(fact, subject=None) == dict(first, subject=None)
-        for fact in facts
+    if (
+        shown is not None
+        and first["kind"] == "fact"
+        and all(
+            fact.get("subject") and dict(fact, subject=None) == dict(first, subject=None)
+            for fact in facts
+        )
     ):
         subjects = [names[fact["subject"]] for fact in facts]
         group = " ".join(particle(name, "과", "와") for name in subjects[:-1])
@@ -74,8 +86,8 @@ def joined(facts, join, names, speaker):
             )
         else:
             group += f" {subjects[-1]} 중 한 사람이라도"
-        return f"{group} {phrase(dict(first, subject=None), names, speaker)}"
-    parts = [f"「{phrase(fact, names, speaker)}」" for fact in facts]
+        return f"{group} {render(dict(first, subject=None))}"
+    parts = [f"「{render(fact)}」" for fact in facts]
     ending = "모두 성립한다" if join == "all" else "중 하나 이상이 성립한다"
     return f"{', '.join(parts)} {ending}"
 
@@ -93,13 +105,48 @@ def clause(text, kind):
     raise ValueError("문장 틀에 대응하는 조건 어미가 없습니다")
 
 
+def count_scope(item):
+    if "count_scope" in item:
+        return tuple(item["count_scope"])
+    scopes = {
+        (r["predicate"], r["event"])
+        for r in item["results"]
+        if r["kind"] == "fact" and (r["subject"] or "").startswith("p")
+    }
+    return next(iter(scopes)) if len(scopes) == 1 else None
+
+
 def simple_sentence(item, names):
     who = names[item["speaker"]]
-    result = joined(item["results"], item["result_join"], names, who)
+    conditions = item["conditions"] if item["condition_kind"] != "even_if" else []
+    results = item["results"]
+    result_events = {f["event"] for f in results if f.get("event")}
+    events = result_events | {f["event"] for f in conditions if f.get("event")}
+    if any(f["kind"] == "count" for f in conditions):
+        scope = count_scope(item)
+        if scope is None:
+            raise ValueError("인원 조건에서 셀 대상을 정할 수 없습니다")
+        predicate, event = scope
+        if event:
+            events.add(event)
+        count_event = None if len(events) == 1 and event in result_events else event
+        conditions = [
+            dict(f, predicate=predicate, event=count_event) if f["kind"] == "count" else f
+            for f in conditions
+        ]
+    shown = set() if len(events) <= 1 else None
+
+    def part(which):
+        facts = conditions if which == "condition" else results
+        return joined(facts, item[which + "_join"], names, who, shown)
+
     kind = item["condition_kind"]
     if kind is None or kind == "even_if":
-        return result + "."
-    other = joined(item["conditions"], item["condition_join"], names, who)
+        return part("result") + "."
+    other, result = part("condition"), part("result")
     if kind == "iff":
-        return f"{clause(other, 'if')} {clause(result, 'and')}, {clause(result, 'if')} {other}."
+        return (
+            f"{clause(other, 'if')} {clause(result, 'and')}, "
+            f"{clause(part('result'), 'if')} {part('condition')}."
+        )
     return f"{clause(other, kind)} {result}."

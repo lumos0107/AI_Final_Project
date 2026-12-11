@@ -54,6 +54,31 @@ def english_id(value: object, path: str) -> str:
     return value
 
 
+def count_bounds(value, path):
+    if value["cmp"] not in ("ge", "le"):
+        raise FormatError(f"{path}.cmp", "ge 또는 le가 필요합니다")
+    if type(value["k"]) is not int or value["k"] < 0:
+        raise FormatError(f"{path}.k", "0 이상의 정수가 필요합니다")
+
+
+def operation_args(value, path):
+    op = value.get("op")
+    if op not in ("not", "and", "or", "imp", "iff"):
+        raise FormatError(f"{path}.op", f"모르는 op {op!r}")
+    require_fields(value, ("op", "args"), path)
+    args_path = f"{path}.args"
+    args = value["args"]
+    if not isinstance(args, list):
+        raise FormatError(args_path, "배열이 필요합니다")
+    if op == "not" and len(args) != 1:
+        raise FormatError(args_path, "not의 인자는 1개입니다")
+    if op in ("imp", "iff") and len(args) != 2:
+        raise FormatError(args_path, f"{op}의 인자는 2개입니다")
+    if op in ("and", "or") and len(args) < 2:
+        raise FormatError(args_path, f"{op}의 인자는 2개 이상입니다")
+    return args
+
+
 def parse_tree(value: object, path: str = "formula") -> Tree:
     """json.loads 결과를 검사해 나무로 읽는다."""
     if not isinstance(value, dict):
@@ -62,20 +87,13 @@ def parse_tree(value: object, path: str = "formula") -> Tree:
     if op == "atom":
         require_fields(value, ("op", "id"), path)
         return Atom(english_id(value["id"], f"{path}.id"))
-    if op not in ("not", "and", "or", "imp", "iff", "count"):
-        raise FormatError(f"{path}.op", f"모르는 op {op!r}")
-
-    fields = ("op", "args", "cmp", "k") if op == "count" else ("op", "args")
-    require_fields(value, fields, path)
     args_path = f"{path}.args"
-    args = value["args"]
-    if not isinstance(args, list):
-        raise FormatError(args_path, "배열이 필요합니다")
     if op == "count":
-        if value["cmp"] not in ("ge", "le"):
-            raise FormatError(f"{path}.cmp", "ge 또는 le가 필요합니다")
-        if type(value["k"]) is not int or value["k"] < 0:
-            raise FormatError(f"{path}.k", "0 이상의 정수가 필요합니다")
+        require_fields(value, ("op", "args", "cmp", "k"), path)
+        count_bounds(value, path)
+        args = value["args"]
+        if not isinstance(args, list):
+            raise FormatError(args_path, "배열이 필요합니다")
         members = []
         seen = set()
         for i, item in enumerate(args):
@@ -89,12 +107,7 @@ def parse_tree(value: object, path: str = "formula") -> Tree:
             members.append(member)
         return Count(tuple(members), value["cmp"], value["k"])
 
-    if op == "not" and len(args) != 1:
-        raise FormatError(args_path, "not의 인자는 1개입니다")
-    if op in ("imp", "iff") and len(args) != 2:
-        raise FormatError(args_path, f"{op}의 인자는 2개입니다")
-    if op in ("and", "or") and len(args) < 2:
-        raise FormatError(args_path, f"{op}의 인자는 2개 이상입니다")
+    args = operation_args(value, path)
     return Operation(op, tuple(parse_tree(arg, f"{args_path}[{i}]") for i, arg in enumerate(args)))
 
 
