@@ -6,9 +6,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from src.demo import read_analysis
+from src.demo import read_analysis, render
 from src.extract import judgment_report as report
-from src.extract.judgment_compare import judgment_alignment, score_mode
+from src.extract.judgment_compare import judgment_alignment, judgment_references, score_mode
 from src.extract.slots import parse_slots
 from src.formula.build import build_case
 from src.formula.case import Event
@@ -120,9 +120,9 @@ def test_atom_alignment_uses_predicate_person_and_event_with_underscores(
         else {"predicates": {}, "events": {}}
     )
     align = judgment_alignment(gold, gold_case, run, aliases)
-    assert align["same_target"] == (alias == "declared")
+    assert align["same_target"] == (alias != "collision")
     assert align["atoms"].get("will_go_the_prof_spring_mt") == (
-        "will_attend_the_prof_group_mt" if alias == "declared" else None
+        "will_attend_the_prof_group_mt" if alias != "collision" else None
     )
 
 
@@ -130,6 +130,7 @@ def test_totals_and_exclusions_keep_two_failure_reasons():
     scores = {"status": [1, 1], "active": [0, 1], "people": [0, 2], "external": None}
     success = {
         "case_id": "a",
+        "automatic": [],
         "snapshot_status": "ok",
         "premise_count": 1,
         "comparison": {"status": "mismatch"},
@@ -138,6 +139,7 @@ def test_totals_and_exclusions_keep_two_failure_reasons():
     }
     failed = {
         "case_id": "b",
+        "automatic": None,
         "snapshot_status": "processing_failed",
         "premise_count": None,
         "comparison": {"status": "skipped"},
@@ -188,3 +190,50 @@ def test_invalid_report_input_is_error(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(report, "case_paths", lambda _: [(local, saved)])
     assert report.main([]) == 2
     assert "mt.json.expected.off" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(("gold_count", "model_count"), [(1, 2), (2, 1), (2, 2), (1, 1)])
+def test_automatic_only_for_single_event_and_target(gold_count, model_count):
+    gold = SimpleNamespace(target=SimpleNamespace(predicate="attend"))
+    model = SimpleNamespace(target=SimpleNamespace(predicate="go"), predicates={"go": 1, "read": 2})
+    gold_events = [Event("movie1", "영화"), Event("other", "모임")][:gold_count]
+    model_events = [Event("movie", "영화"), Event("later", "모임")][:model_count]
+    aliases = {"predicates": {}, "events": {}}
+    preds, events, auto = judgment_references(gold, gold_events, model, model_events, aliases)
+    single = gold_count == model_count == 1
+    assert (preds["go"], events["movie"]) == (("attend", "movie1") if single else ("go", "movie"))
+    assert preds["read"] == "read" and len(auto) == 2 * single
+    aliases["predicates"] = {"go": "watch", "read": "study"}
+    preds, _, auto = judgment_references(gold, gold_events, model, model_events, aliases)
+    assert preds == {"go": "watch", "read": "study"} and all(a["kind"] != "서술" for a in auto)
+
+
+def test_extra_person_and_unmapped_external_display_key():
+    gold, actual, align = answers(), model(), aligned()
+    actual["people"]["extra"] = {"value": False}
+    gold["external"] = {"대응 불가(extra)": {"value": True}}
+    actual["external"] = {"extra": {"value": True}}
+    scores, diffs = score_mode(gold, actual, align, "on")
+    assert scores["people"] == [2, 2] and scores["external"] == [0, 1]
+    assert {"path": "on.people.extra.value", "actual": False} in diffs
+    assert any(d.get("unmapped_atom") == "extra" for d in diffs)
+
+
+def test_mapping_notes_and_canonical_attendance_in_demo_and_report():
+    pairs = {p.stem: (p, s) for p, s in report.case_paths(report.EXAMPLES)}
+    results = {}
+    for key in ("d05", "mt", "hearsay_conflict", "shipping"):
+        p, s = pairs[key]
+        results[key] = read_analysis(p, snapshot_path=s)
+    d05 = "사건 movie → movie1(정답·모델 사건 하나), 서술 go → attend(판정 대상 서술)"
+    assert f"자동 대응: {d05}" in render(results["d05"])
+    display = deepcopy(results["d05"])
+    display["on"]["people"]["gunwoo"]["value"] = True
+    assert "건우 확정 참석" in render(display)
+    display = deepcopy(results["mt"])
+    display["on"]["external"]["attend_prof_mt"]["value"] = False
+    assert "외부 사실: 교수 확정 불참" in render(display)
+    out = report.summarize(results.values())
+    assert f"d05: {d05}" in out and "hearsay_conflict: 없음" in out
+    assert "mt: 사건 mt → mt1(정답·모델 사건 하나)" in out
+    assert "shipping: 사건 shipping → order_17(정답·모델 사건 하나) · 판정 생략" in out

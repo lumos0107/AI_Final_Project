@@ -6,7 +6,8 @@ from collections import Counter
 from pathlib import Path
 
 from src.demo import read_analysis
-from src.extract.regression_report import EXAMPLES, _table
+from src.extract.judgment_compare import automatic_text
+from src.extract.regression_report import EXAMPLES, MODEL, _table
 from src.formula.tree import FormatError
 
 MODES = {"on": "켬", "off": "끔"}
@@ -30,6 +31,7 @@ def _fraction(score):
 
 def summarize(results):
     rows = []
+    mappings = []
     totals = {(mode, metric): [0, 0] for mode in MODES for metric in METRICS}
     skipped = Counter()
     excluded = Counter()
@@ -52,6 +54,8 @@ def summarize(results):
                 total[1] += score[1]
                 label = "판정 대상 다름 " if metric == "people" and not res["same_target"] else ""
                 row.append(label + _fraction(score))
+        note = " · 판정 생략" if res["comparison"]["status"] == "skipped" else ""
+        mappings.append(f"{res['case_id']}: {automatic_text(res['automatic'])}{note}")
         rows.append(row)
     count = len(rows)
     omitted = skipped.total()
@@ -64,7 +68,7 @@ def summarize(results):
     ]
     return "\n".join(
         [
-            _table("저장본 판정 대조", columns, rows),
+            _table(f"저장본 판정 대조 ({MODEL})", columns, rows),
             "",
             f"전체 {count}건, 판정 {count - omitted}건, "
             f"처리 실패로 생략 {skipped['processing_failed']}건, "
@@ -73,6 +77,9 @@ def summarize(results):
                 f"전언 {name}에서 빠진 설정 {omitted}개, 빠진 기대 사람값 {excluded[mode]}개."
                 for mode, name in MODES.items()
             ),
+            "",
+            "사례별 자동 대응",
+            *mappings,
         ]
     )
 

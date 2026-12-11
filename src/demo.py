@@ -10,10 +10,11 @@ from pathlib import Path
 from src.extract.dialogue import read_dialogue
 from src.extract.json_input import read_json
 from src.extract.judgment_compare import (
+    _answer_values,
     _diff,
     _field,
-    _answer_values,
     _object,
+    automatic_text,
     expected_modes,
     judgment_alignment,
     read_aliases,
@@ -152,6 +153,10 @@ def analyze(
             failure=asdict(run.failure) if run.failure else None,
             expected_people={mode: len(row.get("people", {})) for mode, row in modes.items()},
         )
+        if slots is not None:
+            alignment = judgment_alignment(gold, gold_case, run, aliases)
+            result["same_target"] = alignment["same_target"]
+        result["automatic"] = alignment["automatic"] if alignment else None
         if run.status in ("processing_failed", "all_validation_held"):
             return {
                 **result,
@@ -162,8 +167,6 @@ def analyze(
                 "scores": {},
                 "comparison": {"status": "skipped", "differences": []},
             }
-        alignment = judgment_alignment(gold, gold_case, run, aliases)
-        result["same_target"] = alignment["same_target"]
     on = judge(case, Query("on")).to_data()
     off = judge(case, Query("off")).to_data()
     # Todo 2-6의 켬·끔 차이 함수가 생기면 이 계산을 교체한다.
@@ -180,6 +183,7 @@ def analyze(
         result["scores"] = scores
     return {
         **result,
+        "attendance": alignment["attendance"] if alignment else slots.target.predicate == "attend",
         "target_predicate": slots.target.predicate,
         "target_event": slots.target.event,
         "case": case_data,
@@ -252,7 +256,7 @@ def _judgment_lines(result, mode, title, names, labels):
     yield f"전언 {title} · {'정상' if normal else '전제 충돌'} | 활성 전제 {ids}"
     if not normal:
         return
-    attendance = result["target_predicate"] == "attend"
+    attendance = result["attendance"]
     for p in result["case"]["people"]:
         if p["target"]:
             name = p["name"] if attendance else labels[p["target_atom_id"]]
@@ -261,13 +265,21 @@ def _judgment_lines(result, mode, title, names, labels):
         key = atom["id"]
         if key in answer["external"]:
             who = atom["person"]
-            target_attendance = attendance and key == f"attend_{who}_{result['target_event']}"
+            target_attendance = (
+                attendance and key == f"{result['target_predicate']}_{who}_{result['target_event']}"
+            )
             name = names[who] if target_attendance else atom["label"]
             value = _value_text(answer["external"][key]["value"], target_attendance)
             yield f"  외부 사실: {name} {value}"
 
 
 def _difference_text(difference):
+    if "unmapped_atom" in difference:
+        reason = (
+            f"정답 원자 {difference['target']}에 중복" if difference["target"] else "정답 원자 없음"
+        )
+        return f"  {difference['path']} | 대응 불가({difference['unmapped_atom']}) | {reason}"
+
     def show(key):
         return json.dumps(difference[key], ensure_ascii=False) if key in difference else "누락"
 
@@ -286,6 +298,7 @@ def render(result: dict) -> str:
         ]
         count = result["premise_count"]
         lines.append(f"전제 수: {count if count is not None else '산출 불가'}")
+        lines.append(f"자동 대응: {automatic_text(result['automatic'])}")
         if result["failure"]:
             issue = result["failure"]
             lines.append(f"처리 실패: {issue['path']} | {issue['reason']}")

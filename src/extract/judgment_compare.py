@@ -105,17 +105,49 @@ def predicate_atom_keys(slots, case, predicates, events):
     return keys
 
 
+def judgment_references(gold, gold_events, model, model_events, aliases):
+    """한 사건 대화의 판정·식 대조에 적용할 ID와 자동 대응 근거를 만든다."""
+    events = dict(aliases["events"])
+    predicates = dict(aliases["predicates"])
+    automatic = []
+    if len(gold_events) == len(model_events) == 1:
+        for mapping, kind, source, target, reason in (
+            (events, "사건", model_events[0].id, gold_events[0].id, "정답·모델 사건 하나"),
+            (predicates, "서술", model.target.predicate, gold.target.predicate, "판정 대상 서술"),
+        ):
+            if source != target and source not in mapping:
+                mapping[source] = target
+                automatic.append(dict(kind=kind, source=source, target=target, reason=reason))
+    return (
+        _reference_aliases(model.predicates, predicates),
+        _reference_aliases([e.id for e in model_events], events),
+        automatic,
+    )
+
+
+def automatic_text(automatic):
+    if automatic is None:
+        return "대응 자료 없음"
+    return (
+        ", ".join(f"{a['kind']} {a['source']} → {a['target']}({a['reason']})" for a in automatic)
+        or "없음"
+    )
+
+
 def judgment_alignment(gold, gold_case, run, aliases):
     model = run.final_slots
     pairs = _pairs(_units(gold)[1], _units(model)[1], gold_case.messages)
-    predicates = _reference_aliases(model.predicates, aliases["predicates"])
-    events = _reference_aliases([e.id for e in run.events], aliases["events"])
+    predicates, events, automatic = judgment_references(
+        gold, gold_case.events, model, run.events, aliases
+    )
     gold_keys = predicate_atom_keys(
         gold, gold_case, {k: k for k in gold.predicates}, {e.id: e.id for e in gold_case.events}
     )
     by_key = {key: atom for atom, key in gold_keys.items()}
     model_keys = predicate_atom_keys(model, run.case, predicates, events)
     return {
+        "automatic": automatic,
+        "attendance": predicates[model.target.predicate] == "attend",
         "items": {model_id: gold_id for gold_id, model_id in pairs.items()},
         "expected_target": [gold.target.predicate, gold.target.event],
         "model_target": [model.target.predicate, model.target.event],
@@ -164,15 +196,25 @@ def score_mode(expected, actual, alignment, path):
             matched += 1
         elif same_target and normal:
             diffs.extend(_diff(f"{path}.people.{key}.value", answer["value"], value))
+    if normal:
+        for key in sorted(actual["people"].keys() - expected["people"].keys()):
+            diffs.extend(
+                _diff(f"{path}.people.{key}.value", _MISSING, actual["people"][key]["value"])
+            )
     scores["people"] = [matched, len(expected["people"])]
     if "external" in expected:
         external = {}
+        failures = []
         for key, row in actual["external"].items():
             mapped = alignment["atoms"].get(key)
             if mapped is None or mapped in external:
-                mapped = f"대응 불가({key})"
-            external[mapped] = {"value": row["value"]}
+                failures.append(
+                    {"path": f"{path}.external.{key}", "unmapped_atom": key, "target": mapped}
+                )
+            else:
+                external[mapped] = {"value": row["value"]}
         errors = list(_diff(f"{path}.external", expected["external"], external))
-        scores["external"] = [int(normal and not errors), 1]
+        scores["external"] = [int(normal and not failures and not errors), 1]
+        diffs.extend(failures)
         diffs.extend(errors)
     return scores, diffs
