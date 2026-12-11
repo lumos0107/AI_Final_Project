@@ -295,8 +295,12 @@ class Inspector:
                         self.result.item_indices.append(i)
                     else:
                         old = self.anchor(row["prior"], path + ".prior")
+                        prior = self.sentences[row["prior"]["sentence_id"]]
+                        if row["kind"] == "release_hold" and prior["status"] != "held":
+                            raise FormatError(path + ".prior", "보류 중인 앞 문장이 필요합니다")
                         if row["kind"] == "merge" and (
-                            old["seq"] + 1 != self.current["seq"]
+                            prior.get("has_conditions", False) == prior.get("has_results", False)
+                            or old["seq"] + 1 != self.current["seq"]
                             or old["speaker_id"] != self.current["speaker_id"]
                             or not row["replacement"]["conditions"]
                             or not row["replacement"]["results"]
@@ -314,6 +318,29 @@ class Inspector:
                                 path + ".replacement.evidence", "바뀌는 앞 발언의 근거가 필요합니다"
                             )
                         self.item(row["replacement"], path + ".replacement", old["speaker_id"])
+                        if row["kind"] == "merge":
+                            here = [
+                                q
+                                for q in row["replacement"]["evidence"]
+                                if q["message"] == self.current["id"]
+                            ]
+                            current = [
+                                it
+                                for it in self.result.items
+                                if any(
+                                    q["start"] < s["end"] and s["start"] < q["end"]
+                                    for q in here
+                                    for s in it["evidence"]
+                                )
+                            ]
+                            if current and not any(
+                                bool(it["conditions"]) == prior["has_results"]
+                                and bool(it["results"]) == prior["has_conditions"]
+                                for it in current
+                            ):
+                                raise FormatError(
+                                    path + ".replacement", "조건 조각과 결과 발언이 필요합니다"
+                                )
                         self.result.revisions.append(row)
                         self.result.revision_indices.append(i)
                 except FormatError as error:

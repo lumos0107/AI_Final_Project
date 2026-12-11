@@ -48,7 +48,7 @@ def test_fake_command_processes_every_message_once(name, tmp_path, capsys):
         assert [c["message_id"] for c in calls] == ids
         assert all(c["attempt"] == 1 and json.loads(c["errors"]) == [] for c in calls)
         assert [c["message_id"] for c in calls if c["final_held"]] == (
-            ["m3"] if name == "pottery_fee" else []
+            ["m2", "m3"] if name == "pottery_fee" else []
         )
         assert [json.loads(c["raw_text"]) for c in calls] == read_json(responses(name))
 

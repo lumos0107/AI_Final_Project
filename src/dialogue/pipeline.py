@@ -54,12 +54,15 @@ def prepare_context(db, speaker, text, role):
         sentences = [
             dict(row)
             for row in db.execute(
-                """SELECT id,spans,status,speaker_id,parent_id,simple_text
+                """SELECT id,spans,status,speaker_id,parent_id,simple_text,read_item
                    FROM sentences ORDER BY rowid"""
             )
         ]
         for row in sentences:
             row["spans"] = json.loads(row["spans"])
+            item = json.loads(row.pop("read_item") or "{}")
+            row["has_conditions"] = bool(item.get("conditions"))
+            row["has_results"] = bool(item.get("results"))
         info = db.execute(
             "SELECT dialogue_id,rule_version,prompt_version FROM dialogue_info"
         ).fetchone()

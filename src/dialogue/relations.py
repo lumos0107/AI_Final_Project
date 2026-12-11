@@ -35,10 +35,15 @@ def party_to_hearsay(db, old, who):
     subjects = {r.get("subject") for r in slots.get("results", ())}
     if subjects == {who} or old["source_id"] == who:
         return True
-    if len(subjects) != 1:
-        return False
     catalog = effective_catalog(db)
-    external = catalog["external"].get(subjects.pop())
+    candidates = {old["source_id"]}
+    if len(subjects) == 1:
+        candidates.update(subjects)
+    return any(external_matches(catalog, key, who) for key in candidates)
+
+
+def external_matches(catalog, key, who):
+    external = catalog["external"].get(key)
     if not external or external.get("excluded"):
         return False
     names = {external["name"], *external["aliases"]}
@@ -55,12 +60,13 @@ def withdraws(item, old):
     text = " ".join(s["quote"] for s in item["evidence"])
     text = re.sub(r"「[^」]*」|“[^”]*”|‘[^’]*’", "", text)
     if text.rstrip().endswith("?") or re.search(
-        r"(?:취소|철회|정정)(?:하지\s*(?:않|마)|\s*(?:안|못))|(?:안|못)\s*(?:취소|철회|정정)", text
+        r"(?:취소|철회|정정)\s*없이|(?:취소|철회|정정)(?:하지\s*(?:않|마)|\s*(?:안|못))|(?:안|못)\s*(?:취소|철회|정정)",
+        text,
     ):
         return False
     if re.search(
         r"(?:^|[\s,.!?])(?:아니(?:요|야|다)?|아뇨|"
-        r"(?:취소|철회|정정)(?:할게요?|합니다|해요?|했어요?|하겠습니다|한다|함)?|"
+        r"(?:취소|철회|정정)(?:할래요?|할게요?|합니다|해요?|했어요?|하겠습니다|한다|함)?|"
         r"거둘게요?|거둡니다|거두겠습니다)(?=[\s,.!]|$)",
         text,
     ):
@@ -103,25 +109,61 @@ def apply_corrections(db, batch, checked):
         note(checked, batch.paths[key] + ".relation", prior, reason)
 
 
-def retargets(db, old, before, after):
-    fields = {r[0] for r in db.execute("SELECT field FROM fills WHERE sentence_id=?", (old["id"],))}
-    if not fields:
-        return False
-    keys = ("conditions", "results", "condition_kind", "condition_join", "result_join")
-    if all(before.get(k) == after[k] for k in keys):
-        return False
-    if "content" in fields:
-        return True
-    for key in ("conditions", "results"):
-        left, right = before.get(key, []), after[key]
-        if len(left) != len(right):
+def changed_fills(db, before, after):
+    """원래 빌린 값의 위치가 하나로 정해지는 변경만 허용한다."""
+    if any(before[k] != after[k] for k in ("condition_kind", "condition_join", "result_join")):
+        return None
+    positions = {}
+    for group in ("conditions", "results"):
+        if len(before[group]) != len(after[group]):
+            return None
+        for i, fact in enumerate(before[group]):
+            positions[group, i] = fact
+    allowed = {}
+    for fill in before.get("fills", []):
+        field = fill["field"]
+        source = sentence(db, fill["from"]["sentence_id"])
+        prior = json.loads(source["read_item"] or "{}")
+        facts = prior.get("conditions", []) + prior.get("results", [])
+        candidates = [
+            pos
+            for pos, f in positions.items()
+            if f["kind"] == "fact" and (field == "content" or field in f)
+        ]
+        if len(candidates) > 1:
+            if field == "content":
+                candidates = [pos for pos in candidates if positions[pos] in facts]
+            else:
+                values = {f[field] for f in facts if f.get(field) is not None}
+                candidates = [pos for pos in candidates if positions[pos][field] in values]
+        if len(candidates) == 1:
+            for key in ("subject", "event", "predicate") if field == "content" else (field,):
+                allowed.setdefault((candidates[0], key), set()).add(field)
+    changed = set()
+    for pos, old in positions.items():
+        new = after[pos[0]][pos[1]]
+        for key in old.keys() | new.keys():
+            if old.get(key) != new.get(key):
+                fields = allowed.get((pos, key))
+                if not fields:
+                    return None
+                changed.update(fields)
+    return changed or None
+
+
+def same_amount_claim(before, after):
+    for key in ("condition_kind", "condition_join", "result_join"):
+        if before[key] != after[key]:
             return False
-        for a, b in zip(left, right, strict=True):
-            if {k: v for k, v in a.items() if k not in fields} != {
-                k: v for k, v in b.items() if k not in fields
-            }:
+    for group in ("conditions", "results"):
+        if len(before[group]) != len(after[group]):
+            return False
+        for old, new in zip(before[group], after[group], strict=True):
+            if old.get("basis") == "unknown" and new.get("basis") in ("per_person", "total"):
+                new = dict(new, basis="unknown")
+            if old != new:
                 return False
-    return all(before[k] == after[k] for k in keys[2:])
+    return True
 
 
 def revision_problem(db, change, old, current, mid):
@@ -135,21 +177,19 @@ def revision_problem(db, change, old, current, mid):
     if not contains(json.loads(old["spans"]), quotes):
         return "변경 제안이 앞 문장의 원문 범위를 벗어났습니다"
     before = json.loads(old["read_item"]) if old["read_item"] else {}
+    if kind != "merge" and replacement.get("relation") != before.get("relation"):
+        return "앞 문장과의 정정 관계가 달라졌습니다"
     if kind == "release_hold":
         if old["status"] != "held":
             return "앞 문장이 보류 상태가 아닙니다"
-        # 기준만 모르는 금액은 원래 값과 사건을 보존해야 풀린다.
-        for group in ("results", "conditions"):
-            for fact in before.get(group, ()):
-                if fact.get("basis") == "unknown" and not any(
-                    new.get("basis") in ("per_person", "total")
-                    and dict(new, basis="unknown") == fact
-                    for new in replacement[group]
-                ):
-                    return "보류였던 금액의 기준을 정할 수 없습니다"
+        if any(
+            f.get("basis") == "unknown"
+            for f in before.get("results", []) + before.get("conditions", [])
+        ) and not same_amount_claim(before, replacement):
+            return "금액의 단위 이외에 달라진 칸이 있습니다"
         return None
     if kind == "retarget":
-        return None if retargets(db, old, before, replacement) else "앞 채움 대상의 변경이 아닙니다"
+        return None if changed_fills(db, before, replacement) else "앞 채움 대상의 변경이 아닙니다"
 
     # 뒤 조각의 역할은 칸의 차이와 원문 소속으로 확인한다.
     if int(prior_msg[1:]) + 1 != int(mid[1:]) or old["speaker_id"] != current["speaker"]:
@@ -168,6 +208,26 @@ def revision_problem(db, change, old, current, mid):
 def install_replacement(db, mid, source, change, old, names):
     item = change["replacement"]
     merge = change["kind"] == "merge"
+    before = json.loads(old["read_item"] or "{}")
+    old_fills = before.get("fills", [])
+    fills = item["fills"].copy()
+    if merge:
+        old_fills = old_fills + json.loads(sentence(db, source)["read_item"]).get("fills", [])
+        inside = {s["message"] for s in item["evidence"]}
+        fills = [f for f in fills if f["from"]["message"] not in inside]
+        old_fills = [f for f in old_fills if f["from"]["message"] not in inside]
+    else:
+        item = dict(item, hearsay=bool(old["hearsay"]), source=old["source_id"])
+        if change["kind"] == "retarget":
+            changed = changed_fills(db, before, item)
+            obsolete = {
+                (f["field"], f["from"]["sentence_id"]) for f in old_fills if f["field"] in changed
+            }
+            fills = [f for f in fills if (f["field"], f["from"]["sentence_id"]) not in obsolete]
+            old_fills = [f for f in old_fills if f["field"] not in changed]
+    explicit = {f["field"] for f in fills}
+    fills.extend(f for f in old_fills if f["field"] not in explicit)
+    item = dict(item, fills=fills)
     position = mid if merge else old["id"].split(".")[0]
     key = next_leaf(db, position)
     spans = item["evidence"] if merge else json.loads(old["spans"])
@@ -201,13 +261,6 @@ def install_replacement(db, mid, source, change, old, names):
             leaf = next_leaf(db, position)
             insert_sentence(db, leaf, "split", old["speaker_id"], spans, item=part, parent=key)
         finish_sentence(db, leaf, part, names)
-        # 새 칸이 직접 지정한 필드를 우선하고 그대로 빌리는 나머지는 물려받는다.
-        db.execute(
-            """INSERT OR IGNORE INTO fills SELECT ?,from_sentence_id,field FROM fills
-                      WHERE sentence_id=? AND field NOT IN
-                          (SELECT field FROM fills WHERE sentence_id=?)""",
-            (leaf, old["id"], leaf),
-        )
     db.execute("UPDATE sentences SET status='replaced' WHERE id=?", (old["id"],))
 
 

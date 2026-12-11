@@ -195,6 +195,9 @@ def test_revision_keeps_both_citations(kind):
     sibling = deepcopy(FORMS[8])
     sibling.update(speaker="p1", source="p1")
     result = inspect(sibling, text="수빈이 가면 나도 감. 나 갈게", revisions=[revision])
+    if kind in ("merge", "release_hold"):
+        assert result.errors and not result.revisions
+        return
     assert not result.errors
     assert [q["message"] for q in result.revisions[0]["replacement"]["evidence"]] == ["m1", "m2"]
 

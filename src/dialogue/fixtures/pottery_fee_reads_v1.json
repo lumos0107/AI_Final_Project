@@ -19,7 +19,16 @@
   },
   {
     "new_entities": {"people": [], "events": [], "external": [], "targets": []},
-    "items": [],
+    "items": [
+      {
+        "kind": "held", "reason": "결과 없는 조건 조각", "speaker": "p1",
+        "evidence": [{"message": "m2", "quote": "참가비가 1인당 2만 원 이하면."}],
+        "results": [], "result_join": null,
+        "conditions": [{"kind": "amount_limit", "amount": "참가비", "event": "e1", "basis": "per_person", "cmp": "le", "threshold_won": 20000}],
+        "condition_join": "all", "condition_kind": "if",
+        "hearsay": false, "source": "p1", "fills": [], "relation": null
+      }
+    ],
     "revisions": [
       {
         "kind": "merge",
@@ -54,7 +63,14 @@
   },
   {
     "new_entities": {"people": [], "events": [], "external": [], "targets": []},
-    "items": [],
+    "items": [
+      {
+        "kind": "no_proposition", "reason": "other", "speaker": "p2",
+        "evidence": [{"message": "m4", "quote": "방금 전한 금액은 1인당이래."}],
+        "conditions": [], "condition_join": null, "condition_kind": null, "results": [], "result_join": null,
+        "hearsay": true, "source": "unknown", "fills": [], "relation": null
+      }
+    ],
     "revisions": [
       {
         "kind": "release_hold",

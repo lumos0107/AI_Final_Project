@@ -1,6 +1,5 @@
 """원문에 속한 문장과 조각을 순서대로 저장한다."""
 
-import json
 from dataclasses import dataclass, field
 
 from src.dialogue.db import encode
@@ -149,15 +148,24 @@ def make_sentences(db, message, checked):
                 evidence=quotes,
             )
             if change["kind"] == "merge":
-                raw = db.execute(
-                    "SELECT read_item FROM sentences WHERE id=?", (change["prior"]["sentence_id"],)
-                ).fetchone()[0]
-                half = other_half(json.loads(raw) if raw else None, change["replacement"])
-                if half:
-                    part = dict(half, evidence=quotes, fills=[], relation=None)
+                # 현재 인용을 별도로 읽은 항목이 없어서는 묶음을 확인할 수 없다.
+                part.update(kind="held", reason="현재 조건 또는 결과 조각을 따로 읽지 못했습니다")
+                entries.append(part)
+                continue
             entries.append(part)
         if len(matches) == 1 and contains(entries[matches[0]]["evidence"], quotes):
-            sources[i] = matches[0]
+            j = matches[0]
+            if (
+                entries[j].get("kind") == "no_proposition"
+                and entries[j].get("reason") == "other"
+                or (
+                    change["kind"] == "merge"
+                    and entries[j].get("conditions")
+                    and not entries[j].get("results")
+                )
+            ):
+                parts.add(j)
+            sources[i] = j
 
     parent = None
     if len(entries) > 1:

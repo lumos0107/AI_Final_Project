@@ -244,17 +244,29 @@ def test_merge_only_a_condition_half_in_either_order(db, condition_first):
         )
     put(db, "유진", old, one)
     revision = change("merge", old, new, whole)
-    two = empty_read(revisions=[revision])
+    current = (
+        entry(2, new, predicate="참석")
+        if condition_first
+        else dict(
+            whole,
+            kind="held",
+            reason="결과 없는 조건",
+            results=[],
+            result_join=None,
+            evidence=[dict(message="m2", quote=new)],
+        )
+    )
+    two = empty_read([current], revisions=[revision])
     if not condition_first:
         two["new_entities"]["people"].append(who)
     checked = put(db, "유진", new, two)
     assert not checked["processing_notes"]
     assert [tuple(r) for r in db.execute("SELECT id,status FROM sentences ORDER BY rowid")] == [
         ("m1.s1", "replaced"),
-        ("m2.part1", "no_proposition"),
-        ("m2.s1", "simple"),
+        ("m2.s1" if condition_first else "m2.part1", "no_proposition"),
+        ("m2.s2" if condition_first else "m2.s1", "simple"),
     ]
-    assert db.execute("SELECT simple_text FROM sentences WHERE id='m2.s1'").fetchone()[0] == (
+    assert db.execute("SELECT simple_text FROM sentences WHERE origin='merge'").fetchone()[0] == (
         "수빈이 참석하면 유진이 참석한다."
     )
 
@@ -263,8 +275,13 @@ def test_merge_does_not_consume_a_complete_restatement(db):
     put(db, "유진", "나 감", empty_read([entry(1, "나 감", predicate="참석")]))
     current = conditional(2, "신청하면 나도 감")
     rev = change("merge", "나 감", "신청하면 나도 감", current)
-    read = put(db, "유진", "신청하면 나도 감", empty_read([current], [rev]))
-    assert read["processing_notes"] and not db.execute("SELECT * FROM merge_sources").fetchall()
+    reader = FakeReader([empty_read([current], [rev]), empty_read([current])])
+    row = append_message(db, "유진", "신청하면 나도 감", reader=reader)
+    assert (
+        len(reader.requests) == 2
+        and row["status"] == "processed"
+        and not db.execute("SELECT * FROM merge_sources").fetchall()
+    )
     assert [r[0] for r in db.execute("SELECT status FROM sentences")] == ["simple", "simple"]
 
 
@@ -334,8 +351,8 @@ def test_retarget_inherits_parent_and_location(db):
         ).fetchone()
     ) == ("m2.s3", "m2.root", "지현이 발송한다.", "m2.s2")
     assert (
-        db.execute("SELECT from_sentence_id FROM fills WHERE sentence_id='m2.s3'").fetchone()[0]
-        == "m1.s1"
+        db.execute("SELECT from_sentence_id FROM fills WHERE sentence_id='m2.s3'").fetchone()
+        is None
     )
     assert db.execute("SELECT status FROM sentences WHERE id='m2.s2'").fetchone()[0] == "replaced"
 
