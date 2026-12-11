@@ -158,3 +158,33 @@ def test_value_from_another_event_waits(db):
     put(db, "유진", "휴가", r)
     put(db, "유진", "기준", empty_read([limit_item(2, "기준")]))
     assert db.execute("SELECT status FROM sentences WHERE id='m1.s1'").fetchone()[0] == "held"
+
+
+@pytest.mark.parametrize(
+    "kind,join,outer", [("only_if", "all", "and"), ("iff", "all", "and"), ("if", "any", "or")]
+)
+def test_grouped_results_keep_their_scope(kind, join, outer):
+    item = deepcopy(FORMS[0])
+    item.update(condition_kind=kind, result_join=join)
+    item["results"].append(dict(item["results"][0], subject="p4", negation="못"))
+    result = op(outer, J, op("not", H))
+    want = (
+        op("imp", result, S)
+        if kind == "only_if"
+        else op("iff" if kind == "iff" else "imp", S, result)
+    )
+    assert compile_item(item, {}, NAMES)[0] == want
+
+
+def test_unusable_limit_cannot_release_a_value(db):
+    value = value_item(1, "금액")
+    put(db, "유진", "금액", empty_read([value]))
+    candidate = limit_item(2, "회비 기준")
+    candidate["conditions"].append(dict(kind="count", k=2, cmp="ge", include_speaker=True))
+    candidate["results"] = [dict(candidate["results"][0], subject=None)]
+    put(db, "유진", "회비 기준", empty_read([candidate]))
+    assert [r[0] for r in db.execute("SELECT status FROM sentences ORDER BY rowid")] == [
+        "held",
+        "held",
+    ]
+    assert db.execute("SELECT count(*) FROM atoms").fetchone()[0] == 0

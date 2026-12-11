@@ -34,13 +34,15 @@ def test_batch_equals_single_and_rebuilt(tmp_path, name):
         closing(create_dialogue(tmp_path / "a", key)) as a,
         closing(create_dialogue(tmp_path / "b", key)) as b,
     ):
-        append_dialogue(a, msgs, reader=FakeReader(outputs))
+        rows = append_dialogue(a, msgs, reader=FakeReader(outputs))
+        assert all(row["status"] == "processed" for row in rows)
         reader = FakeReader(outputs)
         for msg in msgs:
             append_message(b, **msg, reader=reader)
         assert contents(a) == contents(b)
         expected = contents(a)
-        assert expected["sentences"] and len(expected) == 14
+        assert expected["atoms"] and expected["sentence_atoms"] and len(expected) == 14
+        assert a.execute("SELECT count(*) FROM sentences WHERE formula IS NOT NULL").fetchone()[0]
     rebuild_dialogue(tmp_path / "a", tmp_path / "new")
     with closing(open_dialogue(tmp_path / "new")) as rebuilt:
         assert contents(rebuilt) == expected
@@ -151,3 +153,20 @@ def test_rebuild_without_failure_hook_rechecks_raw_response(tmp_path):
     with pytest.raises(InputError, match="재생"):
         rebuild_dialogue(tmp_path / "a", tmp_path / "b")
     assert not (tmp_path / "b").exists()
+
+
+def test_rebuild_repeats_integrity_failure_with_same_hook(tmp_path):
+    messages, outputs = data()
+
+    def mismatch(db, msg):
+        if msg["seq"] == 2:
+            db.execute("INSERT INTO sentence_atoms VALUES ('m1.s1','dlg_p1_attend_e1')")
+
+    with closing(create_dialogue(tmp_path / "source", "mt")) as a:
+        rows = append_dialogue(a, messages[:2], reader=FakeReader(outputs[:2]), hook=mismatch)
+        assert rows[1]["failure"]["reason"].startswith("검사 8 ")
+        expected = contents(a)
+        assert not expected["sentence_atoms"] and len(expected["atoms"]) == 1
+    rebuild_dialogue(tmp_path / "source", tmp_path / "replay", hook=mismatch)
+    with closing(open_dialogue(tmp_path / "replay")) as b:
+        assert contents(b) == expected
