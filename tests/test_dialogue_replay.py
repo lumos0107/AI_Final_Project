@@ -144,10 +144,6 @@ def test_rebuild_without_failure_hook_rechecks_raw_response(tmp_path):
     with closing(create_dialogue(tmp_path / "a", "mt")) as db:
         result = append_message(db, **msgs[0], reader=FakeReader(outputs), hook=fail)
         assert result["status"] == "failed"
-    rebuild_dialogue(tmp_path / "a", tmp_path / "b")
-    with closing(open_dialogue(tmp_path / "b")) as db:
-        assert tuple(db.execute("SELECT status,failure_reason FROM messages").fetchone()) == (
-            "processed",
-            None,
-        )
-        assert db.execute("SELECT count(*) FROM targets").fetchone()[0] == 1
+    with pytest.raises(InputError, match="재생"):
+        rebuild_dialogue(tmp_path / "a", tmp_path / "b")
+    assert not (tmp_path / "b").exists()

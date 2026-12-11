@@ -4,7 +4,7 @@ import json
 from contextlib import closing
 from pathlib import Path
 
-from src.dialogue.db import InputError, new_output, open_dialogue, transaction
+from src.dialogue.db import TABLES, InputError, new_output, open_dialogue, transaction
 from src.dialogue.edits import apply_recorded_edit
 from src.dialogue.pipeline import append_message
 from src.dialogue.readers import CallFailure, Reply, context_ids
@@ -51,8 +51,32 @@ class ReplayReader:
             raise InputError("사용하지 않은 호출 기록이 남았습니다")
 
 
+def check_destination(source, dest):
+    query = "SELECT dialogue_id,schema_version,rule_version,prompt_version FROM dialogue_info"
+    if tuple(source.execute(query).fetchone()) != tuple(dest.execute(query).fetchone()):
+        raise InputError("재생 대화 ID 또는 판이 다릅니다")
+    last = dest.execute("SELECT last_seq FROM dialogue_info").fetchone()[0]
+    if last or any(
+        dest.execute(f"SELECT 1 FROM {t} LIMIT 1").fetchone()
+        for t in TABLES
+        if t != "dialogue_info"
+    ):
+        raise InputError("재생 목적지 DB가 비어 있어야 합니다")
+
+
+def hold_count(read):
+    if read is None:
+        return 0
+    return (
+        len(read["holds"])
+        + sum(item["kind"] == "held" for item in read["items"])
+        + sum(r["replacement"]["kind"] == "held" for r in read["revisions"])
+    )
+
+
 def replay_messages(source, dest, messages, *, hook=None):
     """주어진 원문 순서에 맞춰 저장한 호출과 사용자 고침을 함께 적용한다."""
+    check_destination(source, dest)
     reader = ReplayReader(source)
     edits = iter(source.execute("SELECT * FROM user_edits ORDER BY edit_seq").fetchall())
     edit = next(edits, None)
@@ -65,7 +89,24 @@ def replay_messages(source, dest, messages, *, hook=None):
 
     apply_through(0)
     for seq, msg in enumerate(messages, 1):
-        yield append_message(dest, **msg, reader=reader, hook=hook)
+        row = append_message(dest, **msg, reader=reader, hook=hook)
+        saved = source.execute(
+            """SELECT m.status,c.final_read FROM messages m
+                LEFT JOIN llm_calls c ON m.id=c.message_id AND c.final_read IS NOT NULL
+                WHERE m.seq=?""",
+            (seq,),
+        ).fetchone()
+        if saved is None or row["status"] != saved["status"]:
+            raise InputError(f"재생 메시지 m{seq}의 처리 상태가 다릅니다")
+        actual = dest.execute(
+            "SELECT final_read FROM llm_calls WHERE message_id=? AND final_read IS NOT NULL",
+            (row["message"],),
+        ).fetchone()
+        if hold_count(json.loads(actual[0]) if actual else None) != hold_count(
+            json.loads(saved["final_read"]) if saved["final_read"] else None
+        ):
+            raise InputError(f"재생 메시지 m{seq}의 보류 수가 다릅니다")
+        yield row
         apply_through(seq)
     reader.finish()
     if edit is not None:

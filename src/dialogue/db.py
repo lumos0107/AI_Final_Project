@@ -72,6 +72,13 @@ def _protect(db):
                        BEGIN SELECT RAISE(ABORT,'내용 변경 금지'); END""")
         db.execute(f"""CREATE TRIGGER retain_{table} BEFORE DELETE ON {table}
                        BEGIN SELECT RAISE(ABORT,'내용 삭제 금지'); END""")
+    for table, same_key in (
+        ("messages", "id=NEW.id OR seq=NEW.seq"),
+        ("llm_calls", "message_id=NEW.message_id AND attempt=NEW.attempt"),
+    ):
+        db.execute(f"""CREATE TRIGGER retain_key_{table} BEFORE INSERT ON {table}
+                       WHEN EXISTS (SELECT 1 FROM {table} WHERE {same_key})
+                       BEGIN SELECT RAISE(ABORT,'이미 저장한 원문입니다'); END""")
     db.execute("""CREATE TRIGGER message_transition BEFORE UPDATE ON messages
                   WHEN OLD.status != 'pending' OR NEW.status = 'pending'
                   BEGIN SELECT RAISE(ABORT,'마감한 메시지'); END""")
@@ -93,8 +100,9 @@ def create_dialogue(path, dialogue_id):
         raise InputError("대화 ID가 필요합니다")
     path = Path(path)
     path.touch(exist_ok=False)
-    db = connect(path)
+    db = None
     try:
+        db = connect(path)
         schema = Path(__file__).with_name("schema.sql").read_text(encoding="utf-8")
         db.executescript("BEGIN IMMEDIATE;\n" + schema)
         _protect(db)
@@ -104,7 +112,8 @@ def create_dialogue(path, dialogue_id):
         )
         db.commit()
     except BaseException:
-        db.close()
+        if db is not None:
+            db.close()
         path.unlink()
         raise
     return db
