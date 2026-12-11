@@ -274,7 +274,10 @@ def test_merge_does_not_consume_a_complete_restatement(db):
         and row["status"] == "processed"
         and not db.execute("SELECT * FROM merge_sources").fetchall()
     )
-    assert [r[0] for r in db.execute("SELECT status FROM sentences")] == ["proposition", "proposition"]
+    assert [r[0] for r in db.execute("SELECT status FROM sentences")] == [
+        "proposition",
+        "proposition",
+    ]
 
 
 @pytest.mark.parametrize("different_speaker", [False, True])

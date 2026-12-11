@@ -2,6 +2,7 @@
 
 import json
 from collections import Counter, defaultdict
+from itertools import pairwise
 
 from src.dialogue.atoms import atom_id
 from src.dialogue.db import InputError
@@ -19,6 +20,34 @@ def require(condition, number, key, detail):
 
 def by_id(db, table):
     return {r["id"]: dict(r) for r in db.execute(f"SELECT rowid,* FROM {table} ORDER BY rowid")}
+
+
+def valid_quote(span, messages):
+    if not isinstance(span, dict) or not isinstance(span.get("message"), str):
+        return False
+    message = messages.get(span["message"])
+    start, end = span.get("start"), span.get("end")
+    return (
+        message is not None
+        and type(start) is int
+        and type(end) is int
+        and 0 <= start < end <= len(message["text"])
+        and message["text"][start:end] == span.get("quote")
+    )
+
+
+def valid_evidence(span, messages, edit_ids):
+    if not isinstance(span, dict):
+        return False
+    if set(span) == {"edit_seq"}:
+        return type(span["edit_seq"]) is int and span["edit_seq"] in edit_ids
+    if set(span) == {"message", "field"}:
+        return (
+            span["field"] == "speaker"
+            and isinstance(span["message"], str)
+            and span["message"] in messages
+        )
+    return set(span) == {"message", "quote", "start", "end"} and valid_quote(span, messages)
 
 
 def check_references(db, messages, sentences, subjects, events, edit_ids):
@@ -45,7 +74,7 @@ def check_references(db, messages, sentences, subjects, events, edit_ids):
                 )
             for span in json.loads(row["evidence"]):
                 require(
-                    span.get("message") in messages or span.get("edit_seq") in edit_ids,
+                    valid_evidence(span, messages, edit_ids),
                     1,
                     key,
                     "없는 근거",
@@ -59,14 +88,14 @@ def check_references(db, messages, sentences, subjects, events, edit_ids):
         for a in anchors:
             require(a["sentence_id"] in sentences, 1, key, "없는 앞 문장")
         for q in refs + anchors:
-            require(q["message"] in messages, 1, key, "인용 메시지가 없음")
-            body = messages[q["message"]]["text"]
+            require(valid_quote(q, messages), 1, key, "원문 인용 위치가 다름")
+        for fill in item.get("fills", []):
+            anchor = fill["from"]
             require(
-                0 <= q["start"] < q["end"] <= len(body)
-                and q["quote"] == body[q["start"] : q["end"]],
+                contains(sentences[anchor["sentence_id"]]["quotes"], [anchor]),
                 1,
                 key,
-                "원문 인용 위치가 다름",
+                "채움 인용이 출처 문장 밖에 있음",
             )
         require(
             row["source_id"] in (None, "unknown") or row["source_id"] in subjects,
@@ -174,11 +203,33 @@ def check_origins(db, message, messages, rows):
         )
         if r["origin"] == "merge" or sources:
             require(
-                len(set(sources)) >= 2
-                and all(rows[v]["speaker_id"] == r["speaker_id"] for v in sources),
+                len(set(sources)) >= 2,
                 13,
                 key,
-                "묶음 출처 수 또는 화자가 다름",
+                "묶음에는 서로 다른 출처가 둘 이상 필요함",
+            )
+            require(
+                all(rows[v]["speaker_id"] == r["speaker_id"] for v in sources),
+                13,
+                key,
+                "묶음 출처의 화자가 다름",
+            )
+            ranges = [sorted(messages[m]["seq"] for m in positions[v]) for v in sources]
+            require(
+                all(first[-1] + 1 == second[0] for first, second in pairwise(ranges)),
+                13,
+                key,
+                "묶음은 서로 다른 이웃 메시지에서 와야 함",
+            )
+            source_spans = [q for v in sources for q in rows[v]["quotes"]]
+            require(
+                contains(source_spans, r["quotes"])
+                and all(
+                    any(contains(rows[v]["quotes"], [q]) for q in r["quotes"]) for v in sources
+                ),
+                13,
+                key,
+                "묶음 인용이 출처에 맞지 않음",
             )
             if r["origin"] == "merge":
                 require(old in sources, 2, key, "대체한 문장이 묶음 출처에 없음")
@@ -196,6 +247,8 @@ def check_origins(db, message, messages, rows):
                 key,
                 "원문 위치의 출처가 다름",
             )
+        if r["item"]:
+            require(r["source_id"] == r["item"].get("source"), 11, key, "발언의 원출처가 다름")
         if r["hearsay"] or r["item"].get("hearsay"):
             who = {
                 message["speaker_id"] if m == message["id"] else messages[m]["speaker_id"]
@@ -217,7 +270,9 @@ def check_relations(db, messages, rows, positions, successors):
     def seq(key):
         return max(messages[mid]["seq"] for mid in positions[key])
 
-    for key, prior, _ in db.execute("SELECT * FROM fills"):
+    links = defaultdict(set)
+    for key, prior, field in db.execute("SELECT * FROM fills"):
+        links[key].add((prior, field))
         require(not positions[prior].intersection(positions[key]), 16, key, "자기 메시지에서 채움")
         require(
             rows[prior]["rowid"] < rows[key]["rowid"] and seq(prior) < seq(key),
@@ -225,6 +280,12 @@ def check_relations(db, messages, rows, positions, successors):
             key,
             "뒤 문장에서 채움",
         )
+    for key, row in rows.items():
+        if row["status"] != "split":
+            expected = {
+                (f["from"]["sentence_id"], f["field"]) for f in row["item"].get("fills", [])
+            }
+            require(links[key] == expected, 1, key, "채움 행과 발언의 인용이 다름")
     for key, prior in db.execute("SELECT * FROM corrections"):
         require(
             rows[prior]["rowid"] < rows[key]["rowid"] and seq(prior) < seq(key),
@@ -319,6 +380,19 @@ def check_atoms(db, rows, people, external, events):
                 1,
                 key,
                 "제외할 참여자가 없음",
+            )
+        if r["formula"] is not None:
+            item = r["item"]
+            exclusions = [
+                None if f["include_speaker"] else r["speaker_id"]
+                for f in item.get("conditions", [])
+                if item.get("condition_kind") != "even_if" and f["kind"] == "count"
+            ]
+            require(
+                [rule["exclude_subject"] for rule in rules] == exclusions,
+                17,
+                key,
+                "인원 조건의 화자 포함 여부가 다름",
             )
         require(leaves == links[key], 8, key, "나무와 문장-원자 연결이 다름")
     for row in db.execute("SELECT id,subject_id,predicate,event_id FROM targets"):

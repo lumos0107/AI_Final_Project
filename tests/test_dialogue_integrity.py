@@ -10,7 +10,7 @@ from src.dialogue.pipeline import append_message
 from src.dialogue.readers import FakeReader
 
 
-def failure(db, number, damage):
+def failure(db, number, damage, detail=None):
     first = entry(1, "신청")
     first["results"].append(dict(first["results"][0], predicate="발송"))
     read = empty_read([first])
@@ -28,6 +28,8 @@ def failure(db, number, damage):
     row = append_message(db, "민수", "아니, 취소", reader=FakeReader([next_read]), hook=hook)
     assert row["failure"] and row["failure"]["code"] == "check", row
     assert row["failure"]["reason"].startswith(f"검사 {number} "), row
+    if detail:
+        assert detail in row["failure"]["reason"]
     after = contents(db)
     for table, previous in before.items():
         if table not in ("messages", "llm_calls", "dialogue_info"):
@@ -136,20 +138,116 @@ def test_span_outside_parent(db):
     )
 
 
-@pytest.mark.parametrize("mixed", [False, True])
-def test_invalid_merge_sources(db, mixed):
+@pytest.mark.parametrize(
+    "sources,reason",
+    [
+        (["m1.s1"], "서로 다른 출처가 둘 이상"),
+        (["m1.s1", "m2.s1"], "출처의 화자"),
+        (["m1.s1", "m1.s2"], "서로 다른 이웃 메시지"),
+    ],
+)
+def test_invalid_merge_sources(db, sources, reason):
+    def damage(c):
+        copy_for_damage(c, "sentences")
+        copy_for_damage(c, "merge_sources")
+        copy_for_damage(c, "sentence_atoms")
+        c.execute(
+            "INSERT INTO sentence_atoms SELECT 'merged',atom_id FROM sentence_atoms "
+            "WHERE sentence_id='m1.s1'"
+        )
+        c.execute("INSERT INTO sentences SELECT * FROM sentences WHERE id='m1.s1'")
+        c.execute(
+            "UPDATE sentences SET id='merged',origin='merge',parent_id=NULL,replaced_id='m1.s1' "
+            "WHERE rowid=last_insert_rowid()"
+        )
+        c.execute("UPDATE sentences SET status='replaced' WHERE id='m1.s1'")
+        c.executemany("INSERT INTO merge_sources VALUES ('merged',?,?)", enumerate(sources, 1))
+
+    failure(db, 13, damage, reason)
+
+
+def test_source_id_matches_hearsay_read(db):
     def damage(c):
         alter(
             c,
             "sentences",
-            "UPDATE sentences SET origin='merge',message_id=NULL,replaced_id='m1.s1' "
+            "UPDATE sentences SET hearsay=1,source_id='p1', "
+            "read_item=json_set(read_item,'$.hearsay',json('true'),'$.source','unknown') "
             "WHERE id='m2.s1'",
         )
-        c.execute("INSERT INTO merge_sources VALUES ('m2.s1',1,'m1.s1')")
-        if mixed:
-            c.execute("INSERT INTO merge_sources VALUES ('m2.s1',2,'m1.s2')")
 
-    failure(db, 13, damage)
+    failure(db, 11, damage)
+
+
+@pytest.mark.parametrize(
+    "kind",
+    [
+        "mixed_evidence",
+        "missing_message",
+        "quote_range",
+        "fill_sentence",
+        "missing_link",
+        "extra_link",
+    ],
+)
+def test_integrity_checks_each_evidence_and_fill(db, kind):
+    def damage(c):
+        if kind in ("mixed_evidence", "missing_message", "quote_range"):
+            span = (
+                {"message": "m1", "field": "speaker", "edit_seq": 404}
+                if kind == "mixed_evidence"
+                else {"message": "m1", "quote": "다름", "start": 0, "end": 2}
+            )
+            if kind == "missing_message":
+                c.execute(
+                    "INSERT INTO user_edits VALUES (1,1,'participant','p1','set_aliases','{}','[]')"
+                )
+                span = {"message": "m404", "edit_seq": 1}
+            alter(
+                c,
+                "participants",
+                "UPDATE participants SET evidence=? WHERE id='p1'",
+                (json.dumps([span]),),
+            )
+            return
+        anchor = dict(sentence_id="m1.s1", message="m1", start=0, end=2, quote="신청")
+        if kind == "fill_sentence":
+            # 원문 위치는 맞지만 이 잎에는 첫 글자만 들어 있다.
+            alter(
+                c,
+                "sentences",
+                "UPDATE sentences SET spans=json_set(spans,'$[0].quote','신',"
+                "'$[0].end',1) WHERE id='m1.s1'",
+            )
+        else:
+            copy_for_damage(c, "sentences")
+        if kind != "extra_link":
+            c.execute(
+                "UPDATE sentences SET read_item=json_set(read_item,'$.fills',json(?)) "
+                "WHERE id='m2.s1'",
+                (json.dumps([{"field": "content", "from": anchor}]),),
+            )
+        if kind != "missing_link":
+            c.execute("INSERT INTO fills VALUES ('m2.s1','m1.s1','content')")
+
+    failure(db, 1, damage)
+
+
+@pytest.mark.parametrize("include,wrong", [(False, "p1"), (True, "p2")])
+def test_count_exclusion_checks_original_speaker(db, include, wrong):
+    def damage(c):
+        copy_for_damage(c, "sentences")
+        [raw] = c.execute("SELECT formula FROM sentences WHERE id='m2.s1'").fetchone()
+        fact = dict(kind="count", cmp="ge", k=2, include_speaker=include)
+        rule = {"from": "targets", "event": None, "predicate": "신청", "exclude_subject": wrong}
+        tree = dict(op="imp", args=[dict(op="count", cmp="ge", k=2, rule=rule), json.loads(raw)])
+        c.execute(
+            "UPDATE sentences SET formula=?,read_item=json_set(read_item,'$.conditions',"
+            "json(?),'$.condition_kind','if','$.condition_join','all') WHERE id='m2.s1'",
+            (json.dumps(tree), json.dumps([fact])),
+        )
+
+    failure(db, 17, damage)
 
 
 def test_unfinished_sentence(db):
@@ -287,7 +385,9 @@ def test_early_sql_constraint_rolls_back_effects(db):
     row = append_message(
         db, "유진", "신청", reader=FakeReader([empty_read([entry(1, "신청")])]), hook=duplicate
     )
-    assert row["failure"]["code"] == "check" and "UNIQUE" in row["failure"]["reason"]
+    assert (
+        row["failure"]["code"] == "check" and row["failure"]["reason"] == "이미 저장한 원문입니다"
+    )
     assert db.execute("SELECT count(*) FROM sentences").fetchone()[0] == 0
     assert db.execute("SELECT count(*) FROM atoms").fetchone()[0] == 0
 
