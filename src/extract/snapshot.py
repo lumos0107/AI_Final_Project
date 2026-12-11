@@ -99,6 +99,12 @@ def _derived(run):
 
 def _restore(data, *, migrate=False, requested_model_id=None):
     version = data.get("version") if isinstance(data, dict) else None
+    if type(version) is int and version == 3:
+        if migrate:
+            raise FormatError("version", "직접 저장본은 칸 저장본으로 옮길 수 없습니다")
+        from src.extract.direct_snapshot import restore_direct
+
+        return restore_direct(data)
     if type(version) is not int or version not in (1, 2):
         raise FormatError("version", "지원하는 저장본 형식 판은 1과 2입니다")
     columns = (
@@ -174,6 +180,10 @@ def save_snapshot(
     serialized = json.dumps(data, ensure_ascii=False, indent=2, allow_nan=False) + "\n"
     if _restore(read_json(serialized, "snapshot")).case != result.case:
         raise FormatError("case", "원응답에서 얻은 계산 결과가 실행 당시와 다릅니다")
+    _write_snapshot(path, serialized)
+
+
+def _write_snapshot(path, serialized):
     temp = NamedTemporaryFile(dir=path.parent, mode="w", encoding="utf-8", delete=False)
     temp_path = Path(temp.name)
     try:

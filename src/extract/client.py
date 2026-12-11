@@ -37,6 +37,9 @@ class SlotClient(Protocol):
     def call(self, *, messages: list[dict[str, str]], schema: dict) -> ModelAttempt: ...
 
 
+OLLAMA_OPTIONS = {"temperature": 0, "num_ctx": 16384, "num_predict": 6144}
+
+
 @dataclass(frozen=True)
 class OllamaClient:
     model: str = "qwen2.5:7b"
@@ -47,7 +50,7 @@ class OllamaClient:
             "messages": messages,
             "format": schema,
             "stream": False,
-            "options": {"temperature": 0, "num_ctx": 16384, "num_predict": 6144},
+            "options": dict(OLLAMA_OPTIONS),
         }
         req = request.Request(
             "http://localhost:11434/api/chat",
