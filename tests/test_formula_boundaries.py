@@ -199,3 +199,29 @@ def test_retarget_recalculates_borrowed_count_scope(db, field):
         db.execute("SELECT predicate,event_id FROM atoms WHERE id=?", (result["id"],)).fetchone()[:]
         == scope
     )
+
+
+def test_retarget_borrowed_condition_keeps_the_separate_result(db):
+    first = entry(1, "참가 신청")
+    read = empty_read([first])
+    read["new_entities"]["targets"] = [
+        dict(ref="@t1", subject="p1", predicate="신청", event=None, evidence=first["evidence"])
+    ]
+    put(db, "화자", "참가 신청", read)
+    text = "세 명 이상 신청하고 나도 신청하면 발송"
+    old = counted(2, text, "발송")
+    old["conditions"].append(first["results"][0])
+    old["fills"] = [{"field": "content", "from": anchor(1, "참가 신청")}]
+    put(db, "화자", text, empty_read([old]))
+    new = deepcopy(old)
+    new["fills"] = []
+    new["conditions"][1]["predicate"] = "참석"
+    clarification = "앞 조건의 신청은 참석이야"
+    revision = change("retarget", text, clarification, new, seq=3, prior_seq=2)
+    read = put(db, "화자", clarification, empty_read(revisions=[revision]))
+    assert not read["processing_notes"]
+    row = db.execute("SELECT formula FROM sentences WHERE replaced_id='m2.s1'").fetchone()
+    group, result = json.loads(row[0])["args"]
+    count, fact = group["args"]
+    assert count["rule"]["predicate"] == "참석" and fact["id"] == "dlg_p1_attend_none"
+    assert result["id"] == "dlg_p1_ship_none"

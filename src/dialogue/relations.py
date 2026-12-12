@@ -258,7 +258,11 @@ def revision_problem(db, change, old, current, mid):
 
 
 def revised_count_scope(before, after):
-    pairs = list(zip(before["results"], after["results"], strict=True))
+    pairs = [
+        (old, new)
+        for group in ("conditions", "results")
+        for old, new in zip(before[group], after[group], strict=True)
+    ]
     scope = []
     for field, previous in zip(("predicate", "event"), before["count_scope"], strict=True):
         changes = {
