@@ -64,6 +64,16 @@ def test_invalid_read_hold_does_not_undo_sibling(db):
     assert not db.execute("SELECT 1 FROM sentences WHERE replaced_id IS NOT NULL").fetchone()
 
 
+def test_unlocated_hold_records_the_original_message_span(db):
+    text = "신청해. 아직 정해지지 않았어."
+    read = empty_read([entry(1, "신청해"), entry(1, "없는 인용")])
+    row = append_message(db, "화자", text, reader=FakeReader([read, read]))
+    assert row["status"] == "processed"
+    assert [h["owner"] for h in row["read"]["holds"]] == ["items[1]"]
+    held = db.execute("SELECT spans FROM sentences WHERE status='held'").fetchone()
+    assert json.loads(held[0]) == [dict(message="m1", start=0, end=len(text), quote=text)]
+
+
 def test_release_cannot_borrow_its_own_original(db):
     messages, raw = DEMOS["pottery_fee"]
     for msg, reply in zip(messages[:3], raw[:3], strict=True):

@@ -127,7 +127,7 @@ def make_sentences(db, message, checked):
                 speaker=speaker,
                 source=speaker,
                 hearsay=False,
-                evidence=spans or (whole if not entries else []),
+                evidence=spans or whole,
             )
         )
 
