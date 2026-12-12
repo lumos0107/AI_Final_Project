@@ -318,11 +318,22 @@ def unique_fields(pairs):
 
 
 def utterance_spans(checked, mid):
-    rows = checked.items + [r["replacement"] for r in checked.revisions]
-    rows += [h for h in checked.holds if h["owner"].startswith(("items[", "revisions[", "retry["))]
+    rows = [(item, False) for item in checked.items]
+    rows += [(r["replacement"], r["kind"] == "merge") for r in checked.revisions]
+    rows += [
+        (h, False)
+        for h in checked.holds
+        if h["owner"].startswith(("items[", "revisions[", "retry["))
+    ]
     return {
-        (s["start"], s["end"]): s
-        for row in rows
+        (s["start"], s["end"]): (
+            s,
+            tuple(
+                row.get(k) for k in ("kind", "reason", "speaker", "source", "conditions", "results")
+            ),
+            merge,
+        )
+        for row, merge in rows
         for s in row.get("evidence", ())
         if s["message"] == mid
     }
@@ -330,10 +341,21 @@ def utterance_spans(checked, mid):
 
 def keep_missing_spans(before, after, mid):
     previous = utterance_spans(before, mid)
-    current = sorted(utterance_spans(after, mid))
-    for (start, end), span in sorted(previous.items()):
+    current = utterance_spans(after, mid)
+    owners = {}
+    for interval, (_, meaning, merge) in current.items():
+        left, right = interval
+        included = [old for old in previous if left <= old[0] and old[1] <= right]
+        if len(included) > 1 and not merge:
+            matches = [old for old in included if meaning[0] and previous[old][1] == meaning]
+            owners[interval] = (
+                interval if interval in previous else (matches[0] if len(matches) == 1 else None)
+            )
+    for (start, end), (span, _, _) in sorted(previous.items()):
         covered = start
-        for left, right in current:
+        for left, right in sorted(current):
+            if (left, right) in owners and owners[left, right] != (start, end):
+                continue
             if left > covered:
                 break
             covered = max(covered, right)
