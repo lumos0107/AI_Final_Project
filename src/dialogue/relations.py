@@ -372,20 +372,31 @@ def reprocess_sentences(db, message, batch, checked):
         finish_parts(db, key, item, names, item["evidence"])
 
     limits = write_propositions(db)
-    waiting = db.execute(
-        """SELECT * FROM sentences WHERE status='held' AND waiting_for_limit=1
-           AND NOT EXISTS (SELECT 1 FROM corrections WHERE earlier_sentence_id=sentences.id)
-           ORDER BY rowid""",
-    ).fetchall()
-    released = False
-    for old in waiting:
+    amounts = db.execute("""
+        WITH RECURSIVE inactive(id) AS (
+            SELECT id FROM sentences WHERE status='replaced'
+            UNION SELECT earlier_sentence_id FROM corrections
+            UNION SELECT s.id FROM sentences s JOIN inactive i ON s.parent_id=i.id
+            UNION SELECT m.merged_id FROM merge_sources m
+                  JOIN inactive i ON m.source_sentence_id=i.id JOIN sentences s ON s.id=m.merged_id
+                  WHERE m.source_sentence_id IS NOT s.replaced_id
+        )
+        SELECT * FROM sentences s WHERE s.id NOT IN (SELECT id FROM inactive) AND
+            ((s.status='held' AND s.waiting_for_limit=1) OR (s.status='proposition' AND EXISTS (
+                SELECT 1 FROM json_each(s.read_item,'$.results') r
+                WHERE json_extract(r.value,'$.kind')='amount_value')))
+        ORDER BY s.rowid""").fetchall()
+    rebuilt = False
+    for old in amounts:
         item = json.loads(old["read_item"])
         try:
-            compile_item(item, limits, names)
+            formula, _ = compile_item(item, limits, names)
         except CannotForm:
             continue
-        change = dict(kind="release_hold", replacement=item)
+        if old["formula"] and json.loads(old["formula"]) == formula:
+            continue
+        change = dict(kind="recalculate_amount", replacement=item)
         install_replacement(db, message["id"], None, change, old, names)
-        released = True
-    if released:
+        rebuilt = True
+    if rebuilt:
         write_propositions(db)

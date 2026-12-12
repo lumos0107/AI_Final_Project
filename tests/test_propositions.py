@@ -5,7 +5,7 @@ from copy import deepcopy
 import pytest
 from hypothesis import example, given, settings
 from hypothesis import strategies as st
-from test_sentence_structure import empty_read, entry, put
+from test_sentence_structure import anchor, empty_read, entry, put
 from test_simple_sentences import FORMS, NAMES
 
 from src.dialogue.propositions import CannotForm, compile_item
@@ -169,10 +169,27 @@ def test_value_before_multiple_limits_and_later_limit(db):
         1,
         "m1",
     )
-    put(db, "유진", "다른 상한", empty_read([limit_item(5, "다른 상한", threshold_won=30000)]))
+    later = limit_item(5, "다른 상한", threshold_won=18000)
+    put(db, "유진", "다른 상한", empty_read([later]))
     assert (
         db.execute("SELECT formula FROM sentences WHERE replaced_id='m1.s1'").fetchone()[0] == raw
     )
+    new_atom = db.execute(
+        "SELECT id FROM atoms WHERE predicate='회비 1인당 18,000원 이하'"
+    ).fetchone()[0]
+    values = db.execute(
+        """
+        SELECT s.id,s.formula,s.spans,s.hearsay,s.created_seq FROM sentences s
+        JOIN sentence_atoms a ON a.sentence_id=s.id
+        WHERE s.message_id='m1' AND s.status='proposition' AND a.atom_id=?""",
+        (new_atom,),
+    ).fetchall()
+    assert len(values) == 1
+    key, formula, spans, heard, created = values[0]
+    assert (json.loads(spans)[0]["message"], heard, created) == ("m1", 1, 5)
+    assert atom(new_atom) in json.loads(formula)["args"]
+    put(db, "유진", "같은 상한", empty_read([limit_item(6, "같은 상한", threshold_won=18000)]))
+    assert not db.execute("SELECT 1 FROM sentences WHERE replaced_id=?", (key,)).fetchone()
 
 
 def test_value_and_limit_in_same_message(db):
@@ -185,6 +202,23 @@ def test_value_and_limit_in_same_message(db):
             separators=(",", ":"),
         ),
     )
+
+
+def test_new_limit_cannot_restore_a_corrected_amount(db):
+    put(db, "화자", "기준", empty_read([limit_item(1, "기준")]))
+    put(db, "화자", "금액", empty_read([value_item(2, "금액")]))
+    cancel = entry(3, "아까 금액 취소")
+    cancel.update(
+        kind="no_proposition",
+        reason="cancellation",
+        results=[],
+        result_join=None,
+        relation=dict(kind="correct", prior=anchor(2, "금액")),
+    )
+    put(db, "화자", "아까 금액 취소", empty_read([cancel]))
+    put(db, "화자", "새 기준", empty_read([limit_item(4, "새 기준", threshold_won=18000)]))
+    assert db.execute("SELECT * FROM corrections").fetchone()[:] == ("m3.s1", "m2.s1")
+    assert not db.execute("SELECT 1 FROM sentences WHERE replaced_id='m2.s1'").fetchone()
 
 
 def test_value_from_another_event_waits(db):
