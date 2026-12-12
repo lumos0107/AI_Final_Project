@@ -26,6 +26,24 @@ def mt_messages():
     return [dict(speaker=names[m["said_by"]], text=m["text"]) for m in case["messages"]]
 
 
+@pytest.mark.parametrize("failure", [AssertionError(), KeyError("prior"), ValueError("내부 검사")])
+@pytest.mark.parametrize("where", ["check", "validation"])
+def test_internal_failure_keeps_exception_type(db, monkeypatch, failure, where):
+    def fail(*args):
+        raise failure
+
+    if where == "validation":
+        monkeypatch.setattr("src.dialogue.validation.Inspector.inspect", fail)
+    reader = FakeReader(mt_reads()[:1])
+    row = append_message(
+        db, **mt_messages()[0], reader=reader, hook=fail if where == "check" else None
+    )
+    reason = row["failure"]["reason"]
+    assert row["failure"]["code"] == where and type(failure).__name__ in reason
+    assert db.execute("SELECT failure_reason FROM messages").fetchone()[0] == reason
+    assert len(reader.requests) == 1
+
+
 def test_every_message_gets_its_prefix_and_vocabulary(db):
     reader = FakeReader(mt_reads())
     rows = append_dialogue(db, mt_messages(), reader=reader)
@@ -97,7 +115,7 @@ def test_failure_rolls_back_effects_but_keeps_call_and_continues(db):
     reader = FakeReader([mt_reads()[0], CallFailure("응답 없음"), mt_reads()[0]])
     msg = mt_messages()[0]
     row = append_message(db, **msg, reader=reader, hook=fail)
-    assert row["status"] == "failed" and row["failure"]["reason"] == "시험 실패"
+    assert row["status"] == "failed" and row["failure"]["reason"] == "시험 실패 (RuntimeError)"
     for table in ("participants", "targets", "events"):
         assert db.execute(f"SELECT count(*) FROM {table}").fetchone()[0] == 0
     row = append_message(db, "다른 화자", "다음", reader=reader)

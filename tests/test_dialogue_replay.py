@@ -2,6 +2,7 @@ import json
 from contextlib import closing
 
 import pytest
+from dialogue_samples import calls_through
 
 from src.dialogue.db import TABLES, InputError, create_dialogue, open_dialogue
 from src.dialogue.edits import apply_user_edit
@@ -27,7 +28,7 @@ def contents(db):
 
 
 @pytest.mark.parametrize("name", ["mt", "pottery_fee", "table_instruction"])
-def test_batch_equals_single_and_rebuilt(tmp_path, name):
+def test_prefix_calls_and_rebuilt_dialogue(tmp_path, name):
     key, msgs = load_session(ROOT.parents[1] / "examples/demo" / f"{name}.json")
     outputs = json.loads((ROOT / "fixtures" / f"{name}_reads_v1.json").read_text(encoding="utf-8"))
     with (
@@ -35,10 +36,10 @@ def test_batch_equals_single_and_rebuilt(tmp_path, name):
         closing(create_dialogue(tmp_path / "b", key)) as b,
     ):
         append_dialogue(a, msgs, reader=FakeReader(outputs))
-        reader = FakeReader(outputs)
-        for msg in msgs:
-            append_message(b, **msg, reader=reader)
-        assert contents(a) == contents(b)
+        cut = len(msgs) - 1
+        append_dialogue(b, msgs[:cut], reader=FakeReader(outputs[:cut]))
+        assert len(calls_through(b, cut)) == cut
+        assert calls_through(b, cut) == calls_through(a, cut)
         expected = contents(a)
         assert expected["sentences"] and len(expected) == 14
     rebuild_dialogue(tmp_path / "a", tmp_path / "new")

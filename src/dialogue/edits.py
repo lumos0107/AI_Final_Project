@@ -8,6 +8,7 @@ from src.dialogue.entities import (
     add_declaration,
     effective_catalog,
     insert_entity,
+    is_external_fact,
     named,
 )
 from src.dialogue.readers import SCHEMA
@@ -119,6 +120,12 @@ def apply_user_edit(db, *, entity_kind, operation, payload, entity_id=None, evid
                     and groups["external"].get(current["subject"], {}).get("excluded")
                 ):
                     raise InputError("대상의 주체가 제외되었습니다")
+                if (
+                    operation == "include"
+                    and group == "targets"
+                    and is_external_fact(current, groups["external"])
+                ):
+                    raise InputError("같은 외부 사실을 판정 대상에 포함할 수 없습니다")
             else:
                 raise InputError("이 항목에 허용하지 않는 고침입니다")
         db.execute(

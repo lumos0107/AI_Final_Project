@@ -44,6 +44,16 @@ def prepare_context(db, speaker, text, role):
         key = f"m{n}"
         groups = effective_catalog(db)
         who, new = register_speaker(groups, speaker, role, key)
+        if (
+            groups["people"][who]["role"] != role
+            and db.execute(
+                """SELECT 1 FROM user_edits WHERE entity_kind='participant' AND entity_id=?
+                  AND operation='add'
+                  UNION ALL SELECT 1 FROM messages WHERE speaker_id=? LIMIT 1""",
+                (who, who),
+            ).fetchone()
+        ):
+            raise InputError("화자 역할이 이미 확인된 참여자와 충돌합니다")
         message = dict(id=key, seq=n, speaker_name=speaker, role=role, text=text, speaker_id=who)
         history = [
             dict(row)
@@ -96,6 +106,11 @@ class Attempt:
     new_predicates: list = field(default_factory=list)
 
 
+def failure_reason(error):
+    name = type(error).__name__
+    return f"{error} ({name})" if str(error) else name
+
+
 def read_message(reader, context, groups):
     req = Request(context)
     attempts = []
@@ -111,7 +126,7 @@ def read_message(reader, context, groups):
         try:
             checked = validate_read(reply.raw, context, groups)
         except Exception as error:
-            return attempts, None, ("validation", str(error))
+            return attempts, None, ("validation", failure_reason(error))
         if number == 1:
             previous = checked
         if reply.truncated:
@@ -161,6 +176,16 @@ GENERATION_OPTIONS = frozenset(
 )
 
 
+def recorded_options(options):
+    allowed = {
+        k: v for k, v in options.items() if k in GENERATION_OPTIONS and type(v) in (float, int)
+    }
+    omitted = sorted(options.keys() - allowed.keys())
+    if omitted:
+        allowed["omitted_keys"] = omitted
+    return allowed
+
+
 def write_calls(db, context, attempts, checked):
     ids = context_ids(context)
     for attempt in attempts:
@@ -181,13 +206,7 @@ def write_calls(db, context, attempts, checked):
                 context["prompt_version"],
                 attempt.model,
                 attempt.response_model,
-                encode(
-                    {
-                        key: value
-                        for key, value in attempt.options.items()
-                        if key in GENERATION_OPTIONS and type(value) in (float, int)
-                    }
-                ),
+                encode(recorded_options(attempt.options)),
                 attempt.raw,
                 encode(req.errors),
                 encode(attempt.errors),
@@ -199,10 +218,12 @@ def write_calls(db, context, attempts, checked):
         )
 
 
-def append_message(db, speaker, text, *, reader, role="human", hook=None):
+def append_message(db, speaker, text, *, reader, role="human", hook=None, before_commit=None):
     context, groups, new_speaker, version = prepare_context(db, speaker, text, role)
     message = context["message"]
     attempts, checked, failure = read_message(reader, context, groups)
+    if failure is None and groups["people"][message["speaker_id"]]["role"] != role:
+        failure = ("speaker", "앞 발언에서 추정한 역할과 현재 화자의 역할이 다릅니다")
     with transaction(db, write=True):
         if revision(db) != version:
             raise InputError("읽는 동안 대화 순번 또는 사용자 고침이 바뀌었습니다")
@@ -238,7 +259,7 @@ def append_message(db, speaker, text, *, reader, role="human", hook=None):
                 )
             except Exception as error:
                 db.execute("ROLLBACK TO effects")
-                failure = (step, str(error))
+                failure = (step, failure_reason(error))
             db.execute("RELEASE effects")
         if failure is not None:
             db.execute(
@@ -247,6 +268,8 @@ def append_message(db, speaker, text, *, reader, role="human", hook=None):
             )
         write_calls(db, context, attempts, checked)
         db.execute("UPDATE dialogue_info SET last_seq=?", (message["seq"],))
+        if before_commit is not None:
+            before_commit(db, message)
     return dict(
         message=message["id"],
         status="failed" if failure else "processed",
