@@ -1,9 +1,10 @@
+import json
 from contextlib import closing
 from copy import deepcopy
 
 import pytest
 from dialogue_samples import DEMOS
-from test_sentence_structure import change, empty_read, entry, put
+from test_sentence_structure import anchor, change, conditional, empty_read, entry, put
 
 from src.dialogue.db import create_dialogue
 from src.dialogue.pipeline import append_message
@@ -84,3 +85,115 @@ def test_amount_with_unknown_basis_keeps_its_original_event():
     fixed = dict(value, basis="per_person")
     assert preserves_held_slots(before, dict(before, results=[fixed]))
     assert not preserves_held_slots(before, dict(before, results=[dict(fixed, event="e1")]))
+
+
+@pytest.mark.parametrize("repeat_fill", [False, True])
+def test_retarget_keeps_other_subject_source(db, repeat_fill):
+    put(db, "안내자", "내가 등록", empty_read([entry(1, "내가 등록", predicate="등록")]))
+    put(db, "접수자", "내가 신청", empty_read([entry(2, "내가 신청", speaker="p2")]))
+    old = "그 사람이 등록하면 저 사람이 신청"
+    item = conditional(3, old)
+    item["conditions"][0].update(subject="p1", predicate="등록")
+    item["results"][0].update(subject="p2", predicate="신청")
+    item["fills"] = [
+        {"field": "subject", "from": anchor(1, "내가 등록")},
+        {"field": "subject", "from": anchor(2, "내가 신청")},
+    ]
+    put(db, "안내자", old, empty_read([item]))
+    new = deepcopy(item)
+    new["conditions"][0]["subject"] = "p3"
+    new["fills"] = new["fills"][1:] if repeat_fill else []
+    clarification = "등록하는 건 나야"
+    proposal = change("retarget", old, clarification, new, seq=4, prior_seq=3)
+    read = put(db, "담당자", clarification, empty_read(revisions=[proposal]))
+    assert not read["processing_notes"]
+    assert [
+        tuple(r)
+        for r in db.execute("SELECT field,from_sentence_id FROM fills WHERE sentence_id='m3.s2'")
+    ] == [("subject", "m2.s1")]
+
+
+@pytest.mark.parametrize("field", ["subject", "content"])
+@pytest.mark.parametrize("ambiguous", [False, True])
+def test_retarget_identifies_the_borrowed_fact(db, field, ambiguous):
+    put(db, "안내자", "내가 신청", empty_read([entry(1, "내가 신청")]))
+    old = "그 사람이 신청하면 접수"
+    item = conditional(2, old)
+    item["results"][0].update(
+        subject="p1" if ambiguous else "p2", predicate="신청" if ambiguous else "접수"
+    )
+    item["fills"] = [{"field": field, "from": anchor(1, "내가 신청")}]
+    item.update(speaker="p2", source="p2")
+    put(db, "접수자", old, empty_read([item]))
+    new = deepcopy(item)
+    new["conditions"][0]["subject"] = "p2"
+    if field == "content":
+        new["conditions"][0]["predicate"] = "재신청"
+    new["fills"] = []
+    proposal = change("retarget", old, "내가 했어", new, seq=3, prior_seq=2)
+    read = put(db, "접수자", "내가 했어", empty_read(revisions=[proposal]))
+    assert bool(read["processing_notes"]) == ambiguous
+    assert (
+        bool(db.execute("SELECT 1 FROM sentences WHERE replaced_id='m2.s1'").fetchone())
+        != ambiguous
+    )
+
+
+@pytest.mark.parametrize(
+    ("kind", "other_change"),
+    [
+        (k, change)
+        for k in ("amount_value", "amount_limit")
+        for change in (None, "amount", "basis", "number")
+    ]
+    + [("amount_limit", "cmp")],
+)
+def test_retarget_changes_only_the_borrowed_amount_event(db, kind, other_change):
+    initial = conditional(1, "도예 신청")
+    limit = dict(
+        kind="amount_limit",
+        amount="참가비",
+        basis="per_person",
+        event="@e1",
+        cmp="le",
+        threshold_won=20000,
+    )
+    initial["conditions"] = [limit]
+    initial["results"][0]["event"] = "@e1"
+    first = empty_read([initial])
+    first["new_entities"]["events"] = [dict(ref="@e1", name="도예", evidence=initial["evidence"])]
+    put(db, "화자", "도예 신청", first)
+    old = "참가비는 2만 원" if kind == "amount_value" else "참가비 2만 원 이하면 신청"
+    item = entry(2, old)
+    item["fills"] = [{"field": "event", "from": anchor(1, "도예")}]
+    if kind == "amount_value":
+        group, number = "results", "value_won"
+        item[group] = [
+            dict(kind=kind, amount="참가비", event="e1", basis="per_person", value_won=20000)
+        ]
+    else:
+        group, number = "conditions", "threshold_won"
+        item.update(conditions=[dict(limit, event="e1")], condition_join="all", condition_kind="if")
+    put(db, "화자", old, empty_read([item]))
+    new = deepcopy(item)
+    new["fills"] = []
+    fact = new[group][0]
+    fact["event"] = "@e1"
+    if other_change == "number":
+        fact[number] += 1
+    elif other_change == "cmp":
+        fact["cmp"] = "gt"
+    elif other_change:
+        fact[other_change] = "총회비" if other_change == "amount" else "total"
+    clarification = "목공이야"
+    raw = empty_read(revisions=[change("retarget", old, clarification, new, seq=3, prior_seq=2)])
+    raw["new_entities"]["events"] = [
+        dict(ref="@e1", name="목공", evidence=[dict(message="m3", quote="목공")])
+    ]
+    read = put(db, "화자", clarification, raw)
+    assert bool(read["processing_notes"]) == (other_change is not None)
+    row = db.execute("SELECT read_item FROM sentences WHERE replaced_id='m2.s1'").fetchone()
+    if other_change:
+        assert row is None
+    else:
+        assert json.loads(row[0])[group] == [dict(item[group][0], event="e2")]

@@ -147,7 +147,7 @@ def changed_fills(db, before, after):
         candidates = [
             pos
             for pos, f in positions.items()
-            if f["kind"] == "fact" and (field == "content" or field in f)
+            if (field == "content" and f["kind"] == "fact") or field in f
         ]
         if len(candidates) > 1:
             if field == "content":
@@ -157,7 +157,7 @@ def changed_fills(db, before, after):
                 candidates = [pos for pos in candidates if positions[pos][field] in values]
         if len(candidates) == 1:
             for key in ("subject", "event", "predicate") if field == "content" else (field,):
-                allowed.setdefault((candidates[0], key), set()).add(field)
+                allowed.setdefault((candidates[0], key), set()).add((field, source["id"]))
     changed = set()
     for pos, old in positions.items():
         new = after[pos[0]][pos[1]]
@@ -263,15 +263,16 @@ def install_replacement(db, mid, source, change, old, names):
     else:
         item = dict(item, hearsay=bool(old["hearsay"]), source=old["source_id"])
         if change["kind"] == "retarget":
-            changed = changed_fills(db, before, item)
-            obsolete = {
-                (f["field"], f["from"]["sentence_id"]) for f in old_fills if f["field"] in changed
-            }
+            obsolete = changed_fills(db, before, item)
             fills = [f for f in fills if (f["field"], f["from"]["sentence_id"]) not in obsolete]
-            old_fills = [f for f in old_fills if f["field"] not in changed]
+            old_fills = [
+                f for f in old_fills if (f["field"], f["from"]["sentence_id"]) not in obsolete
+            ]
     explicit = {f["field"] for f in fills}
     for fill in old_fills:
-        if (merge or fill["field"] not in explicit) and fill not in fills:
+        if (
+            change["kind"] != "release_hold" or fill["field"] not in explicit
+        ) and fill not in fills:
             fills.append(fill)
     item = dict(item, fills=fills)
     position = mid if merge else old["id"].split(".")[0]
