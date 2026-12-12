@@ -180,6 +180,16 @@ GENERATION_OPTIONS = frozenset(
 )
 
 
+def recorded_options(options):
+    allowed = {
+        k: v for k, v in options.items() if k in GENERATION_OPTIONS and type(v) in (float, int)
+    }
+    omitted = sorted(options.keys() - allowed.keys())
+    if omitted:
+        allowed["omitted_keys"] = omitted
+    return allowed
+
+
 def write_calls(db, context, attempts, checked):
     ids = context_ids(context)
     for attempt in attempts:
@@ -200,13 +210,7 @@ def write_calls(db, context, attempts, checked):
                 context["prompt_version"],
                 attempt.model,
                 attempt.response_model,
-                encode(
-                    {
-                        key: value
-                        for key, value in attempt.options.items()
-                        if key in GENERATION_OPTIONS and type(value) in (float, int)
-                    }
-                ),
+                encode(recorded_options(attempt.options)),
                 attempt.raw,
                 encode(req.errors),
                 encode(attempt.errors),

@@ -60,11 +60,13 @@ def make_reader(args, dialogue_id, messages):
         raise InputError("실제 모델의 --model-id가 필요합니다")
     if args.model == "ollama":
         return OllamaReader(args.model_id)
-    return (
+    reader = (
         CompatibleReader(args.model_id, args.endpoint)
-        if args.endpoint
+        if args.endpoint is not None
         else CompatibleReader(args.model_id)
     )
+    reader.credentials()
+    return reader
 
 
 def run(args):
@@ -75,6 +77,7 @@ def run(args):
     if args.model in ("fake", "replay") and args.model_id:
         raise InputError("가짜 모델·재생에는 모델 ID를 지정하지 않습니다")
     key, messages = load_session(args.dialogue)
+    reader = None if args.model == "replay" else make_reader(args, key, messages)
     failed = False
     with new_output(args.db, key) as db:
         if args.model == "replay":
@@ -83,7 +86,6 @@ def run(args):
                     print(encode(row))
                     failed |= row["status"] == "failed"
         else:
-            reader = make_reader(args, key, messages)
             for msg in messages:
                 row = append_message(db, **msg, reader=reader)
                 print(encode(row))

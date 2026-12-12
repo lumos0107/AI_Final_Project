@@ -2,6 +2,7 @@ import json
 
 import pytest
 
+from src.dialogue.db import InputError
 from src.dialogue.readers import SCHEMA, CallFailure, CompatibleReader, OllamaReader, Request
 
 
@@ -36,7 +37,7 @@ def test_request_and_reply_in_memory(monkeypatch, api):
 
 def test_missing_environment_value(monkeypatch):
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
-    with pytest.raises(CallFailure, match="환경 변수"):
+    with pytest.raises(InputError, match="환경 변수"):
         CompatibleReader("selected", transport=lambda *_: pytest.fail("전송")).read(Request({}))
 
 

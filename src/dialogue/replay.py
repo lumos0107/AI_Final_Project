@@ -41,6 +41,8 @@ class ReplayReader:
             raise InputError("호출에 넘긴 목록 또는 재요청 오류가 다릅니다")
         self.model = row["requested_model"]
         self.options = json.loads(row["options"])
+        omitted = self.options.pop("omitted_keys", [])
+        self.options.update(dict.fromkeys(omitted))
         if row["call_error"] is not None:
             raise CallFailure(row["call_error"])
         truncated = any(e["path"] == "response.finish_reason" for e in json.loads(row["errors"]))
