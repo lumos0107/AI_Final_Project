@@ -178,27 +178,31 @@ def added_lines(patch):
             yield line[1:].decode("utf-8", errors="replace")
 
 
-def check_changes(tree, base, target, words, results):
+def check_changes(tree, base, target, words, results, *, allowed_paths=()):
     diff = ("diff", "--no-ext-diff", "--no-textconv", "--no-color")
+    revisions = f"{base}...{target}"
     paths = git(
         tree,
         *diff,
         "--no-renames",
         "--name-only",
         "-z",
-        base,
-        target,
+        revisions,
         "--",
         "docs/",
         ":(glob)examples/demo/*.json",
     )
-    names = [os.fsdecode(name) for name in paths.split(b"\0") if name]
-    results.record(
-        "손정답·데모 대화·문서 변경",
-        not names,
-        ", ".join(name if name.isprintable() else repr(name) for name in names) or "0개",
-    )
-    patch = git(tree, *diff, "--find-renames", "--unified=0", base, target, "--")
+    unexpected = []
+    allowed = []
+    for raw_name in filter(None, paths.split(b"\0")):
+        name = os.fsdecode(raw_name)
+        group = allowed if name in allowed_paths else unexpected
+        group.append(name if name.isprintable() else repr(name))
+    details = [", ".join(unexpected)] if unexpected else []
+    if allowed:
+        details.append("허용 " + ", ".join(allowed))
+    results.record("손정답·데모 대화·문서 변경", not unexpected, " | ".join(details) or "0개")
+    patch = git(tree, *diff, "--find-renames", "--unified=0", revisions, "--")
     count = sum(
         1
         for line in added_lines(patch)
@@ -226,7 +230,7 @@ def check_stage(args, results):
             results.record("임시 작업 폴더", True, f"확인 {target[:7]}, 기준 {base[:7]}")
             synced = check_project(tree, results)
             check_demos(tree, scratch, synced, results)
-            check_changes(tree, base, target, words, results)
+            check_changes(tree, base, target, words, results, allowed_paths=set(args.allow))
         finally:
             if tree.resolve().parent != scratch.resolve():
                 raise ValueError("임시 작업 폴더 경로가 달라 정리할 수 없습니다")
@@ -240,6 +244,13 @@ def main():
     parser.add_argument("target", help="확인할 커밋")
     parser.add_argument("base", help="비교 기준 커밋")
     parser.add_argument("--forbidden", type=Path, help="저장소 밖 UTF-8 낱말 파일")
+    parser.add_argument(
+        "--allow",
+        action="append",
+        default=[],
+        metavar="경로",
+        help="변경을 허용할 보호 파일의 저장소 기준 상대 경로 (여러 번 지정 가능)",
+    )
     args = parser.parse_args()
     results = Results()
     try:
