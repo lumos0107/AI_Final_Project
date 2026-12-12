@@ -43,6 +43,17 @@ def test_two_events_remain_visible_in_result():
         assert simple_sentence(item, names).endswith(f"{name}에 참석한다.")
 
 
+@pytest.mark.parametrize("kind", ["if", "only_if", "iff"])
+def test_result_event_and_unspecified_event_read_differently(kind):
+    item = deepcopy(FORMS[0])
+    item["condition_kind"] = kind
+    at_event = simple_sentence(item, NAMES)
+    item["results"][0]["event"] = None
+    unspecified = simple_sentence(item, NAMES)
+    assert at_event != unspecified
+    assert "MT" in at_event and "사건 미지정" in unspecified
+
+
 def test_each_fact_keeps_its_event_when_another_event_appears():
     item = deepcopy(FORMS[3])
     item["results"][0]["event"] = "e2"

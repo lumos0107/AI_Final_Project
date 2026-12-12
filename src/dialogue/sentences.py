@@ -56,14 +56,15 @@ def phrase(fact, names, speaker):
     return prefix + event_text + verb
 
 
-def joined(facts, join, names, speaker, shown):
+def joined(facts, join, names, speaker, shown, *, mark_unspecified=False):
     def render(fact):
         event = fact.get("event")
         if shown is not None and event in shown:
             fact = dict(fact, event=None)
         elif shown is not None and event is not None:
             shown.add(event)
-        return phrase(fact, names, speaker)
+        text = phrase(fact, names, speaker)
+        return "(사건 미지정) " + text if mark_unspecified and event is None else text
 
     if len(facts) == 1:
         return render(facts[0])
@@ -157,7 +158,14 @@ def simple_sentence(item, names):
 
     def part(which):
         facts = conditions if which == "condition" else results
-        return joined(facts, item[which + "_join"], names, who, shown)
+        return joined(
+            facts,
+            item[which + "_join"],
+            names,
+            who,
+            shown,
+            mark_unspecified=which == "result" and bool(events),
+        )
 
     kind = item["condition_kind"]
     if kind is None or kind == "even_if":
