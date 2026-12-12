@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import re
 import sqlite3
 import sys
 from contextlib import closing
@@ -26,6 +27,27 @@ def parser():
     return command
 
 
+def response_elements(path):
+    text = path.read_text(encoding="utf-8-sig").strip(" \t\r\n")
+    if not (text.startswith("[") and text.endswith("]")):
+        raise InputError("가짜 응답 배열이 필요합니다")
+    whitespace = re.compile(r"[ \t\r\n]*")
+    pos = whitespace.match(text, 1).end()
+    elements = []
+    if pos == len(text) - 1:
+        return elements
+    decoder = json.JSONDecoder()
+    while True:
+        value, end = decoder.raw_decode(text, pos)
+        elements.append(text[pos:end] if isinstance(value, dict) else value)
+        pos = whitespace.match(text, end).end()
+        if pos == len(text) - 1:
+            return elements
+        if text[pos] != ",":
+            raise InputError("가짜 응답 사이에 쉼표가 필요합니다")
+        pos = whitespace.match(text, pos + 1).end()
+
+
 def make_reader(args, dialogue_id, messages):
     if args.model == "fake":
         path = args.responses
@@ -33,10 +55,7 @@ def make_reader(args, dialogue_id, messages):
             if (dialogue_id, messages) != load_session(ROOT.parents[1] / "examples/mt.json"):
                 raise InputError("이 대화에는 --responses로 가짜 응답을 지정해 주세요")
             path = ROOT / "fixtures/mt_reads_v1.json"
-        responses = json.loads(path.read_text(encoding="utf-8-sig"))
-        if not isinstance(responses, list):
-            raise InputError("가짜 응답 배열이 필요합니다")
-        return FakeReader(responses)
+        return FakeReader(response_elements(path))
     if not args.model_id or not args.model_id.strip():
         raise InputError("실제 모델의 --model-id가 필요합니다")
     if args.model == "ollama":
