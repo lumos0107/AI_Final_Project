@@ -100,7 +100,8 @@ def main(argv=None):
     try:
         return run(args)
     except (OSError, ValueError, sqlite3.Error) as error:
-        print(f"입력 오류: {error}", file=sys.stderr)
+        category = "DB 오류" if isinstance(error, sqlite3.Error) else "입력 오류"
+        print(f"{category}: {error}", *getattr(error, "__notes__", ()), sep="\n", file=sys.stderr)
         return 2
 
 

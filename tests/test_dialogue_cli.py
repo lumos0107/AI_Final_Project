@@ -1,4 +1,5 @@
 import json
+import sqlite3
 from contextlib import closing
 
 import pytest
@@ -120,3 +121,29 @@ def test_object_response_file_preserves_original_text(tmp_path, issue):
         calls = list(db.execute("SELECT raw_text,errors FROM llm_calls ORDER BY attempt"))
         assert [call[0] for call in calls] == [bad, original]
         assert json.loads(calls[0][1]) and not json.loads(calls[1][1])
+
+
+@pytest.mark.parametrize("storage_error", [False, True])
+def test_failed_session_keeps_committed_prefix(tmp_path, monkeypatch, capsys, storage_error):
+    from src.dialogue import __main__ as cli
+
+    replies = json.loads((ROOT / "fixtures/mt_reads_v1.json").read_text(encoding="utf-8"))
+    responses, dest = tmp_path / "responses", tmp_path / "session.db"
+    responses.write_text(json.dumps(replies[:1]), encoding="utf-8")
+    if storage_error:
+        append = cli.append_message
+
+        def stop(db, **kwargs):
+            if db.execute("SELECT last_seq FROM dialogue_info").fetchone()[0] == 1:
+                raise sqlite3.OperationalError("저장 중단")
+            return append(db, **kwargs)
+
+        monkeypatch.setattr(cli, "append_message", stop)
+    assert main([str(MT), "--db", str(dest), "--responses", str(responses)]) == 2
+    detail = capsys.readouterr().err
+    assert "m2" in detail and ".partial" in detail
+    assert ("DB 오류" if storage_error else "입력 오류") in detail
+    assert not dest.exists()
+    with closing(open_dialogue(tmp_path / "session.db.partial", readonly=True)) as db:
+        assert db.execute("SELECT last_seq FROM dialogue_info").fetchone()[0] == 1
+        assert [r[0] for r in db.execute("SELECT message_id FROM llm_calls")] == ["m1"]
