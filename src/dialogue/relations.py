@@ -227,6 +227,8 @@ def revision_problem(db, change, old, current, mid):
     if kind == "release_hold":
         if old["status"] != "held":
             return "앞 문장이 보류 상태가 아닙니다"
+        if old["waiting_for_limit"]:
+            return "비교 기준을 기다리는 금액은 저장한 칸으로 다시 계산합니다"
         if not preserves_held_slots(before, replacement):
             return "보류 당시 이미 정해진 칸이 달라졌습니다"
         return None
