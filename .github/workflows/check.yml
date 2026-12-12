@@ -1,0 +1,79 @@
+name: 코드와 데모 검사
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.head.repo.full_name || github.repository }}-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    defaults:
+      run:
+        shell: bash
+    env:
+      PYTHONUTF8: "1"
+      PYTHONIOENCODING: utf-8
+
+    steps:
+      - name: 저장소 받기
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: uv 설치
+        uses: astral-sh/setup-uv@v10.4.2
+      - run: uv sync --frozen
+      - run: uv run ruff format --check .
+      - run: uv run ruff check .
+      - run: uv run pytest
+      - run: uv lock --check
+      - name: 데모 재생 비교
+        run: |
+          uv run --no-sync python - <<'PY'
+          import subprocess
+          import sys
+          from pathlib import Path
+          from tempfile import TemporaryDirectory
+
+          def run_model(dialogue, db, model, *options):
+              command = [
+                  sys.executable, "-m", "src.dialogue", str(dialogue),
+                  "--db", str(db), "--model", model, *options,
+              ]
+              result = subprocess.run(command, stdout=subprocess.PIPE)
+              if result.returncode:
+                  raise SystemExit(f"실패 {dialogue.name} | {model} 종료 코드 {result.returncode}")
+              return result.stdout
+
+          checked = 0
+          with TemporaryDirectory() as tmp:
+              work = Path(tmp)
+              for dialogue in sorted(Path("examples/demo").glob("*.json")):
+                  if dialogue.name.endswith("_expected.json") or not dialogue.is_file():
+                      continue
+                  responses = Path("src/dialogue/fixtures") / f"{dialogue.stem}_reads_v1.json"
+                  if not responses.is_file():
+                      continue
+                  records = work / f"{dialogue.stem}-fake.db"
+                  replay_db = work / f"{dialogue.stem}-replay.db"
+                  fake = run_model(dialogue, records, "fake", "--responses", str(responses))
+                  replay = run_model(dialogue, replay_db, "replay", "--records", str(records))
+                  if fake != replay:
+                      raise SystemExit(f"실패 {dialogue.name} | fake와 replay의 표준 출력이 다릅니다")
+                  print(f"통과 {dialogue.name} | {len(fake)}바이트 일치", flush=True)
+                  checked += 1
+          if checked == 0:
+              print("건너뜀 | 대화와 가짜 응답이 짝지어진 데모가 없습니다")
+          PY
