@@ -203,7 +203,7 @@ def write_calls(db, context, attempts, checked):
         )
 
 
-def append_message(db, speaker, text, *, reader, role="human", hook=None):
+def append_message(db, speaker, text, *, reader, role="human", hook=None, before_commit=None):
     context, groups, new_speaker, version = prepare_context(db, speaker, text, role)
     message = context["message"]
     attempts, checked, failure = read_message(reader, context, groups)
@@ -251,6 +251,8 @@ def append_message(db, speaker, text, *, reader, role="human", hook=None):
             )
         write_calls(db, context, attempts, checked)
         db.execute("UPDATE dialogue_info SET last_seq=?", (message["seq"],))
+        if before_commit is not None:
+            before_commit(db, message)
     return dict(
         message=message["id"],
         status="failed" if failure else "processed",

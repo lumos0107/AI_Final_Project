@@ -64,14 +64,13 @@ def check_destination(source, dest):
         raise InputError("재생 목적지 DB가 비어 있어야 합니다")
 
 
-def hold_count(read):
-    if read is None:
-        return 0
-    return (
-        len(read["holds"])
-        + sum(item["kind"] == "held" for item in read["items"])
-        + sum(r["replacement"]["kind"] == "held" for r in read["revisions"])
-    )
+def recorded_result(db, mid):
+    return db.execute(
+        """SELECT m.status,m.failure_code,m.failure_reason,c.final_read FROM messages m
+           LEFT JOIN llm_calls c ON c.message_id=m.id AND c.final_read IS NOT NULL
+           WHERE m.id=?""",
+        (mid,),
+    ).fetchone()
 
 
 def replay_messages(source, dest, messages, *, hook=None):
@@ -87,26 +86,14 @@ def replay_messages(source, dest, messages, *, hook=None):
             apply_recorded_edit(dest, edit)
             edit = next(edits, None)
 
+    def compare(db, message):
+        mid = message["id"]
+        if recorded_result(source, mid) != recorded_result(db, mid):
+            raise InputError(f"재생 메시지 {mid}의 처리 상태, 실패 사유 또는 최종 읽기가 다릅니다")
+
     apply_through(0)
     for seq, msg in enumerate(messages, 1):
-        row = append_message(dest, **msg, reader=reader, hook=hook)
-        saved = source.execute(
-            """SELECT m.status,c.final_read FROM messages m
-                LEFT JOIN llm_calls c ON m.id=c.message_id AND c.final_read IS NOT NULL
-                WHERE m.seq=?""",
-            (seq,),
-        ).fetchone()
-        if saved is None or row["status"] != saved["status"]:
-            raise InputError(f"재생 메시지 m{seq}의 처리 상태가 다릅니다")
-        actual = dest.execute(
-            "SELECT final_read FROM llm_calls WHERE message_id=? AND final_read IS NOT NULL",
-            (row["message"],),
-        ).fetchone()
-        if hold_count(json.loads(actual[0]) if actual else None) != hold_count(
-            json.loads(saved["final_read"]) if saved["final_read"] else None
-        ):
-            raise InputError(f"재생 메시지 m{seq}의 보류 수가 다릅니다")
-        yield row
+        yield append_message(dest, **msg, reader=reader, hook=hook, before_commit=compare)
         apply_through(seq)
     reader.finish()
     if edit is not None:
