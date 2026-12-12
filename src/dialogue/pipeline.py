@@ -42,6 +42,16 @@ def prepare_context(db, speaker, text, role):
         key = f"m{n}"
         groups = effective_catalog(db)
         who, new = register_speaker(groups, speaker, role, key)
+        if (
+            groups["people"][who]["role"] != role
+            and db.execute(
+                """SELECT 1 FROM user_edits WHERE entity_kind='participant' AND entity_id=?
+                  AND operation='add'
+                  UNION ALL SELECT 1 FROM messages WHERE speaker_id=? LIMIT 1""",
+                (who, who),
+            ).fetchone()
+        ):
+            raise InputError("화자 역할이 이미 확인된 참여자와 충돌합니다")
         message = dict(id=key, seq=n, speaker_name=speaker, role=role, text=text, speaker_id=who)
         history = [
             dict(row)
@@ -207,6 +217,8 @@ def append_message(db, speaker, text, *, reader, role="human", hook=None, before
     context, groups, new_speaker, version = prepare_context(db, speaker, text, role)
     message = context["message"]
     attempts, checked, failure = read_message(reader, context, groups)
+    if failure is None and groups["people"][message["speaker_id"]]["role"] != role:
+        failure = ("speaker", "앞 발언에서 추정한 역할과 현재 화자의 역할이 다릅니다")
     with transaction(db, write=True):
         if revision(db) != version:
             raise InputError("읽는 동안 대화 순번 또는 사용자 고침이 바뀌었습니다")
