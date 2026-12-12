@@ -4,7 +4,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from dialogue_samples import DEMOS, append_prefix, demo_prefixes
+from dialogue_samples import DEMOS, append_prefix, calls_through, demo_prefixes
 from hypothesis import example, given, settings
 from hypothesis import strategies as st
 from test_dialogue_replay import contents
@@ -21,22 +21,19 @@ from src.dialogue.replay import rebuild_dialogue
 @example(prefix=("mt", 1))
 @example(prefix=("pottery_fee", 4))
 @example(prefix=("table_instruction", 5))
-def test_batch_matches_single_messages(prefix):
+def test_prefix_calls_are_independent_of_later_messages(prefix):
     name, size = prefix
-    messages, replies = DEMOS[name]
+    messages, _ = DEMOS[name]
     with (
         TemporaryDirectory() as tmp,
-        closing(create_dialogue(Path(tmp) / "batch", name)) as batch,
-        closing(create_dialogue(Path(tmp) / "single", name)) as single,
+        closing(create_dialogue(Path(tmp) / "prefix", name)) as partial,
+        closing(create_dialogue(Path(tmp) / "full", name)) as full,
     ):
-        append_prefix(batch, name, size)
-        reader = FakeReader(replies[:size])
-        for message in messages[:size]:
-            assert (
-                pipeline.append_message(single, **message, reader=reader)["status"] == "processed"
-            )
-        reader.finish()
-        assert contents(batch) == contents(single)
+        append_prefix(partial, name, size)
+        append_prefix(full, name, len(messages))
+        calls = calls_through(partial, size)
+        assert [seq for seq, attempt, *_ in calls if attempt == 1] == list(range(1, size + 1))
+        assert calls == calls_through(full, size)
 
 
 @settings(max_examples=20, deadline=None)
@@ -107,6 +104,7 @@ def test_interrupted_message_rolls_back_effects(case):
             with patch.object(pipeline, STEPS[stage], interrupt_after):
                 row = pipeline.append_message(db, **message, reader=reader)
         reader.finish()
+        reason = f"{reason} (RuntimeError)"
         assert row["status"] == "failed" and row["failure"] == {"code": stage, "reason": reason}
 
         (call,) = db.execute("SELECT * FROM llm_calls WHERE message_id=?", (mid,)).fetchall()

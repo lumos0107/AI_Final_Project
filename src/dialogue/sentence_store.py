@@ -90,6 +90,18 @@ def leaves(item):
     return [item]
 
 
+def finish_parts(db, key, item, names, spans):
+    parts = leaves(item)
+    if len(parts) == 1:
+        finish_sentence(db, key, item, names)
+        return
+    db.execute("UPDATE sentences SET status='split' WHERE id=?", (key,))
+    for part in parts:
+        leaf = next_leaf(db, key.partition(".")[0])
+        insert_sentence(db, leaf, "split", item["speaker"], spans, item=part, parent=key)
+        finish_sentence(db, leaf, part, names)
+
+
 def contains(spans, quotes):
     return bool(quotes) and all(
         any(
@@ -120,11 +132,8 @@ def other_half(old, combined):
 def make_sentences(db, message, checked):
     mid, speaker = message["id"], message["speaker_id"]
     whole = [dict(message=mid, quote=message["text"], start=0, end=len(message["text"]))]
-    entries, item_paths = [], {}
-    for index, item in zip(checked.item_indices, checked.items, strict=True):
-        for leaf in leaves(scoped_item(item)):
-            item_paths[len(entries)] = f"items[{index}]"
-            entries.append(leaf)
+    entries = [scoped_item(item) for item in checked.items]
+    item_paths = [f"items[{i}]" for i in checked.item_indices]
     for hold in checked.holds:
         if hold["owner"].startswith("new_entities.") and entries:
             continue  # 선언 오류의 기록은 llm_calls에 남는다.
@@ -136,7 +145,7 @@ def make_sentences(db, message, checked):
                 speaker=speaker,
                 source=speaker,
                 hearsay=False,
-                evidence=spans or (whole if not entries else []),
+                evidence=spans or whole,
             )
         )
 
@@ -173,6 +182,8 @@ def make_sentences(db, message, checked):
             entries.append(part)
         if len(matches) == 1 and contains(entries[matches[0]]["evidence"], quotes):
             j = matches[0]
+            if change["kind"] != "merge" and len(leaves(entries[j])) > 1:
+                continue
             if (
                 entries[j].get("kind") == "no_proposition"
                 and entries[j].get("reason") == "other"
@@ -185,21 +196,26 @@ def make_sentences(db, message, checked):
                 parts.add(j)
             sources[i] = j
 
+    merged = {j for i, j in sources.items() if checked.revisions[i]["kind"] == "merge"}
+    fragments = [
+        (j, leaf)
+        for j, item in enumerate(entries)
+        for leaf in ([item] if j in merged else leaves(item))
+    ]
     parent = None
-    if len(entries) > 1:
+    if len(fragments) > 1:
         parent = mid + ".root"
         insert_sentence(db, parent, "message", speaker, whole, message=mid)
         db.execute("UPDATE sentences SET status='split' WHERE id=?", (parent,))
     names = names_in(db)
     order = sorted(
-        range(len(entries)),
-        key=lambda j: min(
-            (q["start"] for q in entries[j]["evidence"]), default=len(message["text"])
+        fragments,
+        key=lambda pair: min(
+            (q["start"] for q in pair[1]["evidence"]), default=len(message["text"])
         ),
     )
     part_count = 0
-    for j in order:
-        item = entries[j]
+    for j, item in order:
         if j in parts:
             part_count += 1
             key = f"{mid}.part{part_count}"
@@ -216,7 +232,7 @@ def make_sentences(db, message, checked):
             parent=parent,
         )
         batch.items[key] = item
-        if j in item_paths:
+        if j < len(item_paths):
             batch.paths[key] = item_paths[j]
         for i, index in sources.items():
             if index == j:

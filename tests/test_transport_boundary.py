@@ -1,10 +1,13 @@
 import json
 from contextlib import closing
 from copy import deepcopy
+from io import BytesIO
+from urllib.error import HTTPError
 
 import pytest
 from test_dialogue_pipeline import mt_messages, mt_reads
 
+from src.dialogue.__main__ import main
 from src.dialogue.db import InputError, create_dialogue
 from src.dialogue.pipeline import append_message
 from src.dialogue.readers import CallFailure, CompatibleReader, FakeReader, OllamaReader, Request
@@ -90,9 +93,12 @@ def test_only_generation_options_are_recorded(tmp_path):
     reader.options = {"temperature": 0, "api_key": "fixture", "unrelated": "other"}
     with closing(create_dialogue(tmp_path / "d", "sample")) as db:
         append_message(db, **mt_messages()[0], reader=reader)
-        assert json.loads(db.execute("SELECT options FROM llm_calls").fetchone()[0]) == {
-            "temperature": 0
-        }
+        stored = db.execute("SELECT options,request_hash FROM llm_calls").fetchone()
+        assert json.loads(stored[0]) == {"temperature": 0, "omitted_keys": ["api_key", "unrelated"]}
+        with closing(create_dialogue(tmp_path / "copy", "sample")) as copied:
+            list(replay_messages(db, copied, mt_messages()[:1]))
+            assert copied.execute("SELECT options,request_hash FROM llm_calls").fetchone() == stored
+        assert stored[1] == reader.requests[0].digest()
 
 
 def test_remote_plaintext_endpoint_rejected_before_transport(monkeypatch):
@@ -101,3 +107,57 @@ def test_remote_plaintext_endpoint_rejected_before_transport(monkeypatch):
         CompatibleReader(
             "test", "http://remote.invalid/v1", transport=lambda *_: pytest.fail("전송")
         ).read(Request({}))
+
+
+def test_local_reader_retries_complete_but_truncated_json(tmp_path):
+    replies = iter(("length", "stop"))
+    raw = json.dumps(mt_reads()[0])
+
+    def transport(*args):
+        return dict(message={"content": raw}, model="fixture", done_reason=next(replies))
+
+    with (
+        closing(create_dialogue(tmp_path / "d", "d")) as db,
+        closing(create_dialogue(tmp_path / "copy", "d")) as copy,
+    ):
+        msg = mt_messages()[0]
+        row = append_message(db, **msg, reader=OllamaReader("fixture", transport=transport))
+        errors = [
+            json.loads(r[0]) for r in db.execute("SELECT errors FROM llm_calls ORDER BY attempt")
+        ]
+        assert (
+            len(errors) == 2 and errors[0][0]["path"] == "response.finish_reason" and not errors[1]
+        )
+        assert list(replay_messages(db, copy, [msg])) == [row]
+
+
+@pytest.mark.parametrize(
+    "endpoint", [None, "http://remote.invalid/", "https://", "https://example.invalid:bad"]
+)
+def test_model_configuration_precedes_empty_session(tmp_path, monkeypatch, capsys, endpoint):
+    path, db = tmp_path / "session", tmp_path / "db"
+    path.write_text(json.dumps(dict(dialogue_id="d", messages=[])), encoding="utf-8")
+    args = [str(path), "--db", str(db), "--model", "openai", "--model-id", "fixture"]
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    if endpoint is not None:
+        monkeypatch.setenv("OPENAI_API_KEY", "fixture")
+        args += ["--endpoint", endpoint]
+    assert main(args) == 2
+    assert "입력 오류" in capsys.readouterr().err and not db.exists()
+
+
+def test_call_error_keeps_safe_http_excerpt(tmp_path, monkeypatch):
+    monkeypatch.setenv("OPENAI_API_KEY", "fixture-credential")
+
+    def unavailable(*args, **kwargs):
+        body = (
+            b'{"message":"try later","token":"sample-private","detail":"Bearer fixture-credential"}'
+        )
+        raise HTTPError("https://example.invalid", 503, "unavailable", {}, BytesIO(body))
+
+    monkeypatch.setattr("src.dialogue.readers.request.urlopen", unavailable)
+    with closing(create_dialogue(tmp_path / "db", "d")) as db:
+        append_message(db, **mt_messages()[0], reader=CompatibleReader("fixture"))
+        reason = db.execute("SELECT call_error FROM llm_calls").fetchone()[0]
+        assert all(piece in reason for piece in ("HTTPError", "503", "try later"))
+        assert "sample-private" not in reason and "fixture-credential" not in reason

@@ -386,7 +386,8 @@ def test_early_sql_constraint_rolls_back_effects(db):
         db, "유진", "신청", reader=FakeReader([empty_read([entry(1, "신청")])]), hook=duplicate
     )
     assert (
-        row["failure"]["code"] == "check" and row["failure"]["reason"] == "이미 저장한 원문입니다"
+        row["failure"]["code"] == "check"
+        and row["failure"]["reason"] == "이미 저장한 원문입니다 (IntegrityError)"
     )
     assert db.execute("SELECT count(*) FROM sentences").fetchone()[0] == 0
     assert db.execute("SELECT count(*) FROM atoms").fetchone()[0] == 0

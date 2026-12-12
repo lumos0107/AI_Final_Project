@@ -147,6 +147,25 @@ def open_dialogue(path, dialogue_id=None, *, readonly=False):
     return db
 
 
+def publish(path, destination):
+    if os.name == "nt":
+        os.rename(path, destination)
+    else:
+        os.link(path, destination)
+
+
+def save_partial(path, destination):
+    partial = destination.with_name(destination.name + ".partial")
+    suffix = 0
+    while True:
+        try:
+            publish(path, partial)
+            return partial
+        except FileExistsError:
+            suffix += 1
+            partial = destination.with_name(f"{destination.name}.{suffix}.partial")
+
+
 @contextmanager
 def new_output(destination, dialogue_id):
     """입력 전체를 읽은 뒤 완성한 파일을 새 이름으로 공개한다."""
@@ -155,9 +174,19 @@ def new_output(destination, dialogue_id):
         raise FileExistsError(destination)
     with TemporaryDirectory(dir=destination.parent) as tmp:
         path = Path(tmp) / "dialogue.sqlite"
-        with closing(create_dialogue(path, dialogue_id)) as db:
-            yield db
-        if os.name == "nt":
-            os.rename(path, destination)  # 이미 같은 이름이 생겼으면 실패한다.
-        else:
-            os.link(path, destination)
+        db = create_dialogue(path, dialogue_id)
+        try:
+            with closing(db):
+                yield db
+            publish(path, destination)
+        except BaseException as error:
+            partial = save_partial(path, destination)
+            error.add_note(f"부분 DB {partial}")
+            try:
+                with closing(open_dialogue(partial, readonly=True)) as saved:
+                    last = saved.execute("SELECT last_seq FROM dialogue_info").fetchone()[0]
+            except sqlite3.Error, InputError:
+                error.add_note("마지막 저장 순번을 읽을 수 없습니다")
+            else:
+                error.add_note(f"저장한 메시지 {last}개, 다음 순번 m{last + 1}")
+            raise

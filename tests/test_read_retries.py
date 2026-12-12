@@ -40,14 +40,19 @@ def test_duplicate_json_field_requests_new_read(conn):
     )
 
 
-def test_retry_keeps_omitted_utterance(conn):
+@pytest.mark.parametrize("widen", [False, True])
+def test_retry_keeps_omitted_utterance(conn, widen):
     good = mt_reads()[0]
     good["items"][0]["evidence"][0]["quote"] = "갈 사람?"
     bad = deepcopy(good["items"][0])
     bad.update(speaker="p404", evidence=[dict(message="m1", quote="난 못 가")])
     first = dict(good, items=[good["items"][0], bad])
+    second = deepcopy(good)
+    text = mt_messages()[0]["text"] + " 난 못 가"
+    if widen:
+        second["items"][0]["evidence"][0]["quote"] = text
     row = append_message(
-        conn, "민수", mt_messages()[0]["text"] + " 난 못 가", reader=FakeReader([first, good])
+        conn, mt_messages()[0]["speaker"], text, reader=FakeReader([first, second])
     )
     assert [s["quote"] for h in row["read"]["holds"] for s in h["evidence"]] == ["난 못 가"]
 

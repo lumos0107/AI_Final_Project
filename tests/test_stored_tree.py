@@ -43,7 +43,7 @@ def test_general_predicate_tokens_and_free_text_names():
         assert atom_id("p2", word, None) == "dlg_p2_u" + word.encode().hex() + "_none"
 
 
-def test_external_and_target_share_atom_immediately(tmp_path):
+def test_external_and_distinct_target_get_atoms_immediately(tmp_path):
     with closing(create_dialogue(tmp_path / "d", "d")) as db:
         subject = apply_user_edit(
             db,
@@ -51,12 +51,20 @@ def test_external_and_target_share_atom_immediately(tmp_path):
             operation="add",
             payload=dict(name="교수", aliases=[], predicate="참석", event=None),
         )
+        with pytest.raises(FormatError, match="같은 외부 사실"):
+            apply_user_edit(
+                db,
+                entity_kind="target",
+                operation="add",
+                payload=dict(subject=subject, predicate="참석", event=None),
+            )
         apply_user_edit(
             db,
             entity_kind="target",
             operation="add",
-            payload=dict(subject=subject, predicate="참석", event=None),
+            payload=dict(subject=subject, predicate="신청", event=None),
         )
-        assert [tuple(row) for row in db.execute("SELECT id,label FROM atoms")] == [
-            ("dlg_x1_attend_none", "교수가 참석한다.")
+        assert [tuple(row) for row in db.execute("SELECT id,label FROM atoms ORDER BY id")] == [
+            ("dlg_x1_apply_none", "교수가 신청한다."),
+            ("dlg_x1_attend_none", "교수가 참석한다."),
         ]

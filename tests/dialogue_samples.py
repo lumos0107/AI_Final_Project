@@ -28,3 +28,14 @@ def append_prefix(db, name, size):
     rows = append_dialogue(db, messages[:size], reader=reader)
     assert [row["status"] for row in rows] == ["processed"] * size
     reader.finish()
+
+
+def calls_through(db, size):
+    return [
+        tuple(row)
+        for row in db.execute(
+            """SELECT last_seq,attempt,request_hash,context_ids,raw_text FROM llm_calls
+               WHERE last_seq<=? ORDER BY last_seq,attempt""",
+            (size,),
+        )
+    ]
