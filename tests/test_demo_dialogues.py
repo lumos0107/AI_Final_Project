@@ -51,6 +51,13 @@ def test_fake_command_processes_every_message_once(name, tmp_path, capsys):
             ["m3"] if name == "pottery_fee" else []
         )
         assert [json.loads(c["raw_text"]) for c in calls] == read_json(responses(name))
+        if name == "table_instruction":
+            facts = [json.loads(c["final_read"])["items"][0]["results"][0] for c in calls[:3]]
+            assert [(f["subject"], f["predicate"], f["negation"]) for f in facts] == [
+                ("p2", "답변에 표를 넣다", "안"),
+                ("p2", "답변에 표를 넣다", None),
+                ("p2", "답변에 표를 넣다", "안"),
+            ]
 
 
 @pytest.mark.parametrize("name", NAMES)
