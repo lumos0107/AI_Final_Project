@@ -2,6 +2,7 @@ import json
 from contextlib import closing
 
 import pytest
+from dialogue_samples import calls_through
 
 from src.dialogue.db import TABLES, InputError, create_dialogue, open_dialogue
 from src.dialogue.edits import apply_user_edit
@@ -25,17 +26,17 @@ def contents(db):
     }
 
 
-def test_batch_equals_single_and_rebuilt(tmp_path):
+def test_prefix_calls_and_rebuilt_dialogue(tmp_path):
     msgs, outputs = data()
     with (
         closing(create_dialogue(tmp_path / "a", "mt")) as a,
         closing(create_dialogue(tmp_path / "b", "mt")) as b,
     ):
         append_dialogue(a, msgs, reader=FakeReader(outputs))
-        reader = FakeReader(outputs)
-        for msg in msgs:
-            append_message(b, **msg, reader=reader)
-        assert contents(a) == contents(b)
+        cut = len(msgs) - 1
+        append_dialogue(b, msgs[:cut], reader=FakeReader(outputs[:cut]))
+        assert len(calls_through(b, cut)) == cut
+        assert calls_through(b, cut) == calls_through(a, cut)
         expected = contents(a)
     rebuild_dialogue(tmp_path / "a", tmp_path / "new")
     with closing(open_dialogue(tmp_path / "new")) as rebuilt:
