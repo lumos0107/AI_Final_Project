@@ -275,7 +275,8 @@ def check_relations(db, messages, rows, positions, successors):
         links[key].add((prior, field))
         require(not positions[prior].intersection(positions[key]), 16, key, "자기 메시지에서 채움")
         require(
-            rows[prior]["rowid"] < rows[key]["rowid"] and seq(prior) < seq(key),
+            rows[prior]["rowid"] < rows[key]["rowid"]
+            and rows[prior]["created_seq"] < rows[key]["created_seq"],
             3,
             key,
             "뒤 문장에서 채움",

@@ -26,8 +26,8 @@ def insert_sentence(
 ):
     db.execute(
         """INSERT INTO sentences(id,origin,message_id,parent_id,replaced_id,speaker_id,spans,
-                                 hearsay,source_id,status,read_item)
-           VALUES (?,?,?,?,?,?,?,?,?,'new',?)""",
+                                 hearsay,source_id,status,read_item,created_seq)
+           VALUES (?,?,?,?,?,?,?,?,?,'new',?,(SELECT max(seq) FROM messages))""",
         (
             key,
             origin,

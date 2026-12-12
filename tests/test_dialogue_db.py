@@ -50,8 +50,9 @@ def test_sentence_content_can_only_be_filled_once(tmp_path):
         db.execute("INSERT INTO participants VALUES ('p1','봄','[]','human','[]')")
         db.execute("""INSERT INTO messages VALUES
                       ('m1',1,'봄','human','나 갈게','p1','processed',NULL,NULL)""")
-        db.execute("""INSERT INTO sentences(id,origin,message_id,speaker_id,spans,hearsay,status)
-                      VALUES ('s1','message','m1','p1','[]',0,'new')""")
+        db.execute("""INSERT INTO sentences(id,origin,message_id,speaker_id,
+                                           spans,hearsay,status,created_seq)
+                      VALUES ('s1','message','m1','p1','[]',0,'new',1)""")
         db.execute("UPDATE sentences SET status='simple',simple_text='봄이 간다'")
         with pytest.raises(sqlite3.IntegrityError):
             db.execute("UPDATE sentences SET simple_text='봄이 못 간다'")
@@ -76,8 +77,12 @@ TRANSITIONS = {
 def test_sentence_status_pairs(tmp_path, before, after):
     with closing(create_dialogue(tmp_path / "d", "d")) as db:
         db.execute("INSERT INTO participants VALUES ('p1','화자','[]','human','[]')")
-        insert = """INSERT INTO sentences(id,origin,replaced_id,speaker_id,spans,hearsay,status)
-                    VALUES (?,?,?,'p1','[]',0,'new')"""
+        db.execute(
+            "INSERT INTO messages VALUES ('m1',1,'화자','human','발언','p1','processed',NULL,NULL)"
+        )
+        insert = """INSERT INTO sentences(id,origin,replaced_id,speaker_id,
+                                          spans,hearsay,status,created_seq)
+                    VALUES (?,?,?,'p1','[]',0,'new',1)"""
         db.execute(insert, ("original", "message", None))
         db.execute(insert, ("replacement", "rebuilt", "original"))
 

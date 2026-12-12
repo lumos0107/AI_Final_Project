@@ -7,7 +7,7 @@ from contextlib import closing, contextmanager
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 RULE_VERSION = "dialogue-3"
 PROMPT_VERSION = "read-1"
 ROLES = ("human", "llm", "tool")
