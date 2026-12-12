@@ -1,0 +1,136 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "goal",
+    "premises"
+  ],
+  "properties": {
+    "kind": {
+      "type": "string",
+      "enum": [
+        "judge",
+        "condition",
+        "none"
+      ]
+    },
+    "goal": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/node"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "premises": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "atom": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "op",
+        "id"
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "enum": [
+            "atom"
+          ]
+        },
+        "id": {
+          "type": "string"
+        }
+      }
+    },
+    "operation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "op",
+        "args"
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "enum": [
+            "not",
+            "and",
+            "or",
+            "imp",
+            "iff"
+          ]
+        },
+        "args": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/node"
+          }
+        }
+      }
+    },
+    "count": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "op",
+        "args",
+        "cmp",
+        "k"
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "enum": [
+            "count"
+          ]
+        },
+        "args": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/atom"
+          }
+        },
+        "cmp": {
+          "type": "string",
+          "enum": [
+            "ge",
+            "le"
+          ]
+        },
+        "k": {
+          "type": "integer"
+        }
+      }
+    },
+    "node": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/atom"
+        },
+        {
+          "$ref": "#/$defs/operation"
+        },
+        {
+          "$ref": "#/$defs/count"
+        }
+      ]
+    }
+  }
+}

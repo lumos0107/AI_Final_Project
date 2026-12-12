@@ -120,7 +120,7 @@ class OllamaReader:
             {
                 "model": self.model,
                 "messages": req.messages(),
-                "format": SCHEMA,
+                "format": getattr(req, "schema", SCHEMA),
                 "stream": False,
                 "options": self.options,
             },
@@ -176,7 +176,11 @@ class CompatibleReader:
             "messages": req.messages(),
             "response_format": {
                 "type": "json_schema",
-                "json_schema": {"name": "message_read", "schema": SCHEMA, "strict": True},
+                "json_schema": {
+                    "name": getattr(req, "schema_name", "message_read"),
+                    "schema": getattr(req, "schema", SCHEMA),
+                    "strict": True,
+                },
             },
         }
         envelope = send(self.transport, self.endpoint, payload, {"Authorization": "Bearer " + key})

@@ -36,6 +36,7 @@ class CalcInput:
     atoms: tuple[AtomInfo, ...]
     premises: tuple[CalcPremise, ...]
     dropped: tuple[Dropped, ...] = ()
+    names: tuple[tuple[str, str], ...] = ()  # (참여자 ID, 이름)
 
     def atom(self, key):
         for atom in self.atoms:
@@ -102,6 +103,7 @@ def build_input(db):
             for p in premises
         ),
         dropped=tuple(dropped),
+        names=tuple((key, p["name"]) for key, p in catalog["people"].items()),
     )
 
 
