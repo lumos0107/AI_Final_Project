@@ -257,6 +257,21 @@ def revision_problem(db, change, old, current, mid):
     return None
 
 
+def revised_count_scope(before, after):
+    pairs = list(zip(before["results"], after["results"], strict=True))
+    scope = []
+    for field, previous in zip(("predicate", "event"), before["count_scope"], strict=True):
+        changes = {
+            new[field]
+            for old, new in pairs
+            if field in old and old[field] == previous and new[field] != previous
+        }
+        if len(changes) > 1:
+            return None
+        scope.append(next(iter(changes), previous))
+    return scope
+
+
 def install_replacement(db, mid, source, change, old, names):
     item = change["replacement"]
     merge = change["kind"] == "merge"
@@ -282,9 +297,14 @@ def install_replacement(db, mid, source, change, old, names):
             change["kind"] != "release_hold" or fill["field"] not in explicit
         ) and fill not in fills:
             fills.append(fill)
-    if not merge and "count_scope" in before:
-        item = dict(item, count_scope=before["count_scope"])
-    item = scoped_item(dict(item, fills=fills))
+    if not merge and before.get("count_scope"):
+        scope = (
+            revised_count_scope(before, item)
+            if change["kind"] == "retarget"
+            else before["count_scope"]
+        )
+        item = dict(item, count_scope=scope)
+    item = scoped_item(dict(item, fills=fills), db)
     position = mid if merge else old["id"].split(".")[0]
     key = next_leaf(db, position)
     spans = item["evidence"] if merge else json.loads(old["spans"])

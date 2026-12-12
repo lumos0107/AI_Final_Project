@@ -3,7 +3,7 @@ from copy import deepcopy
 
 import pytest
 from test_propositions import FORMS, NAMES, limit_item, value_item
-from test_sentence_structure import change, empty_read, entry, put
+from test_sentence_structure import anchor, change, empty_read, entry, put
 
 from src.dialogue.results import message_result
 from src.dialogue.sentences import simple_sentence
@@ -97,3 +97,94 @@ def test_disjunctive_amount_waits_for_both_limits(db):
     (raw,) = db.execute("SELECT formula FROM sentences WHERE replaced_id='m1.s1'").fetchone()
     formula = json.loads(raw)
     assert formula["op"] == "or" and len({a["id"] for a in formula["args"]}) == 2
+
+
+def counted(seq, quote, predicate, event=None):
+    item = entry(seq, quote, predicate=predicate)
+    item["results"][0]["event"] = event
+    item.update(
+        condition_kind="if",
+        condition_join="all",
+        conditions=[dict(kind="count", cmp="ge", k=3, include_speaker=False)],
+    )
+    return item
+
+
+@pytest.mark.parametrize("include", [False, True])
+def test_count_uses_the_registered_condition_action(db, include):
+    text = "세 명 이상 신청하면 내가 발송한다"
+    item = counted(1, text, "발송")
+    item["conditions"][0]["include_speaker"] = include
+    read = empty_read([item])
+    read["new_entities"]["targets"] = [
+        dict(ref="@t1", subject="p1", predicate="신청", event=None, evidence=item["evidence"])
+    ]
+    put(db, "화자", text, read)
+    (sentence,) = message_result(db, "m1")["sentences"]
+    condition, result = sentence["formula"]["args"]
+    assert condition["rule"] == dict(
+        predicate="신청",
+        event=None,
+        exclude_subject=None if include else "p1",
+        **{"from": "targets"},
+    )
+    assert result["id"] == "dlg_p1_ship_none"
+    assert "신청하면" in sentence["simple_text"] and sentence["simple_text"].endswith("발송한다.")
+
+
+@pytest.mark.parametrize(
+    ("text", "predicates"),
+    [
+        ("세 명 이상이면 발송할게", ("신청", "참석")),
+        ("세 명 이상 신청하면 내가 발송한다", ("발송",)),
+        ("세 명 이상 신청하면 내가 발송한다", ()),
+    ],
+)
+def test_count_holds_when_the_target_scope_is_ambiguous(db, text, predicates):
+    item = counted(1, text, "발송")
+    read = empty_read([item])
+    read["new_entities"]["targets"] = [
+        dict(ref=f"@t{i}", subject="p1", predicate=p, event=None, evidence=item["evidence"])
+        for i, p in enumerate(predicates, 1)
+    ]
+    put(db, "화자", text, read)
+    (sentence,) = message_result(db, "m1")["sentences"]
+    assert sentence["status"] == "held" and sentence["formula"] is None
+
+
+@pytest.mark.parametrize("field", ["event", "content"])
+def test_retarget_recalculates_borrowed_count_scope(db, field):
+    first = entry(1, "금요일 신청")
+    first["results"][0]["event"] = "@e1"
+    read = empty_read([first])
+    read["new_entities"]["events"] = [dict(ref="@e1", name="금요일", evidence=first["evidence"])]
+    read["new_entities"]["targets"] = [
+        dict(ref="@t1", subject="p1", predicate="신청", event="@e1", evidence=first["evidence"])
+    ]
+    put(db, "화자", "금요일 신청", read)
+    text = "거기 세 명 신청하면 나도 신청"
+    old = counted(2, text, "신청", "e1")
+    old["fills"] = [{"field": field, "from": anchor(1, "금요일 신청")}]
+    put(db, "화자", text, empty_read([old]))
+    new = deepcopy(old)
+    new["fills"] = []
+    if field == "event":
+        new["results"][0]["event"] = "@e1"
+    else:
+        new["results"][0]["predicate"] = "참석"
+    clarification = "토요일이야" if field == "event" else "참석이야"
+    raw = empty_read(revisions=[change("retarget", text, clarification, new, seq=3, prior_seq=2)])
+    if field == "event":
+        raw["new_entities"]["events"] = [
+            dict(ref="@e1", name="토요일", evidence=[dict(message="m3", quote="토요일")])
+        ]
+    checked = put(db, "화자", clarification, raw)
+    assert not checked["processing_notes"]
+    row = db.execute("SELECT formula FROM sentences WHERE replaced_id='m2.s1'").fetchone()
+    condition, result = json.loads(row[0])["args"]
+    scope = ("신청", "e2") if field == "event" else ("참석", "e1")
+    assert (condition["rule"]["predicate"], condition["rule"]["event"]) == scope
+    assert (
+        db.execute("SELECT predicate,event_id FROM atoms WHERE id=?", (result["id"],)).fetchone()[:]
+        == scope
+    )
