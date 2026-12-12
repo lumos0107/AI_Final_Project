@@ -70,15 +70,33 @@ def withdraws(item, old):
         text,
     ):
         return True
-    # '못 감'처럼 새 단정 자체가 같은 약속을 명시적으로 철회하는 경우.
-    if not old["read_item"] or item["conditions"] or len(item["results"]) != 1:
+    if not old["read_item"] or len(item["results"]) != 1:
         return False
+    prior = json.loads(old["read_item"])
     new = item["results"][0]
-    prior = json.loads(old["read_item"]).get("results", ())
+    if item["conditions"]:
+        # 같은 화자가 자기 약속을 되풀이하면서 다른 사람의 참석 조건을 붙인다.
+        conditions = item["conditions"]
+        return (
+            text.lstrip().startswith("아 근데 ")
+            and item["kind"] == prior.get("kind") == "claim"
+            and item["condition_kind"] == "if"
+            and not item["hearsay"]
+            and not prior.get("hearsay")
+            and not prior.get("conditions")
+            and prior.get("results") == [new]
+            and new.get("subject") == item["speaker"] == old["speaker_id"]
+            and new["predicate"] == "참석"
+            and new["negation"] is None
+            and len(conditions) == 1
+            and conditions[0].get("subject") not in (None, item["speaker"])
+            and dict(conditions[0], subject=new["subject"]) == new
+        )
+    # '못 감'처럼 새 단정 자체가 같은 약속을 명시적으로 철회하는 경우.
     return (
         new.get("negation") == "못"
         and "못" in text
-        and any(dict(new, negation=None) == fact for fact in prior)
+        and any(dict(new, negation=None) == fact for fact in prior.get("results", ()))
     )
 
 
