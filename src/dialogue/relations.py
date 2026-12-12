@@ -128,7 +128,9 @@ def apply_corrections(db, batch, checked):
 
 def changed_fills(db, before, after):
     """원래 빌린 값의 위치가 하나로 정해지는 변경만 허용한다."""
-    if any(before[k] != after[k] for k in ("condition_kind", "condition_join", "result_join")):
+    if not before.get("fills") or any(
+        before.get(k) != after[k] for k in ("condition_kind", "condition_join", "result_join")
+    ):
         return None
     positions = {}
     for group in ("conditions", "results"):
@@ -168,17 +170,32 @@ def changed_fills(db, before, after):
     return changed or None
 
 
-def same_amount_claim(before, after):
-    for key in ("condition_kind", "condition_join", "result_join"):
-        if before[key] != after[key]:
+def preserves_held_slots(before, after):
+    basis_only = any(
+        fact.get("basis") == "unknown"
+        for group in ("conditions", "results")
+        for fact in before.get(group, [])
+    )
+    for group, join in (("conditions", "condition_join"), ("results", "result_join")):
+        facts = before.get(group, [])
+        if not facts:
+            if after[group] and (basis_only or (group == "conditions" and before.get("results"))):
+                return False
+            continue
+        if before[join] != after[join] or len(facts) != len(after[group]):
             return False
-    for group in ("conditions", "results"):
-        if len(before[group]) != len(after[group]):
+        if group == "conditions" and before["condition_kind"] != after["condition_kind"]:
             return False
-        for old, new in zip(before[group], after[group], strict=True):
-            if old.get("basis") == "unknown" and new.get("basis") in ("per_person", "total"):
-                new = dict(new, basis="unknown")
-            if old != new:
+        for old, new in zip(facts, after[group], strict=True):
+            if old.keys() != new.keys():
+                return False
+            for key, value in old.items():
+                if value == new[key] or (
+                    not basis_only and key in ("subject", "event") and value is None
+                ):
+                    continue
+                if key == "basis" and value == "unknown" and new[key] in ("per_person", "total"):
+                    continue
                 return False
     return True
 
@@ -196,14 +213,16 @@ def revision_problem(db, change, old, current, mid):
     before = json.loads(old["read_item"]) if old["read_item"] else {}
     if kind != "merge" and replacement.get("relation") != before.get("relation"):
         return "앞 문장과의 정정 관계가 달라졌습니다"
+    if kind != "merge" and any(
+        fill["from"]["message"] == old["id"].partition(".")[0]
+        for fill in replacement.get("fills", []) + before.get("fills", [])
+    ):
+        return "다시 만든 문장이 자기 원문을 채움으로 가리킵니다"
     if kind == "release_hold":
         if old["status"] != "held":
             return "앞 문장이 보류 상태가 아닙니다"
-        if any(
-            f.get("basis") == "unknown"
-            for f in before.get("results", []) + before.get("conditions", [])
-        ) and not same_amount_claim(before, replacement):
-            return "금액의 단위 이외에 달라진 칸이 있습니다"
+        if not preserves_held_slots(before, replacement):
+            return "보류 당시 이미 정해진 칸이 달라졌습니다"
         return None
     if kind == "retarget":
         return None if changed_fills(db, before, replacement) else "앞 채움 대상의 변경이 아닙니다"
