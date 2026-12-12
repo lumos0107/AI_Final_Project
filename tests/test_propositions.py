@@ -1,12 +1,17 @@
 import json
+import operator
 from copy import deepcopy
 
 import pytest
+from hypothesis import example, given, settings
+from hypothesis import strategies as st
 from test_sentence_structure import empty_read, entry, put
 from test_simple_sentences import FORMS, NAMES
 
 from src.dialogue.propositions import CannotForm, compile_item
 from src.dialogue.sentences import simple_sentence
+from src.dialogue.stored_tree import inspect_formula
+from src.formula.tree import evaluate, parse_tree
 
 
 def atom(key):
@@ -73,6 +78,35 @@ def test_count_including_speaker(cmp, k, normalized, bound):
     if cmp == "lt" and k == 0:
         node = op("not", node)
     assert compile_item(item, {}, NAMES)[0] == op("imp", node, M)
+
+
+@settings(max_examples=100, deadline=None)
+@given(
+    votes=st.lists(st.booleans(), max_size=12),
+    comparison=st.sampled_from(("lt", "le", "gt", "ge")),
+    k=st.integers(0, 13) | st.integers(min_value=0),
+    include=st.booleans(),
+)
+@example(votes=[], comparison="lt", k=0, include=True)
+@example(votes=[True], comparison="gt", k=0, include=False)
+@example(votes=[True, True], comparison="lt", k=2, include=True)
+@example(votes=[True, False, True], comparison="gt", k=2, include=True)
+def test_compiled_count_preserves_threshold(votes, comparison, k, include):
+    item = deepcopy(FORMS[13])
+    item["conditions"][0].update(cmp=comparison, k=k, include_speaker=include)
+    tree, _ = compile_item(item, {}, NAMES)
+    condition = tree["args"][0]
+    atoms, (rule,) = inspect_formula(condition)
+    assert not atoms
+    assert rule == {**RULE, "exclude_subject": None if include else item["speaker"]}
+
+    values = {f"p{i}": vote for i, vote in enumerate(votes, 1)}
+    count = condition if condition["op"] == "count" else condition["args"][0]
+    del count["rule"]
+    count["args"] = [atom(person) for person in values if person != rule["exclude_subject"]]
+    present = sum(vote for person, vote in values.items() if include or person != item["speaker"])
+    compare = {"lt": operator.lt, "le": operator.le, "gt": operator.gt, "ge": operator.ge}
+    assert evaluate(parse_tree(condition), values) is compare[comparison](present, k)
 
 
 def test_count_scope_must_be_unambiguous():
