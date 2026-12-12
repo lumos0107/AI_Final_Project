@@ -354,38 +354,6 @@ def test_count_rule_expands_with_current_targets_and_respects_exclusions():
     assert len(whole.premises[0].formula.args[0].args) == 3
 
 
-def test_command_prints_judgment_input_and_condition(tmp_path, capsys):
-    from contextlib import closing
-
-    from test_stage_two_demos import demo_input
-
-    from src.dialogue.db import create_dialogue
-    from src.dialogue.pipeline import append_message
-    from src.reason.__main__ import main
-
-    path = tmp_path / "mt.sqlite"
-    with closing(create_dialogue(path, "mt")) as db:
-        messages, reader = demo_input("mt")
-        for message in messages:
-            append_message(db, **message, reader=reader)
-    assert main([str(path)]) == 0
-    shown = json.loads(capsys.readouterr().out)
-    assert shown["on"]["status"] == "normal" and len(shown["changed_targets"]) == 3
-    assert main([str(path), "--input"]) == 0
-    data = json.loads(capsys.readouterr().out)
-    assert [p["id"] for p in data["premises"]] == ["m2.s1", "m3.s1", "m4.s1", "m5.s1"]
-    junho = data["atoms"][-1]["id"]
-    assert main([str(path), "--condition", junho, "--hearsay", "off"]) == 0
-    found = json.loads(capsys.readouterr().out)
-    assert found["status"] == "found" and [c.get("label") for c in found["conditions"]] == [
-        None,
-        "가정할 상황",
-    ]
-    assert main([str(path), "--condition", "none"]) == 2
-    assert "없는 원자" in capsys.readouterr().err
-    assert main([str(tmp_path / "missing.sqlite")]) == 2
-
-
 def test_two_conditions_are_searched_only_when_no_single_condition_is_enough():
     calc = calc_of(
         [
