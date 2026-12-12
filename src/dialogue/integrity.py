@@ -176,6 +176,8 @@ def check_origins(db, message, messages, rows):
     for key, r in rows.items():
         mid, parent, old = r["message_id"], r["parent_id"], r["replaced_id"]
         sources = merges[key]
+        if r["status"] == "held":
+            require(bool(r["quotes"]), 2, key, "보류 문장의 원문 구간이 비었습니다")
         match r["origin"]:
             case "message":
                 valid = mid and not (parent or old or sources)
@@ -367,7 +369,9 @@ def check_atoms(db, rows, people, external, events):
         if r["formula"] is not None:
             try:
                 leaves, rules = inspect_formula(json.loads(r["formula"]))
-            except ValueError as error:
+            except json.JSONDecodeError as error:
+                raise InputError(f"명제식 JSON 오류 ({key}): {error}") from error
+            except FormatError as error:
                 raise InputError(
                     f"검사 {17 if isinstance(error, CountRuleError) else 6} ({key}): {error}"
                 ) from error

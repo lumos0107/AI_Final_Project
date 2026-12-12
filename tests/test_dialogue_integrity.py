@@ -77,6 +77,30 @@ def test_wrong_origin_fields(db):
     )
 
 
+def test_held_sentence_requires_an_original_span(db):
+    def damage(c):
+        alter(
+            c,
+            "sentences",
+            "UPDATE sentences SET status='held',hold_reason='확인 중',"
+            "formula=NULL,simple_text=NULL,spans='[]' WHERE id='m2.s1'",
+        )
+        alter(c, "sentence_atoms", "DELETE FROM sentence_atoms WHERE sentence_id='m2.s1'")
+
+    failure(db, 2, damage, "원문 구간")
+
+
+def test_invalid_formula_json_reports_the_sentence(db):
+    def damaged(c, msg):
+        alter(c, "sentences", "UPDATE sentences SET formula='{' WHERE id='m1.s1'")
+
+    row = append_message(
+        db, "화자", "신청", reader=FakeReader([empty_read([entry(1, "신청")])]), hook=damaged
+    )
+    assert row["failure"]["code"] == "check"
+    assert row["failure"]["reason"].startswith("명제식 JSON 오류 (m1.s1)")
+
+
 def test_forward_sentence_reference(db):
     failure(db, 3, lambda c: c.execute("INSERT INTO fills VALUES ('m1.s1','m2.s1','event')"))
 
