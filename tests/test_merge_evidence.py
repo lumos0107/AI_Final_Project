@@ -55,3 +55,55 @@ def test_merge_preserves_reported_source(db, alter):
     assert bool(read["processing_notes"]) == (alter is not None)
     merged = db.execute("SELECT hearsay,source_id FROM sentences WHERE origin='merge'").fetchone()
     assert (merged[:] if merged else None) == (None if alter else (1, "unknown"))
+
+
+def test_duplicate_proposals_leave_the_current_part_held(db):
+    old, text = "나 감", "신청하면"
+    put(db, "화자", old, empty_read([entry(1, old, predicate="참석")]))
+    combined = conditional(2, text)
+    part = dict(combined, kind="held", reason="결과 없음", results=[], result_join=None)
+    proposal = change("merge", old, text, combined)
+    read = put(db, "화자", text, empty_read([part], [proposal, proposal]))
+    assert read["processing_notes"] == [
+        dict(path=f"revisions[{i}]", prior="m1.s1", reason="같은 앞 문장에 대체 제안이 여럿입니다")
+        for i in range(2)
+    ]
+    assert db.execute("SELECT status,hold_reason FROM sentences WHERE id='m2.part1'").fetchone()[
+        :
+    ] == ("held", "묶음을 확인할 수 없는 조각")
+    assert not db.execute("SELECT 1 FROM merge_sources").fetchone()
+
+
+def test_overlapping_current_items_have_no_unique_merge_source(db):
+    old, text = "신청하면", "참석하고 발송"
+    combined = conditional(2, text)
+    prior = dict(conditional(1, old), kind="held", reason="결과 없음", results=[], result_join=None)
+    put(db, "화자", old, empty_read([prior]))
+    current = [entry(2, text, predicate=p) for p in ("참석", "발송")]
+    read = put(db, "화자", text, empty_read(current, [change("merge", old, text, combined)]))
+    assert read["processing_notes"] == [
+        dict(path="revisions[0]", prior="m1.s1", reason="현재 조각을 하나로 정할 수 없습니다")
+    ]
+    assert not db.execute("SELECT 1 FROM merge_sources").fetchone()
+
+
+def test_two_proposals_cannot_consume_the_same_current_item(db):
+    quotes = ["신청하면", "입금하면"]
+    old, changes = [], []
+    text = "참석할게"
+    for quote, predicate in zip(quotes, ["신청", "입금"], strict=True):
+        prior = conditional(1, quote)
+        prior["conditions"][0]["predicate"] = predicate
+        old.append(dict(prior, kind="held", reason="결과 없음", results=[], result_join=None))
+        changes.append(change("merge", quote, text, prior))
+    put(db, "화자", "신청하면, 입금하면", empty_read(old))
+    read = put(db, "화자", text, empty_read([entry(2, text, predicate="참석")], changes))
+    assert read["processing_notes"] == [
+        dict(
+            path=f"revisions[{i}]",
+            prior=f"m1.s{i + 1}",
+            reason="현재 조각을 하나로 정할 수 없습니다",
+        )
+        for i in range(2)
+    ]
+    assert not db.execute("SELECT 1 FROM merge_sources").fetchone()
