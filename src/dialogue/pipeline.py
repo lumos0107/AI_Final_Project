@@ -97,6 +97,11 @@ class Attempt:
     new_predicates: list = field(default_factory=list)
 
 
+def failure_reason(error):
+    name = type(error).__name__
+    return f"{error} ({name})" if str(error) else name
+
+
 def read_message(reader, context, groups):
     req = Request(context)
     attempts = []
@@ -112,7 +117,7 @@ def read_message(reader, context, groups):
         try:
             checked = validate_read(reply.raw, context, groups)
         except Exception as error:
-            return attempts, None, ("validation", str(error))
+            return attempts, None, ("validation", failure_reason(error))
         if number == 1:
             previous = checked
         if reply.truncated:
@@ -254,7 +259,7 @@ def append_message(db, speaker, text, *, reader, role="human", hook=None, before
                 )
             except Exception as error:
                 db.execute("ROLLBACK TO effects")
-                failure = (step, str(error))
+                failure = (step, failure_reason(error))
             db.execute("RELEASE effects")
         if failure is not None:
             db.execute(

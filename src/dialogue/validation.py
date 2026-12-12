@@ -370,14 +370,14 @@ def keep_missing_spans(before, after, mid):
 def validate_read(raw, context, groups):
     inspector = Inspector(context, groups)
     try:
-        root = json.loads(raw, object_pairs_hook=unique_fields)
+        try:
+            root = json.loads(raw, object_pairs_hook=unique_fields)
+        except (json.JSONDecodeError, RecursionError) as error:
+            raise FormatError(
+                "output", f"JSON을 읽을 수 없습니다 ({type(error).__name__})"
+            ) from error
         inspector.inspect(root)
-    except (ValueError, RecursionError) as error:
-        issue = (
-            error
-            if isinstance(error, FormatError)
-            else FormatError("output", "JSON을 읽을 수 없습니다")
-        )
+    except FormatError as issue:
         inspector.result = Checked()
         inspector.result.reject("message", issue, context["message"]["id"])
     return inspector.result

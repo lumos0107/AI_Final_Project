@@ -104,6 +104,7 @@ def test_interrupted_message_rolls_back_effects(case):
             with patch.object(pipeline, STEPS[stage], interrupt_after):
                 row = pipeline.append_message(db, **message, reader=reader)
         reader.finish()
+        reason = f"{reason} (RuntimeError)"
         assert row["status"] == "failed" and row["failure"] == {"code": stage, "reason": reason}
 
         (call,) = db.execute("SELECT * FROM llm_calls WHERE message_id=?", (mid,)).fetchall()
