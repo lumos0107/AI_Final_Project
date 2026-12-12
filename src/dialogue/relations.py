@@ -7,9 +7,8 @@ from collections import Counter
 from src.dialogue.entities import effective_catalog
 from src.dialogue.sentence_store import (
     contains,
-    finish_sentence,
+    finish_parts,
     insert_sentence,
-    leaves,
     next_leaf,
     other_half,
 )
@@ -202,6 +201,14 @@ def revision_problem(db, change, old, current, mid):
     keys = ("conditions", "results", "condition_kind", "condition_join", "result_join")
     if any(half[k] != current.get(k) for k in keys):
         return "현재 발언이 묶음에서 앞 칸을 뺀 나머지와 다릅니다"
+    result_part = before if before.get("results") else current
+    for fragment in (before, current):
+        if fragment is result_part or fragment.get("hearsay"):
+            if (fragment["hearsay"], fragment["source"]) != (
+                replacement["hearsay"],
+                replacement["source"],
+            ):
+                return "묶음에서 조각의 전언이나 원출처가 달라졌습니다"
     return None
 
 
@@ -254,15 +261,7 @@ def install_replacement(db, mid, source, change, old, names):
                       FROM merge_sources WHERE merged_id=?""",
             (key, old["id"]),
         )
-    parts = leaves(item)
-    if len(parts) > 1:
-        db.execute("UPDATE sentences SET status='split' WHERE id=?", (key,))
-    for part in parts:
-        leaf = key
-        if len(parts) > 1:
-            leaf = next_leaf(db, position)
-            insert_sentence(db, leaf, "split", old["speaker_id"], spans, item=part, parent=key)
-        finish_sentence(db, leaf, part, names)
+    finish_parts(db, key, item, names, spans)
     db.execute("UPDATE sentences SET status='replaced' WHERE id=?", (old["id"],))
 
 
@@ -302,4 +301,4 @@ def reprocess_sentences(db, message, batch, checked):
             item = dict(item, kind="no_proposition")
         elif ".part" in key:
             item = dict(item, kind="held", reason="묶음을 확인할 수 없는 조각")
-        finish_sentence(db, key, item, names)
+        finish_parts(db, key, item, names, item["evidence"])
