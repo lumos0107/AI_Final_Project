@@ -428,6 +428,16 @@ DB에는 대화를 쌓아 두고, **판정할 때마다 그 시점의 계산 입
 
 - 나무 JSON: 모든 마디가 `{"op": ..., "args": [...]}`, 원자만 `{"op": "atom", "id": ...}`. op 일곱 개 `atom, not(1), and·or(2 이상), imp·iff(2, 앞이 조건), count(args 원자 목록, cmp ge/le, k ≥ 0)`.
 
+4단계 계산 명령(`python -m src.reason 대화DB --input`)은 DB에서 바로 만든 **판 2**를 낸다. 판 1은 공개 예와 시험 사례(`examples/mt.json`)의 형식으로 남는다. 판 2는 계산에 쓰는 칸만 두고, 원문·보류·사람 목록은 DB에서 읽는다.
+
+| 칸 | 항목마다 | 뜻 |
+|---|---|---|
+| `version` | 정수 2 | 형식 판 |
+| `dialogue_id`, `last_seq` | 글자, 정수 | 대화와 그 시점의 마지막 메시지 순번 |
+| `atoms` | `id, label, kind, subject, event` | 원자. `kind`는 `target`(판정할 대상), `external`(외부 사실), `other`(금액 기준 등) |
+| `premises` | `id, sentence, formula, said_by, hearsay, evidence` | 활성 전제만. 인원 규칙은 그 시점의 판정할 대상으로 펼친 뒤 |
+| `dropped` | `id, reason, by` | 빠진 문장. `reason`은 `corrected`(정정됨), `replaced`(대체됨), `dependency`(기댄 문장이 빠짐), `by`는 그 원인 문장 |
+
 ### 다. 경계 (PR #64 리뷰에서 정함)
 
 1) **인원 펼치기는 A.** `case`를 만들 때 그 시점의 판정할 대상으로 셀 사람의 원자 목록을 `count.args`에 넣는다. B는 목록에서 참인 원자 수만 세어 k와 비교한다.
