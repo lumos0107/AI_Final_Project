@@ -1,10 +1,14 @@
 """지금 세션의 사용자 메시지를 SwearBench로 판정하고,
 AI 때문에 화난 메시지와 그 바로 앞 AI 행동을 뽑는다.
 
-- 가짜 홈(%LOCALAPPDATA%/anger-check/home)에 이 세션 로그 하나만 둔다.
-  판정 캐시(.cache/swearbench)는 지우지 않으므로 이미 판정한 메시지는 다시 보내지 않는다.
+- 실행마다 새 폴더(%LOCALAPPDATA%/anger-check/runs/<시각>-<무작위>)를 만들고, 그 안의 가짜 홈에
+  이 세션 로그 하나만 둔다. 동시에 돌려도 서로의 결과를 덮어쓰지 않는다.
+- 판정 캐시(%LOCALAPPDATA%/anger-check/home/.cache/swearbench)는 실행끼리 함께 쓰고 지우지 않으므로
+  이미 판정한 메시지는 다시 보내지 않는다.
+- 캐시에는 다른 세션의 판정도 쌓여 있다. 그래서 지금 세션 메시지마다 SwearBench와 같은 방식으로
+  캐시 열쇠를 만들어, 열쇠가 정확히 맞는 판정만 센다.
 - 판정은 judge_cmd.py가 진짜 홈의 `claude -p`로 넘긴다.
-- 결과: <가짜 홈>/report/angry.md
+- 결과: <실행 폴더>/report/angry.md
   (AI를 향한 분노 메시지마다 분노 정도, 화난 방식, 사용자 말, 바로 앞 AI 답)
 
 쓰는 법:
@@ -12,18 +16,25 @@ AI 때문에 화난 메시지와 그 바로 앞 AI 행동을 뽑는다.
 """
 
 import argparse
+import hashlib
 import json
 import os
 import shutil
 import subprocess
 import sys
+import tempfile
+import time
 from pathlib import Path
 
 LOCAL = Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData" / "Local")) / "anger-check"
-HOME = LOCAL / "home"
+CACHE_HOME = LOCAL / "home" / ".cache"
+RUNS = LOCAL / "runs"
 SWB = LOCAL / "venv" / "Scripts" / "swearbench.exe"
 HERE = Path(__file__).resolve().parent
 REAL_HOME = Path.home()
+
+# SwearBench 0.2.1(judge.py)의 채점 기준 판. 캐시 열쇠에 들어간다.
+RUBRIC_VERSION = "2"
 
 
 def newest_session():
@@ -34,42 +45,66 @@ def newest_session():
 
 
 def text_of(content):
+    """SwearBench 0.2.1(sources.py)과 같게 메시지 글을 꺼낸다. 도구 결과면 None."""
     if isinstance(content, str):
         return content
-    return "\n".join(b.get("text", "") for b in content if b.get("type") == "text")
+    if any(isinstance(b, dict) and b.get("type") == "tool_result" for b in content):
+        return None
+    parts = [b.get("text", "") for b in content if isinstance(b, dict) and b.get("type") == "text"]
+    return "\n".join(parts) if parts else None
 
 
-def typed_by_user(d):
-    if d.get("type") != "user" or d.get("isMeta") or d.get("isSidechain"):
-        return False
-    c = (d.get("message") or {}).get("content")
-    if not isinstance(c, str):
-        return False
-    s = c.strip()
-    return bool(s) and not s.startswith("This session is being continued") and not s.startswith("<")
+def cache_key(prev, text):
+    """SwearBench 0.2.1(judge.py)의 캐시 열쇠와 같다."""
+    raw = f"{RUBRIC_VERSION}\0{prev[-500:]}\0{text[:1500]}"
+    return hashlib.sha1(raw.encode()).hexdigest()
 
 
-def pairs(src):
-    rows, last_ai = [], ""
-    for line in src.open(encoding="utf-8"):
+def reactions(src):
+    """SwearBench 0.2.1이 판정에 넘기는 것과 같은 (바로 앞 AI 답, 사용자 메시지)를 뽑는다."""
+    rows, model, reply = [], None, ""
+    for line in src.open(encoding="utf-8", errors="replace"):
         try:
             d = json.loads(line)
-        except json.JSONDecodeError:
+        except ValueError:
             continue
-        if d.get("type") == "assistant" and not d.get("isSidechain"):
-            t = text_of((d.get("message") or {}).get("content") or [])
-            if t.strip():
-                last_ai = t.strip()
-        elif typed_by_user(d):
+        msg = d.get("message") or {}
+        if d.get("type") == "assistant":
+            if msg.get("model") and msg["model"] != "<synthetic>":
+                model = msg["model"]
+            t = text_of(msg.get("content") or [])
+            if t and t.strip():
+                reply = t
+        elif d.get("type") == "user" and not d.get("isSidechain") and not d.get("isMeta"):
+            t = text_of(msg.get("content") or "")
+            if not t or d.get("promptSource") == "system":
+                continue
+            t = t.strip()
+            if t.startswith(("[Request interrupted by user", "<", "Caveat:")) or not model:
+                continue
+            prev = reply[-900:]
             rows.append(
                 {
                     "time": d.get("timestamp", "")[:16],
-                    "ai": last_ai,
-                    "user": d["message"]["content"].strip(),
+                    "ai": prev.strip(),
+                    "user": t,
+                    "key": cache_key(prev, t),
                 }
             )
-            last_ai = ""
+            reply = ""
     return rows
+
+
+def load_labels(lab):
+    labels = {}
+    if lab.exists():
+        for line in lab.open(encoding="utf-8"):
+            try:
+                d = json.loads(line)
+                labels[d["key"]] = d
+            except ValueError, KeyError, TypeError:
+                pass
+    return labels
 
 
 def main():
@@ -80,18 +115,19 @@ def main():
         sys.exit(f"SwearBench가 없음: {SWB}  (python -m venv 뒤 pip install swearbench==0.2.1)")
 
     src = Path(a.transcript) if a.transcript else newest_session()
-    proj = HOME / ".claude" / "projects"
-    if proj.exists():
-        shutil.rmtree(proj)
-    (proj / src.parent.name).mkdir(parents=True)
-    shutil.copy2(src, proj / src.parent.name / src.name)
+    RUNS.mkdir(parents=True, exist_ok=True)
+    run = Path(tempfile.mkdtemp(prefix=time.strftime("%Y%m%d-%H%M%S-"), dir=RUNS))
+    home = run / "home"
+    (home / ".claude" / "projects" / src.parent.name).mkdir(parents=True)
+    shutil.copy2(src, home / ".claude" / "projects" / src.parent.name / src.name)
 
-    out = HOME / "report"
-    out.mkdir(parents=True, exist_ok=True)
+    out = run / "report"
+    out.mkdir()
     env = dict(
         os.environ,
-        HOME=str(HOME),
-        USERPROFILE=str(HOME),
+        HOME=str(home),
+        USERPROFILE=str(home),
+        XDG_CACHE_HOME=str(CACHE_HOME),
         SWB_REAL_HOME=str(REAL_HOME),
         PYTHONUTF8="1",
     )
@@ -116,34 +152,29 @@ def main():
     if r.returncode != 0:
         sys.exit(f"SwearBench 실패. 로그: {out / 'swearbench.log'}")
 
-    labels = []
-    lab = HOME / ".cache" / "swearbench" / "labels.jsonl"
-    if lab.exists():
-        for line in lab.open(encoding="utf-8"):
-            try:
-                labels.append(json.loads(line))
-            except json.JSONDecodeError:
-                pass
-    angry = [x for x in labels if x.get("target") == "model" and x.get("anger", 0) >= 1]
+    labels = load_labels(CACHE_HOME / "swearbench" / "labels.jsonl")
+    rows = reactions(src)
+    angry = []
+    for p in rows:
+        x = labels.get(p["key"])
+        if x and x.get("target") == "model" and (x.get("anger") or 0) >= 1:
+            angry.append((p, x))
 
-    rows = pairs(src)
     md = [
         f"# AI를 향한 분노 ({src.stem})",
         "",
         f"사용자 메시지 {len(rows)}개, AI를 향한 분노 {len(angry)}개",
         "",
     ]
-    for x in angry:
-        q = (x.get("quote") or "").strip()
-        hit = next((p for p in rows if q and q[:20] in p["user"]), None)
+    for p, x in angry:
         md += [
             f"## 분노 {x.get('anger')}/4 · {', '.join(x.get('modes') or []) or '방식 없음'}",
             "",
-            f"- 사용자: {hit['user'] if hit else q}",
+            f"- 사용자: {p['user']}",
             "",
             "- 바로 앞 AI 답:",
             "",
-            "> " + ((hit or {}).get("ai", "")[:1200] or "(찾지 못함)").replace("\n", "\n> "),
+            "> " + (p["ai"][:1200] or "(찾지 못함)").replace("\n", "\n> "),
             "",
         ]
     (out / "angry.md").write_text("\n".join(md), encoding="utf-8")

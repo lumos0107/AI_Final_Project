@@ -1,7 +1,9 @@
 """개발 과정용 세션 점검 Skill 스크립트의 시험. 가짜 홈과 가짜 대화 기록만 쓴다."""
 
+import hashlib
 import importlib.util
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -80,3 +82,92 @@ def test_extract_new_folder(tmp_path, monkeypatch, capsys):
     assert (out / ".claude" / "projects" / "p" / "s1.jsonl").exists()
     assert "질문" in (out / "messages.md").read_text(encoding="utf-8")
     assert "user_messages=1" in capsys.readouterr().out
+
+
+# run_check.py
+
+
+def swearbench_key(prev, text):
+    """SwearBench 0.2.1의 판정 캐시 열쇠(채점 기준 판 2)."""
+    return hashlib.sha1(f"2\0{prev[-500:]}\0{text[:1500]}".encode()).hexdigest()
+
+
+@pytest.fixture
+def anger(tmp_path, monkeypatch):
+    """가짜 LOCALAPPDATA에서 run_check.py를 불러오고, SwearBench 실행은 가짜로 바꾼다."""
+    local = tmp_path / "local"
+    monkeypatch.setenv("LOCALAPPDATA", str(local))
+    swb = local / "anger-check" / "venv" / "Scripts" / "swearbench.exe"
+    swb.parent.mkdir(parents=True)
+    swb.write_bytes(b"")
+    mod = load("dev-anger-check/scripts/run_check.py")
+    calls = []
+
+    def fake_run(args, **kw):
+        calls.append({"args": args, **kw})
+        return subprocess.CompletedProcess(args, 0, b"", b"")
+
+    monkeypatch.setattr(mod.subprocess, "run", fake_run)
+    cache = local / "anger-check" / "home" / ".cache" / "swearbench" / "labels.jsonl"
+
+    def write_labels(labels):
+        cache.parent.mkdir(parents=True, exist_ok=True)
+        cache.write_text(
+            "".join(json.dumps(x, ensure_ascii=False) + "\n" for x in labels), encoding="utf-8"
+        )
+
+    def run(src):
+        monkeypatch.setattr(sys, "argv", ["prog", "--transcript", str(src)])
+        mod.main()
+
+    return {"mod": mod, "calls": calls, "write_labels": write_labels, "run": run}
+
+
+def parse(out):
+    kv = dict(line.split("=", 1) for line in out.splitlines() if "=" in line)
+    return int(kv["angry"]), Path(kv["report"])
+
+
+TURNS = [("첫 답입니다", "좋아요 다음 거 해 주세요"), ("고친 답입니다", "이거 또 틀렸네 다시 해")]
+
+
+def test_run_check_ignores_other_sessions(anger, tmp_path, capsys):
+    src = write_session(tmp_path / "projects" / "p" / "s1.jsonl", TURNS)
+    anger["write_labels"](
+        [
+            {"key": "다른", "target": "model", "anger": 3, "quote": "다른 세션에서 화난 말"},
+            {"key": "짧은", "target": "model", "anger": 2, "quote": "또"},
+            {"key": swearbench_key(*TURNS[1]), "target": "none", "anger": 0, "quote": ""},
+        ]
+    )
+    anger["run"](src)
+    n, report = parse(capsys.readouterr().out)
+    text = report.read_text(encoding="utf-8")
+    assert n == 0
+    assert "다른 세션" not in text
+
+
+def test_run_check_counts_exact_message(anger, tmp_path, capsys):
+    src = write_session(tmp_path / "projects" / "p" / "s1.jsonl", TURNS)
+    anger["write_labels"](
+        [{"key": swearbench_key(*TURNS[1]), "target": "model", "anger": 2, "quote": "또 틀렸네"}]
+    )
+    anger["run"](src)
+    n, report = parse(capsys.readouterr().out)
+    text = report.read_text(encoding="utf-8")
+    assert n == 1
+    assert "이거 또 틀렸네 다시 해" in text
+    assert "고친 답입니다" in text
+
+
+def test_run_check_uses_new_folder_each_run(anger, tmp_path, capsys):
+    src = write_session(tmp_path / "projects" / "p" / "s1.jsonl", TURNS)
+    anger["write_labels"]([])
+    anger["run"](src)
+    _, first = parse(capsys.readouterr().out)
+    anger["run"](src)
+    _, second = parse(capsys.readouterr().out)
+    assert first.parent != second.parent
+    assert first.exists() and second.exists()
+    homes = [c["env"]["HOME"] for c in anger["calls"]]
+    assert homes[0] != homes[1]
