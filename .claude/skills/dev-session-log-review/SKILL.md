@@ -20,7 +20,7 @@ python scripts/extract_session.py --out <점검용 폴더> --session <세션 ID 
 
 ## 2. SwearBench 실행
 
-SwearBench(`pip install swearbench`)는 홈의 `.claude/projects` 전체를 읽는다. 홈을 점검용 폴더로 바꿔 실행하면 이 세션만 본다.
+SwearBench(`pip install swearbench==0.2.1`)는 홈의 `.claude/projects` 전체를 읽는다. 홈을 점검용 폴더로 바꿔 실행하면 이 세션만 본다.
 
 1) 먼저 아무것도 보내지 않는 확인:
 ```
