@@ -189,7 +189,9 @@ def read_outcomes(claims, spans, output):
                 problems.setdefault(owner, []).append(data)
     trouble = None
     if stray:
-        trouble = stray[0].splitlines()[0]
+        # 오류가 있는지와 보여 줄 첫 줄을 나눈다. 첫 줄이 비어도 오류다.
+        shown = [line.strip() for text in stray for line in text.splitlines() if line.strip()]
+        trouble = shown[0] if shown else "Lean 출력에 내용 없는 오류가 있습니다"
     elif version != LEAN_VERSION:
         trouble = f"Lean {LEAN_VERSION}이 필요합니다(지금 {version or '알 수 없음'})"
     elif not ended:
@@ -202,7 +204,13 @@ def read_outcomes(claims, spans, output):
         if not found:
             outcomes.append(Outcome(claim.name, "proved"))
         elif len(found) == 1 and found[0].startswith(FOUND):
-            outcomes.append(Outcome(claim.name, "counterexample", read_assignment(found[0])))
+            assignment = read_assignment(found[0])
+            if assignment:
+                outcomes.append(Outcome(claim.name, "counterexample", assignment))
+            else:
+                # 배정을 하나도 못 읽으면 보여 줄 반례가 Lean 것이 아니게 되므로 오류로 둔다.
+                message = "Lean 반례의 배정을 읽지 못했습니다"
+                outcomes.append(Outcome(claim.name, "error", message=message))
         elif len(found) == 1 and REDUCED in found[0]:
             # 식을 줄이다가 목표가 거짓이 되어 배정 없이 물리친 경우.
             outcomes.append(Outcome(claim.name, "rejected", {}))

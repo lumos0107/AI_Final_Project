@@ -166,3 +166,23 @@ def test_real_lean_reports_timeout_and_syntax_error():
     broken = source.replace("by bv_decide", "by no_such_tactic")
     (outcome,) = read_outcomes(claims, spans, run_lean(broken))
     assert outcome.status == "error" and outcome.message
+
+
+def test_error_text_outside_claims_is_an_error_even_when_its_first_line_is_blank():
+    claims = [Claim("ok", "follows", (atom("a"),), goal=atom("a"))]
+    _, spans = lean_source(claims)
+    for data in ("\nimport failed", ""):
+        stray = json.dumps(dict(severity="error", data=data, pos=None))
+        for output in (stray, fake_output(spans, {}) + "\n" + stray):
+            (outcome,) = read_outcomes(claims, spans, output)
+            assert outcome.status == "error" and outcome.message, (data, output)
+    (outcome,) = read_outcomes(claims, spans, fake_output(spans, {}) + "\n" + stray)
+    assert outcome.message == "Lean 출력에 내용 없는 오류가 있습니다"
+
+
+def test_counterexample_without_any_readable_assignment_is_an_error():
+    claims = [Claim("cx", "follows", (), goal=atom("a"))]
+    _, spans = lean_source(claims)
+    found = FOUND + ", consider the following assignment:\n(배정을 읽을 수 없는 줄)\n"
+    (outcome,) = read_outcomes(claims, spans, fake_output(spans, dict(cx=found)))
+    assert outcome.status == "error" and "반례" in outcome.message
