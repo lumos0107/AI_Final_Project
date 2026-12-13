@@ -4,7 +4,7 @@ from contextlib import closing
 import pytest
 from test_dialogue_pipeline import mt_messages, mt_reads
 
-from src.dialogue.db import InputError, create_dialogue
+from src.dialogue.db import RULE_VERSION, InputError, create_dialogue
 from src.dialogue.edits import apply_user_edit
 from src.dialogue.pipeline import append_message
 from src.dialogue.readers import FakeReader
@@ -30,8 +30,13 @@ def test_replay_checks_destination_before_edits(tmp_path, problem):
                 operation="add",
                 payload=dict(name="민수", aliases=[], role="human"),
             )
-        with pytest.raises(InputError):
+        with pytest.raises(InputError) as error:
             list(replay_messages(a, b, []))
+        if problem == "id":
+            assert "재생 대화 ID가 다릅니다" in str(error.value)
+        if problem == "version":
+            message = str(error.value)
+            assert "규칙" in message and "대상 old" in message and f"원본 {RULE_VERSION}" in message
         assert not b.execute("SELECT 1 FROM events WHERE name='새 사건'").fetchone()
 
 

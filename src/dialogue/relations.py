@@ -79,8 +79,7 @@ def withdraws(item, old):
         # 같은 화자가 자기 약속을 되풀이하면서 다른 사람의 참석 조건을 붙인다.
         conditions = item["conditions"]
         return (
-            text.lstrip().startswith("아 근데 ")
-            and item["kind"] == prior.get("kind") == "claim"
+            item["kind"] == prior.get("kind") == "claim"
             and item["condition_kind"] == "if"
             and not item["hearsay"]
             and not prior.get("hearsay")
