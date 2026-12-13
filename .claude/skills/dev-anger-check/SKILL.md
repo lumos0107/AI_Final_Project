@@ -38,13 +38,13 @@ description: (개발 과정용) 사용자 메시지에 욕이 늘어날 때, 사
 ## 3. 설치
 
 1) SwearBench: `python -m venv "%LOCALAPPDATA%/anger-check/venv"` 뒤 그 안의 pip로 `swearbench==0.2.1`을 설치한다.
-2) hook 등록: 프로젝트의 `.claude/settings.local.json`(레포에 올리지 않음)에 아래를 더한다.
+2) hook 등록: 프로젝트의 `.claude/settings.local.json`(레포에 올리지 않음)에 아래를 더한다. 훅 파일이 없는 브랜치(예: main)로 바꿔도 입력이 막히지 않도록, 파일이 있을 때만 실행한다.
 
 ```json
 {
   "hooks": {
     "UserPromptSubmit": [
-      { "hooks": [ { "type": "command", "command": "python \"$CLAUDE_PROJECT_DIR/.claude/skills/dev-anger-check/scripts/anger_signal.py\"", "timeout": 10 } ] }
+      { "hooks": [ { "type": "command", "command": "python -c \"import os, runpy; p = os.path.join(os.environ.get('CLAUDE_PROJECT_DIR', '.'), '.claude', 'skills', 'dev-anger-check', 'scripts', 'anger_signal.py'); os.path.isfile(p) and runpy.run_path(p, run_name='__main__')\"", "timeout": 10 } ] }
     ]
   }
 }

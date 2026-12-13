@@ -4,6 +4,7 @@ import hashlib
 import importlib.util
 import json
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -245,3 +246,47 @@ def test_judge_cmd_isolated_without_tools(rel, tmp_path):
     cwd = Path(rec["cwd"]).resolve()
     assert cwd != ROOT and ROOT not in cwd.parents
     assert not cwd.exists()
+
+
+# 훅 등록 명령: 훅 파일이 없는 브랜치에서도 입력을 막지 않는다.
+
+
+def hook_command():
+    text = (SKILLS / "dev-anger-check" / "SKILL.md").read_text(encoding="utf-8")
+    block = text.split("```json", 1)[1].split("```", 1)[0]
+    hooks = json.loads(block)["hooks"]["UserPromptSubmit"][0]["hooks"]
+    return hooks[0]["command"]
+
+
+def find_bash():
+    git = shutil.which("git")
+    if sys.platform != "win32":
+        return shutil.which("bash")
+    # Windows에서는 System32의 다른 bash 대신 Git에 딸린 bash를 쓴다.
+    for d in Path(git).resolve().parents if git else []:
+        if (d / "bin" / "bash.exe").exists():
+            return str(d / "bin" / "bash.exe")
+    return None
+
+
+def run_hook(project_dir, local, prompt):
+    bash = find_bash()
+    if not bash:
+        pytest.skip("bash 없음")
+    env = dict(os.environ, CLAUDE_PROJECT_DIR=str(project_dir), LOCALAPPDATA=str(local))
+    data = json.dumps({"prompt": prompt, "session_id": "s", "transcript_path": "t.jsonl"})
+    return subprocess.run(
+        [bash, "-c", hook_command()], input=data.encode(), capture_output=True, env=env
+    )
+
+
+def test_hook_command_without_hook_file(tmp_path):
+    r = run_hook(tmp_path / "other-branch", tmp_path / "local", "hello")
+    assert r.returncode == 0, r.stderr.decode(errors="replace")
+    assert r.stdout == b""
+
+
+def test_hook_command_with_hook_file(tmp_path):
+    r = run_hook(ROOT, tmp_path / "local", "시발 존나")
+    assert r.returncode == 0, r.stderr.decode(errors="replace")
+    assert b"[anger-check]" in r.stdout
