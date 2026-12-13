@@ -39,29 +39,39 @@ flowchart LR
     B --> C["단순 문장<br>명제식<br>코드 규칙"]
     C --> D["판정<br>조건 찾기"]
     D --> E["Lean 검증"]
-    D --> F["웹 화면"]
+    D --> F["데스크톱 앱"]
     D --> G["MCP 도구"]
 ```
 
 1) LLM은 대화를 칸에 옮기는 데까지만 씁니다. 그 뒤는 모두 코드 규칙입니다.
 2) 판정은 사람마다 확정 참석, 확정 불참, 미정 가운데 하나이고, 전제가 서로 부딪히면 결론 대신 "전제 충돌"과 부딪힌 발언을 보여 줍니다.
-3) 웹 화면과 MCP 도구는 같은 판정 함수를 부릅니다.
+3) 데스크톱 앱과 MCP 도구는 같은 함수와 같은 대화 DB를 씁니다. 앱에서는 내 PC의 Claude Code가, MCP에서는 연결한 AI 앱의 에이전트가 메시지를 칸에 옮깁니다.
 
 ## 4. 만드는 것
 
-### 가. 웹 화면
+### 가. 데스크톱 앱
 
-내 PC에서 실행하는 웹 화면입니다. 저장한 예제는 네트워크와 API 키 없이 열립니다. 핵심 기능은 [PRD 4장](docs/plan/prd.md)에 있습니다.
+내 PC에서 여는 앱 창입니다. 메시지 읽기와 요청의 식 세우기는 이 PC에 로그인한 Claude Code가 하고, 앱은 API 키나 비밀번호를 다루지 않습니다. 저장한 데모는 Claude Code 없이 열립니다. 핵심 기능은 [PRD 4장](docs/plan/prd.md)에 있습니다.
 
-1) 원문 옆에 발언마다 단순 문장, 명제식, 근거 메시지 번호
-2) "전체 판정": 사람마다 확정 참석, 확정 불참, 미정과 근거
-3) 전해 들은 말 켬과 끔을 나란히
-4) "확정되려면?": 확정에 충분한 가장 짧은 조건
-5) 모든 결론의 Lean 검증 결과와, 틀린 목표의 반례
+1) 원문 옆에 문장마다 단순 문장, 명제식, "보류"와 이유, 전해 들은 말 표시
+2) 지금 유효한 활성 명제와 근거 메시지, 원자의 한글 대응표
+3) 요청을 넣으면 세운 식과 판정, 전해 들은 말을 넣은 결과와 뺀 결과를 나란히
+4) "참이 되려면?": 확정에 충분한 조건
+5) Lean 검증 결과와 반례
 
-### 나. MCP 도구
+### 나. MCP 도구와 Skill
 
-다른 AI 앱(Claude Code 등)이 MCP 도구 `judge_case`로 같은 판정을 부를 수 있게 합니다. MCP로 열면 다른 AI 앱 어디서든 쓰고 공개할 수 있어서, 활용처는 MCP로 잡고 지금은 MCP 구현을 목표로 합니다(12/9 팀 결정, [활용처 조사](docs/research/uses/)). 웹 화면과 함께 P1이고, 조건 찾기 도구 `find_condition`은 P2입니다. 원격(HTTP)으로 공개할지는 개발하며 정합니다([PRD 9장](docs/plan/prd.md)).
+다른 AI 앱(Claude Code 등)에 MCP 서버를 등록하면 그 앱의 에이전트가 같은 대화 DB에 메시지를 넣고 판정을 받습니다. 서버는 LLM을 부르지 않고, 읽을 거리와 출력 형식을 돌려준 뒤 에이전트가 읽은 결과를 검사해 기록합니다.
+
+| 도구 | 하는 일 |
+|---|---|
+| `list_dialogues`, `create_dialogue` | 대화 목록 보기, 새 대화 만들기 |
+| `add_message`, `get_messages` | 메시지 넣기(읽기는 에이전트가 함), 메시지별 결과 보기 |
+| `get_active_premises` | 지금 유효한 명제를 근거 메시지와 함께 꺼내기 |
+| `ask`, `judge_dialogue` | 요청 하나의 판정, 판정할 대상 전체의 판정 |
+| `check_formula`, `find_condition` | 세운 식 바로 계산하기, "참이 되려면?" |
+
+[skills/dialogue-propositions/](skills/dialogue-propositions/)는 AI 앱이 이 도구를 언제, 어떤 순서로 부를지 적은 Skill입니다. 세션에서 받은 지시를 넣어 두고, 대화가 요약된 뒤에 지금 유효한 지시를 다시 꺼내 씁니다.
 
 ### 다. 만들지 않는 것
 
@@ -96,4 +106,47 @@ flowchart LR
 
 ## 7. 실행 방법
 
-코드가 들어오면 설치와 실행 명령을 적습니다(Todo 5-6).
+### 가. 설치
+
+| 무엇 | 어떻게 | 왜 |
+|---|---|---|
+| Python 3.14와 uv | [uv 설치 안내](https://docs.astral.sh/uv/getting-started/installation/)대로 설치하면 uv가 Python도 받음 | 실행과 의존성 |
+| Lean 4.36.0 | [elan](https://github.com/leanprover/elan)을 설치하면 처음 검증할 때 이 판을 받음 | 결론 검증 |
+| Claude Code | [설치 안내](https://docs.claude.com/en/docs/claude-code/setup)대로 설치 | 앱의 메시지 읽기, MCP를 붙일 AI 앱 |
+
+```bash
+git clone https://github.com/lumos0107/AI_Final_Project.git
+cd AI_Final_Project
+uv sync
+```
+
+### 나. 앱
+
+```bash
+uv run python -m src.app --dir dialogues
+```
+
+1) 왼쪽 아래에 Claude Code 상태가 보입니다. 로그인이 필요하면 "Claude로 로그인"을 누르고, 열린 브라우저에서 승인합니다.
+2) "데모 불러오기"로 저장한 대화를 열거나, "새 대화"에 한 줄에 하나씩 `화자: 메시지`를 적어 넣습니다. LLM 답변은 `화자(LLM): 메시지`, 도구 출력은 `화자(도구): 메시지`로 적습니다.
+3) "묻기" 탭에서 요청을 넣거나 "전체 판정"을 누릅니다.
+
+대화는 `--dir` 폴더에 대화마다 `이름.sqlite` 파일로 저장됩니다.
+
+### 다. MCP 서버와 Skill
+
+Claude Code에 등록하는 예입니다. `(레포 폴더)`와 `(대화 폴더)`는 내 PC의 절대 경로로 바꿉니다. 등록 설정의 작업 폴더는 쓰이지 않으므로 레포 위치를 `--directory`로 넘깁니다.
+
+```bash
+claude mcp add dialogue-propositions -- uv run --directory "(레포 폴더)" python -m src.mcp_server --dir "(대화 폴더)"
+```
+
+Skill은 `skills/dialogue-propositions` 폴더를 쓰는 프로젝트의 `.claude/skills/` 아래로 복사합니다.
+
+### 라. 명령줄과 시험
+
+| 명령 | 하는 일 |
+|---|---|
+| `uv run python -m src.dialogue --help` | 대화 읽기(2~3단계) |
+| `uv run python -m src.reason --help` | 판정, 요청, Lean 검증(4~5단계) |
+| `uv run pytest` | 시험 전체 |
+| `uv run ruff format --check .`, `uv run ruff check .` | 코드 모양 검사 |
