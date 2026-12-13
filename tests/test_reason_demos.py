@@ -34,6 +34,18 @@ def gold_premise(calc, premise_id, names, gold):
     return label
 
 
+def check_premise_ids(calc, answer, mode):
+    """근거 전제 ID가 모두 활성 전제이고, 그 전제들의 근거 메시지 합이 답의 근거와 같은가."""
+    active = {p.id: p for p in calc.premises if mode == "on" or not p.hearsay}
+    assert answer["active_premise_ids"] == list(active)
+    found = [got for got in answer["judgments"].values() if got["value"] is not None]
+    found += [c for got in answer["judgments"].values() for c in got.get("conditions", [])]
+    for item in found:
+        assert item["premise_ids"] and set(item["premise_ids"]) <= set(active), item
+        messages = {m for key in item["premise_ids"] for m in active[key].evidence}
+        assert sorted(messages, key=lambda m: int(m[1:])) == item["evidence"], item
+
+
 def check_models(calc, answer, names, gold, expected, mode):
     """미정의 두 배정은 우리 것과 손정답 것 모두 활성 명제를 지키고 값이 갈려야 한다."""
     active = [p for p in calc.premises if mode == "on" or not p.hearsay]
@@ -96,6 +108,7 @@ def test_demo_judgments_at_each_checkpoint(db, name):
                         for c in got["conditions"]
                     ]
                     assert found == want["conditions"], (seq, mode, atom)
+            check_premise_ids(calc, answer, mode)
             check_models(calc, answer, names, gold, expected, mode)
         # 손정답의 차이 목록은 사람이 적은 순서라 묶음으로 견준다. 우리 순서는 원자가 생긴 순서다.
         changed = [names[a] for a in result["changed_targets"]]
