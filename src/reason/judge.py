@@ -88,22 +88,32 @@ def literal(key, value):
 MAX_CONDITION = 1  # 04 문서 12장 마 5): 조건은 원자 하나의 참·거짓(길이 1)
 
 
-def conditions(frame, goal):
-    """미정인 goal을 참으로 확정하는 데 충분한 조건(원자 하나의 참·거짓)을 모두 찾는다."""
-    table = frame.space.table(goal)
+def candidates(frame, goal, size):
+    """조건 후보: goal에 없는 원자 size개의 참·거짓 묶음. (고른 원자들, 식, 표)를 낸다."""
     inside = set(atom_ids(goal))
     usable = [a for a in frame.calc.atoms if a.id not in inside and a.id in frame.space.column]
     choices = [(a, value) for a in usable for value in (True, False)]
+    for picked in combinations(choices, size):
+        if len({a.id for a, _ in picked}) < size:
+            continue
+        parts = [literal(a.id, value) for a, value in picked]
+        formula = parts[0] if size == 1 else Operation("and", tuple(parts))
+        yield picked, formula, frame.space.table(formula)
+
+
+def enough(frame, table, given):
+    """조건을 더해도 활성 명제를 지킬 수 있고, 그러면 goal이 따라 나오는가."""
+    return bool(frame.gamma & given) and frame.follows(table, given=given)
+
+
+def conditions(frame, goal):
+    """미정인 goal을 참으로 확정하는 데 충분한 조건(원자 하나의 참·거짓)을 모두 찾는다."""
+    table = frame.space.table(goal)
     for size in range(1, MAX_CONDITION + 1):
         answers = []
-        for picked in combinations(choices, size):
-            if len({a.id for a, _ in picked}) < size:
-                continue
-            parts = [literal(a.id, value) for a, value in picked]
-            given = frame.space.conjunction(frame.space.table(part) for part in parts)
-            if frame.gamma & given and frame.follows(table, given=given):
+        for picked, formula, given in candidates(frame, goal, size):
+            if enough(frame, table, given):
                 used = frame.support(table, given)
-                formula = parts[0] if size == 1 else Operation("and", tuple(parts))
                 answer = dict(
                     formula=tree_to_data(formula),
                     evidence=messages_of(used),
@@ -148,7 +158,10 @@ def judge(calc, hearsay="on"):
 
 def find_conditions(calc, goal, hearsay="on"):
     """ "goal이 참이 되려면?"의 답. 이미 확정이거나 전제가 부딪히면 그 상태를 알린다."""
-    frame = Frame(calc, hearsay, extra=[goal])
+    return goal_conditions(Frame(calc, hearsay, extra=[goal]), goal)
+
+
+def goal_conditions(frame, goal):
     if not frame.gamma:
         return dict(status="conflict", conditions=[], conflict=clash_of(frame))
     value = decide(frame, goal)["value"]
@@ -160,7 +173,10 @@ def find_conditions(calc, goal, hearsay="on"):
 
 def judge_formula(calc, goal, hearsay="on"):
     """요청에서 세운 식 하나를 판정한다."""
-    frame = Frame(calc, hearsay, extra=[goal])
+    return judge_goal(Frame(calc, hearsay, extra=[goal]), goal)
+
+
+def judge_goal(frame, goal):
     if not frame.gamma:
         return dict(status="conflict", conflict=clash_of(frame))
     return dict(status="normal") | decide(frame, goal)
