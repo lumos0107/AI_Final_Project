@@ -373,3 +373,13 @@ def test_command_answers_a_request_and_a_direct_formula(tmp_path, capsys):
     assert found["condition_status"] == "found"
     assert [c.get("label") for c in found["conditions"]] == [None, "가정할 상황"]
     assert main([str(tmp_path / "missing.sqlite")]) == 2
+
+
+def test_empty_dialogue_says_there_is_nothing_to_verify_without_running_lean():
+    def not_called(source):
+        raise AssertionError("확인할 것이 없으면 Lean을 부르지 않는다")
+
+    result = judge_all(calc_of([], {}), runner=not_called)
+    assert result["status"] == "answered"
+    assert result["lean"]["status"] == "nothing" and "version" not in result["lean"]
+    assert result["lean"]["claims"] == [] and result["tries"] == []

@@ -5,6 +5,7 @@ from src.reason.judge import MAX_CONDITION, candidates, enough
 from src.reason.lean import Claim, check, run_lean
 
 FALSE_GOAL = "counterexample"  # 목표가 따라 나오지 않을 때 기대하는 Lean 결과
+NOTHING = "nothing"  # 검증 대상 없음
 
 
 def negate(tree):
@@ -145,6 +146,9 @@ def assignment_text(calc, model):
 
 def run_plan(plan, calc, runner=run_lean):
     """확인 묶음을 Lean 파일 하나로 실행하고 계산 결과와 같은지 본다."""
+    if not plan.claims:
+        # 원자가 없는 빈 대화처럼 확인할 결론이 없으면 Lean을 부르지 않고 따로 알린다.
+        return dict(status=NOTHING, reason=None, claims=[], counterexamples={}, source=None)
     outcomes, source = check(plan.claims, runner)
     rows, counterexamples, reason = [], {}, None
     for claim, outcome in zip(plan.claims, outcomes, strict=True):

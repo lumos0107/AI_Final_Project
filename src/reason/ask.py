@@ -12,7 +12,7 @@ from src.reason.inputs import build_input
 from src.reason.judge import Frame, goal_conditions, judge, judge_goal
 from src.reason.lean import LEAN_VERSION, run_lean
 from src.reason.tables import TooManyAtoms
-from src.reason.verify import Plan, run_plan
+from src.reason.verify import NOTHING, Plan, run_plan
 
 ROOT = Path(__file__).parent
 SCHEMA = json.loads((ROOT / "ask_v1.schema.json").read_text(encoding="utf-8"))
@@ -346,7 +346,7 @@ def judge_all(calc, runner=run_lean):
     tries, lean = [], None
     for attempt in range(1, RETRIES + 2):
         lean = run_plan(plan, calc, runner)
-        if lean["status"] == "passed":
+        if lean["status"] in ("passed", NOTHING):
             break
         tries.append(dict(attempt=attempt, stage="lean", errors=[lean_trouble(lean)]))
     for name, found in lean["counterexamples"].items():
@@ -354,13 +354,13 @@ def judge_all(calc, runner=run_lean):
         key = rest.rsplit("_", 1)[0]
         results[mode]["judgments"][key]["counterexample"] = found
     return dict(
-        status="answered" if lean["status"] == "passed" else "verification_failed",
+        status="answered" if lean["status"] in ("passed", NOTHING) else "verification_failed",
         last_seq=calc.last_seq,
         on=results["on"],
         off=results["off"],
         changed_targets=changed,
         state=state,
-        lean=lean | dict(version=LEAN_VERSION),
+        lean=lean if lean["status"] == NOTHING else lean | dict(version=LEAN_VERSION),
         tries=tries,
     )
 
