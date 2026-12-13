@@ -28,6 +28,9 @@ __pycache__/
 .venv/
 venv/
 
+# 세션 점검 결과: 사용자 메시지가 그대로 들어 있음
+swearbench-out/
+
 # 빌드 결과와 로그
 dist/
 build/
