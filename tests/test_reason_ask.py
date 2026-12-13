@@ -107,7 +107,7 @@ def test_request_gives_the_same_result_as_the_formula_entered_directly():
     assert request.schema["required"] == ["kind", "goal", "premises"]
 
     assert asked["formulation_text"] == (
-        "“b” — 참인지, 거짓인지, 정해지지 않았는지 판정합니다. 활성 명제를 모두 씁니다."
+        "“b”: 참인지, 거짓인지, 정해지지 않았는지 판정합니다. 활성 명제를 모두 씁니다."
     )
     on, off = asked["on"], asked["off"]
     assert (on["value"], on["evidence"]) == (True, ["m1", "m2", "m3"])
