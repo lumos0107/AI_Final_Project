@@ -35,7 +35,7 @@ CREATE TABLE sentences (
     spans TEXT NOT NULL, simple_text TEXT, formula TEXT,
     hearsay INTEGER NOT NULL CHECK(hearsay IN (0,1)), source_id TEXT,
     status TEXT NOT NULL CHECK(status IN ('new','split','simple','proposition','no_proposition','held','replaced')),
-    hold_reason TEXT
+    hold_reason TEXT, read_item TEXT
 );
 CREATE TABLE atoms (
     id TEXT PRIMARY KEY NOT NULL, label TEXT NOT NULL, subject_id TEXT,

@@ -61,9 +61,12 @@ class Checked:
     new_entities: dict = field(default_factory=lambda: {k: [] for k in TABLE})
     items: list = field(default_factory=list)
     revisions: list = field(default_factory=list)
+    item_indices: list = field(default_factory=list)
+    revision_indices: list = field(default_factory=list)
     holds: list = field(default_factory=list)
     errors: list = field(default_factory=list)
     new_predicates: list = field(default_factory=list)
+    processing_notes: list = field(default_factory=list)
 
     def reject(self, owner, error, message):
         issue = dict(path=error.path, reason=str(error).removeprefix(error.path + ": "))
@@ -77,6 +80,7 @@ class Checked:
             revisions=self.revisions,
             holds=self.holds,
             new_predicates=self.new_predicates,
+            processing_notes=self.processing_notes,
         )
 
     @property
@@ -151,15 +155,30 @@ class Inspector:
         if msg["seq"] >= self.current["seq"]:
             raise FormatError(path + ".message", "앞 메시지만 참조할 수 있습니다")
         key = anchor["sentence_id"]
-        if key is not None or self.sentences:
-            sentence = self.sentences.get(key)
-            if sentence is None or not any(
+        candidates = {
+            s["id"]
+            for s in self.sentences.values()
+            if s["status"] != "replaced"
+            and any(
                 span["message"] == msg["id"]
                 and span["start"] <= anchor["start"]
                 and anchor["end"] <= span["end"]
-                for span in sentence["spans"]
-            ):
+                for span in s["spans"]
+            )
+        }
+        if key is not None:
+            if key not in candidates:
                 raise FormatError(path + ".sentence_id", "인용을 포함하는 앞 문장이 필요합니다")
+        else:
+            leaves = candidates.copy()
+            for candidate in candidates:
+                parent = self.sentences[candidate]["parent_id"]
+                while parent is not None:
+                    leaves.discard(parent)
+                    parent = self.sentences[parent]["parent_id"]
+            if len(leaves) != 1:
+                raise FormatError(path + ".sentence_id", "인용으로 앞 문장 하나를 정할 수 없습니다")
+            anchor["sentence_id"] = leaves.pop()
         return msg
 
     def predicates(self, names):
@@ -273,10 +292,16 @@ class Inspector:
                             )
                         self.item(row, path, self.current["speaker_id"])
                         self.result.items.append(row)
+                        self.result.item_indices.append(i)
                     else:
                         old = self.anchor(row["prior"], path + ".prior")
+                        prior = self.sentences[row["prior"]["sentence_id"]]
+                        if row["kind"] == "release_hold" and prior["status"] != "held":
+                            raise FormatError(path + ".prior", "보류 중인 앞 문장이 필요합니다")
                         if row["kind"] == "merge" and (
-                            old["seq"] + 1 != self.current["seq"]
+                            prior["status"] not in ("simple", "held", "proposition")
+                            or prior.get("has_conditions", False) == prior.get("has_results", False)
+                            or old["seq"] + 1 != self.current["seq"]
                             or old["speaker_id"] != self.current["speaker_id"]
                             or not row["replacement"]["conditions"]
                             or not row["replacement"]["results"]
@@ -294,7 +319,31 @@ class Inspector:
                                 path + ".replacement.evidence", "바뀌는 앞 발언의 근거가 필요합니다"
                             )
                         self.item(row["replacement"], path + ".replacement", old["speaker_id"])
+                        if row["kind"] == "merge":
+                            here = [
+                                q
+                                for q in row["replacement"]["evidence"]
+                                if q["message"] == self.current["id"]
+                            ]
+                            current = [
+                                it
+                                for it in self.result.items
+                                if any(
+                                    q["start"] < s["end"] and s["start"] < q["end"]
+                                    for q in here
+                                    for s in it["evidence"]
+                                )
+                            ]
+                            if current and not any(
+                                bool(it["conditions"]) == prior["has_results"]
+                                and bool(it["results"]) == prior["has_conditions"]
+                                for it in current
+                            ):
+                                raise FormatError(
+                                    path + ".replacement", "조건 조각과 결과 발언이 필요합니다"
+                                )
                         self.result.revisions.append(row)
+                        self.result.revision_indices.append(i)
                 except FormatError as error:
                     source = (
                         row.get("replacement")

@@ -84,7 +84,7 @@ def test_sentence_content_can_only_be_filled_once(tmp_path):
 
 TRANSITIONS = {
     "new": {"split", "simple", "no_proposition", "held"},
-    "simple": {"proposition", "held"},
+    "simple": {"proposition", "held", "replaced"},
     "held": {"replaced"},
     "proposition": {"replaced"},
     "split": set(),

@@ -28,6 +28,15 @@ TYPES = (
 )
 
 
+def previous_sentence(text):
+    return dict(
+        id="m1.s1",
+        status="no_proposition",
+        parent_id=None,
+        spans=[dict(message="m1", start=0, end=len(text))],
+    )
+
+
 def inspect(item, discoveries=None, *, other=None, text=None, revisions=None):
     current = dict(
         id="m2", seq=2, speaker_id=item["speaker"], text=text or item["evidence"][0]["quote"]
@@ -35,7 +44,7 @@ def inspect(item, discoveries=None, *, other=None, text=None, revisions=None):
     context = dict(
         message=current,
         history=[dict(id="m1", seq=1, text="MT 갈 사람?", speaker_id="p1")],
-        sentences=[],
+        sentences=[previous_sentence("MT 갈 사람?")],
         known_predicates=["참석"],
     )
     groups = dict(
@@ -165,7 +174,7 @@ def test_conditional_question_carries_condition():
     ctx = dict(
         history=[msg],
         message=dict(id="m2", seq=2, text="그럼 갈게", speaker_id="p2"),
-        sentences=[],
+        sentences=[previous_sentence(msg["text"])],
         known_predicates=["참석"],
     )
     groups = dict(
@@ -186,12 +195,15 @@ def test_revision_keeps_both_citations(kind):
     sibling = deepcopy(FORMS[8])
     sibling.update(speaker="p1", source="p1")
     result = inspect(sibling, text="수빈이 가면 나도 감. 나 갈게", revisions=[revision])
+    if kind in ("merge", "release_hold"):
+        assert result.errors and not result.revisions
+        return
     assert not result.errors
     assert [q["message"] for q in result.revisions[0]["replacement"]["evidence"]] == ["m1", "m2"]
 
 
 @pytest.mark.parametrize("kind", ["correct", "add"])
-def test_prior_relation_before_sentences_exist(kind):
+def test_prior_relation_resolves_from_quote(kind):
     item = deepcopy(FORMS[8])
     item["relation"] = dict(kind=kind, prior=dict(message="m1", quote="MT", sentence_id=None))
     if kind == "correct":

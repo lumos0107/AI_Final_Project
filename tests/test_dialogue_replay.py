@@ -9,6 +9,7 @@ from src.dialogue.edits import apply_user_edit
 from src.dialogue.pipeline import append_dialogue, append_message
 from src.dialogue.readers import ROOT, CallFailure, FakeReader
 from src.dialogue.replay import ReplayReader, rebuild_dialogue
+from src.dialogue.session import load_session
 
 
 def data():
@@ -26,11 +27,13 @@ def contents(db):
     }
 
 
-def test_prefix_calls_and_rebuilt_dialogue(tmp_path):
-    msgs, outputs = data()
+@pytest.mark.parametrize("name", ["mt", "pottery_fee", "table_instruction"])
+def test_prefix_calls_and_rebuilt_dialogue(tmp_path, name):
+    key, msgs = load_session(ROOT.parents[1] / "examples/demo" / f"{name}.json")
+    outputs = json.loads((ROOT / "fixtures" / f"{name}_reads_v1.json").read_text(encoding="utf-8"))
     with (
-        closing(create_dialogue(tmp_path / "a", "mt")) as a,
-        closing(create_dialogue(tmp_path / "b", "mt")) as b,
+        closing(create_dialogue(tmp_path / "a", key)) as a,
+        closing(create_dialogue(tmp_path / "b", key)) as b,
     ):
         append_dialogue(a, msgs, reader=FakeReader(outputs))
         cut = len(msgs) - 1
@@ -38,6 +41,7 @@ def test_prefix_calls_and_rebuilt_dialogue(tmp_path):
         assert len(calls_through(b, cut)) == cut
         assert calls_through(b, cut) == calls_through(a, cut)
         expected = contents(a)
+        assert expected["sentences"] and len(expected) == 14
     rebuild_dialogue(tmp_path / "a", tmp_path / "new")
     with closing(open_dialogue(tmp_path / "new")) as rebuilt:
         assert contents(rebuilt) == expected
