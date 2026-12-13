@@ -37,7 +37,12 @@ description: (개발 과정용) 사용자 메시지에 욕이 늘어날 때, 사
 
 ## 3. 설치
 
-1) SwearBench: `python -m venv "%LOCALAPPDATA%/anger-check/venv"` 뒤 그 안의 pip로 `swearbench==0.2.1`을 설치한다.
+1) SwearBench: 아래 한 줄로 `<LOCALAPPDATA>/anger-check/venv`를 만들고 `swearbench==0.2.1`을 설치한다. `<LOCALAPPDATA>`는 `LOCALAPPDATA` 환경 변수가 가리키는 폴더다. 환경 변수는 Python이 읽으므로 PowerShell, Git Bash, cmd에서 똑같이 쓴다.
+
+```
+python -c "import os, subprocess, venv; d = os.path.join(os.environ['LOCALAPPDATA'], 'anger-check', 'venv'); venv.create(d, with_pip=True); subprocess.run([os.path.join(d, 'Scripts', 'python.exe'), '-m', 'pip', 'install', 'swearbench==0.2.1'], check=True)"
+```
+
 2) hook 등록: 프로젝트의 `.claude/settings.local.json`(레포에 올리지 않음)에 아래를 더한다. 훅 파일이 없는 브랜치(예: main)로 바꿔도 입력이 막히지 않도록, 파일이 있을 때만 실행한다.
 
 ```json
@@ -50,5 +55,5 @@ description: (개발 과정용) 사용자 메시지에 욕이 늘어날 때, 사
 }
 ```
 
-3) 가짜 홈과 판정 캐시는 `%LOCALAPPDATA%/anger-check/home`, 결과는 그 안의 `report/`에 생긴다.
+3) 판정 캐시는 `<LOCALAPPDATA>/anger-check/home/.cache`에 쌓인다. 실행마다 `<LOCALAPPDATA>/anger-check/runs/<시각>-<무작위>/`가 새로 생기고, 그 안에 가짜 홈과 결과(`report/angry.md`)가 있다.
 4) 판정기 `scripts/judge_cmd.py`는 진짜 홈의 `claude -p`로 넘긴다. Windows는 `PYTHONUTF8=1`이 필요하고, `run_check.py`가 넣는다.

@@ -1,9 +1,9 @@
 """지금 세션의 사용자 메시지를 SwearBench로 판정하고,
 AI 때문에 화난 메시지와 그 바로 앞 AI 행동을 뽑는다.
 
-- 실행마다 새 폴더(%LOCALAPPDATA%/anger-check/runs/<시각>-<무작위>)를 만들고, 그 안의 가짜 홈에
+- 실행마다 새 폴더(<LOCALAPPDATA>/anger-check/runs/<시각>-<무작위>)를 만들고, 그 안의 가짜 홈에
   이 세션 로그 하나만 둔다. 동시에 돌려도 서로의 결과를 덮어쓰지 않는다.
-- 판정 캐시(%LOCALAPPDATA%/anger-check/home/.cache/swearbench)는 실행끼리 함께 쓰고 지우지 않으므로
+- 판정 캐시(<LOCALAPPDATA>/anger-check/home/.cache/swearbench)는 실행끼리 함께 쓰고 지우지 않으므로
   이미 판정한 메시지는 다시 보내지 않는다.
 - 캐시에는 다른 세션의 판정도 쌓여 있다. 그래서 지금 세션 메시지마다 SwearBench와 같은 방식으로
   캐시 열쇠를 만들어, 열쇠가 정확히 맞는 판정만 센다.

@@ -4,7 +4,7 @@ dev-anger-check Skill을 돌리라는 알림을 Claude에게 붙인다.
 - 욕은 사용자가 따로 설명하지 않아도 기분이 드러나는 가장 분명한 지표다.
 - 조건: 이번 메시지에 욕 2개 이상, 또는 최근 3개 메시지 가운데 2개 이상에 욕.
   한 번 알린 뒤 5개 메시지 동안은 다시 알리지 않는다.
-- 상태는 %LOCALAPPDATA%/anger-check/state.json 에 둔다. 메시지 원문은 저장하지 않는다.
+- 상태는 <LOCALAPPDATA>/anger-check/state.json 에 둔다. 메시지 원문은 저장하지 않는다.
 """
 
 import json
