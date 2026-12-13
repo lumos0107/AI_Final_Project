@@ -221,7 +221,7 @@ def memory_db(sentences, *, people=3, merges=(), corrections=(), edits=()):
     for key, message, parent, replaced, status, formula, hearsay in sentences:
         span = message or f"m{key[1]}"
         db.execute(
-            "INSERT INTO sentences VALUES (?,?,?,?,?,'p1',?,?,?,?,'p1',?,NULL,NULL,0)",
+            "INSERT INTO sentences VALUES (?,?,?,?,?,'p1',?,?,?,?,'p1',?,NULL,NULL,0,9)",
             (
                 key,
                 "merge"
