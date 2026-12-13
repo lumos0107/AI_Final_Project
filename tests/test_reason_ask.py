@@ -96,6 +96,8 @@ def test_request_gives_the_same_result_as_the_formula_entered_directly():
     direct = answer_formula(calc, judge_b())
     assert asked["request"] == "b가 맞아?" and asked["status"] == "answered"
     assert {k: v for k, v in asked.items() if k != "request"} == direct
+    # 돌려준 식은 그대로 다시 넣을 수 있고, 같은 답이 나온다.
+    assert answer_formula(calc, asked["formulation"]) == direct
     (request,) = model.requests
     context = json.loads(request.messages()[1]["content"])
     assert context["request"] == "b가 맞아?"
@@ -104,7 +106,7 @@ def test_request_gives_the_same_result_as_the_formula_entered_directly():
     assert context["premises"][0]["said_by"] == "p1"
     assert request.schema["required"] == ["kind", "goal", "premises"]
 
-    assert asked["formulation"]["text"] == (
+    assert asked["formulation_text"] == (
         "“b” — 참인지, 거짓인지, 정해지지 않았는지 판정합니다. 활성 명제를 모두 씁니다."
     )
     on, off = asked["on"], asked["off"]
@@ -129,7 +131,7 @@ def test_wrong_goal_shows_a_counterexample_that_fits_the_original_formulas():
     assert evaluate(op("imp", atom("a"), atom("b")), model)
     assert not (model["a"] and model["b"])
     assert found["text"].count(":") == 4 and "a: " in found["text"]
-    assert "s1만 씁니다" in result["formulation"]["text"]
+    assert "s1만 씁니다" in result["formulation_text"]
     # 확정 참에는 반례가 없다.
     assert "counterexample" not in answer_formula(calc, judge_b())["on"]
 
@@ -316,7 +318,7 @@ def test_count_premise_is_verified_by_lean():
     goal = {"op": "count", "args": [A, B, {"op": "atom", "id": "d"}], "cmp": "le", "k": 1}
     asked = answer_formula(calc, dict(kind="judge", goal=goal, premises=None))
     assert asked["status"] == "answered" and asked["on"]["value"] is False
-    assert asked["formulation"]["text"].startswith("“a”, “b”, “d” 가운데 참인 것이 1개 이하")
+    assert asked["formulation_text"].startswith("“a”, “b”, “d” 가운데 참인 것이 1개 이하")
 
 
 @needs_lean
@@ -336,7 +338,7 @@ def test_command_answers_a_request_and_a_direct_formula(tmp_path, capsys):
     asked_args = [str(path), "--ask", "준호 가?", "--responses", str(replies)]
     assert main([*asked_args, "--lean-file", str(lean_file)]) == 0
     asked = json.loads(capsys.readouterr().out)
-    assert asked["formulation"]["text"].startswith("“준호가 이번 주 금요일 MT에 참석한다”")
+    assert asked["formulation_text"].startswith("“준호가 이번 주 금요일 MT에 참석한다”")
     assert (asked["on"]["value"], asked["on"]["evidence"]) == (True, ["m2", "m3", "m4", "m5"])
     assert asked["off"]["value"] is None and "교수가" in asked["off"]["counterexample"]["text"]
     assert asked["lean"]["status"] == "passed" and "source" not in asked["lean"]

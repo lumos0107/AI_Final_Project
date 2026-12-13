@@ -103,6 +103,15 @@ def describe(tree, calc, top=True):
 
 
 def formulation_data(form, calc):
+    """다시 넣을 수 있는 식(5-1 형식 그대로). 쉬운 설명은 formulation_text에 따로 둔다."""
+    return dict(
+        kind=form.kind,
+        goal=tree_to_data(form.goal),
+        premises=None if form.premise_ids is None else list(form.premise_ids),
+    )
+
+
+def formulation_text(form, calc):
     goal = describe(form.goal, calc)
     if form.kind == "judge":
         text = f"{goal} — 참인지, 거짓인지, 정해지지 않았는지 판정합니다."
@@ -112,12 +121,7 @@ def formulation_data(form, calc):
         text += " 활성 명제를 모두 씁니다."
     else:
         text += f" 활성 명제 가운데 {', '.join(form.premise_ids)}만 씁니다."
-    return dict(
-        kind=form.kind,
-        goal=tree_to_data(form.goal),
-        premises=None if form.premise_ids is None else list(form.premise_ids),
-        text=text,
-    )
+    return text
 
 
 def scoped(calc, form):
@@ -162,6 +166,7 @@ def answered(calc, form, results, lean, tries):
         status="answered",
         last_seq=calc.last_seq,
         formulation=formulation_data(form, calc),
+        formulation_text=formulation_text(form, calc),
         on=results["on"],
         off=results["off"],
         changed=comparable(results["on"]) != comparable(results["off"]),
@@ -293,6 +298,7 @@ def answer_request(calc, text, formulator, runner=run_lean):
                 stage="lean",
                 errors=errors,
                 formulation=formulation_data(form, calc),
+                formulation_text=formulation_text(form, calc),
             )
         )
     # 모델 호출 실패를 뺀 마지막 시도가 어디서 떨어졌는지로 가른다.
@@ -314,6 +320,7 @@ def answer_formula(calc, data, runner=run_lean):
         status="verification_failed",
         last_seq=calc.last_seq,
         formulation=formulation_data(form, calc),
+        formulation_text=formulation_text(form, calc),
         tries=tries,
     )
 
