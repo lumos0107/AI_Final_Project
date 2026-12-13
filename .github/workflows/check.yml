@@ -65,7 +65,7 @@ jobs:
                       continue
                   responses = Path("src/dialogue/fixtures") / f"{dialogue.stem}_reads_v1.json"
                   if not responses.is_file():
-                      continue
+                      raise SystemExit(f"실패 {dialogue.name} | 가짜 응답 {responses.as_posix()} 없음")
                   records = work / f"{dialogue.stem}-fake.db"
                   replay_db = work / f"{dialogue.stem}-replay.db"
                   fake = run_model(dialogue, records, "fake", "--responses", str(responses))
@@ -75,5 +75,5 @@ jobs:
                   print(f"통과 {dialogue.name} | {len(fake)}바이트 일치", flush=True)
                   checked += 1
           if checked == 0:
-              print("건너뜀 | 대화와 가짜 응답이 짝지어진 데모가 없습니다")
+              print("건너뜀 | 데모 대화가 없습니다")
           PY
