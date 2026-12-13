@@ -5,8 +5,9 @@
 - 사람이 읽을 수 있게 messages.md 도 만든다: 사용자가 직접 친 메시지와, 그 바로 앞 AI 답의 글.
 
 쓰는 법:
-  python extract_session.py --out <점검용 폴더>               # 가장 최근에 바뀐 세션
-  python extract_session.py --out <폴더> --session <세션 ID 또는 jsonl 경로>
+  python extract_session.py --out <점검용 폴더> --session <세션 ID 또는 jsonl 경로>
+
+--session 은 꼭 준다. 빠뜨리면 다른 프로젝트 대화를 고르지 않도록 멈춘다.
 
 --out 은 없거나 비어 있는 새 폴더여야 한다. 이미 무언가 든 폴더면 지우지 않고 멈춘다.
 """
@@ -21,18 +22,13 @@ PROJECTS = Path.home() / ".claude" / "projects"
 
 
 def find_session(arg):
-    if arg:
-        p = Path(arg)
-        if p.is_file():
-            return p
-        hits = list(PROJECTS.glob(f"*/{arg}.jsonl"))
-        if not hits:
-            sys.exit(f"세션을 찾지 못함: {arg}")
-        return hits[0]
-    files = [p for p in PROJECTS.glob("*/*.jsonl")]
-    if not files:
-        sys.exit("세션 로그가 없음")
-    return max(files, key=lambda p: p.stat().st_mtime)
+    p = Path(arg)
+    if p.is_file():
+        return p
+    hits = list(PROJECTS.glob(f"*/{arg}.jsonl"))
+    if not hits:
+        sys.exit(f"세션을 찾지 못함: {arg}")
+    return hits[0]
 
 
 def text_of(content):
@@ -57,7 +53,7 @@ def is_typed_by_user(d):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
-    ap.add_argument("--session")
+    ap.add_argument("--session", required=True)
     a = ap.parse_args()
 
     src = find_session(a.session)

@@ -12,7 +12,7 @@ AI 때문에 화난 메시지와 그 바로 앞 AI 행동을 뽑는다.
   (AI를 향한 분노 메시지마다 분노 정도, 화난 방식, 사용자 말, 바로 앞 AI 답)
 
 쓰는 법:
-  python run_check.py --transcript <세션 jsonl 경로>   # 없으면 가장 최근 세션
+  python run_check.py --transcript <세션 jsonl 경로>   # 꼭 준다. 빠뜨리면 멈춘다.
 """
 
 import argparse
@@ -35,13 +35,6 @@ REAL_HOME = Path.home()
 
 # SwearBench 0.2.1(judge.py)의 채점 기준 판. 캐시 열쇠에 들어간다.
 RUBRIC_VERSION = "2"
-
-
-def newest_session():
-    files = list((REAL_HOME / ".claude" / "projects").glob("*/*.jsonl"))
-    if not files:
-        sys.exit("세션 로그가 없음")
-    return max(files, key=lambda p: p.stat().st_mtime)
 
 
 def text_of(content):
@@ -109,12 +102,12 @@ def load_labels(lab):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--transcript")
+    ap.add_argument("--transcript", required=True)
     a = ap.parse_args()
     if not SWB.exists():
         sys.exit(f"SwearBench가 없음: {SWB}  (python -m venv 뒤 pip install swearbench==0.2.1)")
 
-    src = Path(a.transcript) if a.transcript else newest_session()
+    src = Path(a.transcript)
     RUNS.mkdir(parents=True, exist_ok=True)
     run = Path(tempfile.mkdtemp(prefix=time.strftime("%Y%m%d-%H%M%S-"), dir=RUNS))
     home = run / "home"

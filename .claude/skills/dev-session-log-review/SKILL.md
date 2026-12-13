@@ -10,10 +10,10 @@ description: (개발 과정용) Claude Code 세션 하나의 대화 로그를 �
 ## 1. 세션 하나만 떼어 내기
 
 ```
-python scripts/extract_session.py --out <점검용 폴더> [--session <세션 ID>]
+python scripts/extract_session.py --out <점검용 폴더> --session <세션 ID 또는 jsonl 경로>
 ```
 
-- `--session`을 빼면 가장 최근에 바뀐 세션(보통 지금 세션)을 고른다.
+- `--session`은 꼭 준다. 빼면 다른 프로젝트 대화를 고르지 않도록 멈춘다.
 - 점검용 폴더는 없거나 비어 있는 새 폴더로 준다. 이미 무언가 든 폴더면 지우지 않고 멈춘다.
 - 점검용 폴더는 가짜 홈이다. 안에 `.claude/projects/<폴더>/<세션>.jsonl` 하나만 있다.
 - `messages.md`에 사용자가 직접 친 메시지와 바로 앞 AI 답이 정리된다. 먼저 이 파일을 열어 메시지 수와 내용을 확인한다.

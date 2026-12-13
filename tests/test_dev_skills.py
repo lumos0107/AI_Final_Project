@@ -171,3 +171,23 @@ def test_run_check_uses_new_folder_each_run(anger, tmp_path, capsys):
     assert first.exists() and second.exists()
     homes = [c["env"]["HOME"] for c in anger["calls"]]
     assert homes[0] != homes[1]
+
+
+# 세션 경로를 빠뜨리면 가장 최근 세션을 고르지 않고 멈춘다.
+
+
+def test_extract_requires_session(tmp_path, monkeypatch):
+    mod = load("dev-session-log-review/scripts/extract_session.py")
+    monkeypatch.setattr(mod, "PROJECTS", tmp_path / "none")
+    with pytest.raises(SystemExit) as e:
+        run_main(mod, monkeypatch, "--out", str(tmp_path / "out"))
+    assert e.value.code == 2
+    assert not (tmp_path / "out").exists()
+
+
+def test_run_check_requires_transcript(anger, monkeypatch):
+    monkeypatch.setattr(anger["mod"], "REAL_HOME", Path("/없는/홈"))
+    with pytest.raises(SystemExit) as e:
+        run_main(anger["mod"], monkeypatch)
+    assert e.value.code == 2
+    assert anger["calls"] == []
