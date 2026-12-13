@@ -321,15 +321,38 @@ def test_count_premise_is_verified_by_lean():
     assert asked["formulation_text"].startswith("“a”, “b”, “d” 가운데 참인 것이 1개 이하")
 
 
-@needs_lean
-def test_command_answers_a_request_and_a_direct_formula(tmp_path, capsys):
-    from src.reason.__main__ import main
-
+def mt_db(tmp_path):
     path = tmp_path / "mt.sqlite"
     with closing(create_dialogue(path, "mt")) as db:
         messages, reader = demo_input("mt")
         for message in messages:
             append_message(db, **message, reader=reader)
+    return path
+
+
+def test_command_checks_arguments_without_lean(tmp_path, capsys, monkeypatch):
+    from src.reason.__main__ import main
+
+    # Lean이 없는 환경에서도 인수 검사와 계산 입력 출력은 시험한다.
+    monkeypatch.setattr(lean, "lean_command", lambda: None)
+    path = mt_db(tmp_path)
+    assert main([str(path), "--input"]) == 0
+    data = json.loads(capsys.readouterr().out)
+    assert [p["id"] for p in data["premises"]] == ["m2.s1", "m3.s1", "m4.s1", "m5.s1"]
+    assert main([str(path), "--ask", "준호 가?"]) == 2
+    assert "--responses" in capsys.readouterr().err
+    unknown = '{"kind":"judge","goal":{"op":"atom","id":"x"},"premises":null}'
+    assert main([str(path), "--formula", unknown]) == 2
+    assert "없는 원자" in capsys.readouterr().err
+    assert main([str(path), "--ask", "준호 가?", "--input"]) == 2
+    assert main([str(tmp_path / "missing.sqlite")]) == 2
+
+
+@needs_lean
+def test_command_answers_a_request_and_a_direct_formula(tmp_path, capsys):
+    from src.reason.__main__ import main
+
+    path = mt_db(tmp_path)
     junho = {"op": "atom", "id": "dlg_p4_attend_e1"}
     formula = dict(kind="judge", goal=junho, premises=None)
     replies = tmp_path / "replies.json"
@@ -348,33 +371,14 @@ def test_command_answers_a_request_and_a_direct_formula(tmp_path, capsys):
     direct = json.loads(capsys.readouterr().out)
     assert {k: v for k, v in asked.items() if k != "request"} == direct
 
-    assert main([str(path), "--ask", "준호 가?"]) == 2
-    assert "--responses" in capsys.readouterr().err
-    assert (
-        main(
-            [
-                str(path),
-                "--formula",
-                '{"kind":"judge","goal":{"op":"atom","id":"x"},"premises":null}',
-            ]
-        )
-        == 2
-    )
-    assert "없는 원자" in capsys.readouterr().err
-    assert main([str(path), "--ask", "준호 가?", "--input"]) == 2
-
     assert main([str(path)]) == 0
     shown = json.loads(capsys.readouterr().out)
     assert shown["on"]["status"] == "normal" and len(shown["changed_targets"]) == 3
     assert shown["lean"]["status"] == "passed"
-    assert main([str(path), "--input"]) == 0
-    data = json.loads(capsys.readouterr().out)
-    assert [p["id"] for p in data["premises"]] == ["m2.s1", "m3.s1", "m4.s1", "m5.s1"]
     assert main([str(path), "--formula", json.dumps(formula | dict(kind="condition"))]) == 0
     found = json.loads(capsys.readouterr().out)["off"]
     assert found["condition_status"] == "found"
     assert [c.get("label") for c in found["conditions"]] == [None, "가정할 상황"]
-    assert main([str(tmp_path / "missing.sqlite")]) == 2
 
 
 def test_empty_dialogue_says_there_is_nothing_to_verify_without_running_lean():
