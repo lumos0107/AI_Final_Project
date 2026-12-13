@@ -4,7 +4,28 @@ from itertools import product
 
 import pytest
 
+from src.dialogue import db as dialogue_db
 from src.dialogue.db import TABLES, InputError, create_dialogue, open_dialogue
+
+
+@pytest.mark.parametrize(
+    ("constant", "stored", "label"),
+    [
+        ("SCHEMA_VERSION", dialogue_db.SCHEMA_VERSION - 1, "스키마"),
+        ("RULE_VERSION", "old-rule", "규칙"),
+        ("PROMPT_VERSION", "old-prompt", "지시문"),
+    ],
+)
+def test_open_reports_file_and_code_versions(tmp_path, monkeypatch, constant, stored, label):
+    path = tmp_path / "dialogue"
+    expected = getattr(dialogue_db, constant)
+    with monkeypatch.context() as patch:
+        patch.setattr(dialogue_db, constant, stored)
+        create_dialogue(path, "d").close()
+    with pytest.raises(InputError) as error, closing(open_dialogue(path, readonly=True)):
+        pass
+    message = str(error.value)
+    assert label in message and f"파일 {stored}" in message and f"코드 {expected}" in message
 
 
 def test_create_and_reopen(tmp_path):

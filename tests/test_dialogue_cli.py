@@ -1,5 +1,7 @@
 import json
 import sqlite3
+import subprocess
+import sys
 from contextlib import closing
 
 import pytest
@@ -10,6 +12,30 @@ from src.dialogue.readers import ROOT
 from src.dialogue.session import load_session
 
 MT = ROOT.parents[1] / "examples/mt.json"
+
+
+def test_cli_writes_utf8_on_cp949_streams(tmp_path, monkeypatch):
+    dialogue = json.loads((ROOT.parents[1] / "examples/demo/mt.json").read_text(encoding="utf-8"))
+    reads = json.loads((ROOT / "fixtures/mt_reads_v1.json").read_text(encoding="utf-8"))
+    dialogue["messages"][-1]["text"] += "😢"
+    reads[-1]["items"][0]["evidence"][0]["quote"] = dialogue["messages"][-1]["text"]
+    session, responses, db = tmp_path / "session.json", tmp_path / "reads.json", tmp_path / "db"
+    session.write_text(json.dumps(dialogue, ensure_ascii=False), encoding="utf-8")
+    responses.write_text(json.dumps(reads, ensure_ascii=False), encoding="utf-8")
+    monkeypatch.setenv("PYTHONIOENCODING", "cp949")
+    command = [sys.executable, "-m", "src.dialogue", str(session), "--db", str(db)]
+    result = subprocess.run(
+        [*command, "--model", "fake", "--responses", str(responses)], capture_output=True
+    )
+    assert result.returncode == 0, result.stderr
+    lines = result.stdout.decode("utf-8").splitlines()
+    assert len(lines) == 5
+    assert "😢" in json.loads(lines[-1])["read"]["items"][0]["evidence"][0]["quote"]
+    assert db.is_file() and not (tmp_path / "db.partial").exists()
+
+    error = subprocess.run([*command, "--model", "replay"], capture_output=True)
+    assert error.returncode == 2
+    assert "입력 오류" in error.stderr.decode("utf-8")
 
 
 @pytest.mark.parametrize("model", ["fake", "replay", "ollama", "openai"])
