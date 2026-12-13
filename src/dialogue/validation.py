@@ -56,6 +56,15 @@ def shape(value, schema, path):
         raise FormatError(path, "null이 필요합니다")
 
 
+# 다시 시도할 때 읽는 쪽이 고칠 곳을 알 수 있게, 맞는 모양을 같이 적는다.
+NO_PROPOSITION_FIX = (
+    "명제 없는 말은 reason을 question, greeting, cancellation, other 가운데 하나로 두고"
+    " results와 conditions를 비웁니다"
+)
+DIRECT_SOURCE_FIX = "직접 발언의 source는 speaker와 같은 참여자 ID입니다"
+JOIN_FIX = "목록이 있으면 묶음을 all 또는 any로, 목록이 비었으면 null로 둡니다"
+
+
 @dataclass
 class Checked:
     new_entities: dict = field(default_factory=lambda: {k: [] for k in TABLE})
@@ -216,7 +225,7 @@ class Inspector:
             if source != "unknown":
                 it["source"] = self.resolve(source, ("people", "external"), path + ".source")
         elif source != speaker:
-            raise FormatError(path + ".source", "직접 발언의 출처는 화자입니다")
+            raise FormatError(path + ".source", DIRECT_SOURCE_FIX)
         for i, fill in enumerate(it["fills"]):
             self.anchor(fill["from"], f"{path}.fills[{i}].from")
         if it["relation"]:
@@ -232,7 +241,7 @@ class Inspector:
                 or it["conditions"]
                 or it["results"]
             ):
-                raise FormatError(path + ".reason", "명제 없는 말의 종류와 칸이 맞지 않습니다")
+                raise FormatError(path + ".reason", NO_PROPOSITION_FIX)
             if reason == "cancellation" and (it["relation"] or {}).get("kind") != "correct":
                 raise FormatError(path + ".relation", "취소한 앞 문장이 필요합니다")
         if bool(it["conditions"]) != bool(it["condition_kind"]):
@@ -240,7 +249,7 @@ class Inspector:
         predicates = []
         for group, join in (("conditions", "condition_join"), ("results", "result_join")):
             if bool(it[group]) != bool(it[join]):
-                raise FormatError(path + "." + join, "묶음과 목록이 맞지 않습니다")
+                raise FormatError(path + "." + join, JOIN_FIX)
             for i, fact in enumerate(it[group]):
                 field_path = f"{path}.{group}[{i}]"
                 if "subject" in fact:
