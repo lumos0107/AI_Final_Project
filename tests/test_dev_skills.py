@@ -3,6 +3,7 @@
 import hashlib
 import importlib.util
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -199,3 +200,48 @@ def test_run_check_fails_without_cache(anger, tmp_path, capsys):
         anger["run"](src)
     assert "판정 결과를 찾지 못함" in str(e.value.code)
     assert "angry=" not in capsys.readouterr().out
+
+
+# judge_cmd.py: 판정 요청만 넘기고, 작업 폴더 밖에서 도구를 끈 채 부른다.
+
+FAKE_CLI = """import json, os, sys
+rec = {"args": sys.argv[1:], "cwd": os.getcwd(), "stdin": sys.stdin.read()}
+with open(os.environ["FAKE_CLI_LOG"], "w", encoding="utf-8") as f:
+    json.dump(rec, f)
+print("[]")
+"""
+
+
+@pytest.mark.parametrize(
+    "rel", ["dev-anger-check/scripts/judge_cmd.py", "dev-session-log-review/scripts/judge_cmd.py"]
+)
+def test_judge_cmd_isolated_without_tools(rel, tmp_path):
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    (bin_dir / "fake_cli.py").write_text(FAKE_CLI, encoding="utf-8")
+    if sys.platform == "win32":
+        (bin_dir / "claude.cmd").write_text(
+            f'@"{sys.executable}" "{bin_dir / "fake_cli.py"}" %*\r\n', encoding="utf-8"
+        )
+    else:
+        cli = bin_dir / "claude"
+        cli.write_text(f'#!/bin/sh\nexec "{sys.executable}" "{bin_dir / "fake_cli.py"}" "$@"\n')
+        cli.chmod(0o755)
+    log = tmp_path / "log.json"
+    env = dict(os.environ, PATH=str(bin_dir), SWB_REAL_HOME=str(tmp_path / "real"))
+    env["FAKE_CLI_LOG"] = str(log)
+    r = subprocess.run(
+        [sys.executable, str(SKILLS / rel)],
+        input=b"judge this",
+        capture_output=True,
+        env=env,
+        cwd=ROOT,
+    )
+    assert r.returncode == 0, r.stderr.decode(errors="replace")
+    assert r.stdout.strip() == b"[]"
+    rec = json.loads(log.read_text(encoding="utf-8"))
+    assert rec["args"] == ["-p", "--tools", ""]
+    assert rec["stdin"] == "judge this"
+    cwd = Path(rec["cwd"]).resolve()
+    assert cwd != ROOT and ROOT not in cwd.parents
+    assert not cwd.exists()
