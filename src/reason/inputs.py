@@ -44,13 +44,16 @@ class CalcInput:
         raise InputError(f"없는 원자입니다: {key}")
 
 
-def expand(node, targets, path="formula"):
-    """저장 나무를 계산 나무로 바꾼다. 인원 규칙은 지금의 판정할 대상으로 펼친다."""
+def expand(node, targets, people, path="formula"):
+    """저장 나무를 계산 나무로 바꾼다. 인원 규칙은 지금의 판정할 대상으로 펼친다.
+
+    인원은 판정할 대상 가운데 대화 참여자인 주체만 센다. 외부 사실은 세지 않는다(04 문서 3장).
+    """
     op = node["op"]
     if op == "atom":
         return Atom(node["id"])
     if op != "count":
-        args = (expand(a, targets, f"{path}.args[{i}]") for i, a in enumerate(node["args"]))
+        args = (expand(a, targets, people, f"{path}.args[{i}]") for i, a in enumerate(node["args"]))
         return Operation(op, tuple(args))
     rule = node["rule"]
     members = tuple(
@@ -58,7 +61,7 @@ def expand(node, targets, path="formula"):
         for subject, predicate, event, atom in targets
         if predicate == rule["predicate"]
         and event == rule["event"]
-        and subject is not None
+        and subject in people
         and subject != rule["exclude_subject"]
     )
     return Count(members, node["cmp"], node["k"])
@@ -80,6 +83,7 @@ def build_input(db):
             raise InputError(f"판정할 대상에 원자가 없습니다: {target['id']}")
         targets.append((*meaning, by_meaning[meaning]))
     target_atoms = {atom for *_, atom in targets}
+    people = set(catalog["people"])
 
     def kind(row):
         if row["id"] in target_atoms:
@@ -97,7 +101,12 @@ def build_input(db):
         atoms=atoms,
         premises=tuple(
             CalcPremise(
-                p.id, p.sentence, expand(p.formula, targets), p.speaker, p.hearsay, p.evidence
+                p.id,
+                p.sentence,
+                expand(p.formula, targets, people),
+                p.speaker,
+                p.hearsay,
+                p.evidence,
             )
             for p in premises
         ),

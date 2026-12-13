@@ -354,6 +354,18 @@ def test_count_rule_expands_with_current_targets_and_respects_exclusions():
     assert len(whole.premises[0].formula.args[0].args) == 3
 
 
+def test_count_rule_skips_external_fact_even_when_it_is_a_target():
+    # 04 문서 3장: 외부 사실(강사)은 판정할 대상으로 넣어도 인원에 세지 않는다.
+    rule = {"op": "imp", "args": [count_rule(1, "p1"), leaf(1)]}
+    db = memory_db([("m1.s1", "m1", None, None, "proposition", rule, False)])
+    db.execute("INSERT INTO targets VALUES ('t9','x1','신청',NULL,'[]')")
+    db.execute("INSERT INTO atoms VALUES ('apply_x1','강사 신청','x1','신청',NULL)")
+    calc = build_input(db)
+    members = calc.premises[0].formula.args[0]
+    assert [a.id for a in members.args] == ["apply_p2", "apply_p3"]
+    assert judge(calc)["judgments"]["apply_p1"]["value"] is None
+
+
 def test_command_prints_judgment_input_and_condition(tmp_path, capsys):
     from contextlib import closing
 
