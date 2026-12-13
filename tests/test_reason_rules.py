@@ -398,7 +398,8 @@ def test_command_prints_judgment_input_and_condition(tmp_path, capsys):
     assert main([str(tmp_path / "missing.sqlite")]) == 2
 
 
-def test_two_conditions_are_searched_only_when_no_single_condition_is_enough():
+def test_condition_is_one_atom_and_two_atom_answers_are_not_searched():
+    # 04 문서 12장 마 5): 조건은 길이 1. 두 원자가 함께 있어야 하면 "찾지 못함".
     calc = calc_of(
         [
             (op("imp", op("and", atom("a"), atom("x")), atom("b")), ["m1"], False),
@@ -406,20 +407,7 @@ def test_two_conditions_are_searched_only_when_no_single_condition_is_enough():
         ],
         dict(a="target", b="target", c="target", x="external"),
     )
-    found = find_conditions(calc, atom("b"))
-    assert found["status"] == "found"
-    assert [(c["formula"], c["evidence"], c.get("label")) for c in found["conditions"]] == [
-        (
-            {"op": "and", "args": [{"op": "atom", "id": "a"}, {"op": "atom", "id": "x"}]},
-            ["m1"],
-            "가정할 상황",
-        ),
-        (
-            {"op": "and", "args": [{"op": "atom", "id": "c"}, {"op": "atom", "id": "x"}]},
-            ["m1", "m2"],
-            "가정할 상황",
-        ),
-    ]
+    assert find_conditions(calc, atom("b")) == dict(status="not_found", conditions=[])
     assert find_conditions(calc, atom("a"))["conditions"][0]["formula"] == {"op": "atom", "id": "c"}
 
 
