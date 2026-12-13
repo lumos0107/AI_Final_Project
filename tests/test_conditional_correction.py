@@ -15,8 +15,17 @@ def db(tmp_path):
 
 
 @pytest.mark.parametrize("kind", ["correct", "add"])
-def test_complete_conditional_restatement(db, kind):
-    old, text = "나 감", "아 근데 수빈이 가면 갈게"
+@pytest.mark.parametrize(
+    "text",
+    [
+        "아 근데 수빈이 가면 갈게",
+        "근데 수빈이 가면 갈게",
+        "아 그런데 수빈이 가면 갈게",
+        "아근데 수빈이 가면 갈게",
+    ],
+)
+def test_complete_conditional_restatement(db, text, kind):
+    old = "나 감"
     put(db, "화자", old, empty_read([entry(1, old, predicate="참석")]))
     current = conditional(2, text)
     current["conditions"][0].update(subject="@p1", predicate="참석")

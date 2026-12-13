@@ -1,5 +1,7 @@
 """검사한 발언을 고정된 한국어 문장 틀로 읽는다."""
 
+NOMINAL_PREDICATES = ("참석", "신청", "발송", "회비 납부")
+
 
 def particle(name, consonant, vowel):
     last = ord(name[-1]) - ord("가")
@@ -43,7 +45,7 @@ def phrase(fact, names, speaker):
         positive = phrase(dict(fact, negation=None), names, speaker)
         return f"「{positive}」라는 말이 사실이 아니다"
     modifier = f"{neg} " if neg else ""
-    if predicate in ("참석", "신청", "발송", "회비 납부"):
+    if predicate in NOMINAL_PREDICATES:
         verb = predicate + (" " if neg else "") + modifier + "한다"
     elif predicate == "답변에 표를 넣다":
         verb = "답변에 표를 " + modifier + "넣는다"
@@ -116,7 +118,7 @@ def count_scope(item, targets=()):
     }
     if len(results) > 1:
         return None
-    # 조건에 실제로 언급된 서술만 후보로 남긴다. 결과 절의 동사는 근거가 아니다.
+    # 조건 절에서 서술이 분명하면 그 짝을 먼저 쓴다.
     clauses = [q["quote"].split("면", 1)[0] for q in item["evidence"] if "면" in q["quote"]]
     scopes = {
         (predicate, event)
@@ -128,11 +130,19 @@ def count_scope(item, targets=()):
     }
     if len(scopes) == 1:
         return next(iter(scopes))
-    if len(targets) == 1 and any(
-        clause.rstrip().endswith(("명이", "명 이상이", "명 이하이", "명 초과이", "명 미만이"))
-        for clause in clauses
-    ):
-        return next(iter(targets))
+    if len(targets) == 1:
+        (target,) = targets
+        if any(
+            clause.rstrip().endswith(("명이", "명 이상이", "명 이하이", "명 초과이", "명 미만이"))
+            for clause in clauses
+        ):
+            return target
+        # '신청하면 발송'처럼 조건에 다른 행동을 명시한 경우에는 결과로 대신 셀 수 없다.
+        named_actions = tuple(predicate + "하" for predicate in NOMINAL_PREDICATES)
+        if target in results and not any(
+            clause.rstrip().endswith(named_actions) for clause in clauses
+        ):
+            return target
     return None
 
 
