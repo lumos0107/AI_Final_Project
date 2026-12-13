@@ -13,10 +13,10 @@
 3) 커밋 전에 저장소 루트에서 다음 네 명령이 모두 통과하는지 확인합니다.
 
    ```sh
+   uv lock --check
    uv run ruff format --check .
    uv run ruff check .
    uv run pytest
-   uv lock --check
    ```
 
 4) 데모가 있는 단계에서는 각 대화를 가짜 응답으로 실행한 뒤 그 DB를 재생합니다. 두 실행의 표준 출력이 바이트 단위로 같은지 확인합니다.
