@@ -67,7 +67,7 @@ def test_demo_formula_after_every_message(db, name):
                 json.dumps(formula, sort_keys=True),
                 bool(row["hearsay"]),
             ] += 1
-        assert actual == expected, (name, seq)
+        assert actual == expected, f"{name} m{seq} 명제 목록 불일치"
     reader.finish()
 
 
@@ -104,5 +104,5 @@ def test_demo_comparison_counts_siblings(db, tmp_path, monkeypatch, actual):
     if list(predicates) == actual:
         test_demo_formula_after_every_message(db, "siblings")
     else:
-        with pytest.raises(AssertionError):
+        with pytest.raises(AssertionError, match=r"^siblings m1 명제 목록 불일치"):
             test_demo_formula_after_every_message(db, "siblings")

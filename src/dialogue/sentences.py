@@ -56,14 +56,15 @@ def phrase(fact, names, speaker):
     return prefix + event_text + verb
 
 
-def joined(facts, join, names, speaker, shown):
+def joined(facts, join, names, speaker, shown, *, mark_unspecified=False):
     def render(fact):
         event = fact.get("event")
         if shown is not None and event in shown:
             fact = dict(fact, event=None)
         elif shown is not None and event is not None:
             shown.add(event)
-        return phrase(fact, names, speaker)
+        text = phrase(fact, names, speaker)
+        return "(사건 미지정) " + text if mark_unspecified and event is None else text
 
     if len(facts) == 1:
         return render(facts[0])
@@ -105,15 +106,34 @@ def clause(text, kind):
     raise ValueError("문장 틀에 대응하는 조건 어미가 없습니다")
 
 
-def count_scope(item):
+def count_scope(item, targets=()):
     if "count_scope" in item:
-        return tuple(item["count_scope"])
-    scopes = {
+        return tuple(item["count_scope"]) if item["count_scope"] else None
+    results = {
         (r["predicate"], r["event"])
         for r in item["results"]
         if r["kind"] == "fact" and (r["subject"] or "").startswith("p")
     }
-    return next(iter(scopes)) if len(scopes) == 1 else None
+    if len(results) > 1:
+        return None
+    # 조건에 실제로 언급된 서술만 후보로 남긴다. 결과 절의 동사는 근거가 아니다.
+    clauses = [q["quote"].split("면", 1)[0] for q in item["evidence"] if "면" in q["quote"]]
+    scopes = {
+        (predicate, event)
+        for predicate, event in (targets or results)
+        if any(
+            predicate in clause or (predicate == "참석" and clause.endswith("가"))
+            for clause in clauses
+        )
+    }
+    if len(scopes) == 1:
+        return next(iter(scopes))
+    if len(targets) == 1 and any(
+        clause.rstrip().endswith(("명이", "명 이상이", "명 이하이", "명 초과이", "명 미만이"))
+        for clause in clauses
+    ):
+        return next(iter(targets))
+    return None
 
 
 def simple_sentence(item, names):
@@ -138,7 +158,14 @@ def simple_sentence(item, names):
 
     def part(which):
         facts = conditions if which == "condition" else results
-        return joined(facts, item[which + "_join"], names, who, shown)
+        return joined(
+            facts,
+            item[which + "_join"],
+            names,
+            who,
+            shown,
+            mark_unspecified=which == "result" and bool(events),
+        )
 
     kind = item["condition_kind"]
     if kind is None or kind == "even_if":

@@ -20,6 +20,19 @@ def message_result(db, message_id):
             failure=None,
             sentences=[],
         )
+        final = db.execute(
+            "SELECT final_read FROM llm_calls WHERE message_id=? AND final_read IS NOT NULL",
+            (message_id,),
+        ).fetchone()
+        if final:
+            read = json.loads(final["final_read"])
+            if notes := read.get("processing_notes"):
+                result["processing_notes"] = notes
+            declarations = [
+                hold for hold in read.get("holds", []) if hold["owner"].startswith("new_entities.")
+            ]
+            if declarations:
+                result["declaration_holds"] = declarations
         if message["status"] == "failed":
             result["failure"] = dict(code=message["failure_code"], reason=message["failure_reason"])
             return result

@@ -91,10 +91,13 @@ def register_speaker(groups, name, role, message):
         raise InputError("화자 이름과 역할을 확인해 주세요")
     people = groups["people"]
     matches = named(people, [name])
-    if len(matches) > 1 or matches and matches[0]["role"] != role:
+    if len(matches) > 1:
         raise InputError("화자 이름 또는 역할이 등록된 참여자와 충돌합니다")
     if matches:
-        return matches[0]["id"], None
+        person = matches[0]
+        if person["role"] != role and not any("quote" in span for span in person["evidence"]):
+            raise InputError("화자 역할이 등록된 참여자와 충돌합니다")
+        return person["id"], None
     key = next_id("people", people)
     new = dict(
         id=key,
@@ -107,10 +110,21 @@ def register_speaker(groups, name, role, message):
     return key, new
 
 
+def is_external_fact(target, external):
+    fact = external.get(target["subject"])
+    return bool(
+        fact
+        and not fact.get("excluded")
+        and (fact["predicate"], fact["event"]) == (target["predicate"], target["event"])
+    )
+
+
 def add_declaration(kind, fields, groups, path):
     """유효 목록과 대조해 기존 ID를 찾거나 최초 행을 만든다."""
     records = groups[kind]
     if kind == "targets":
+        if is_external_fact(fields, groups["external"]):
+            raise FormatError(path, "같은 외부 사실을 판정 대상으로 등록할 수 없습니다")
         matches = [
             r
             for r in records.values()
@@ -139,6 +153,8 @@ def add_declaration(kind, fields, groups, path):
         old = matches[0]
         if kind == "people" and not set(names) <= {old["name"], *old.get("aliases", [])}:
             raise FormatError(path, "새 이름 또는 별명이 기존 참여자와 겹칩니다")
+        if kind == "external" and fields["name"] not in (old["name"], *old["aliases"]):
+            raise FormatError(path, "호칭만으로 기존 외부 사실을 정할 수 없습니다")
         if old.get("excluded") or any(
             k in fields and fields[k] != old[k] for k in ("role", "predicate", "event")
         ):

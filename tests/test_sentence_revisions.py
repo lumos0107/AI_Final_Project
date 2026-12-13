@@ -165,7 +165,17 @@ def test_internal_fill_stays_on_fragment(dialogue_db):
     current["fills"] = [dict(field="event", **{"from": anchor(1, "신청하면")})]
     combined = conditional(2, "나 감")
     combined["fills"] = current["fills"]
-    put(c, "유진", "나 감", empty_read([current], [change("merge", "신청하면", "나 감", combined)]))
+    read = put(
+        c, "유진", "나 감", empty_read([current], [change("merge", "신청하면", "나 감", combined)])
+    )
+    assert read["processing_notes"] == []
+    assert c.execute("SELECT status FROM sentences WHERE id='m1.s1'").fetchone()[0] == "replaced"
+    assert [
+        tuple(row)
+        for row in c.execute(
+            "SELECT merged_id,position,source_sentence_id FROM merge_sources ORDER BY position"
+        )
+    ] == [("m2.s2", 1, "m1.s1"), ("m2.s2", 2, "m2.s1")]
     assert [
         (r["sentence_id"], r["from_sentence_id"]) for r in c.execute("SELECT * FROM fills")
     ] == [("m2.s1", "m1.s1")]

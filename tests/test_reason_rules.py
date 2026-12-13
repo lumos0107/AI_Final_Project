@@ -221,7 +221,7 @@ def memory_db(sentences, *, people=3, merges=(), corrections=(), edits=()):
     for key, message, parent, replaced, status, formula, hearsay in sentences:
         span = message or f"m{key[1]}"
         db.execute(
-            "INSERT INTO sentences VALUES (?,?,?,?,?,'p1',?,?,?,?,'p1',?,NULL,NULL,0)",
+            "INSERT INTO sentences VALUES (?,?,?,?,?,'p1',?,?,?,?,'p1',?,NULL,NULL,0,9)",
             (
                 key,
                 "merge"
@@ -354,6 +354,18 @@ def test_count_rule_expands_with_current_targets_and_respects_exclusions():
     assert len(whole.premises[0].formula.args[0].args) == 3
 
 
+def test_count_rule_skips_external_fact_even_when_it_is_a_target():
+    # 04 문서 3장: 외부 사실(강사)은 판정할 대상으로 넣어도 인원에 세지 않는다.
+    rule = {"op": "imp", "args": [count_rule(1, "p1"), leaf(1)]}
+    db = memory_db([("m1.s1", "m1", None, None, "proposition", rule, False)])
+    db.execute("INSERT INTO targets VALUES ('t9','x1','신청',NULL,'[]')")
+    db.execute("INSERT INTO atoms VALUES ('apply_x1','강사 신청','x1','신청',NULL)")
+    calc = build_input(db)
+    members = calc.premises[0].formula.args[0]
+    assert [a.id for a in members.args] == ["apply_p2", "apply_p3"]
+    assert judge(calc)["judgments"]["apply_p1"]["value"] is None
+
+
 def test_two_conditions_are_searched_only_when_no_single_condition_is_enough():
     calc = calc_of(
         [
@@ -377,3 +389,16 @@ def test_two_conditions_are_searched_only_when_no_single_condition_is_enough():
         ),
     ]
     assert find_conditions(calc, atom("a"))["conditions"][0]["formula"] == {"op": "atom", "id": "c"}
+
+
+def test_condition_search_on_conflict_gives_the_clashing_premises():
+    # 판정과 같은 충돌 근거를 조건 찾기도 준다.
+    rows = [
+        ("m1.s1", "m1", None, None, "proposition", leaf(1), False),
+        ("m2.s1", "m2", None, None, "proposition", {"op": "not", "args": [leaf(1)]}, False),
+    ]
+    calc = build_input(memory_db(rows))
+    found = find_conditions(calc, Atom("apply_p2"))
+    assert found["status"] == "conflict" and found["conditions"] == []
+    assert found["conflict"] == judge(calc)["conflict"]
+    assert found["conflict"] == {"premise_ids": ["m1.s1", "m2.s1"], "evidence": ["m1", "m2"]}

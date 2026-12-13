@@ -1,12 +1,17 @@
 import json
+import operator
 from copy import deepcopy
 
 import pytest
-from test_sentence_structure import empty_read, entry, put
+from hypothesis import example, given, settings
+from hypothesis import strategies as st
+from test_sentence_structure import anchor, empty_read, entry, put
 from test_simple_sentences import FORMS, NAMES
 
 from src.dialogue.propositions import CannotForm, compile_item
 from src.dialogue.sentences import simple_sentence
+from src.dialogue.stored_tree import inspect_formula
+from src.formula.tree import evaluate, parse_tree
 
 
 def atom(key):
@@ -75,6 +80,35 @@ def test_count_including_speaker(cmp, k, normalized, bound):
     assert compile_item(item, {}, NAMES)[0] == op("imp", node, M)
 
 
+@settings(max_examples=100, deadline=None)
+@given(
+    votes=st.lists(st.booleans(), max_size=12),
+    comparison=st.sampled_from(("lt", "le", "gt", "ge")),
+    k=st.integers(0, 13) | st.integers(min_value=0),
+    include=st.booleans(),
+)
+@example(votes=[], comparison="lt", k=0, include=True)
+@example(votes=[True], comparison="gt", k=0, include=False)
+@example(votes=[True, True], comparison="lt", k=2, include=True)
+@example(votes=[True, False, True], comparison="gt", k=2, include=True)
+def test_compiled_count_preserves_threshold(votes, comparison, k, include):
+    item = deepcopy(FORMS[13])
+    item["conditions"][0].update(cmp=comparison, k=k, include_speaker=include)
+    tree, _ = compile_item(item, {}, NAMES)
+    condition = tree["args"][0]
+    atoms, (rule,) = inspect_formula(condition)
+    assert not atoms
+    assert rule == {**RULE, "exclude_subject": None if include else item["speaker"]}
+
+    values = {f"p{i}": vote for i, vote in enumerate(votes, 1)}
+    count = condition if condition["op"] == "count" else condition["args"][0]
+    del count["rule"]
+    count["args"] = [atom(person) for person in values if person != rule["exclude_subject"]]
+    present = sum(vote for person, vote in values.items() if include or person != item["speaker"])
+    compare = {"lt": operator.lt, "le": operator.le, "gt": operator.gt, "ge": operator.ge}
+    assert evaluate(parse_tree(condition), values) is compare[comparison](present, k)
+
+
 def test_count_scope_must_be_unambiguous():
     item = deepcopy(FORMS[13])
     item["results"].append(dict(item["results"][0], predicate="신청"))
@@ -135,10 +169,27 @@ def test_value_before_multiple_limits_and_later_limit(db):
         1,
         "m1",
     )
-    put(db, "유진", "다른 상한", empty_read([limit_item(5, "다른 상한", threshold_won=30000)]))
+    later = limit_item(5, "다른 상한", threshold_won=18000)
+    put(db, "유진", "다른 상한", empty_read([later]))
     assert (
         db.execute("SELECT formula FROM sentences WHERE replaced_id='m1.s1'").fetchone()[0] == raw
     )
+    new_atom = db.execute(
+        "SELECT id FROM atoms WHERE predicate='회비 1인당 18,000원 이하'"
+    ).fetchone()[0]
+    values = db.execute(
+        """
+        SELECT s.id,s.formula,s.spans,s.hearsay,s.created_seq FROM sentences s
+        JOIN sentence_atoms a ON a.sentence_id=s.id
+        WHERE s.message_id='m1' AND s.status='proposition' AND a.atom_id=?""",
+        (new_atom,),
+    ).fetchall()
+    assert len(values) == 1
+    key, formula, spans, heard, created = values[0]
+    assert (json.loads(spans)[0]["message"], heard, created) == ("m1", 1, 5)
+    assert atom(new_atom) in json.loads(formula)["args"]
+    put(db, "유진", "같은 상한", empty_read([limit_item(6, "같은 상한", threshold_won=18000)]))
+    assert not db.execute("SELECT 1 FROM sentences WHERE replaced_id=?", (key,)).fetchone()
 
 
 def test_value_and_limit_in_same_message(db):
@@ -151,6 +202,23 @@ def test_value_and_limit_in_same_message(db):
             separators=(",", ":"),
         ),
     )
+
+
+def test_new_limit_cannot_restore_a_corrected_amount(db):
+    put(db, "화자", "기준", empty_read([limit_item(1, "기준")]))
+    put(db, "화자", "금액", empty_read([value_item(2, "금액")]))
+    cancel = entry(3, "아까 금액 취소")
+    cancel.update(
+        kind="no_proposition",
+        reason="cancellation",
+        results=[],
+        result_join=None,
+        relation=dict(kind="correct", prior=anchor(2, "금액")),
+    )
+    put(db, "화자", "아까 금액 취소", empty_read([cancel]))
+    put(db, "화자", "새 기준", empty_read([limit_item(4, "새 기준", threshold_won=18000)]))
+    assert db.execute("SELECT * FROM corrections").fetchone()[:] == ("m3.s1", "m2.s1")
+    assert not db.execute("SELECT 1 FROM sentences WHERE replaced_id='m2.s1'").fetchone()
 
 
 def test_value_from_another_event_waits(db):

@@ -131,7 +131,7 @@ def test_late_failure_rolls_back_merge_and_old_status(tmp_path):
     with closing(create_dialogue(tmp_path / "pottery", "pottery_fee")) as db:
         append_message(db, **messages[0], reader=reader)
         result = append_message(db, **messages[1], reader=reader, hook=fail)
-        assert result["failure"] == {"code": "check", "reason": "마무리 직전 중단"}
+        assert result["failure"] == {"code": "check", "reason": "마무리 직전 중단 (ValueError)"}
         assert [tuple(r) for r in db.execute("SELECT id,status FROM sentences")] == [
             ("m1.s1", "proposition")
         ]

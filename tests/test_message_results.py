@@ -1,7 +1,7 @@
 import json
 
 import pytest
-from test_sentence_structure import empty_read, entry, put
+from test_sentence_structure import anchor, change, empty_read, entry, put
 from test_stage_two_demos import demo_input
 
 from src.dialogue.db import InputError
@@ -69,3 +69,34 @@ def test_lookup_exposes_both_correction_directions(db):
         ([], ["m4.s1"]),
         (["m2.s1"], []),
     ]
+
+
+@pytest.mark.parametrize("operation", ["correction", "retarget"])
+def test_message_result_explains_rejected_relation(db, operation):
+    put(db, "화자", "신청", empty_read([entry(1, "신청")]))
+    text = "추가 신청"
+    later = entry(2, text)
+    if operation == "correction":
+        later["relation"] = dict(kind="add", prior=anchor(1, "신청"))
+        read = empty_read([later])
+    else:
+        read = empty_read(revisions=[change("retarget", "신청", text, later)])
+    row = append_message(db, "화자", text, reader=FakeReader([read]))
+    (note,) = row["read"]["processing_notes"]
+    assert note["prior"] == "m1.s1" and note["reason"]
+    assert (
+        message_result(db, "m2")["processing_notes"] == row["result"]["processing_notes"] == [note]
+    )
+
+
+def test_message_result_shows_the_rejected_declaration(db):
+    item = entry(1, "신청해")
+    read = empty_read([item])
+    read["new_entities"]["events"] = [dict(ref="@e1", name="", evidence=item["evidence"])]
+    row = append_message(db, "화자", "신청해", reader=FakeReader([read, read]))
+    assert row["status"] == "processed"
+    (hold,) = row["read"]["holds"]
+    assert hold["owner"] == "new_entities.events[0]" and hold["reason"]
+    result = message_result(db, "m1")
+    assert result["declaration_holds"] == row["result"]["declaration_holds"] == [hold]
+    assert result["sentences"][0]["status"] == "proposition"

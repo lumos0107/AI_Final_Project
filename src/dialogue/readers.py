@@ -3,6 +3,7 @@
 import hashlib
 import json
 import os
+import re
 from dataclasses import dataclass, field
 from http.client import HTTPException
 from ipaddress import ip_address
@@ -92,6 +93,40 @@ class FakeReader:
             raise InputError("사용하지 않은 가짜 응답이 남았습니다")
 
 
+def http_excerpt(error, headers):
+    try:
+        with error:
+            body = error.read(2048).decode("utf-8", errors="replace")
+    except OSError, HTTPException:
+        return ""
+    try:
+        obj = json.loads(body)
+    except ValueError:
+        if body.lstrip().startswith(("{", "[")):
+            return ""
+        obj = None
+    if isinstance(obj, dict):
+        detail = obj.get("error", obj)
+        body = detail.get("message", "") if isinstance(detail, dict) else detail
+        if not isinstance(body, str):
+            return ""
+    elif isinstance(obj, list):
+        return ""
+    for value in headers.values():
+        for secret in (value, value.removeprefix("Bearer ")):
+            if secret:
+                body = body.replace(secret, "[가림]")
+    body = re.sub(r"(?i)\b(?:bearer|basic)\s+[^\s,;\"}]+", "[가림]", body)
+    body = re.sub(r"\bsk-[A-Za-z0-9_-]+", "[가림]", body)
+    body = re.sub(
+        r"""(?ix)(["']?(?:api[_-]?key|[\w-]*token|password|secret|authorization|cookie)["']?\s*[:=]\s*)"""
+        r"""(?:"[^"]*(?:"|$)|'[^']*(?:'|$)|[^\s,;}]+)""",
+        r"\1[가림]",
+        body,
+    )
+    return " ".join(body.split())[:240]
+
+
 def post_json(url, payload, headers):
     message = request.Request(
         url, data=encode(payload).encode("utf-8"), headers={"Content-Type": "application/json"}
@@ -102,9 +137,10 @@ def post_json(url, payload, headers):
         with request.urlopen(message, timeout=120) as response:
             return json.load(response)
     except HTTPError as error:
-        raise CallFailure(f"모델 서버 HTTP {error.code}") from None
-    except OSError, HTTPException, ValueError:
-        raise CallFailure("모델 서버 응답을 읽을 수 없습니다") from None
+        detail = http_excerpt(error, headers)
+        raise CallFailure(f"{type(error).__name__} HTTP {error.code} {detail}".rstrip()) from None
+    except (OSError, HTTPException, ValueError) as error:
+        raise CallFailure(f"모델 서버 응답을 읽을 수 없습니다 ({type(error).__name__})") from None
 
 
 @dataclass
@@ -130,7 +166,7 @@ class OllamaReader:
             raw, model = envelope["message"]["content"], envelope["model"]
         except KeyError, TypeError:
             raise CallFailure("모델 응답 형식이 맞지 않습니다") from None
-        return checked_reply(raw, model)
+        return checked_reply(raw, model, truncated=envelope.get("done_reason") == "length")
 
 
 def send(transport, url, payload, headers):
@@ -138,8 +174,8 @@ def send(transport, url, payload, headers):
         return transport(url, payload, headers)
     except CallFailure:
         raise
-    except Exception:
-        raise CallFailure("모델 서버 전송이 실패했습니다") from None
+    except Exception as error:
+        raise CallFailure(f"모델 서버 전송이 실패했습니다 ({type(error).__name__})") from None
 
 
 def checked_reply(raw, model, *, truncated=False):
@@ -155,8 +191,13 @@ class CompatibleReader:
     options: dict = field(default_factory=dict)
     transport: object = post_json
 
-    def read(self, req):
-        address = urlsplit(self.endpoint)
+    def credentials(self):
+        try:
+            address = urlsplit(self.endpoint)
+            if not address.hostname or address.port == 0 or any(c.isspace() for c in self.endpoint):
+                raise ValueError
+        except ValueError as error:
+            raise InputError("모델 주소의 호스트와 포트를 확인해 주세요") from error
         if address.scheme != "https":
             host = address.hostname
             local = host == "localhost"
@@ -168,8 +209,12 @@ class CompatibleReader:
             if address.scheme != "http" or not local:
                 raise InputError("원격 모델 주소에는 HTTPS가 필요합니다")
         key = os.environ.get("OPENAI_API_KEY")
-        if not key:
-            raise CallFailure("API 인증 환경 변수가 비었습니다")
+        if not key or not key.strip():
+            raise InputError("API 인증 환경 변수가 비었습니다")
+        return key
+
+    def read(self, req):
+        key = self.credentials()
         payload = {
             **self.options,
             "model": self.model,
