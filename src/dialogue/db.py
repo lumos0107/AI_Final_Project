@@ -119,16 +119,35 @@ def create_dialogue(path, dialogue_id):
     return db
 
 
+def check_versions(info, expected, actual_label, expected_label):
+    for field, name in (
+        ("schema_version", "스키마"),
+        ("rule_version", "규칙"),
+        ("prompt_version", "지시문"),
+    ):
+        if info[field] != expected[field]:
+            raise InputError(
+                f"대화 DB의 {name} 판이 다릅니다 "
+                f"({actual_label} {info[field]}, {expected_label} {expected[field]})"
+            )
+
+
 def open_dialogue(path, dialogue_id=None, *, readonly=False):
     db = connect(path, readonly=readonly)
     try:
         info = db.execute("SELECT * FROM dialogue_info WHERE singleton=1").fetchone()
-        if not info or (info["schema_version"], info["rule_version"], info["prompt_version"]) != (
-            SCHEMA_VERSION,
-            RULE_VERSION,
-            PROMPT_VERSION,
-        ):
-            raise InputError("대화 DB의 판이 다릅니다")
+        if info is None:
+            raise InputError("대화 DB의 판 정보가 없습니다")
+        check_versions(
+            info,
+            dict(
+                schema_version=SCHEMA_VERSION,
+                rule_version=RULE_VERSION,
+                prompt_version=PROMPT_VERSION,
+            ),
+            "파일",
+            "코드",
+        )
         if dialogue_id is not None and dialogue_id != info["dialogue_id"]:
             raise InputError("대화 ID가 다릅니다")
     except BaseException:

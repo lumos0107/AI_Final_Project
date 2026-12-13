@@ -4,7 +4,14 @@ import json
 from contextlib import closing
 from pathlib import Path
 
-from src.dialogue.db import TABLES, InputError, new_output, open_dialogue, transaction
+from src.dialogue.db import (
+    TABLES,
+    InputError,
+    check_versions,
+    new_output,
+    open_dialogue,
+    transaction,
+)
 from src.dialogue.edits import apply_recorded_edit
 from src.dialogue.pipeline import append_message
 from src.dialogue.readers import CallFailure, Reply, context_ids
@@ -54,11 +61,13 @@ class ReplayReader:
 
 
 def check_destination(source, dest):
-    query = "SELECT dialogue_id,schema_version,rule_version,prompt_version FROM dialogue_info"
-    if tuple(source.execute(query).fetchone()) != tuple(dest.execute(query).fetchone()):
-        raise InputError("재생 대화 ID 또는 판이 다릅니다")
-    last = dest.execute("SELECT last_seq FROM dialogue_info").fetchone()[0]
-    if last or any(
+    query = "SELECT * FROM dialogue_info WHERE singleton=1"
+    original = source.execute(query).fetchone()
+    destination = dest.execute(query).fetchone()
+    if original["dialogue_id"] != destination["dialogue_id"]:
+        raise InputError("재생 대화 ID가 다릅니다")
+    check_versions(destination, original, "대상", "원본")
+    if destination["last_seq"] or any(
         dest.execute(f"SELECT 1 FROM {t} LIMIT 1").fetchone()
         for t in TABLES
         if t != "dialogue_info"
