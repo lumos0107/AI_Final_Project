@@ -191,3 +191,11 @@ def test_run_check_requires_transcript(anger, monkeypatch):
         run_main(anger["mod"], monkeypatch)
     assert e.value.code == 2
     assert anger["calls"] == []
+
+
+def test_run_check_fails_without_cache(anger, tmp_path, capsys):
+    src = write_session(tmp_path / "projects" / "p" / "s1.jsonl", TURNS)
+    with pytest.raises(SystemExit) as e:
+        anger["run"](src)
+    assert "판정 결과를 찾지 못함" in str(e.value.code)
+    assert "angry=" not in capsys.readouterr().out

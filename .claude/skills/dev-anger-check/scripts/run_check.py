@@ -90,13 +90,12 @@ def reactions(src):
 
 def load_labels(lab):
     labels = {}
-    if lab.exists():
-        for line in lab.open(encoding="utf-8"):
-            try:
-                d = json.loads(line)
-                labels[d["key"]] = d
-            except ValueError, KeyError, TypeError:
-                pass
+    for line in lab.open(encoding="utf-8"):
+        try:
+            d = json.loads(line)
+            labels[d["key"]] = d
+        except ValueError, KeyError, TypeError:
+            pass
     return labels
 
 
@@ -145,7 +144,10 @@ def main():
     if r.returncode != 0:
         sys.exit(f"SwearBench 실패. 로그: {out / 'swearbench.log'}")
 
-    labels = load_labels(CACHE_HOME / "swearbench" / "labels.jsonl")
+    lab = CACHE_HOME / "swearbench" / "labels.jsonl"
+    if not lab.exists():
+        sys.exit(f"판정 결과를 찾지 못함: {lab}  로그: {out / 'swearbench.log'}")
+    labels = load_labels(lab)
     rows = reactions(src)
     angry = []
     for p in rows:
