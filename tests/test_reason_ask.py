@@ -383,3 +383,14 @@ def test_empty_dialogue_says_there_is_nothing_to_verify_without_running_lean():
     assert result["status"] == "answered"
     assert result["lean"]["status"] == "nothing" and "version" not in result["lean"]
     assert result["lean"]["claims"] == [] and result["tries"] == []
+
+
+def test_command_refuses_to_write_the_lean_file_over_the_input_db(tmp_path, capsys):
+    from src.reason.__main__ import main
+
+    path = tmp_path / "d.sqlite"
+    create_dialogue(path, "d").close()
+    same = tmp_path / "." / "d.sqlite"
+    assert main([str(path), "--lean-file", str(same)]) == 2
+    assert "Lean 파일" in capsys.readouterr().err
+    assert path.read_bytes().startswith(b"SQLite format 3")

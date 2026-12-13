@@ -53,6 +53,8 @@ def formulator(args):
 def run(args):
     if sum([args.input, args.ask is not None, args.formula is not None]) > 1:
         raise InputError("--input, --ask, --formula는 하나만 고릅니다")
+    if args.lean_file is not None and args.lean_file.resolve() == args.db.resolve():
+        raise InputError("Lean 파일을 대화 DB와 같은 경로에 쓸 수 없습니다")
     with closing(open_dialogue(args.db, readonly=True)) as db:
         calc = build_input(db)
     if args.input:
