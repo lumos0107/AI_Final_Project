@@ -58,6 +58,12 @@ def messages_of(premises):
     return sorted(seen, key=lambda m: int(m[1:]))
 
 
+def clash_of(frame):
+    """활성 명제가 부딪힐 때, 하나라도 빼면 충돌이 풀리는 묶음과 그 근거 메시지."""
+    clash = frame.support(0)
+    return dict(premise_ids=[p.id for p in clash], evidence=messages_of(clash))
+
+
 def decide(frame, goal):
     """goal 식 하나의 판정: 확정 참(True), 확정 거짓(False), 미정(None)."""
     table = frame.space.table(goal)
@@ -121,12 +127,7 @@ def judge(calc, hearsay="on"):
         hearsay=hearsay, status="normal", active_premise_ids=[p.id for p in frame.premises]
     )
     if not frame.gamma:
-        clash = frame.support(0)
-        return result | dict(
-            status="conflict",
-            judgments={},
-            conflict=dict(premise_ids=[p.id for p in clash], evidence=messages_of(clash)),
-        )
+        return result | dict(status="conflict", judgments={}, conflict=clash_of(frame))
     judgments = {}
     for atom in calc.atoms:
         if atom.id not in frame.space.column:
@@ -152,7 +153,7 @@ def find_conditions(calc, goal, hearsay="on"):
     """ "goal이 참이 되려면?"의 답. 이미 확정이거나 전제가 부딪히면 그 상태를 알린다."""
     frame = Frame(calc, hearsay, extra=[goal])
     if not frame.gamma:
-        return dict(status="conflict", conditions=[])
+        return dict(status="conflict", conditions=[], conflict=clash_of(frame))
     value = decide(frame, goal)["value"]
     if value is not None:
         return dict(status="already_true" if value else "already_false", conditions=[])
@@ -164,11 +165,7 @@ def judge_formula(calc, goal, hearsay="on"):
     """요청에서 세운 식 하나를 판정한다."""
     frame = Frame(calc, hearsay, extra=[goal])
     if not frame.gamma:
-        clash = frame.support(0)
-        return dict(
-            status="conflict",
-            conflict=dict(premise_ids=[p.id for p in clash], evidence=messages_of(clash)),
-        )
+        return dict(status="conflict", conflict=clash_of(frame))
     return dict(status="normal") | decide(frame, goal)
 
 

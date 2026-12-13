@@ -421,3 +421,16 @@ def test_two_conditions_are_searched_only_when_no_single_condition_is_enough():
         ),
     ]
     assert find_conditions(calc, atom("a"))["conditions"][0]["formula"] == {"op": "atom", "id": "c"}
+
+
+def test_condition_search_on_conflict_gives_the_clashing_premises():
+    # 판정과 같은 충돌 근거를 조건 찾기도 준다.
+    rows = [
+        ("m1.s1", "m1", None, None, "proposition", leaf(1), False),
+        ("m2.s1", "m2", None, None, "proposition", {"op": "not", "args": [leaf(1)]}, False),
+    ]
+    calc = build_input(memory_db(rows))
+    found = find_conditions(calc, Atom("apply_p2"))
+    assert found["status"] == "conflict" and found["conditions"] == []
+    assert found["conflict"] == judge(calc)["conflict"]
+    assert found["conflict"] == {"premise_ids": ["m1.s1", "m2.s1"], "evidence": ["m1", "m2"]}
