@@ -114,9 +114,9 @@ def formulation_data(form, calc):
 def formulation_text(form, calc):
     goal = describe(form.goal, calc)
     if form.kind == "judge":
-        text = f"{goal} — 참인지, 거짓인지, 정해지지 않았는지 판정합니다."
+        text = f"{goal}: 참인지, 거짓인지, 정해지지 않았는지 판정합니다."
     else:
-        text = f"{goal} — 참이 되려면 무엇이 더 정해져야 하는지 찾습니다."
+        text = f"{goal}: 참이 되려면 무엇이 더 정해져야 하는지 찾습니다."
     if form.premise_ids is None:
         text += " 활성 명제를 모두 씁니다."
     else:

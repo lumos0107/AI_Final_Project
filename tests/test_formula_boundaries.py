@@ -121,6 +121,41 @@ def counted(seq, quote, predicate, event=None):
     return item
 
 
+@pytest.mark.parametrize(
+    ("text", "cmp", "bound"),
+    [
+        ("세 명 이상 가면 나도 갈게", "ge", 3),
+        ("세 명 이상 참석하면 나도 갈게", "ge", 3),
+        ("세 명 이상 오면 나도 갈게", "ge", 3),
+        ("세 명 넘게 오면 나도 갈게", "ge", 3),
+        ("세 명 넘게 오면 나도 갈게", "gt", 4),
+    ],
+)
+def test_count_uses_unique_attendance_target(db, text, cmp, bound):
+    first = entry(1, "모임에 보라도 참석해", predicate="참석")
+    evidence = first["evidence"]
+    read = empty_read([first])
+    read["new_entities"]["events"] = [dict(ref="@e1", name="모임", evidence=evidence)]
+    read["new_entities"]["people"] = [
+        dict(ref="@p1", name="보라", aliases=[], role="human", evidence=evidence)
+    ]
+    read["new_entities"]["targets"] = [
+        dict(ref=f"@t{i}", subject=person, predicate="참석", event="@e1", evidence=evidence)
+        for i, person in enumerate(("p1", "@p1"), 1)
+    ]
+    put(db, "화자", evidence[0]["quote"], read)
+    item = counted(2, text, "참석", "e1")
+    item["conditions"][0]["cmp"] = cmp
+    put(db, "화자", text, empty_read([item]))
+    (sentence,) = message_result(db, "m2")["sentences"]
+    assert sentence["status"] == "proposition"
+    assert sentence["formula"]["op"] == "imp"
+    condition, result = sentence["formula"]["args"]
+    rule = {"from": "targets", "predicate": "참석", "event": "e1", "exclude_subject": "p1"}
+    assert condition == dict(op="count", cmp="ge", k=bound, rule=rule)
+    assert result == dict(op="atom", id="dlg_p1_attend_e1")
+
+
 @pytest.mark.parametrize("include", [False, True])
 def test_count_uses_the_registered_condition_action(db, include):
     text = "세 명 이상 신청하면 내가 발송한다"
@@ -144,15 +179,16 @@ def test_count_uses_the_registered_condition_action(db, include):
 
 
 @pytest.mark.parametrize(
-    ("text", "predicates"),
+    ("text", "predicates", "result"),
     [
-        ("세 명 이상이면 발송할게", ("신청", "참석")),
-        ("세 명 이상 신청하면 내가 발송한다", ("발송",)),
-        ("세 명 이상 신청하면 내가 발송한다", ()),
+        ("세 명 이상이면 발송할게", ("신청", "참석"), "발송"),
+        ("세 명 이상 신청하면 내가 발송한다", ("발송",), "발송"),
+        ("세 명 이상 신청하면 내가 발송한다", (), "발송"),
+        ("세 명 이상 오면 나도 갈게", ("참석", "신청"), "참석"),
     ],
 )
-def test_count_holds_when_the_target_scope_is_ambiguous(db, text, predicates):
-    item = counted(1, text, "발송")
+def test_count_holds_when_the_target_scope_is_ambiguous(db, text, predicates, result):
+    item = counted(1, text, result)
     read = empty_read([item])
     read["new_entities"]["targets"] = [
         dict(ref=f"@t{i}", subject="p1", predicate=p, event=None, evidence=item["evidence"])
