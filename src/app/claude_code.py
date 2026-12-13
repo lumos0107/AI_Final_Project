@@ -7,6 +7,7 @@ import json
 import shutil
 import subprocess
 import tempfile
+from pathlib import Path
 
 from src.dialogue.db import encode
 from src.dialogue.readers import SCHEMA as READ_SCHEMA
@@ -41,7 +42,8 @@ def status(runner=run):
         return dict(installed=False, logged_in=False, install=INSTALL)
     try:
         done = runner([path, "auth", "status", "--json"], timeout=30)
-        logged_in = bool(json.loads(done.stdout or "{}").get("loggedIn"))
+        found = json.loads(done.stdout or "{}")
+        logged_in = isinstance(found, dict) and found.get("loggedIn") is True
     except OSError, ValueError, subprocess.TimeoutExpired:
         logged_in = False
     return dict(installed=True, logged_in=logged_in)
@@ -94,8 +96,8 @@ class ClaudeCodeReader:
             "json",
             "--json-schema",
             encode(schema),
-            "--system-prompt",
-            messages[0]["content"],
+            "--system-prompt-file",
+            None,
             "--tools",
             "",
             "--strict-mcp-config",
@@ -106,6 +108,11 @@ class ClaudeCodeReader:
         if self.chosen:
             args += ["--model", self.chosen]
         with tempfile.TemporaryDirectory() as empty:
+            # 지시문은 여러 줄이라 파일로 넘긴다. npm 설치의 claude.cmd는 cmd.exe를 거쳐
+            # 인자 안의 줄바꿈에서 명령이 끊기기 때문이다.
+            prompt = Path(empty, "system.txt")
+            prompt.write_text(messages[0]["content"], encoding="utf-8")
+            args[args.index("--system-prompt-file") + 1] = str(prompt)
             # 빈 폴더에서 돌려 이 PC의 프로젝트 설정과 지침 파일을 읽지 않게 한다.
             try:
                 done = self.runner(args, stdin=prompt_text(messages), timeout=TIMEOUT, cwd=empty)

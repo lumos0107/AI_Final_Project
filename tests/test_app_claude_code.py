@@ -37,6 +37,7 @@ def test_status_reads_only_the_login_flag():
     assert claude_code.status(runner) == dict(installed=True, logged_in=True)
     assert seen == [["claude", "auth", "status", "--json"]]
     assert claude_code.status(lambda a, **k: done("not json"))["logged_in"] is False
+    assert claude_code.status(lambda a, **k: done("[1]"))["logged_in"] is False
 
 
 def test_login_opens_the_login_command_in_a_new_window():
@@ -49,7 +50,8 @@ def test_reader_sends_schema_and_system_prompt_and_returns_structured_output():
     seen = {}
 
     def runner(args, *, stdin, timeout, cwd):
-        seen.update(args=args, stdin=stdin, cwd=cwd)
+        prompt = args[args.index("--system-prompt-file") + 1]
+        seen.update(args=args, stdin=stdin, cwd=cwd, prompt=open(prompt, encoding="utf-8").read())
         return done(envelope({"kind": "none", "goal": None, "premises": None}))
 
     req = AskRequest({"request": "물음", "atoms": [], "premises": []})
@@ -58,7 +60,9 @@ def test_reader_sends_schema_and_system_prompt_and_returns_structured_output():
     assert reply.model == "claude-test"
     args = seen["args"]
     assert json.loads(args[args.index("--json-schema") + 1]) == req.schema
-    assert args[args.index("--system-prompt") + 1] == req.messages()[0]["content"]
+    assert seen["prompt"] == req.messages()[0]["content"]
+    # npm 설치의 claude.cmd는 cmd.exe를 거치므로 인자에 줄바꿈이나 %가 있으면 안 된다.
+    assert not any("\n" in a or "%" in a for a in args)
     assert args[args.index("--tools") + 1] == "" and "--no-session-persistence" in args
     assert json.loads(seen["stdin"])["request"] == "물음"
     assert not os.path.exists(seen["cwd"])  # 빈 임시 폴더에서 돌리고 지운다

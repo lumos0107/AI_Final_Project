@@ -1,7 +1,7 @@
 // 앱 화면. 파이썬 함수는 window.pywebview.api로 부른다(시안 비교 때는 window.MOCK_API).
 "use strict";
 
-const state = { list: [], current: null, view: null, tab: "messages", result: null, busy: "" };
+const state = { list: [], current: null, view: null, tab: "messages", result: null, busy: "", error: "", draft: { name: "", lines: "" }, sending: false, loginTimer: null };
 const $ = (id) => document.getElementById(id);
 let api = null;
 
@@ -77,9 +77,11 @@ async function refreshStatus() {
     $("login").onclick = async () => {
       await call("login");
       box.insertAdjacentHTML("beforeend", `<span class="muted">브라우저에서 승인한 뒤 잠시 기다려 주세요</span>`);
-      const timer = setInterval(async () => {
+      clearInterval(state.loginTimer);
+      const until = Date.now() + 5 * 60 * 1000;
+      state.loginTimer = setInterval(async () => {
         const again = await api.claude_status();
-        if (again.logged_in) { clearInterval(timer); refreshStatus(); }
+        if (again.logged_in || Date.now() > until) { clearInterval(state.loginTimer); refreshStatus(); }
       }, 3000);
     };
   } else {
@@ -106,10 +108,10 @@ function render() {
   $("composer").hidden = !state.current || state.tab !== "messages";
   $("header").hidden = !state.current || state.tab === "new";
   const body = $("body");
-  if (state.tab === "new") return (body.innerHTML = newDialogueView());
+  if (state.tab === "new") return (body.innerHTML = errorBox() + newDialogueView());
   if (!state.view) return (body.innerHTML = `<p class="empty">왼쪽에서 대화를 고르거나 새 대화를 만드세요.</p>`);
   const busy = state.busy ? `<p class="notice">${esc(state.busy)}</p>` : "";
-  body.innerHTML = busy + ({ messages: messagesView, premises: premisesView, ask: askView }[state.tab])();
+  body.innerHTML = errorBox() + busy + ({ messages: messagesView, premises: premisesView, ask: askView }[state.tab])();
 }
 
 function messagesView() {
@@ -239,52 +241,63 @@ function allView(d) {
       }).join("");
     return `<div><article class="card"><div class="message-row__lines"><span class="section-title">${title}</span>${rows || `<span class="muted">판정할 대상이 없습니다</span>`}</div></article></div>`;
   });
-  return `<div class="columns">${sides.join("")}</div>` + leanView(d.lean, d.tries);
+  const failed = d.status === "verification_failed"
+    ? `<p class="notice notice--error">Lean 검증 실패: 아래 판정은 검증되지 않았습니다.</p>` : "";
+  return failed + `<div class="columns">${sides.join("")}</div>` + leanView(d.lean, d.tries);
 }
 
 function newDialogueView() {
   return `<h3 class="section-title">새 대화</h3>
     <article class="card"><div class="message-row__lines">
-      <input class="input" id="new-name" placeholder="대화 이름 (영문, 숫자, _, -)">
-      <textarea class="input" id="new-lines" rows="10" placeholder="한 줄에 메시지 하나: 화자: 메시지&#10;LLM 답변은 화자(LLM): 메시지, 도구 출력은 화자(도구): 메시지&#10;비워 두면 빈 대화를 만듭니다"></textarea>
+      <input class="input" id="new-name" placeholder="대화 이름 (영문, 숫자, _, -)" value="${esc(state.draft.name)}">
+      <textarea class="input" id="new-lines" rows="10" placeholder="한 줄에 메시지 하나: 화자: 메시지&#10;LLM 답변은 화자(LLM): 메시지, 도구 출력은 화자(도구): 메시지&#10;비워 두면 빈 대화를 만듭니다">${esc(state.draft.lines)}</textarea>
       <div><button class="button" id="new-create">만들기</button></div>
     </div></article>`;
 }
 
 // 동작 -------------------------------------------------------------------
 async function busy(text, work) {
-  state.busy = text; render();
-  try { await work(); } catch (e) { alertBox(e.message); }
+  state.error = ""; state.busy = text; render();
+  try { await work(); } catch (e) { state.error = e.message; }
   finally { state.busy = ""; render(); }
 }
-function alertBox(message) {
-  $("body").insertAdjacentHTML("afterbegin", `<p class="notice notice--error">${esc(message)}</p>`);
-}
+// 오류는 state에 두고 다음 동작 전까지 보인다. render()가 본문을 다시 그려도 사라지지 않는다.
+function errorBox() { return state.error ? `<p class="notice notice--error">${esc(state.error)}</p>` : ""; }
+function alertBox(message) { state.error = message; render(); }
 
 async function addMessage() {
   const speaker = $("speaker").value.trim(), text = $("text").value.trim(), role = $("role").value;
+  if (state.sending) return;
   if (!speaker || !text) return alertBox("화자와 메시지를 적어 주세요");
-  $("send").disabled = true;
+  state.sending = true; $("send").disabled = true;
   await busy("Claude Code가 메시지를 읽는 중입니다…", async () => {
     const row = await call("add_message", state.current, speaker, role, text);
     $("text").value = "";
     await open(state.current);
-    if (row.status === "failed") alertBox(`처리하지 못함: ${row.failure.reason}`);
+    if (row.status === "failed") throw new Error(`처리하지 못함: ${row.failure.reason}`);
   });
-  $("send").disabled = false;
+  state.sending = false; $("send").disabled = false;
 }
 
 async function createDialogue() {
   const name = $("new-name").value.trim(), lines = $("new-lines").value;
+  state.draft = { name, lines };
   await busy("대화를 만드는 중입니다…", async () => {
     const rows = lines.trim() ? await call("parse", lines) : [];
     await call("create", name);
+    state.draft = { name: "", lines: "" };
     state.tab = "messages";
     await open(name);
     for (const [i, m] of rows.entries()) {
       state.busy = `Claude Code가 메시지를 읽는 중입니다 (${i + 1}/${rows.length})…`; render();
-      await call("add_message", name, m.speaker, m.role, m.text);
-      await open(name);
+      try {
+        const row = await call("add_message", name, m.speaker, m.role, m.text);
+        if (row.status === "failed") throw new Error(`처리하지 못함: ${row.failure.reason}`);
+      } catch (e) {
+        throw new Error(`${i + 1}번째 줄에서 멈춤(뒤 ${rows.length - i - 1}줄은 넣지 않음): ${e.message}`);
+      } finally {
+        await open(name);
+      }
     }
   });
 }
@@ -298,6 +311,7 @@ async function run(kind, work) {
 document.addEventListener("click", async (event) => {
   const t = event.target.closest("button");
   if (!t) return;
+  if (t.dataset.name || t.dataset.tab) state.error = "";
   if (t.dataset.name) { state.tab = state.tab === "new" ? "messages" : state.tab; return open(t.dataset.name); }
   if (t.dataset.tab) { state.tab = t.dataset.tab; return render(); }
   if (t.dataset.message) {
@@ -323,7 +337,9 @@ document.addEventListener("click", async (event) => {
     return run("formula", async () => ({ kind: "one", data: await call("formula", state.current, text) }));
   }
 });
-document.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.id === "text") addMessage(); });
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && e.target.id === "text" && !e.isComposing) addMessage();
+});
 $("demo-select").addEventListener("change", async (e) => {
   const demo = e.target.value; e.target.value = "";
   if (!demo) return;
