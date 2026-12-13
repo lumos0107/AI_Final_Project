@@ -1,0 +1,740 @@
+[
+  {
+    "kind": "claim",
+    "reason": null,
+    "speaker": "p2",
+    "evidence": [
+      {
+        "message": "m2",
+        "quote": "수빈이 가면 나도 감"
+      }
+    ],
+    "results": [
+      {
+        "kind": "fact",
+        "subject": "p2",
+        "predicate": "참석",
+        "event": "e1",
+        "negation": null
+      }
+    ],
+    "result_join": "all",
+    "conditions": [
+      {
+        "kind": "fact",
+        "subject": "p3",
+        "predicate": "참석",
+        "event": "e1",
+        "negation": null
+      }
+    ],
+    "condition_join": "all",
+    "condition_kind": "if",
+    "hearsay": false,
+    "source": "p2",
+    "fills": [
+      {
+        "from": {
+          "message": "m1",
+          "quote": "MT",
+          "sentence_id": null
+        },
+        "field": "event"
+      }
+    ],
+    "relation": null
+  },
+  {
+    "kind": "claim",
+    "reason": null,
+    "speaker": "p2",
+    "evidence": [
+      {
+        "message": "m2",
+        "quote": "수빈이 갈 때만 나도 감"
+      }
+    ],
+    "results": [
+      {
+        "kind": "fact",
+        "subject": "p2",
+        "predicate": "참석",
+        "event": "e1",
+        "negation": null
+      }
+    ],
+    "result_join": "all",
+    "conditions": [
+      {
+        "kind": "fact",
+        "subject": "p3",
+        "predicate": "참석",
+        "event": "e1",
+        "negation": null
+      }
+    ],
+    "condition_join": "all",
+    "condition_kind": "only_if",
+    "hearsay": false,
+    "source": "p2",
+    "fills": [
+      {
+        "from": {
+          "message": "m1",
+          "quote": "MT",
+          "sentence_id": null
+        },
+        "field": "event"
+      }
+    ],
+    "relation": null
+  },
+  {
+    "kind": "claim",
+    "reason": null,
+    "speaker": "p2",
+    "evidence": [
+      {
+        "message": "m2",
+        "quote": "수빈이 가면 나도 가고, 내가 가면 수빈도 가"
+      }
+    ],
+    "results": [
+      {
+        "kind": "fact",
+        "subject": "p2",
+        "predicate": "참석",
+        "event": "e1",
+        "negation": null
+      }
+    ],
+    "result_join": "all",
+    "conditions": [
+      {
+        "kind": "fact",
+        "subject": "p3",
+        "predicate": "참석",
+        "event": "e1",
+        "negation": null
+      }
+    ],
+    "condition_join": "all",
+    "condition_kind": "iff",
+    "hearsay": false,
+    "source": "p2",
+    "fills": [
+      {
+        "from": {
+          "message": "m1",
+          "quote": "MT",
+          "sentence_id": null
+        },
+        "field": "event"
+      }
+    ],
+    "relation": null
+  },
+  {
+    "kind": "claim",
+    "reason": null,
+    "speaker": "p4",
+    "evidence": [
+      {
+        "message": "m2",
+        "quote": "지현이랑 수빈이 둘 다 가면 나도"
+      }
+    ],
+    "results": [
+      {
+        "kind": "fact",
+        "subject": "p4",
+        "predicate": "참석",
+        "event": "e1",
+        "negation": null
+      }
+    ],
+    "result_join": "all",
+    "conditions": [
+      {
+        "kind": "fact",
+        "subject": "p2",
+        "predicate": "참석",
+        "event": "e1",
+        "negation": null
+      },
+      {
+        "kind": "fact",
+        "subject": "p3",
+        "predicate": "참석",
+        "event": "e1",
+        "negation": null
+      }
+    ],
+    "condition_join": "all",
+    "condition_kind": "if",
+    "hearsay": false,
+    "source": "p4",
+    "fills": [
+      {
+        "from": {
+          "message": "m1",
+          "quote": "MT",
+          "sentence_id": null
+        },
+        "field": "event"
+      }
+    ],
+    "relation": null
+  },
+  {
+    "kind": "claim",
+    "reason": null,
+    "speaker": "p4",
+    "evidence": [
+      {
+        "message": "m2",
+        "quote": "지현이나 수빈 중 하나라도 가면 나도"
+      }
+    ],
+    "results": [
+      {
+        "kind": "fact",
+        "subject": "p4",
+        "predicate": "참석",
+        "event": "e1",
+        "negation": null
+      }
+    ],
+    "result_join": "all",
+    "conditions": [
+      {
+        "kind": "fact",
+        "subject": "p2",
+        "predicate": "참석",
+        "event": "e1",
+        "negation": null
+      },
+      {
+        "kind": "fact",
+        "subject": "p3",
+        "predicate": "참석",
+        "event": "e1",
+        "negation": null
+      }
+    ],
+    "condition_join": "any",
+    "condition_kind": "if",
+    "hearsay": false,
+    "source": "p4",
+    "fills": [
+      {
+        "from": {
+          "message": "m1",
+          "quote": "MT",
+          "sentence_id": null
+        },
+        "field": "event"
+      }
+    ],
+    "relation": null
+  },
+  {
+    "kind": "claim",
+    "reason": null,
+    "speaker": "p3",
+    "evidence": [
+      {
+        "message": "m2",
+        "quote": "교수님 안 오시면 감"
+      }
+    ],
+    "results": [
+      {
+        "kind": "fact",
+        "subject": "p3",
+        "predicate": "참석",
+        "event": "e1",
+        "negation": null
+      }
+    ],
+    "result_join": "all",
+    "conditions": [
+      {
+        "kind": "fact",
+        "subject": "x1",
+        "predicate": "참석",
+        "event": "e1",
+        "negation": "안"
+      }
+    ],
+    "condition_join": "all",
+    "condition_kind": "if",
+    "hearsay": false,
+    "source": "p3",
+    "fills": [
+      {
+        "from": {
+          "message": "m1",
+          "quote": "MT",
+          "sentence_id": null
+        },
+        "field": "event"
+      }
+    ],
+    "relation": null
+  },
+  {
+    "kind": "claim",
+    "reason": null,
+    "speaker": "p3",
+    "evidence": [
+      {
+        "message": "m2",
+        "quote": "교수님 오시면 난 안 감"
+      }
+    ],
+    "results": [
+      {
+        "kind": "fact",
+        "subject": "p3",
+        "predicate": "참석",
+        "event": "e1",
+        "negation": "안"
+      }
+    ],
+    "result_join": "all",
+    "conditions": [
+      {
+        "kind": "fact",
+        "subject": "x1",
+        "predicate": "참석",
+        "event": "e1",
+        "negation": null
+      }
+    ],
+    "condition_join": "all",
+    "condition_kind": "if",
+    "hearsay": false,
+    "source": "p3",
+    "fills": [
+      {
+        "from": {
+          "message": "m1",
+          "quote": "MT",
+          "sentence_id": null
+        },
+        "field": "event"
+      }
+    ],
+    "relation": null
+  },
+  {
+    "kind": "claim",
+    "reason": null,
+    "speaker": "p3",
+    "evidence": [
+      {
+        "message": "m2",
+        "quote": "서연이 안 가면 나도 안 가"
+      }
+    ],
+    "results": [
+      {
+        "kind": "fact",
+        "subject": "p3",
+        "predicate": "참석",
+        "event": "e1",
+        "negation": "안"
+      }
+    ],
+    "result_join": "all",
+    "conditions": [
+      {
+        "kind": "fact",
+        "subject": "p6",
+        "predicate": "참석",
+        "event": "e1",
+        "negation": "안"
+      }
+    ],
+    "condition_join": "all",
+    "condition_kind": "if",
+    "hearsay": false,
+    "source": "p3",
+    "fills": [
+      {
+        "from": {
+          "message": "m1",
+          "quote": "MT",
+          "sentence_id": null
+        },
+        "field": "event"
+      }
+    ],
+    "relation": null
+  },
+  {
+    "kind": "claim",
+    "reason": null,
+    "speaker": "p3",
+    "evidence": [
+      {
+        "message": "m2",
+        "quote": "나 갈게"
+      }
+    ],
+    "results": [
+      {
+        "kind": "fact",
+        "subject": "p3",
+        "predicate": "참석",
+        "event": "e1",
+        "negation": null
+      }
+    ],
+    "result_join": "all",
+    "conditions": [],
+    "condition_join": null,
+    "condition_kind": null,
+    "hearsay": false,
+    "source": "p3",
+    "fills": [
+      {
+        "from": {
+          "message": "m1",
+          "quote": "MT",
+          "sentence_id": null
+        },
+        "field": "event"
+      }
+    ],
+    "relation": null
+  },
+  {
+    "kind": "claim",
+    "reason": null,
+    "speaker": "p5",
+    "evidence": [
+      {
+        "message": "m2",
+        "quote": "교수님 이번엔 못 오신대요"
+      }
+    ],
+    "results": [
+      {
+        "kind": "fact",
+        "subject": "x1",
+        "predicate": "참석",
+        "event": "e1",
+        "negation": "못"
+      }
+    ],
+    "result_join": "all",
+    "conditions": [],
+    "condition_join": null,
+    "condition_kind": null,
+    "hearsay": true,
+    "source": "unknown",
+    "fills": [
+      {
+        "from": {
+          "message": "m1",
+          "quote": "MT",
+          "sentence_id": null
+        },
+        "field": "event"
+      }
+    ],
+    "relation": null
+  },
+  {
+    "kind": "claim",
+    "reason": null,
+    "speaker": "p3",
+    "evidence": [
+      {
+        "message": "m2",
+        "quote": "교수님 오셔도 나 감"
+      }
+    ],
+    "results": [
+      {
+        "kind": "fact",
+        "subject": "p3",
+        "predicate": "참석",
+        "event": "e1",
+        "negation": null
+      }
+    ],
+    "result_join": "all",
+    "conditions": [
+      {
+        "kind": "fact",
+        "subject": "x1",
+        "predicate": "참석",
+        "event": "e1",
+        "negation": null
+      }
+    ],
+    "condition_join": "all",
+    "condition_kind": "even_if",
+    "hearsay": false,
+    "source": "p3",
+    "fills": [
+      {
+        "from": {
+          "message": "m1",
+          "quote": "MT",
+          "sentence_id": null
+        },
+        "field": "event"
+      }
+    ],
+    "relation": null
+  },
+  {
+    "kind": "claim",
+    "reason": null,
+    "speaker": "p3",
+    "evidence": [
+      {
+        "message": "m2",
+        "quote": "그럼 나 감"
+      }
+    ],
+    "results": [
+      {
+        "kind": "fact",
+        "subject": "p3",
+        "predicate": "참석",
+        "event": "e1",
+        "negation": null
+      }
+    ],
+    "result_join": "all",
+    "conditions": [],
+    "condition_join": null,
+    "condition_kind": null,
+    "hearsay": false,
+    "source": "p3",
+    "fills": [
+      {
+        "from": {
+          "message": "m1",
+          "quote": "MT",
+          "sentence_id": null
+        },
+        "field": "event"
+      }
+    ],
+    "relation": null
+  },
+  {
+    "kind": "claim",
+    "reason": null,
+    "speaker": "p3",
+    "evidence": [
+      {
+        "message": "m2",
+        "quote": "ㅇㅇ"
+      }
+    ],
+    "results": [
+      {
+        "kind": "fact",
+        "subject": "p3",
+        "predicate": "참석",
+        "event": "e1",
+        "negation": null
+      }
+    ],
+    "result_join": "all",
+    "conditions": [],
+    "condition_join": null,
+    "condition_kind": null,
+    "hearsay": false,
+    "source": "p3",
+    "fills": [
+      {
+        "from": {
+          "message": "m1",
+          "quote": "MT 갈 사람?",
+          "sentence_id": null
+        },
+        "field": "content"
+      },
+      {
+        "from": {
+          "message": "m1",
+          "quote": "MT",
+          "sentence_id": null
+        },
+        "field": "event"
+      }
+    ],
+    "relation": null
+  },
+  {
+    "kind": "claim",
+    "reason": null,
+    "speaker": "p1",
+    "evidence": [
+      {
+        "message": "m2",
+        "quote": "세 명 이상 가면 나도 감"
+      }
+    ],
+    "results": [
+      {
+        "kind": "fact",
+        "subject": "p1",
+        "predicate": "참석",
+        "event": "e1",
+        "negation": null
+      }
+    ],
+    "result_join": "all",
+    "conditions": [
+      {
+        "kind": "count",
+        "k": 3,
+        "cmp": "ge",
+        "include_speaker": false
+      }
+    ],
+    "condition_join": "all",
+    "condition_kind": "if",
+    "hearsay": false,
+    "source": "p1",
+    "fills": [
+      {
+        "from": {
+          "message": "m1",
+          "quote": "MT",
+          "sentence_id": null
+        },
+        "field": "event"
+      }
+    ],
+    "relation": null
+  },
+  {
+    "kind": "claim",
+    "reason": null,
+    "speaker": "p1",
+    "evidence": [
+      {
+        "message": "m2",
+        "quote": "회비 1인당 2만 원 이하면 감"
+      }
+    ],
+    "results": [
+      {
+        "kind": "fact",
+        "subject": "p1",
+        "predicate": "참석",
+        "event": "e1",
+        "negation": null
+      }
+    ],
+    "result_join": "all",
+    "conditions": [
+      {
+        "kind": "amount_limit",
+        "amount": "회비",
+        "event": "e1",
+        "basis": "per_person",
+        "cmp": "le",
+        "threshold_won": 20000
+      }
+    ],
+    "condition_join": "all",
+    "condition_kind": "if",
+    "hearsay": false,
+    "source": "p1",
+    "fills": [
+      {
+        "from": {
+          "message": "m1",
+          "quote": "MT",
+          "sentence_id": null
+        },
+        "field": "event"
+      }
+    ],
+    "relation": null
+  },
+  {
+    "kind": "claim",
+    "reason": null,
+    "speaker": "p7",
+    "evidence": [
+      {
+        "message": "m2",
+        "quote": "회비 1인당 1만5천 원이에요"
+      }
+    ],
+    "results": [
+      {
+        "kind": "amount_value",
+        "amount": "회비",
+        "event": "e1",
+        "basis": "per_person",
+        "value_won": 15000
+      }
+    ],
+    "result_join": "all",
+    "conditions": [],
+    "condition_join": null,
+    "condition_kind": null,
+    "hearsay": false,
+    "source": "p7",
+    "fills": [
+      {
+        "from": {
+          "message": "m1",
+          "quote": "MT",
+          "sentence_id": null
+        },
+        "field": "event"
+      }
+    ],
+    "relation": null
+  },
+  {
+    "kind": "claim",
+    "reason": null,
+    "speaker": "p8",
+    "evidence": [
+      {
+        "message": "m2",
+        "quote": "입금 확인되면 바로 발송할게요"
+      }
+    ],
+    "results": [
+      {
+        "kind": "fact",
+        "subject": "p8",
+        "predicate": "발송",
+        "event": null,
+        "negation": null
+      }
+    ],
+    "result_join": "all",
+    "conditions": [
+      {
+        "kind": "fact",
+        "subject": null,
+        "predicate": "입금 확인",
+        "event": null,
+        "negation": null
+      }
+    ],
+    "condition_join": "all",
+    "condition_kind": "if",
+    "hearsay": false,
+    "source": "p8",
+    "fills": [],
+    "relation": null
+  }
+]

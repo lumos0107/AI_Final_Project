@@ -1,0 +1,87 @@
+{
+  "dialogue_id": "mt",
+  "features": ["hearsay"],
+  "atoms": {
+    "attend_minsu_mt1": {"label": "민수의 MT 참석", "subject": "민수", "predicate": "참석", "event": "이번 주 금요일 MT", "kind": "target", "first_seq": 1},
+    "attend_jihyun_mt1": {"label": "지현의 MT 참석", "subject": "지현", "predicate": "참석", "event": "이번 주 금요일 MT", "kind": "target", "first_seq": 2},
+    "attend_subin_mt1": {"label": "수빈의 MT 참석", "subject": "수빈", "predicate": "참석", "event": "이번 주 금요일 MT", "kind": "target", "first_seq": 2},
+    "attend_junho_mt1": {"label": "준호의 MT 참석", "subject": "준호", "predicate": "참석", "event": "이번 주 금요일 MT", "kind": "target", "first_seq": 4},
+    "attend_prof_mt1": {"label": "교수의 MT 참석", "subject": "교수", "predicate": "참석", "event": "이번 주 금요일 MT", "kind": "external", "first_seq": 3}
+  },
+  "premises": {
+    "m2.s1": {
+      "sentence": "수빈이 MT에 가면 지현이 MT에 간다.",
+      "formula": {"op": "imp", "args": [{"op": "atom", "id": "attend_subin_mt1"}, {"op": "atom", "id": "attend_jihyun_mt1"}]},
+      "hearsay": false, "evidence": ["m2"], "first_seq": 2
+    },
+    "m3.s1": {
+      "sentence": "교수가 MT에 안 오면 수빈이 MT에 간다.",
+      "formula": {"op": "imp", "args": [{"op": "not", "args": [{"op": "atom", "id": "attend_prof_mt1"}]}, {"op": "atom", "id": "attend_subin_mt1"}]},
+      "hearsay": false, "evidence": ["m3"], "first_seq": 3
+    },
+    "m4.s1": {
+      "sentence": "지현과 수빈이 둘 다 MT에 가면 준호가 MT에 간다.",
+      "formula": {
+        "op": "imp", "args": [
+          {"op": "and", "args": [{"op": "atom", "id": "attend_jihyun_mt1"}, {"op": "atom", "id": "attend_subin_mt1"}]},
+          {"op": "atom", "id": "attend_junho_mt1"}
+        ]
+      },
+      "hearsay": false, "evidence": ["m4"], "first_seq": 4
+    },
+    "m5.s1": {
+      "sentence": "교수가 MT에 못 온다.",
+      "formula": {"op": "not", "args": [{"op": "atom", "id": "attend_prof_mt1"}]},
+      "hearsay": true, "evidence": ["m5"], "first_seq": 5
+    }
+  },
+  "assignments": {
+    "all_four": {"attend_minsu_mt1": true, "attend_jihyun_mt1": true, "attend_subin_mt1": true, "attend_junho_mt1": true, "attend_prof_mt1": false},
+    "three_without_minsu": {"attend_minsu_mt1": false, "attend_jihyun_mt1": true, "attend_subin_mt1": true, "attend_junho_mt1": true, "attend_prof_mt1": false},
+    "professor_only": {"attend_minsu_mt1": false, "attend_jihyun_mt1": false, "attend_subin_mt1": false, "attend_junho_mt1": false, "attend_prof_mt1": true}
+  },
+  "checkpoints": [
+    {
+      "last_seq": 5,
+      "excluded": [{"message": "m1", "reason": "no_proposition", "detail": "참석 여부를 묻는 질문이다."}],
+      "on": {
+        "status": "normal", "active_premise_ids": ["m2.s1", "m3.s1", "m4.s1", "m5.s1"],
+        "judgments": {
+          "attend_minsu_mt1": {"value": null, "evidence": [], "when_true": "all_four", "when_false": "three_without_minsu", "conditions": []},
+          "attend_jihyun_mt1": {"value": true, "evidence": ["m2", "m3", "m5"]},
+          "attend_subin_mt1": {"value": true, "evidence": ["m3", "m5"]},
+          "attend_junho_mt1": {"value": true, "evidence": ["m2", "m3", "m4", "m5"]},
+          "attend_prof_mt1": {"value": false, "evidence": ["m5"]}
+        }
+      },
+      "off": {
+        "status": "normal", "active_premise_ids": ["m2.s1", "m3.s1", "m4.s1"],
+        "judgments": {
+          "attend_minsu_mt1": {"value": null, "evidence": [], "when_true": "all_four", "when_false": "professor_only", "conditions": []},
+          "attend_jihyun_mt1": {
+            "value": null, "evidence": [], "when_true": "three_without_minsu", "when_false": "professor_only",
+            "conditions": [
+              {"formula": {"op": "atom", "id": "attend_subin_mt1"}, "evidence": ["m2"]},
+              {"formula": {"op": "not", "args": [{"op": "atom", "id": "attend_prof_mt1"}]}, "evidence": ["m2", "m3"], "label": "가정할 상황"}
+            ]
+          },
+          "attend_subin_mt1": {
+            "value": null, "evidence": [], "when_true": "three_without_minsu", "when_false": "professor_only",
+            "conditions": [
+              {"formula": {"op": "not", "args": [{"op": "atom", "id": "attend_prof_mt1"}]}, "evidence": ["m3"], "label": "가정할 상황"}
+            ]
+          },
+          "attend_junho_mt1": {
+            "value": null, "evidence": [], "when_true": "three_without_minsu", "when_false": "professor_only",
+            "conditions": [
+              {"formula": {"op": "atom", "id": "attend_subin_mt1"}, "evidence": ["m2", "m4"]},
+              {"formula": {"op": "not", "args": [{"op": "atom", "id": "attend_prof_mt1"}]}, "evidence": ["m2", "m3", "m4"], "label": "가정할 상황"}
+            ]
+          },
+          "attend_prof_mt1": {"value": null, "evidence": [], "when_true": "professor_only", "when_false": "three_without_minsu"}
+        }
+      },
+      "changed_targets": ["attend_subin_mt1", "attend_jihyun_mt1", "attend_junho_mt1"]
+    }
+  ]
+}

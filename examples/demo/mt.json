@@ -1,0 +1,10 @@
+{
+  "dialogue_id": "mt",
+  "messages": [
+    {"speaker": "민수", "role": "human", "text": "이번 주 금요일 MT 갈 사람?"},
+    {"speaker": "지현", "role": "human", "text": "수빈이 가면 나도 감"},
+    {"speaker": "수빈", "role": "human", "text": "ㅇㅇ 교수님 안 오시면 ㄱㄱ"},
+    {"speaker": "준호", "role": "human", "text": "지현이랑 수빈이 둘 다 가면 나도"},
+    {"speaker": "조교", "role": "human", "text": "교수님 이번엔 못 오신대요"}
+  ]
+}

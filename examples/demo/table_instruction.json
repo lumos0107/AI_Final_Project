@@ -1,0 +1,10 @@
+{
+  "dialogue_id": "table_instruction",
+  "messages": [
+    {"speaker": "수아", "role": "human", "text": "AI 도우미는 답변에 표를 넣지 마."},
+    {"speaker": "AI 도우미", "role": "llm", "text": "저는 답변에 표를 넣겠습니다."},
+    {"speaker": "수아", "role": "human", "text": "표는 넣지 말라고 했잖아. AI 도우미는 답변에 표를 넣지 마."},
+    {"speaker": "AI 도우미", "role": "llm", "text": "제가 답변에 표를 넣겠다고 한 말을 취소합니다."},
+    {"speaker": "수아", "role": "human", "text": "지금 유효한 내 지시는 뭐였지?"}
+  ]
+}

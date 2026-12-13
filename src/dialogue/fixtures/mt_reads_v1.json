@@ -1,0 +1,347 @@
+[
+  {
+    "new_entities": {
+      "people": [],
+      "events": [
+        {
+          "ref": "@e1",
+          "name": "이번 주 금요일 MT",
+          "evidence": [
+            {
+              "message": "m1",
+              "quote": "이번 주 금요일 MT"
+            }
+          ]
+        }
+      ],
+      "external": [],
+      "targets": [
+        {
+          "ref": "@t1",
+          "subject": "p1",
+          "predicate": "참석",
+          "event": "@e1",
+          "evidence": [
+            {
+              "message": "m1",
+              "quote": "갈 사람?"
+            }
+          ]
+        }
+      ]
+    },
+    "items": [
+      {
+        "kind": "no_proposition",
+        "reason": "question",
+        "speaker": "p1",
+        "evidence": [
+          {
+            "message": "m1",
+            "quote": "이번 주 금요일 MT 갈 사람?"
+          }
+        ],
+        "results": [],
+        "result_join": null,
+        "conditions": [],
+        "condition_join": null,
+        "condition_kind": null,
+        "hearsay": false,
+        "source": "p1",
+        "fills": [],
+        "relation": null
+      }
+    ],
+    "revisions": []
+  },
+  {
+    "new_entities": {
+      "people": [
+        {
+          "ref": "@p1",
+          "name": "수빈",
+          "aliases": [],
+          "role": "human",
+          "evidence": [
+            {
+              "message": "m2",
+              "quote": "수빈이"
+            }
+          ]
+        }
+      ],
+      "events": [],
+      "external": [],
+      "targets": [
+        {
+          "ref": "@t1",
+          "subject": "p2",
+          "predicate": "참석",
+          "event": "e1",
+          "evidence": [
+            {
+              "message": "m2",
+              "quote": "나도 감"
+            }
+          ]
+        },
+        {
+          "ref": "@t2",
+          "subject": "@p1",
+          "predicate": "참석",
+          "event": "e1",
+          "evidence": [
+            {
+              "message": "m2",
+              "quote": "수빈이 가면"
+            }
+          ]
+        }
+      ]
+    },
+    "items": [
+      {
+        "kind": "claim",
+        "reason": null,
+        "speaker": "p2",
+        "evidence": [
+          {
+            "message": "m2",
+            "quote": "수빈이 가면 나도 감"
+          }
+        ],
+        "results": [
+          {
+            "kind": "fact",
+            "subject": "p2",
+            "predicate": "참석",
+            "event": "e1",
+            "negation": null
+          }
+        ],
+        "result_join": "all",
+        "conditions": [
+          {
+            "kind": "fact",
+            "subject": "@p1",
+            "predicate": "참석",
+            "event": "e1",
+            "negation": null
+          }
+        ],
+        "condition_join": "all",
+        "condition_kind": "if",
+        "hearsay": false,
+        "source": "p2",
+        "fills": [
+          {
+            "from": {
+              "message": "m1",
+              "quote": "이번 주 금요일 MT",
+              "sentence_id": null
+            },
+            "field": "event"
+          }
+        ],
+        "relation": null
+      }
+    ],
+    "revisions": []
+  },
+  {
+    "new_entities": {
+      "people": [],
+      "events": [],
+      "external": [
+        {
+          "ref": "@x1",
+          "name": "교수",
+          "aliases": [
+            "교수님"
+          ],
+          "predicate": "참석",
+          "event": "e1",
+          "evidence": [
+            {
+              "message": "m3",
+              "quote": "교수님 안 오시면"
+            }
+          ]
+        }
+      ],
+      "targets": []
+    },
+    "items": [
+      {
+        "kind": "claim",
+        "reason": null,
+        "speaker": "p3",
+        "evidence": [
+          {
+            "message": "m3",
+            "quote": "ㅇㅇ 교수님 안 오시면 ㄱㄱ"
+          }
+        ],
+        "results": [
+          {
+            "kind": "fact",
+            "subject": "p3",
+            "predicate": "참석",
+            "event": "e1",
+            "negation": null
+          }
+        ],
+        "result_join": "all",
+        "conditions": [
+          {
+            "kind": "fact",
+            "subject": "@x1",
+            "predicate": "참석",
+            "event": "e1",
+            "negation": "안"
+          }
+        ],
+        "condition_join": "all",
+        "condition_kind": "if",
+        "hearsay": false,
+        "source": "p3",
+        "fills": [
+          {
+            "from": {
+              "message": "m1",
+              "quote": "이번 주 금요일 MT",
+              "sentence_id": null
+            },
+            "field": "event"
+          }
+        ],
+        "relation": null
+      }
+    ],
+    "revisions": []
+  },
+  {
+    "new_entities": {
+      "people": [],
+      "events": [],
+      "external": [],
+      "targets": [
+        {
+          "ref": "@t1",
+          "subject": "p4",
+          "predicate": "참석",
+          "event": "e1",
+          "evidence": [
+            {
+              "message": "m4",
+              "quote": "나도"
+            }
+          ]
+        }
+      ]
+    },
+    "items": [
+      {
+        "kind": "claim",
+        "reason": null,
+        "speaker": "p4",
+        "evidence": [
+          {
+            "message": "m4",
+            "quote": "지현이랑 수빈이 둘 다 가면 나도"
+          }
+        ],
+        "results": [
+          {
+            "kind": "fact",
+            "subject": "p4",
+            "predicate": "참석",
+            "event": "e1",
+            "negation": null
+          }
+        ],
+        "result_join": "all",
+        "conditions": [
+          {
+            "kind": "fact",
+            "subject": "p2",
+            "predicate": "참석",
+            "event": "e1",
+            "negation": null
+          },
+          {
+            "kind": "fact",
+            "subject": "p3",
+            "predicate": "참석",
+            "event": "e1",
+            "negation": null
+          }
+        ],
+        "condition_join": "all",
+        "condition_kind": "if",
+        "hearsay": false,
+        "source": "p4",
+        "fills": [
+          {
+            "from": {
+              "message": "m1",
+              "quote": "이번 주 금요일 MT",
+              "sentence_id": null
+            },
+            "field": "event"
+          }
+        ],
+        "relation": null
+      }
+    ],
+    "revisions": []
+  },
+  {
+    "new_entities": {
+      "people": [],
+      "events": [],
+      "external": [],
+      "targets": []
+    },
+    "items": [
+      {
+        "kind": "claim",
+        "reason": null,
+        "speaker": "p5",
+        "evidence": [
+          {
+            "message": "m5",
+            "quote": "교수님 이번엔 못 오신대요"
+          }
+        ],
+        "results": [
+          {
+            "kind": "fact",
+            "subject": "x1",
+            "predicate": "참석",
+            "event": "e1",
+            "negation": "못"
+          }
+        ],
+        "result_join": "all",
+        "conditions": [],
+        "condition_join": null,
+        "condition_kind": null,
+        "hearsay": true,
+        "source": "unknown",
+        "fills": [
+          {
+            "from": {
+              "message": "m1",
+              "quote": "이번 주 금요일 MT",
+              "sentence_id": null
+            },
+            "field": "event"
+          }
+        ],
+        "relation": null
+      }
+    ],
+    "revisions": []
+  }
+]
