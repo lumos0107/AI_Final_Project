@@ -1,13 +1,16 @@
-"""지금 세션의 사용자 메시지를 SwearBench로 판정하고, AI 때문에 화난 메시지와 그 바로 앞 AI 행동을 뽑는다.
+"""지금 세션의 사용자 메시지를 SwearBench로 판정하고,
+AI 때문에 화난 메시지와 그 바로 앞 AI 행동을 뽑는다.
 
-- 가짜 홈(%LOCALAPPDATA%/anger-check/home)에 이 세션 로그 하나만 둔다. 판정 캐시(.cache/swearbench)는
-  지우지 않으므로 이미 판정한 메시지는 다시 보내지 않는다.
+- 가짜 홈(%LOCALAPPDATA%/anger-check/home)에 이 세션 로그 하나만 둔다.
+  판정 캐시(.cache/swearbench)는 지우지 않으므로 이미 판정한 메시지는 다시 보내지 않는다.
 - 판정은 judge_cmd.py가 진짜 홈의 `claude -p`로 넘긴다.
-- 결과: <가짜 홈>/report/angry.md (AI를 향한 분노 메시지마다 분노 정도, 화난 방식, 사용자 말, 바로 앞 AI 답)
+- 결과: <가짜 홈>/report/angry.md
+  (AI를 향한 분노 메시지마다 분노 정도, 화난 방식, 사용자 말, 바로 앞 AI 답)
 
 쓰는 법:
   python run_check.py --transcript <세션 jsonl 경로>   # 없으면 가장 최근 세션
 """
+
 import argparse
 import json
 import os
@@ -58,7 +61,13 @@ def pairs(src):
             if t.strip():
                 last_ai = t.strip()
         elif typed_by_user(d):
-            rows.append({"time": d.get("timestamp", "")[:16], "ai": last_ai, "user": d["message"]["content"].strip()})
+            rows.append(
+                {
+                    "time": d.get("timestamp", "")[:16],
+                    "ai": last_ai,
+                    "user": d["message"]["content"].strip(),
+                }
+            )
             last_ai = ""
     return rows
 
@@ -79,10 +88,30 @@ def main():
 
     out = HOME / "report"
     out.mkdir(parents=True, exist_ok=True)
-    env = dict(os.environ, HOME=str(HOME), USERPROFILE=str(HOME), SWB_REAL_HOME=str(REAL_HOME), PYTHONUTF8="1")
+    env = dict(
+        os.environ,
+        HOME=str(HOME),
+        USERPROFILE=str(HOME),
+        SWB_REAL_HOME=str(REAL_HOME),
+        PYTHONUTF8="1",
+    )
     judge = f'"{sys.executable}" "{HERE / "judge_cmd.py"}"'
-    r = subprocess.run([str(SWB), "--judge", "command", "--judge-cmd", judge, "--min-reactions", "1",
-                        "--out", str(out / "swearbench-out"), "-y"], env=env, capture_output=True)
+    r = subprocess.run(
+        [
+            str(SWB),
+            "--judge",
+            "command",
+            "--judge-cmd",
+            judge,
+            "--min-reactions",
+            "1",
+            "--out",
+            str(out / "swearbench-out"),
+            "-y",
+        ],
+        env=env,
+        capture_output=True,
+    )
     (out / "swearbench.log").write_bytes(r.stdout + b"\n" + r.stderr)
     if r.returncode != 0:
         sys.exit(f"SwearBench 실패. 로그: {out / 'swearbench.log'}")
@@ -98,13 +127,25 @@ def main():
     angry = [x for x in labels if x.get("target") == "model" and x.get("anger", 0) >= 1]
 
     rows = pairs(src)
-    md = [f"# AI를 향한 분노 ({src.stem})", "", f"사용자 메시지 {len(rows)}개, AI를 향한 분노 {len(angry)}개", ""]
+    md = [
+        f"# AI를 향한 분노 ({src.stem})",
+        "",
+        f"사용자 메시지 {len(rows)}개, AI를 향한 분노 {len(angry)}개",
+        "",
+    ]
     for x in angry:
         q = (x.get("quote") or "").strip()
         hit = next((p for p in rows if q and q[:20] in p["user"]), None)
-        md += [f"## 분노 {x.get('anger')}/4 · {', '.join(x.get('modes') or []) or '방식 없음'}", "",
-               f"- 사용자: {hit['user'] if hit else q}", "",
-               "- 바로 앞 AI 답:", "", "> " + ((hit or {}).get("ai", "")[:1200] or "(찾지 못함)").replace("\n", "\n> "), ""]
+        md += [
+            f"## 분노 {x.get('anger')}/4 · {', '.join(x.get('modes') or []) or '방식 없음'}",
+            "",
+            f"- 사용자: {hit['user'] if hit else q}",
+            "",
+            "- 바로 앞 AI 답:",
+            "",
+            "> " + ((hit or {}).get("ai", "")[:1200] or "(찾지 못함)").replace("\n", "\n> "),
+            "",
+        ]
     (out / "angry.md").write_text("\n".join(md), encoding="utf-8")
     print(f"angry={len(angry)}")
     print(f"report={out / 'angry.md'}")

@@ -8,6 +8,7 @@
   python extract_session.py --out <점검용 폴더>               # 가장 최근에 바뀐 세션
   python extract_session.py --out <폴더> --session <세션 ID 또는 jsonl 경로>
 """
+
 import argparse
 import json
 import shutil
@@ -78,8 +79,18 @@ def main():
 
     md = [f"# 세션 {src.stem}", "", f"사용자 메시지 {len(rows)}개", ""]
     for i, (ts, ai, me) in enumerate(rows, 1):
-        md += [f"## {i}. {ts}", "", "**바로 앞 AI 답**", "", "> " + (ai[:1500] or "(없음)").replace("\n", "\n> "), "",
-               "**사용자**", "", "> " + me.replace("\n", "\n> "), ""]
+        md += [
+            f"## {i}. {ts}",
+            "",
+            "**바로 앞 AI 답**",
+            "",
+            "> " + (ai[:1500] or "(없음)").replace("\n", "\n> "),
+            "",
+            "**사용자**",
+            "",
+            "> " + me.replace("\n", "\n> "),
+            "",
+        ]
     (out / "messages.md").write_text("\n".join(md), encoding="utf-8")
 
     print(f"session={src}")
