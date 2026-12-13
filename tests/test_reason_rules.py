@@ -366,6 +366,33 @@ def test_count_rule_skips_external_fact_even_when_it_is_a_target():
     assert judge(calc)["judgments"]["apply_p1"]["value"] is None
 
 
+def test_command_writes_utf8_on_cp949_streams(tmp_path):
+    import os
+    import subprocess
+    import sys
+    from contextlib import closing
+    from pathlib import Path
+
+    from test_stage_two_demos import demo_input
+
+    from src.dialogue.db import create_dialogue
+    from src.dialogue.pipeline import append_message
+
+    path = tmp_path / "mt.sqlite"
+    with closing(create_dialogue(path, "mt😢")) as db:
+        messages, reader = demo_input("mt")
+        for message in messages:
+            append_message(db, **message, reader=reader)
+    result = subprocess.run(
+        [sys.executable, "-m", "src.reason", str(path), "--input"],
+        capture_output=True,
+        cwd=Path(__file__).parents[1],
+        env={**os.environ, "PYTHONIOENCODING": "cp949"},
+    )
+    assert result.returncode == 0, result.stderr.decode("utf-8", "replace")
+    assert "😢" in result.stdout.decode("utf-8")
+
+
 def test_condition_is_one_atom_and_two_atom_answers_are_not_searched():
     # 04 문서 12장 마 5): 조건은 길이 1. 두 원자가 함께 있어야 하면 "찾지 못함".
     calc = calc_of(
