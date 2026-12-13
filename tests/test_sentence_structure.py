@@ -1,10 +1,8 @@
 import json
 import sqlite3
-from contextlib import closing
 
 import pytest
 
-from src.dialogue.db import create_dialogue
 from src.dialogue.pipeline import append_message
 from src.dialogue.readers import FakeReader
 from src.dialogue.validation import Inspector
@@ -39,12 +37,6 @@ def entry(seq, quote, *, speaker="p1", predicate="신청"):
     )
 
 
-@pytest.fixture
-def db(tmp_path):
-    with closing(create_dialogue(tmp_path / "d", "d")) as conn:
-        yield conn
-
-
 def put(db, speaker, text, reply):
     row = append_message(db, speaker, text, reader=FakeReader([reply]))
     assert row["status"] == "processed", row
@@ -66,10 +58,10 @@ def test_anchor_prefers_descendants_only_on_the_same_branch(key, replaced, sibli
     prior = dict(id="m1", seq=1, text="조건과 결과")
     span = dict(message="m1", start=0, end=6)
     root = dict(id="root", parent_id=None, spans=[span], status="split")
-    leaf = dict(root, id="leaf", parent_id="root", status="replaced" if replaced else "simple")
+    leaf = dict(root, id="leaf", parent_id="root", status="replaced" if replaced else "proposition")
     rows = [root, leaf]
     if sibling:
-        rows.append(dict(leaf, id="other", status="simple"))
+        rows.append(dict(leaf, id="other", status="proposition"))
     context = dict(
         message=dict(id="m2", seq=2), history=[prior], sentences=rows, known_predicates=[]
     )
@@ -100,8 +92,8 @@ def test_split_parent_source_and_local_explanation(db):
         )
     ] == [
         ("m1.root", None, "split", 0, "p1"),
-        ("m1.s1", "m1.root", "simple", 0, "p1"),
-        ("m1.s2", "m1.root", "simple", 1, "unknown"),
+        ("m1.s1", "m1.root", "proposition", 0, "p1"),
+        ("m1.s2", "m1.root", "proposition", 1, "unknown"),
     ]
     assert not db.execute("SELECT * FROM fills").fetchall()
     with pytest.raises(sqlite3.IntegrityError):
@@ -128,7 +120,7 @@ def test_split_only_independent_results(db, join, condition_kind, count):
     )
     msg["results"].append(dict(msg["results"][0], predicate="발송"))
     put(db, "유진", "약속", empty_read([msg]))
-    rows = db.execute("SELECT read_item FROM sentences WHERE status='simple'").fetchall()
+    rows = db.execute("SELECT read_item FROM sentences WHERE status='proposition'").fetchall()
     assert len(rows) == count
     assert all(json.loads(row[0])["conditions"] == msg["conditions"] for row in rows)
 
@@ -264,7 +256,7 @@ def test_merge_only_a_condition_half_in_either_order(db, condition_first):
     assert [tuple(r) for r in db.execute("SELECT id,status FROM sentences ORDER BY rowid")] == [
         ("m1.s1", "replaced"),
         ("m2.s1" if condition_first else "m2.part1", "no_proposition"),
-        ("m2.s2" if condition_first else "m2.s1", "simple"),
+        ("m2.s2" if condition_first else "m2.s1", "proposition"),
     ]
     assert db.execute("SELECT simple_text FROM sentences WHERE origin='merge'").fetchone()[0] == (
         "수빈이 참석하면 유진이 참석한다."
@@ -282,7 +274,10 @@ def test_merge_does_not_consume_a_complete_restatement(db):
         and row["status"] == "processed"
         and not db.execute("SELECT * FROM merge_sources").fetchall()
     )
-    assert [r[0] for r in db.execute("SELECT status FROM sentences")] == ["simple", "simple"]
+    assert [r[0] for r in db.execute("SELECT status FROM sentences")] == [
+        "proposition",
+        "proposition",
+    ]
 
 
 @pytest.mark.parametrize("different_speaker", [False, True])
@@ -371,7 +366,7 @@ def test_overlapping_leaves_hold_only_the_unresolved_item(db):
     assert [
         tuple(r)
         for r in db.execute("SELECT id,status FROM sentences WHERE id LIKE 'm2.%' ORDER BY rowid")
-    ] == [("m2.root", "split"), ("m2.s1", "held"), ("m2.s2", "simple")]
+    ] == [("m2.root", "split"), ("m2.s1", "held"), ("m2.s2", "proposition")]
 
 
 def test_condition_first_merge_with_explicit_current_result_is_one_promise(db):
@@ -392,7 +387,7 @@ def test_condition_first_merge_with_explicit_current_result_is_one_promise(db):
     assert [tuple(r) for r in db.execute("SELECT id,status FROM sentences ORDER BY rowid")] == [
         ("m1.s1", "replaced"),
         ("m2.s1", "no_proposition"),
-        ("m2.s2", "simple"),
+        ("m2.s2", "proposition"),
     ]
 
 
@@ -450,4 +445,7 @@ def test_complete_conditional_restatement_uses_its_relation(db, kind, second, li
     put(db, "유진", second, empty_read([later]))
     assert [tuple(row) for row in db.execute("SELECT * FROM corrections")] == links
     assert not db.execute("SELECT * FROM merge_sources").fetchall()
-    assert [r[0] for r in db.execute("SELECT status FROM sentences")] == ["simple", "simple"]
+    assert [r[0] for r in db.execute("SELECT status FROM sentences")] == [
+        "proposition",
+        "proposition",
+    ]

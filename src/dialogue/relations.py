@@ -4,15 +4,16 @@ import json
 import re
 from collections import Counter
 
-from src.dialogue.entities import effective_catalog
+from src.dialogue.entities import effective_catalog, names_in
+from src.dialogue.propositions import CannotForm, compile_item, write_propositions
 from src.dialogue.sentence_store import (
     contains,
     finish_parts,
     insert_sentence,
     next_leaf,
     other_half,
+    scoped_item,
 )
-from src.dialogue.sentences import names_in
 
 
 def note(checked, path, prior, reason):
@@ -27,14 +28,14 @@ def has_correction(db, key):
     return db.execute("SELECT 1 FROM corrections WHERE earlier_sentence_id=?", (key,)).fetchone()
 
 
-def party_to_hearsay(db, old, who):
+def party_to_hearsay(db, old, who, at_seq=None):
     if not old["hearsay"]:
         return False
     slots = json.loads(old["read_item"])
     subjects = {r.get("subject") for r in slots.get("results", ())}
     if subjects == {who} or old["source_id"] == who:
         return True
-    catalog = effective_catalog(db)
+    catalog = effective_catalog(db, at_seq=at_seq)
     candidates = {old["source_id"]}
     if len(subjects) == 1:
         candidates.update(subjects)
@@ -99,6 +100,22 @@ def withdraws(item, old):
     )
 
 
+def correction_problem(db, item, old, at_seq=None):
+    if item["relation"]["kind"] == "add":
+        return "더함으로 읽은 발언입니다"
+    elif item["kind"] == "no_proposition" and item["reason"] != "cancellation":
+        return "취소하는 발언이 아닙니다"
+    elif item["conditions"] and not item["results"]:
+        return "결과 없는 조건 조각입니다"
+    elif old["speaker_id"] != item["speaker"] and not party_to_hearsay(
+        db, old, item["speaker"], at_seq
+    ):
+        return "같은 화자 또는 전언의 당사자가 아닙니다"
+    elif not withdraws(item, old):
+        return "앞말을 분명히 거두는 표현이 없습니다"
+    return None
+
+
 def apply_corrections(db, batch, checked):
     for key, item in batch.items.items():
         relation = item.get("relation")
@@ -106,19 +123,8 @@ def apply_corrections(db, batch, checked):
             continue
         prior = relation["prior"]["sentence_id"]
         old = sentence(db, prior)
-        if relation["kind"] == "add":
-            reason = "더함으로 읽은 발언입니다"
-        elif item["kind"] == "no_proposition" and item["reason"] != "cancellation":
-            reason = "취소하는 발언이 아닙니다"
-        elif item["conditions"] and not item["results"]:
-            reason = "결과 없는 조건 조각입니다"
-        elif old["speaker_id"] != item["speaker"] and not party_to_hearsay(
-            db, old, item["speaker"]
-        ):
-            reason = "같은 화자 또는 전언의 당사자가 아닙니다"
-        elif not withdraws(item, old):
-            reason = "앞말을 분명히 거두는 표현이 없습니다"
-        else:
+        reason = correction_problem(db, item, old)
+        if not reason:
             # 앞 순번 검사는 anchor에서 끝났다. 다른 정정 행은 지우지 않는다.
             db.execute("INSERT INTO corrections VALUES (?,?)", (key, prior))
             continue
@@ -220,6 +226,8 @@ def revision_problem(db, change, old, current, mid):
     if kind == "release_hold":
         if old["status"] != "held":
             return "앞 문장이 보류 상태가 아닙니다"
+        if old["waiting_for_limit"]:
+            return "비교 기준을 기다리는 금액은 저장한 칸으로 다시 계산합니다"
         if not preserves_held_slots(before, replacement):
             return "보류 당시 이미 정해진 칸이 달라졌습니다"
         return None
@@ -248,6 +256,25 @@ def revision_problem(db, change, old, current, mid):
     return None
 
 
+def revised_count_scope(before, after):
+    pairs = [
+        (old, new)
+        for group in ("conditions", "results")
+        for old, new in zip(before[group], after[group], strict=True)
+    ]
+    scope = []
+    for field, previous in zip(("predicate", "event"), before["count_scope"], strict=True):
+        changes = {
+            new[field]
+            for old, new in pairs
+            if field in old and old[field] == previous and new[field] != previous
+        }
+        if len(changes) > 1:
+            return None
+        scope.append(next(iter(changes), previous))
+    return scope
+
+
 def install_replacement(db, mid, source, change, old, names):
     item = change["replacement"]
     merge = change["kind"] == "merge"
@@ -273,7 +300,14 @@ def install_replacement(db, mid, source, change, old, names):
             change["kind"] != "release_hold" or fill["field"] not in explicit
         ) and fill not in fills:
             fills.append(fill)
-    item = dict(item, fills=fills)
+    if not merge and before.get("count_scope"):
+        scope = (
+            revised_count_scope(before, item)
+            if change["kind"] == "retarget"
+            else before["count_scope"]
+        )
+        item = dict(item, count_scope=scope)
+    item = scoped_item(dict(item, fills=fills), db)
     position = mid if merge else old["id"].split(".")[0]
     key = next_leaf(db, position)
     spans = item["evidence"] if merge else json.loads(old["spans"])
@@ -339,3 +373,33 @@ def reprocess_sentences(db, message, batch, checked):
         elif ".part" in key:
             item = dict(item, kind="held", reason="묶음을 확인할 수 없는 조각")
         finish_parts(db, key, item, names, item["evidence"])
+
+    limits = write_propositions(db)
+    amounts = db.execute("""
+        WITH RECURSIVE inactive(id) AS (
+            SELECT id FROM sentences WHERE status='replaced'
+            UNION SELECT earlier_sentence_id FROM corrections
+            UNION SELECT s.id FROM sentences s JOIN inactive i ON s.parent_id=i.id
+            UNION SELECT m.merged_id FROM merge_sources m
+                  JOIN inactive i ON m.source_sentence_id=i.id JOIN sentences s ON s.id=m.merged_id
+                  WHERE m.source_sentence_id IS NOT s.replaced_id
+        )
+        SELECT * FROM sentences s WHERE s.id NOT IN (SELECT id FROM inactive) AND
+            ((s.status='held' AND s.waiting_for_limit=1) OR (s.status='proposition' AND EXISTS (
+                SELECT 1 FROM json_each(s.read_item,'$.results') r
+                WHERE json_extract(r.value,'$.kind')='amount_value')))
+        ORDER BY s.rowid""").fetchall()
+    rebuilt = False
+    for old in amounts:
+        item = json.loads(old["read_item"])
+        try:
+            formula, _ = compile_item(item, limits, names)
+        except CannotForm:
+            continue
+        if old["formula"] and json.loads(old["formula"]) == formula:
+            continue
+        change = dict(kind="recalculate_amount", replacement=item)
+        install_replacement(db, message["id"], None, change, old, names)
+        rebuilt = True
+    if rebuilt:
+        write_propositions(db)

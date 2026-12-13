@@ -6,10 +6,11 @@ import pytest
 from dialogue_samples import DEMOS
 from test_sentence_structure import anchor, change, conditional, empty_read, entry, put
 
-from src.dialogue.db import create_dialogue
+from src.dialogue.db import create_dialogue, open_dialogue
 from src.dialogue.pipeline import append_message
 from src.dialogue.readers import FakeReader
 from src.dialogue.relations import preserves_held_slots
+from src.dialogue.replay import rebuild_dialogue
 
 
 @pytest.fixture
@@ -95,6 +96,37 @@ def test_amount_with_unknown_basis_keeps_its_original_event():
     fixed = dict(value, basis="per_person")
     assert preserves_held_slots(before, dict(before, results=[fixed]))
     assert not preserves_held_slots(before, dict(before, results=[dict(fixed, event="e1")]))
+
+
+def test_rebuilt_sentence_can_borrow_from_intervening_message(db, tmp_path):
+    old = "걔가 가면 나도"
+    item = conditional(1, old)
+    item["conditions"][0].update(subject=None, predicate="참석")
+    put(db, "화자", old, empty_read([dict(item, kind="held", reason="주체 미정")]))
+    put(db, "안내자", "내가 가", empty_read([entry(2, "내가 가", speaker="p2", predicate="참석")]))
+    fixed = deepcopy(item)
+    fixed["conditions"][0]["subject"] = "p2"
+    fixed["fills"] = [{"field": "subject", "from": anchor(2, "내가 가")}]
+    proposal = change("release_hold", old, "맞아", fixed, seq=3)
+    read = put(
+        db, "안내자", "맞아. 접수해", empty_read([entry(3, "접수해", speaker="p2")], [proposal])
+    )
+    assert not read["processing_notes"]
+    source = db.execute("PRAGMA database_list").fetchone()["file"]
+    rebuild_dialogue(source, tmp_path / "copy")
+    with closing(open_dialogue(tmp_path / "copy")) as replayed:
+        for connection in (db, replayed):
+            assert connection.execute(
+                "SELECT message_id,created_seq FROM sentences WHERE replaced_id='m1.s1'"
+            ).fetchone()[:] == ("m1", 3)
+            assert connection.execute("SELECT * FROM fills").fetchone()[:] == (
+                "m1.s2",
+                "m2.s1",
+                "subject",
+            )
+            assert connection.execute(
+                "SELECT 1 FROM sentences WHERE id LIKE 'm3.%' AND status='proposition'"
+            ).fetchone()
 
 
 @pytest.mark.parametrize("repeat_fill", [False, True])

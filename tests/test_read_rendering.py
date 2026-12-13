@@ -3,6 +3,7 @@ from hypothesis import strategies as st
 from test_sentence_structure import entry
 
 from src.dialogue.readers import SCHEMA
+from src.dialogue.sentence_store import scoped_item
 from src.dialogue.sentences import simple_sentence
 from src.dialogue.validation import shape
 
@@ -60,5 +61,9 @@ def claim_items(draw):
 @given(item=claim_items())
 def test_complete_read_renders_a_sentence(item):
     shape(item, SCHEMA["$defs"]["item"], "item")
+    item = scoped_item(item)
+    if item["kind"] == "held":
+        assert any(f["kind"] == "count" for f in item["conditions"]) and item["reason"]
+        return
     text = simple_sentence(item, NAMES)
     assert text.endswith(".") and text[:-1].strip()

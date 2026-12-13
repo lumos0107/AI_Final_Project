@@ -3,7 +3,8 @@
 from dataclasses import dataclass, field
 
 from src.dialogue.db import encode
-from src.dialogue.sentences import names_in, simple_sentence
+from src.dialogue.entities import effective_catalog, names_in
+from src.dialogue.sentences import count_scope, simple_sentence
 
 
 @dataclass
@@ -25,8 +26,8 @@ def insert_sentence(
 ):
     db.execute(
         """INSERT INTO sentences(id,origin,message_id,parent_id,replaced_id,speaker_id,spans,
-                                 hearsay,source_id,status,read_item)
-           VALUES (?,?,?,?,?,?,?,?,?,'new',?)""",
+                                 hearsay,source_id,status,read_item,created_seq)
+           VALUES (?,?,?,?,?,?,?,?,?,'new',?,(SELECT max(seq) FROM messages))""",
         (
             key,
             origin,
@@ -59,6 +60,28 @@ def finish_sentence(db, key, item, names):
             "INSERT OR IGNORE INTO fills VALUES (?,?,?)",
             (key, fill["from"]["sentence_id"], fill["field"]),
         )
+
+
+def scoped_item(item, db=None):
+    if (
+        item["kind"] != "claim"
+        or item["condition_kind"] == "even_if"
+        or not any(f["kind"] == "count" for f in item["conditions"])
+    ):
+        return item
+    targets = {
+        (row["predicate"], row["event"])
+        for row in (effective_catalog(db)["targets"].values() if db is not None else ())
+        if not row.get("excluded") and (row["subject"] or "").startswith("p")
+    }
+    scope = count_scope(item, targets)
+    if scope is None:
+        return dict(
+            item,
+            kind="held",
+            reason="인원 조건에서 셀 대상의 서술과 사건을 하나로 정할 수 없습니다",
+        )
+    return dict(item, count_scope=scope)
 
 
 def leaves(item):
@@ -114,7 +137,7 @@ def other_half(old, combined):
 def make_sentences(db, message, checked):
     mid, speaker = message["id"], message["speaker_id"]
     whole = [dict(message=mid, quote=message["text"], start=0, end=len(message["text"]))]
-    entries = list(checked.items)
+    entries = [scoped_item(item, db) for item in checked.items]
     item_paths = [f"items[{i}]" for i in checked.item_indices]
     for hold in checked.holds:
         if hold["owner"].startswith("new_entities.") and entries:
