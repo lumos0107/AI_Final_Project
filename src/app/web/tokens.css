@@ -1,0 +1,38 @@
+/* design/tokens.md 확정안을 옮긴 것. 색, 간격, 모서리, 글자 크기는 여기 변수만 쓴다. */
+:root {
+  --color-bg: #f6f7f9;
+  --color-surface: #ffffff;
+  --color-border: #e1e4e8;
+  --color-text-default: #1f2328;
+  --color-text-muted: #6a737d;
+  --color-text-inverse: #ffffff;
+  --color-primary: #3b5bdb;
+  --color-primary-subtle: #edf2ff;
+  --color-true: #2f9e44;
+  --color-true-subtle: #ebfbee;
+  --color-false: #e03131;
+  --color-false-subtle: #fff5f5;
+  --color-held: #e8590c;
+  --color-held-subtle: #fff4e6;
+  --color-hearsay: #7048e8;
+  --color-hearsay-subtle: #f3f0ff;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+
+  --font-size-sm: 12px;
+  --font-size-md: 14px;
+  --font-size-lg: 18px;
+  --font-size-xl: 20px;
+  --font-line: 1.5;
+  --font-family-base: "Noto Sans KR", "Malgun Gothic", sans-serif;
+  --font-family-mono: "JetBrains Mono", Consolas, monospace;
+}
