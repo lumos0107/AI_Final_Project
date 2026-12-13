@@ -80,13 +80,18 @@ def build_with_core(tmp_path, name):
 
 
 def test_tools_are_listed_with_descriptions(tmp_path):
+    (tmp_path / "junk.sqlite").write_text("DB가 아닌 파일", encoding="utf-8")
+
     async def steps(client, call):
         listed = await client.list_tools()
-        return {t.name: t.description for t in listed.tools}, client.instructions
+        await call("create_dialogue", dialogue="d1")
+        found = await call("list_dialogues")
+        return {t.name: t.description for t in listed.tools}, client.instructions, found
 
-    tools, guide = session(tmp_path, steps)
+    tools, guide, found = session(tmp_path, steps)
     assert set(tools) == TOOLS and all(tools.values())
     assert "need_read" in guide
+    assert [d["dialogue_id"] for d in found] == ["d1"]  # 읽을 수 없는 파일은 건너뜀
 
 
 def test_agent_reads_each_message_and_gets_the_same_db_as_the_app(tmp_path):

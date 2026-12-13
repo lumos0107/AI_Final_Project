@@ -85,7 +85,7 @@ def make_server(folder: Path):
         for path in sorted(folder.glob("*.sqlite")):
             try:
                 found.append(core.summary(path))
-            except InputError, OSError:
+            except InputError, OSError, sqlite3.Error:
                 continue
         for row in found:
             row.pop("path")
