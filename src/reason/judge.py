@@ -85,7 +85,7 @@ def literal(key, value):
     return atom if value else Operation("not", (atom,))
 
 
-MAX_CONDITION = 2
+MAX_CONDITION = 1  # 04 문서 12장 마 5): 조건은 원자 하나의 참·거짓(길이 1)
 
 
 def candidates(frame, goal, size):
@@ -107,10 +107,7 @@ def enough(frame, table, given):
 
 
 def conditions(frame, goal):
-    """미정인 goal을 참으로 확정하는 데 충분한 가장 작은 조건을 모두 찾는다.
-
-    조건 하나짜리 답이 있으면 그것만 돌려주고, 없을 때만 두 조건을 함께 둔 답을 찾는다.
-    """
+    """미정인 goal을 참으로 확정하는 데 충분한 조건(원자 하나의 참·거짓)을 모두 찾는다."""
     table = frame.space.table(goal)
     for size in range(1, MAX_CONDITION + 1):
         answers = []

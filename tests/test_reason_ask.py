@@ -137,7 +137,7 @@ def test_wrong_goal_shows_a_counterexample_that_fits_the_original_formulas():
 
 
 @needs_lean
-def test_condition_request_verifies_answers_and_rejected_smaller_conditions():
+def test_condition_request_verifies_that_no_one_atom_condition_is_enough():
     calc = calc_of(
         [
             (op("imp", op("and", atom("a"), atom("x")), atom("b")), ["m1"], False),
@@ -147,11 +147,14 @@ def test_condition_request_verifies_answers_and_rejected_smaller_conditions():
     )
     result = answer_formula(calc, dict(kind="condition", goal=B, premises=None))
     on = result["on"]
-    assert on["condition_status"] == "found" and len(on["conditions"]) == 2
+    # 조건은 길이 1이라 a와 x가 함께 있어야 하는 b는 찾지 못함이고,
+    # 원자 하나짜리 후보 여섯이 모두 모자라다는 것을 Lean이 확인한다.
+    assert on["condition_status"] == "not_found" and on["conditions"] == []
     about = [c["about"] for c in result["lean"]["claims"] if c["name"].startswith("on_")]
-    # 답 둘의 확인 여섯과, 조건 하나짜리 후보 여섯을 답으로 삼지 않은 까닭.
-    assert about.count("조건을 더하면 목표가 참으로 정해진다") == 2
+    assert about.count("조건을 더하면 목표가 참으로 정해진다") == 0
     assert about.count("이 조건을 더해도 목표가 거짓인 경우가 남는다") == 6
+    found = answer_formula(calc, dict(kind="condition", goal=A, premises=None))["on"]
+    assert [c["formula"] for c in found["conditions"]] == [{"op": "atom", "id": "c"}]
     assert result["lean"]["status"] == "passed" and result["changed"] is False
 
     none = answer_formula(
