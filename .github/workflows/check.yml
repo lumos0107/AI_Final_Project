@@ -34,11 +34,11 @@ jobs:
           persist-credentials: false
       - name: uv 설치
         uses: astral-sh/setup-uv@v10.4.2
-      - run: uv sync --frozen
-      - run: uv run ruff format --check .
-      - run: uv run ruff check .
-      - run: uv run pytest
       - run: uv lock --check
+      - run: uv sync --frozen
+      - run: uv run --no-sync ruff format --check .
+      - run: uv run --no-sync ruff check .
+      - run: uv run --no-sync pytest
       - name: 데모 재생 비교
         run: |
           uv run --no-sync python - <<'PY'
