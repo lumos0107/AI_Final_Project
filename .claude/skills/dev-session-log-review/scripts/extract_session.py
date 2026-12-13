@@ -7,6 +7,8 @@
 쓰는 법:
   python extract_session.py --out <점검용 폴더>               # 가장 최근에 바뀐 세션
   python extract_session.py --out <폴더> --session <세션 ID 또는 jsonl 경로>
+
+--out 은 없거나 비어 있는 새 폴더여야 한다. 이미 무언가 든 폴더면 지우지 않고 멈춘다.
 """
 
 import argparse
@@ -61,8 +63,8 @@ def main():
     src = find_session(a.session)
     out = Path(a.out)
     dst = out / ".claude" / "projects" / src.parent.name / src.name
-    if out.exists():
-        shutil.rmtree(out)
+    if out.exists() and (not out.is_dir() or any(out.iterdir())):
+        sys.exit(f"이미 있는 폴더라 멈춤: {out}  (비어 있거나 없는 새 폴더를 주세요)")
     dst.parent.mkdir(parents=True)
     shutil.copy2(src, dst)
 
