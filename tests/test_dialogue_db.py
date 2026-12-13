@@ -1,5 +1,6 @@
 import sqlite3
 from contextlib import closing
+from itertools import product
 
 import pytest
 
@@ -49,8 +50,9 @@ def test_sentence_content_can_only_be_filled_once(tmp_path):
         db.execute("INSERT INTO participants VALUES ('p1','봄','[]','human','[]')")
         db.execute("""INSERT INTO messages VALUES
                       ('m1',1,'봄','human','나 갈게','p1','processed',NULL,NULL)""")
-        db.execute("""INSERT INTO sentences(id,origin,message_id,speaker_id,spans,hearsay,status)
-                      VALUES ('s1','message','m1','p1','[]',0,'new')""")
+        db.execute("""INSERT INTO sentences(id,origin,message_id,speaker_id,
+                                           spans,hearsay,status,created_seq)
+                      VALUES ('s1','message','m1','p1','[]',0,'new',1)""")
         db.execute("UPDATE sentences SET status='simple',simple_text='봄이 간다'")
         with pytest.raises(sqlite3.IntegrityError):
             db.execute("UPDATE sentences SET simple_text='봄이 못 간다'")
@@ -58,3 +60,52 @@ def test_sentence_content_can_only_be_filled_once(tmp_path):
             db.execute("UPDATE messages SET text='바꾼 말'")
         with pytest.raises(sqlite3.IntegrityError):
             db.execute("UPDATE messages SET status='pending',speaker_id=NULL")
+
+
+TRANSITIONS = {
+    "new": {"split", "simple", "no_proposition", "held"},
+    "simple": {"proposition", "held", "replaced"},
+    "held": {"replaced"},
+    "proposition": {"replaced"},
+    "split": set(),
+    "no_proposition": set(),
+    "replaced": set(),
+}
+
+
+@pytest.mark.parametrize(("before", "after"), list(product(TRANSITIONS, repeat=2)))
+def test_sentence_status_pairs(tmp_path, before, after):
+    with closing(create_dialogue(tmp_path / "d", "d")) as db:
+        db.execute("INSERT INTO participants VALUES ('p1','화자','[]','human','[]')")
+        db.execute(
+            "INSERT INTO messages VALUES ('m1',1,'화자','human','발언','p1','processed',NULL,NULL)"
+        )
+        insert = """INSERT INTO sentences(id,origin,replaced_id,speaker_id,
+                                          spans,hearsay,status,created_seq)
+                    VALUES (?,?,?,'p1','[]',0,'new',1)"""
+        db.execute(insert, ("original", "message", None))
+        db.execute(insert, ("replacement", "rebuilt", "original"))
+
+        def set_status(state):
+            db.execute(
+                """UPDATE sentences SET status=?,
+                       simple_text=CASE WHEN ?='simple' THEN '문장' ELSE simple_text END,
+                       hold_reason=CASE WHEN ?='held' THEN '근거 대기' ELSE hold_reason END,
+                       formula=CASE WHEN ?='proposition' THEN '{"op":"atom","id":"a"}'
+                                    ELSE formula END
+                       WHERE id='original'""",
+                (state,) * 4,
+            )
+
+        if before == "proposition":
+            set_status("simple")
+        elif before == "replaced":
+            set_status("held")
+        set_status(before)
+        if after == before or after in TRANSITIONS[before]:
+            set_status(after)
+        else:
+            with pytest.raises(sqlite3.IntegrityError):
+                set_status(after)
+        actual = db.execute("SELECT status FROM sentences WHERE id='original'").fetchone()[0]
+        assert actual == (after if after in TRANSITIONS[before] else before)
