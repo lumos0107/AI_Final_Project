@@ -24,12 +24,13 @@ TOOLS = {
 }
 
 
-def session(folder, steps):
+def session(folder, steps, *options):
     """서버를 띄우고 steps(client)를 돌린다. 도구 결과는 구조화된 값으로 꺼낸다."""
 
     async def main():
         params = StdioServerParameters(
-            command=sys.executable, args=["-m", "src.mcp_server", "--dir", str(folder)]
+            command=sys.executable,
+            args=["-m", "src.mcp_server", "--dir", str(folder), *options],
         )
         async with Client(params) as client:
 

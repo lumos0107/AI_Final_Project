@@ -14,6 +14,7 @@ from src.dialogue.readers import ROOT, CallFailure, FakeReader
 from src.dialogue.session import load_session
 from src.interface import core
 from src.interface.core import DIALOGUE_ID
+from src.reason.lean import run_lean
 from src.reason.tables import TooManyAtoms
 
 DEMOS = ROOT.parents[1] / "examples" / "demo"
@@ -59,10 +60,13 @@ def parse_lines(text):
 
 
 class Api:
-    def __init__(self, folder, reader_factory=claude_code.ClaudeCodeReader, login=None):
+    def __init__(
+        self, folder, reader_factory=claude_code.ClaudeCodeReader, login=None, lean=run_lean
+    ):
         self.folder = Path(folder)
         self.reader_factory = reader_factory
         self.login_command = login or claude_code.start_login
+        self._lean = lean
 
     def _path(self, name):
         if not isinstance(name, str) or not DIALOGUE_ID.fullmatch(name):
@@ -146,13 +150,15 @@ class Api:
 
     @guarded
     def judge(self, name):
-        return strip_source(core.judge(self._existing(name)))
+        return strip_source(core.judge(self._existing(name), self._lean))
 
     @guarded
     def ask(self, name, text):
         """요청 문장을 Claude Code가 식으로 세우고, 계산하고, Lean으로 검증한다."""
         reader = self.reader_factory()
-        return strip_source(core.ask(self._existing(name), text, formulator=reader))
+        return strip_source(
+            core.ask(self._existing(name), text, formulator=reader, runner=self._lean)
+        )
 
     @guarded
     def formula(self, name, text):
@@ -160,8 +166,8 @@ class Api:
             data = json.loads(text)
         except ValueError:
             raise InputError("식은 JSON으로 적습니다") from None
-        return strip_source(core.formula(self._existing(name), data))
+        return strip_source(core.formula(self._existing(name), data, self._lean))
 
     @guarded
     def condition(self, name, atom):
-        return strip_source(core.condition(self._existing(name), atom))
+        return strip_source(core.condition(self._existing(name), atom, self._lean))
