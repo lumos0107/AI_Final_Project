@@ -26,6 +26,7 @@ jobs:
     env:
       PYTHONUTF8: "1"
       PYTHONIOENCODING: utf-8
+      ELAN_VERSION: "4.5.0"
 
     steps:
       - name: 저장소 받기
@@ -36,6 +37,44 @@ jobs:
         uses: astral-sh/setup-uv@v10.4.2
       - run: uv lock --check
       - run: uv sync --frozen
+      - name: elan 설치 (Ubuntu)
+        if: runner.os == 'Linux'
+        run: |
+          installer="$RUNNER_TEMP/elan-init.sh"
+          curl -fsSL "https://raw.githubusercontent.com/leanprover/elan/v${ELAN_VERSION}/elan-init.sh" -o "$installer"
+          # 이 태그의 sh 설치기는 배포 파일 주소에 latest/download를 직접 쓴다.
+          sed -i "s|/latest/download/elan-|/download/v${ELAN_VERSION}/elan-|g" "$installer"
+          sh "$installer" -y --default-toolchain none --no-modify-path
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: elan 설치 (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $installer = Join-Path $env:RUNNER_TEMP 'elan-init.ps1'
+          Invoke-WebRequest "https://raw.githubusercontent.com/leanprover/elan/v$env:ELAN_VERSION/elan-init.ps1" -OutFile $installer
+          $result = & $installer -ElanVersion $env:ELAN_VERSION -DefaultToolchain none -NoPrompt $true -NoModifyPath $true
+          if ($result -ne 0) { throw "elan 설치 실패 (반환값 $result)" }
+          Add-Content -LiteralPath $env:GITHUB_PATH -Value (Join-Path $env:USERPROFILE '.elan\bin') -Encoding utf8
+      - name: 프로젝트의 Lean 툴체인 설치
+        run: |
+          uv run --no-sync python - <<'PY'
+          import subprocess
+          from src.reason.lean import TOOLCHAIN
+
+          print(TOOLCHAIN, flush=True)
+          subprocess.run(["elan", "toolchain", "install", TOOLCHAIN], check=True)
+          PY
+      - name: Lean 실행 파일과 판 확인
+        run: |
+          uv run --no-sync python - <<'PY'
+          import subprocess
+          from src.reason.lean import lean_command
+
+          command = lean_command()
+          if command is None:
+              raise SystemExit("Lean 실행 파일을 찾을 수 없습니다")
+          subprocess.run([command, "--version"], check=True)
+          PY
       - run: uv run --no-sync ruff format --check .
       - run: uv run --no-sync ruff check .
       - run: uv run --no-sync pytest
