@@ -23,6 +23,68 @@ def load(rel):
     return mod
 
 
+@pytest.fixture
+def stage_check():
+    return load("dev-stage-check/scripts/check_stage.py")
+
+
+def test_stage_check_discovers_and_replays_demo(stage_check, tmp_path, monkeypatch, capsys):
+    demos = tmp_path / "examples/demo"
+    demos.mkdir(parents=True)
+    (demos / "outing.json").touch()
+    (demos / "outing_expected.json").touch()
+    (demos / "folder.json").mkdir()
+    fixtures = tmp_path / "src/dialogue/fixtures"
+    fixtures.mkdir(parents=True)
+    (fixtures / "outing_reads_v1.json").touch()
+    calls = []
+
+    def run_model(tree, *args):
+        calls.append(
+            (Path(args[args.index("src.dialogue") + 1]).name, args[args.index("--model") + 1])
+        )
+        Path(args[args.index("--db") + 1]).touch()
+        return subprocess.CompletedProcess(args, 0, stdout=b"same")
+
+    monkeypatch.setattr(stage_check, "run", run_model)
+    results = stage_check.Results()
+    stage_check.check_demos(tmp_path, tmp_path, True, results)
+    assert calls == [("outing.json", "fake"), ("outing.json", "replay")]
+    assert capsys.readouterr().out.splitlines() == ["[통과] 데모 outing | 4바이트 일치"]
+
+
+@pytest.mark.parametrize("synced", [True, False])
+def test_stage_check_fails_demo_without_responses(stage_check, tmp_path, capsys, synced):
+    demos = tmp_path / "examples/demo"
+    demos.mkdir(parents=True)
+    (demos / "outing.json").touch()
+    results = stage_check.Results()
+    stage_check.check_demos(tmp_path, tmp_path, synced, results)
+    assert results.finish() == 1
+    assert (
+        "[실패] 데모 outing | src/dialogue/fixtures/outing_reads_v1.json 없음"
+        in capsys.readouterr().out
+    )
+
+
+@pytest.mark.parametrize("only_expected", [True, False])
+def test_stage_check_skips_without_dialogues(stage_check, tmp_path, capsys, only_expected):
+    if only_expected:
+        demos = tmp_path / "examples/demo"
+        demos.mkdir(parents=True)
+        (demos / "outing_expected.json").touch()
+    results = stage_check.Results()
+    stage_check.check_demos(tmp_path, tmp_path, True, results)
+    assert capsys.readouterr().out.splitlines() == ["[건너뜀] 데모 재생 | 데모 자료 없음"]
+
+
+def test_stage_check_detects_linux_home_path(stage_check):
+    path = "/".join(("", "home", "someone", "notes"))
+    assert stage_check.PC_PATH.search(f'경로 "{path}"')
+    assert not stage_check.PC_PATH.search(f"project{path}")
+    assert not stage_check.PC_PATH.search("$HOME/notes")
+
+
 def write_session(path, turns):
     """turns: (ai 답, 사용자 메시지) 쌍의 목록으로 가짜 세션 기록을 만든다."""
     path.parent.mkdir(parents=True, exist_ok=True)
