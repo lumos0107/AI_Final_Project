@@ -6,12 +6,29 @@ from test_sentence_structure import anchor, conditional, empty_read, entry, put
 
 from src.dialogue.db import create_dialogue
 from src.dialogue.relations import withdraws
+from src.reason.active import read_premises
 
 
 @pytest.fixture
 def db(tmp_path):
     with closing(create_dialogue(tmp_path / "d", "d")) as connection:
         yield connection
+
+
+@pytest.mark.parametrize("text", ["나 안 감", "나 안가", "나 안감", "안갈래"])
+@pytest.mark.parametrize(("kind", "withdrawn"), [("correct", True), ("add", False)])
+def test_negative_attendance_restatement(db, text, kind, withdrawn):
+    old = "나 감"
+    put(db, "화자", old, empty_read([entry(1, old, predicate="참석")]))
+    current = entry(2, text, predicate="참석")
+    current["results"][0]["negation"] = "안"
+    current["relation"] = dict(kind=kind, prior=anchor(1, old))
+    put(db, "화자", text, empty_read([current]))
+    active, dropped = read_premises(db)
+    assert [p.id for p in active] == (["m2.s1"] if withdrawn else ["m1.s1", "m2.s1"])
+    assert [(p.id, p.reason, p.by) for p in dropped] == (
+        [("m1.s1", "corrected", "m2.s1")] if withdrawn else []
+    )
 
 
 @pytest.mark.parametrize("kind", ["correct", "add"])
@@ -70,7 +87,11 @@ def test_complete_conditional_restatement(db, text, kind):
         ("‘취소’ 다음 단어", None, False),
         ("그대로 진행할게", None, False),
         ("나는 감", "못", False),
-        ("그냥 안 가", "안", False),
+        ("나는 감", "안", False),
+        ("미안, 나는 감", "안", False),
+        ("그냥 안 가", "안", True),
+        ("나 안 감?", "안", False),
+        ("「안」이라고 들었어", "안", False),
     ],
 )
 def test_withdrawal_evidence(text, negation, withdrawn):
