@@ -142,11 +142,26 @@ claude mcp add dialogue-propositions -- uv run --directory "(레포 폴더)" pyt
 
 Skill은 `skills/dialogue-propositions` 폴더를 쓰는 프로젝트의 `.claude/skills/` 아래로 복사합니다.
 
-### 라. 명령줄과 시험
+### 라. Lean 검증을 MCP 서버에 맡기기
+
+앱과 MCP 서버는 Lean 파일을 `lean` 명령으로 직접 실행합니다. 명령 끝에 `--lean mcp`를 붙이면 Lean용 MCP 서버 [lean-lsp-mcp](https://github.com/oOo0oOo/lean-lsp-mcp)를 띄워 그 도구(`lean_run_code`)로 실행합니다.
+
+```bash
+uv run python -m src.app --dir dialogues --lean mcp
+uv run python -m src.mcp_server --dir dialogues --lean mcp
+```
+
+1) 따로 설치할 것은 없습니다. 처음 쓸 때 `uvx`가 lean-lsp-mcp 0.33.0을 받습니다.
+2) 연결을 열어 두고 쓰므로 같은 창에서 검증을 되풀이할 때 Lean을 매번 새로 띄우지 않습니다.
+3) 서버를 띄우지 못하거나 도구가 오류를 내면 직접 실행으로 돌아가고, 그 사실을 표준 오류에 한 줄 적습니다. 판정과 반례를 읽는 검사는 두 길이 같습니다.
+4) lean-lsp-mcp의 도구 가운데 질의를 바깥 검색 서버로 보내는 네 개는 끄고 띄웁니다. 검증할 식은 PC 밖으로 나가지 않습니다.
+
+### 마. 명령줄과 시험
 
 | 명령 | 하는 일 |
 |---|---|
 | `uv run python -m src.dialogue --help` | 대화 읽기(2~3단계) |
 | `uv run python -m src.reason --help` | 판정, 요청, Lean 검증(4~5단계) |
 | `uv run pytest` | 시험 전체 |
+| 환경 변수 `LEAN_MCP_LIVE=1`을 주고 `uv run pytest tests/test_reason_lean_mcp.py` | 실제 lean-lsp-mcp를 띄워 직접 실행과 결과가 같은지 확인 |
 | `uv run ruff format --check .`, `uv run ruff check .` | 코드 모양 검사 |
