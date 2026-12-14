@@ -8,8 +8,7 @@ from collections import Counter
 from pathlib import Path
 from tempfile import TemporaryDirectory, gettempdir
 
-DEMOS = ("mt", "pottery_fee", "table_instruction")
-PC_PATH = re.compile(r"(?i:[a-z]:[\\/]+users[\\/])|[/]Users/")
+PC_PATH = re.compile(r"(?i:[a-z]:[\\/]+users[\\/])|[/]Users/|(?<![\w./~-])/home/[\w-][\w.-]*/")
 TEST_COUNTS = re.compile(rb"\b(\d+) (passed|failed|skipped|xfailed|xpassed|errors?|deselected)\b")
 UV_PYTHON = ("uv", "run", "--no-sync", "python")
 
@@ -130,12 +129,14 @@ def check_project(tree, results):
     return synced
 
 
-def replay_demo(tree, scratch, name):
+def replay_demo(tree, scratch, name, *, synced=True):
     dialogue = Path("examples/demo") / f"{name}.json"
     responses = Path("src/dialogue/fixtures") / f"{name}_reads_v1.json"
     for path in (dialogue, responses):
         if not (tree / path).is_file():
             return False, f"{path.as_posix()} 없음"
+    if not synced:
+        return None, "의존성 동기화 실패"
     cli = (*UV_PYTHON, "-m", "src.dialogue", str(dialogue))
     records = scratch / f"{name}-fake.db"
     fake = run(tree, *cli, "--db", records, "--model", "fake", "--responses", responses)
@@ -157,14 +158,18 @@ def replay_demo(tree, scratch, name):
 
 
 def check_demos(tree, scratch, synced, results):
-    if not any((tree / "examples/demo").glob("*.json")):
+    dialogues = sorted(
+        path
+        for path in (tree / "examples/demo").glob("*.json")
+        if path.is_file() and not path.name.endswith("_expected.json")
+    )
+    if not dialogues:
         results.record("데모 재생", None, "데모 자료 없음")
         return
-    for name in DEMOS:
-        if synced:
-            results.record(f"데모 {name}", *replay_demo(tree, scratch, name))
-        else:
-            results.record(f"데모 {name}", None, "의존성 동기화 실패")
+    for dialogue in dialogues:
+        results.record(
+            f"데모 {dialogue.stem}", *replay_demo(tree, scratch, dialogue.stem, synced=synced)
+        )
 
 
 def added_lines(patch):
