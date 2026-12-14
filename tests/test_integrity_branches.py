@@ -11,6 +11,15 @@ from src.dialogue.integrity import check_message
 from src.dialogue.pipeline import append_dialogue
 
 
+def test_message_sentence_creation_sequence_matches_its_message(db):
+    failure(
+        db,
+        2,
+        lambda c: alter(c, "sentences", "UPDATE sentences SET created_seq=1 WHERE id='m2.s1'"),
+        "생성 순번",
+    )
+
+
 @pytest.mark.parametrize(
     "fields",
     ["parent_id='m2.s1'", "origin='rebuilt',replaced_id='m1.s2'"],
@@ -141,6 +150,18 @@ def released(db):
     messages, reader = demo_input("pottery_fee")
     assert all(row["status"] == "processed" for row in append_dialogue(db, messages, reader=reader))
     return db
+
+
+@pytest.mark.parametrize("seq", [2, 5], ids=["before-source", "after-current"])
+def test_rebuilt_creation_sequence_stays_between_source_and_current(released, seq):
+    reject_change(
+        released,
+        "sentences",
+        "UPDATE sentences SET created_seq=? WHERE id='m3.s2'",
+        3,
+        "생성 순번",
+        (seq,),
+    )
 
 
 def test_rebuilt_sentence_must_keep_the_original_spans(released):
