@@ -160,7 +160,38 @@ uv run python -m src.mcp_server --dir dialogues --lean mcp
 3) 서버를 띄우지 못하거나 도구가 오류를 내면 직접 실행으로 돌아가고, 그 사실을 표준 오류에 한 줄 적습니다. 판정과 반례를 읽는 검사와 Lean의 재귀 한도는 두 길이 같습니다.
 4) lean-lsp-mcp의 도구 가운데 질의를 바깥 검색 서버로 보내는 네 개는 끄고 띄웁니다. Lean 검증기는 식을 바깥 검색 서비스에 보내지 않습니다. 이 PC의 환경 변수 가운데 서버에 넘기는 것은 `PATH` 같은 기본 변수와 Lean 설정뿐입니다.
 
-### 마. 명령줄과 시험
+### 마. MCP 서버를 인터넷에 올리기
+
+MCP 서버는 LLM을 부르지 않으므로, 서버 한 대에 올려 두면 쓰는 사람은 저장소도 Lean도 받지 않고 주소와 열쇠만 등록합니다. 메시지 읽기와 식 세우기는 등록한 AI 앱이 합니다.
+
+쓰는 사람:
+
+```bash
+claude mcp add --transport http dialogue-propositions https://(서버 주소)/mcp --header "Authorization: Bearer (받은 열쇠)"
+```
+
+올리는 사람:
+
+1) 열쇠 파일을 만듭니다. `이름=열쇠`를 한 줄에 하나씩 적고, 열쇠는 24자 이상으로 합니다. 이름은 그 사람의 대화 폴더 이름이 됩니다.
+2) 이 PC에서 먼저 띄워 볼 수 있습니다. 열쇠는 환경 변수로 넘깁니다.
+
+   ```bash
+   DIALOGUE_MCP_USERS="$(cat users.txt)" uv run python -m src.mcp_server --http --dir dialogues
+   ```
+
+3) 리눅스 서버(Debian, Ubuntu)에는 저장소를 받은 뒤 `deploy/setup.sh`를 한 번 실행합니다. uv, Lean, 서비스 등록, HTTPS 인증서(Caddy)를 차례로 깝니다.
+
+   ```bash
+   sudo DIALOGUE_MCP_USERS_FILE=/root/users.txt bash deploy/setup.sh (서버의 공인 IP)
+   ```
+
+지킬 것:
+
+- 열쇠가 없거나 틀린 요청은 서버에 닿기 전에 401로 끝납니다. `/healthz`만 열쇠 없이 답합니다.
+- 사람마다 `--dir` 아래 자기 이름의 폴더만 씁니다. 다른 사람의 대화는 목록에도 보이지 않습니다.
+- 이 길에서는 대화가 올린 서버에 저장됩니다. 대화를 PC 밖에 두지 않으려면 "다. MCP 서버와 Skill"의 등록 방법을 씁니다.
+
+### 바. 명령줄과 시험
 
 | 명령 | 하는 일 |
 |---|---|
