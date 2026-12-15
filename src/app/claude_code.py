@@ -4,9 +4,12 @@
 """
 
 import json
+import os
 import shutil
+import signal
 import subprocess
 import tempfile
+from contextlib import suppress
 from pathlib import Path
 
 from src.dialogue.db import encode
@@ -21,18 +24,40 @@ def claude_path():
     return shutil.which("claude")
 
 
+def stop_tree(process):
+    """명령과 그 아래에서 뜬 프로세스를 함께 끝낸다.
+
+    명령만 끝내면 그 아래 프로세스가 출력 통로를 쥔 채 남아, 출력을 기다리는 쪽이 끝나지 않는다.
+    """
+    if os.name == "nt":
+        killer = ["taskkill", "/T", "/F", "/PID", str(process.pid)]
+        subprocess.run(killer, capture_output=True, check=False)
+    else:
+        with suppress(ProcessLookupError):
+            os.killpg(process.pid, signal.SIGKILL)
+
+
 def run(args, *, stdin=None, timeout=60, cwd=None):
-    return subprocess.run(
+    """명령을 돌려 출력을 받는다. 시간이 지나면 아래 프로세스까지 끝내고 TimeoutExpired를 낸다."""
+    process = subprocess.Popen(
         args,
-        input=stdin,
-        capture_output=True,
+        stdin=None if stdin is None else subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
         text=True,
         encoding="utf-8",
         errors="replace",
-        timeout=timeout,
         cwd=cwd,
-        check=False,
+        start_new_session=os.name != "nt",
     )
+    try:
+        stdout, stderr = process.communicate(stdin, timeout=timeout)
+    except BaseException:
+        stop_tree(process)
+        with suppress(subprocess.TimeoutExpired):
+            process.communicate(timeout=10)
+        raise
+    return subprocess.CompletedProcess(args, process.returncode, stdout, stderr)
 
 
 def status(runner=run):

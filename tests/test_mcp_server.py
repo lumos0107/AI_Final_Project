@@ -10,6 +10,7 @@ from test_stage_two_demos import demo_input
 
 from src.dialogue.readers import ROOT
 from src.interface import core
+from src.interface.scripted import ScriptedReader
 
 TOOLS = {
     "list_dialogues",
@@ -58,12 +59,20 @@ async def feed(call, name, dialogue, answers):
     messages, _ = demo_input(name)
     rows = []
     for msg in messages:
-        reads = []
+        reads, answering = [], None
         while True:
-            row = await call("add_message", dialogue=dialogue, **msg, reads=reads, model="fixture")
+            row = await call(
+                "add_message",
+                dialogue=dialogue,
+                **msg,
+                reads=reads,
+                request_id=answering,
+                model="fixture",
+            )
             if row.get("status") != "need_read":
                 break
-            assert row["attempt"] == len(reads) + 1
+            answering = row["request_id"]
+            assert row["attempt"] == len(reads) + 1 and not row["stale"]
             assert row["input"]["message"]["text"] == msg["text"]
             assert row["schema"]["type"] == "object" and row["instructions"]
             reads.append(next(answers))
@@ -95,6 +104,21 @@ def test_tools_are_listed_with_descriptions(tmp_path):
     assert [d["dialogue_id"] for d in found] == ["d1"]  # 읽을 수 없는 파일은 건너뜀
 
 
+def test_listed_name_opens_a_file_whose_inner_id_differs(tmp_path):
+    core.create(tmp_path / "inner.sqlite", "inner")
+    (tmp_path / "inner.sqlite").rename(tmp_path / "renamed.sqlite")
+
+    async def steps(client, call):
+        listed = await call("list_dialogues")
+        opened = await call("get_messages", dialogue=listed[0]["name"])
+        by_inner_id = await call("get_messages", dialogue=listed[0]["dialogue_id"])
+        return listed, opened, by_inner_id
+
+    listed, opened, by_inner_id = session(tmp_path, steps)
+    assert [(d["name"], d["dialogue_id"]) for d in listed] == [("renamed", "inner")]
+    assert opened == [] and "error" in by_inner_id
+
+
 def test_agent_reads_each_message_and_gets_the_same_db_as_the_app(tmp_path):
     folder = tmp_path / "dialogues"
     answers = replies("table_instruction")
@@ -115,6 +139,7 @@ def test_agent_reads_each_message_and_gets_the_same_db_as_the_app(tmp_path):
     assert [r["status"] for r in rows] == ["processed"] * 5
     assert listed == [
         dict(
+            name="table_instruction",
             dialogue_id="table_instruction",
             last_seq=5,
             people=listed[0]["people"],
@@ -130,6 +155,38 @@ def test_agent_reads_each_message_and_gets_the_same_db_as_the_app(tmp_path):
     assert "create_dialogue" in missing["error"]
 
 
+def test_reads_made_before_another_message_came_in_are_sent_back(tmp_path):
+    """읽는 사이에 앱이 같은 대화에 메시지를 넣으면, 옛 읽기를 쓰지 않고 새 요청을 준다."""
+    messages, _ = demo_input("table_instruction")
+    answers = list(replies("table_instruction"))
+    core.create(tmp_path / "d.sqlite", "d")
+
+    async def steps(client, call):
+        second = dict(dialogue="d", **messages[1], model="fixture")
+        asked = await call("add_message", **second)
+        from_app = ScriptedReader(
+            [answers[0]],
+            "fixture",
+            (await call("add_message", dialogue="d", **messages[0]))["request_id"],
+        )
+        core.add_message(tmp_path / "d.sqlite", **messages[0], reader=from_app)
+        late = await call(
+            "add_message", **second, reads=[answers[1]], request_id=asked["request_id"]
+        )
+        seen = await call("get_messages", dialogue="d")
+        done = await call(
+            "add_message", **second, reads=[answers[1]], request_id=late["request_id"]
+        )
+        return asked, late, seen, done
+
+    asked, late, seen, done = session(tmp_path, steps)
+    assert asked["status"] == "need_read" and not asked["stale"]
+    assert late["status"] == "need_read" and late["stale"] and late["attempt"] == 1
+    assert late["request_id"] != asked["request_id"] and [m["id"] for m in seen] == ["m1"]
+    assert late["input"]["message"]["text"] == messages[1]["text"]
+    assert done["status"] == "processed" and done["message"] == "m2"
+
+
 @needs_lean
 def test_agent_formulates_a_request_and_gets_the_same_answer_as_direct_formula(tmp_path):
     folder = tmp_path / "dialogues"
@@ -143,22 +200,22 @@ def test_agent_formulates_a_request_and_gets_the_same_answer_as_direct_formula(t
         goal = dict(kind="judge", goal=dict(op="atom", id=target), premises=None)
         first = await call("ask", dialogue="pottery_fee", request="결국 어떻게 돼?")
         wrong = dict(kind="judge", goal=dict(op="atom", id="nope"), premises=None)
-        retry = await call(
-            "ask", dialogue="pottery_fee", request="결국 어떻게 돼?", formulations=[wrong]
-        )
-        asked = await call(
-            "ask", dialogue="pottery_fee", request="결국 어떻게 돼?", formulations=[wrong, goal]
-        )
+        ask = dict(dialogue="pottery_fee", request="결국 어떻게 돼?")
+        retry = await call("ask", **ask, formulations=[wrong], request_id=first["request_id"])
+        only_fixed = await call("ask", **ask, formulations=[goal], request_id=retry["request_id"])
+        asked = await call("ask", **ask, formulations=[wrong, goal], request_id=retry["request_id"])
         direct = await call("check_formula", dialogue="pottery_fee", formulation=goal)
         judged = await call("judge_dialogue", dialogue="pottery_fee")
         found = await call("find_condition", dialogue="pottery_fee", atom=target)
-        return first, retry, asked, direct, judged, found
+        return first, retry, only_fixed, asked, direct, judged, found
 
-    first, retry, asked, direct, judged, found = session(folder, steps)
+    first, retry, only_fixed, asked, direct, judged, found = session(folder, steps)
     assert first["status"] == "need_formulation" and first["attempt"] == 1
     assert {"request", "atoms", "premises"} <= set(first["input"])
     assert retry["status"] == "need_formulation" and retry["attempt"] == 2
     assert any("nope" in m["content"] for m in retry["retry"])
+    assert only_fixed["status"] == "need_formulation" and only_fixed["stale"]
+    assert only_fixed["attempt"] == 1 and only_fixed["request_id"] == first["request_id"]
     assert asked["status"] == "answered" and asked["formulation_text"]
     for key in ("on", "off", "changed", "formulation"):
         assert asked[key] == direct[key]

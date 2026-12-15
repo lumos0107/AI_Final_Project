@@ -249,6 +249,18 @@ def check_origins(db, message, messages, rows):
                 key,
                 "원문 위치의 출처가 다름",
             )
+        if r["origin"] == "message":
+            require(
+                r["created_seq"] == messages[mid]["seq"], 2, key, "생성 순번이 출처 메시지와 다름"
+            )
+        else:
+            last_source = max(messages[m]["seq"] for m in positions[key])
+            require(
+                last_source <= r["created_seq"] <= message["seq"],
+                3,
+                key,
+                "생성 순번이 원래 자리와 현재 메시지 사이를 벗어남",
+            )
         if r["item"]:
             require(r["source_id"] == r["item"].get("source"), 11, key, "발언의 원출처가 다름")
         if r["hearsay"] or r["item"].get("hearsay"):
