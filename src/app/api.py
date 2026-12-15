@@ -59,15 +59,20 @@ def parse_lines(text):
 
 
 class Api:
+    """화면이 부르는 함수 묶음. 화면에 열 함수만 밑줄 없는 이름으로 둔다.
+
+    pywebview는 밑줄로 시작하지 않는 속성을 따라 들어가 그 안의 함수까지 화면에 연다.
+    """
+
     def __init__(self, folder, reader_factory=claude_code.ClaudeCodeReader, login=None):
-        self.folder = Path(folder)
-        self.reader_factory = reader_factory
-        self.login_command = login or claude_code.start_login
+        self._folder = Path(folder)
+        self._reader_factory = reader_factory
+        self._login_command = login or claude_code.start_login
 
     def _path(self, name):
         if not isinstance(name, str) or not DIALOGUE_ID.fullmatch(name):
             raise InputError("대화 이름은 영문, 숫자, _, - 로 64자까지 씁니다")
-        return self.folder / f"{name}.sqlite"
+        return self._folder / f"{name}.sqlite"
 
     def _existing(self, name):
         path = self._path(name)
@@ -82,12 +87,12 @@ class Api:
     @guarded
     def login(self):
         """Claude Code 로그인 명령을 띄운다. 브라우저에 승인 페이지가 열린다."""
-        self.login_command()
+        self._login_command()
         return dict(started=True)
 
     def dialogues(self):
         found = []
-        for path in sorted(self.folder.glob("*.sqlite")):
+        for path in sorted(self._folder.glob("*.sqlite")):
             try:
                 row = core.summary(path)
             except EXPECTED:
@@ -112,7 +117,7 @@ class Api:
         """메시지 하나를 넣는다. 읽기는 이 PC의 Claude Code가 한다."""
         if role not in ("human", "llm", "tool"):
             raise InputError("역할은 사람, LLM, 도구 가운데 하나입니다")
-        reader = self.reader_factory()
+        reader = self._reader_factory()
         return core.add_message(self._existing(name), speaker, text, reader=reader, role=role)
 
     @guarded
@@ -151,7 +156,7 @@ class Api:
     @guarded
     def ask(self, name, text):
         """요청 문장을 Claude Code가 식으로 세우고, 계산하고, Lean으로 검증한다."""
-        reader = self.reader_factory()
+        reader = self._reader_factory()
         return strip_source(core.ask(self._existing(name), text, formulator=reader))
 
     @guarded

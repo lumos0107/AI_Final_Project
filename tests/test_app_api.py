@@ -57,6 +57,10 @@ def test_demo_judgment_is_verified_and_its_condition_is_found(tmp_path):
     assert found["off"]["condition_status"] == "found"
 
 
+def test_only_functions_are_open_to_the_screen(tmp_path):
+    api = Api(tmp_path, reader_factory=NoReader())
+    assert [name for name in vars(api) if not name.startswith("_")] == []
+
 
 def test_errors_come_back_as_messages(tmp_path):
     api = Api(tmp_path, reader_factory=NoReader())
