@@ -11,9 +11,10 @@ from test_mcp_server import feed, replies, session
 from test_reason_lean import atom, needs_lean, op
 
 from src.app.api import Api
+from src.dialogue.readers import Reply
 from src.interface import core
 from src.reason.lean import Claim, lean_source, read_outcomes, run_lean
-from src.reason.lean_mcp import McpLean, json_lines
+from src.reason.lean_mcp import NO_ERROR_SHOWN, McpLean, json_lines
 
 FAKE = (sys.executable, str(Path(__file__).parent / "data" / "fake_lean_mcp.py"))
 CLAIMS = [Claim("cx", "follows", (), goal=atom("a"))]
@@ -69,6 +70,36 @@ def test_timeout_returns_none_and_the_next_call_reconnects(lean):
     assert lean.broken is None
 
 
+def test_failure_without_an_error_diagnostic_is_not_read_as_proved(lean):
+    """서버가 실패로 표시했는데 오류 진단이 없으면 통과가 아니라 검증 오류다."""
+    source, spans = lean_source(CLAIMS)
+    outcomes = read_outcomes(CLAIMS, spans, lean(source + "\n-- FAILED_WITHOUT_ERROR"))
+    assert [(o.status, o.message) for o in outcomes] == [("error", NO_ERROR_SHOWN)]
+    assert lean.broken is None
+
+
+def test_server_gets_only_the_chosen_environment(lean, monkeypatch):
+    """키가 든 환경 변수는 바깥 패키지에 넘어가지 않고, 진단 글은 자르지 않게 띄운다."""
+    monkeypatch.setenv("SOME_SERVICE_API_KEY", "secret")
+    monkeypatch.setenv("ELAN_HOME", "somewhere")
+    output = lean("-- ENVIRONMENT")
+    seen = json.loads(json.loads(output.splitlines()[0])["data"])
+    assert "SOME_SERVICE_API_KEY" not in seen["names"] and seen["limit"] == "0"
+    assert {"PATH", "ELAN_HOME", "LEAN_PROJECT_PATH", "LEAN_MCP_DISABLED_TOOLS"} <= set(
+        seen["names"]
+    )
+
+
+def test_close_waits_for_a_connection_dropped_after_a_timeout():
+    runner = McpLean(command=FAKE, fallback=never)
+    source, _ = lean_source(CLAIMS)
+    assert runner(source + "\n-- SLOW", timeout=2) is None
+    assert statuses(runner(source)) == [("cx", "counterexample", {"a": False})]
+    dropped = list(runner._closing)
+    runner.close()
+    assert len(dropped) == 2 and all(closed.is_set() for closed in dropped)
+
+
 def test_timeout_reported_by_the_server_returns_none(lean):
     source, _ = lean_source(CLAIMS)
     assert lean(source + "\n-- TIMED_OUT") is None
@@ -91,6 +122,7 @@ def test_falls_back_to_direct_run_and_stays_there(command, mark, capsys):
     try:
         assert runner("code" + mark, 7) == "direct"
         assert runner("code", 8) == "direct"
+        assert runner._loop is None  # 직접 실행으로 바꿀 때 연결과 스레드를 닫는다
     finally:
         runner.close()
     assert calls == [7, 8] and runner.broken
@@ -113,6 +145,12 @@ def test_app_hands_its_runner_to_every_check(tmp_path):
         sources.append(source)
         return None
 
+    class Formulator:
+        options = {}
+
+        def read(self, req):
+            return Reply(json.dumps(goal), "fixture")
+
     api = Api(tmp_path, reader_factory=NoReader(), lean=timed_out)
     api.load_demo("pottery_fee")
     name = "demo-pottery-fee"
@@ -121,15 +159,22 @@ def test_app_hands_its_runner_to_every_check(tmp_path):
     goal = dict(kind="judge", goal=dict(op="atom", id=target), premises=None)
     judged = api.judge(name)
     assert (judged["lean"]["status"], judged["lean"]["reason"]) == ("failed", "timeout")
-    before = len(sources)
-    api.formula(name, json.dumps(goal))
-    api.condition(name, target)
-    assert before >= 1 and len(sources) >= before + 2
+    # 길마다 따로 센다. 한 길이라도 고른 실행기를 안 쓰면 잡힌다.
+    api._reader_factory = Formulator
+    for check in (
+        lambda: api.judge(name),
+        lambda: api.formula(name, json.dumps(goal)),
+        lambda: api.condition(name, target),
+        lambda: api.ask(name, "결국 어떻게 돼?"),
+    ):
+        before = len(sources)
+        check()
+        assert len(sources) > before
 
 
 @live
 @needs_lean
-def test_our_server_gives_the_same_judgment_through_either_runner(tmp_path):
+def test_our_server_gives_the_same_judgment_through_either_runner(tmp_path, capfd):
     def judged_with(kind):
         answers = replies("pottery_fee")
 
@@ -143,6 +188,9 @@ def test_our_server_gives_the_same_judgment_through_either_runner(tmp_path):
     direct, through_server = judged_with("direct"), judged_with("mcp")
     assert direct == through_server
     assert through_server["lean"]["status"] == "passed"
+    assert (
+        "직접 실행합니다" not in capfd.readouterr().err
+    )  # 서버 안에서 직접 실행으로 돌아가지 않았다
 
 
 @live

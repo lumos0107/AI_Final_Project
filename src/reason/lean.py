@@ -13,6 +13,7 @@ from src.formula.tree import Atom, Count, Tree, atom_ids
 LEAN_VERSION = "4.36.0"
 TOOLCHAIN = f"leanprover/lean4:v{LEAN_VERSION}"
 TIMEOUT = 60
+MAX_REC_DEPTH = 100000  # 큰 식을 풀 때 Lean의 기본 재귀 한도에 걸리지 않게 한다
 FOUND = "The prover found a counterexample"
 REDUCED = "The original goal was reduced to False"
 END = "checked to the end"
@@ -139,7 +140,7 @@ def run_lean(source, timeout=TIMEOUT):
                         command,
                         "--json",
                         "-DmaxErrors=1000000",
-                        "-DmaxRecDepth=100000",
+                        f"-DmaxRecDepth={MAX_REC_DEPTH}",
                         "check.lean",
                     ],
                     cwd=folder,
