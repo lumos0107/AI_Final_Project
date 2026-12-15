@@ -54,15 +54,17 @@ def test_scripted_reader_asks_for_each_reply_and_ends_with_the_same_db(tmp_path,
     core.create(path, name)
     answers = iter(replies(name))
     for msg in messages:
-        given = []
+        given, answering = [], None
         while True:
             before = dump(path)
             try:
-                row = core.add_message(path, **msg, reader=ScriptedReader(given, "fixture"))
+                reader = ScriptedReader(given, "fixture", answering)
+                row = core.add_message(path, **msg, reader=reader)
                 break
             except NeedReply as need:
-                assert dump(path) == before
+                assert dump(path) == before and not need.stale
                 req = request_data(need.request)
+                answering = req["request_id"]
                 assert req["attempt"] == len(given) + 1
                 assert req["messages"][0]["role"] == "system"
                 assert json.loads(req["messages"][1]["content"])["message"]["text"] == msg["text"]
@@ -98,7 +100,8 @@ def test_judge_formula_condition_and_scripted_ask_agree(tmp_path):
         core.ask(path, "결국 어떻게 돼?", formulator=ScriptedReader([], "agent"))
     req = request_data(need.value.request)
     assert req["schema"] == ASK_SCHEMA and req["attempt"] == 1
-    asked = core.ask(path, "결국 어떻게 돼?", formulator=ScriptedReader([goal], "agent"))
+    reader = ScriptedReader([goal], "agent", req["request_id"])
+    asked = core.ask(path, "결국 어떻게 돼?", formulator=reader)
     for key in ("status", "on", "off", "changed", "formulation", "formulation_text"):
         assert asked[key] == direct[key]
     found = core.condition(path, target)
@@ -109,6 +112,53 @@ def test_wrong_formulation_is_sent_back_with_the_reasons(tmp_path):
     path = build(tmp_path, "pottery_fee")
     bad = dict(kind="judge", goal=dict(op="atom", id="nothing_here"), premises=None)
     with pytest.raises(NeedReply) as need:
-        core.ask(path, "물어봄", formulator=ScriptedReader([bad], "agent"))
+        core.ask(path, "물어봄", formulator=ScriptedReader([], "agent"))
+    first = request_data(need.value.request)["request_id"]
+    with pytest.raises(NeedReply) as need:
+        core.ask(path, "물어봄", formulator=ScriptedReader([bad], "agent", first))
     again = need.value.request
     assert again.attempt == 2 and any("nothing_here" in e for e in again.errors)
+    assert not need.value.stale and request_data(again)["request_id"] != first
+
+
+def ask_for_read(path, msg, given=(), answering=None):
+    with pytest.raises(NeedReply) as need:
+        core.add_message(path, **msg, reader=ScriptedReader(given, "agent", answering))
+    return need.value
+
+
+def test_reply_made_for_an_older_context_is_not_used(tmp_path):
+    """답을 만드는 사이에 다른 메시지가 들어가면, 옛 답을 쓰지 않고 새 요청을 돌려준다."""
+    messages, _ = demo_input("table_instruction")
+    answers = replies("table_instruction")
+    path = tmp_path / "d.sqlite"
+    core.create(path, "d")
+    second = ask_for_read(path, messages[1])  # 첫 메시지가 들어가기 전의 문맥
+    first = request_data(ask_for_read(path, messages[0]).request)["request_id"]
+    reader = ScriptedReader([answers[0]], "agent", first)
+    assert core.add_message(path, **messages[0], reader=reader)["status"] == "processed"
+    before = dump(path)
+    old = request_data(second.request)["request_id"]
+    late = ask_for_read(path, messages[1], [answers[1]], old)
+    assert late.stale and late.request.attempt == 1 and dump(path) == before
+    fresh = request_data(late.request)["request_id"]
+    assert fresh != old
+    reader = ScriptedReader([answers[1]], "agent", fresh)
+    assert core.add_message(path, **messages[1], reader=reader)["status"] == "processed"
+
+
+def test_replies_must_match_the_attempt_they_answer(tmp_path):
+    """지문 없이 낸 답, 앞 답을 빼고 고친 답만 낸 것은 쓰지 않는다."""
+    messages, _ = demo_input("table_instruction")
+    answer = replies("table_instruction")[0]
+    path = tmp_path / "d.sqlite"
+    core.create(path, "d")
+    before = dump(path)
+    first = request_data(ask_for_read(path, messages[0]).request)["request_id"]
+    assert ask_for_read(path, messages[0], [answer]).stale
+    second = request_data(ask_for_read(path, messages[0], ["{}"], first).request)
+    assert second["attempt"] == 2
+    only_fixed = ask_for_read(path, messages[0], [answer], second["request_id"])
+    assert only_fixed.stale and only_fixed.request.attempt == 1 and dump(path) == before
+    reader = ScriptedReader(["{}", answer], "agent", second["request_id"])
+    assert core.add_message(path, **messages[0], reader=reader)["status"] == "processed"
