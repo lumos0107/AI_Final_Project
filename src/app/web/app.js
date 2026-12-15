@@ -93,7 +93,10 @@ async function refreshStatus() {
 async function open(name) {
   state.current = name;
   state.result = null;
-  state.view = await call("view", name);
+  const view = await call("view", name);
+  // 기다리는 사이에 다른 대화를 열었으면 늦게 온 화면은 버린다.
+  if (state.current !== name) return;
+  state.view = view;
   $("header").hidden = false;
   $("dialogue-name").textContent = name;
   $("dialogue-summary").textContent =
@@ -303,8 +306,12 @@ async function createDialogue() {
 }
 
 async function run(kind, work) {
+  // 답이 오기 전에 다른 대화로 갔으면 그 답은 지금 화면에 넣지 않는다.
+  const asked = state.current;
   await busy(kind === "ask" ? "Claude Code가 식을 세우고 Lean이 검증하는 중입니다…" : "계산하고 Lean으로 검증하는 중입니다…", async () => {
-    try { state.result = await work(); } catch (e) { state.result = { error: e.message }; }
+    let result;
+    try { result = await work(); } catch (e) { result = { error: e.message }; }
+    if (state.current === asked) state.result = result;
   });
 }
 
