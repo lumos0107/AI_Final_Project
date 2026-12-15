@@ -24,7 +24,8 @@ GUIDE = """대화(여러 사람이 주고받은 말, LLM 세션 포함)를 메�
 명제 계산과 Lean 검증으로 무엇이 정해졌는지 근거 메시지와 함께 알려 준다.
 순서: create_dialogue → add_message(메시지마다) → get_active_premises / judge_dialogue / ask.
 add_message와 ask가 need_read·need_formulation을 돌려주면 instructions와 input을 읽고
-schema에 맞는 JSON을 만들어, 같은 인자에 reads·formulations를 더해 다시 부른다.
+schema에 맞는 JSON을 만들어, 같은 인자에 reads·formulations와 받은 request_id를 더해 다시 부른다.
+stale이 true로 오면 그 사이 대화가 바뀐 것이니, 앞 답을 버리고 새 input으로 다시 읽는다.
 결론은 직접 짓지 말고 도구가 돌려준 판정과 근거 메시지를 그대로 전한다."""
 
 
@@ -33,6 +34,8 @@ def need(kind, error):
     system, user, *rest = req["messages"]
     return dict(
         status=kind,
+        request_id=req["request_id"],
+        stale=error.stale,
         attempt=req["attempt"],
         instructions=system["content"],
         input=json.loads(user["content"]),
@@ -108,16 +111,19 @@ def make_server(folder: Path):
         text: str,
         role: str = "human",
         reads: list[dict | str] | None = None,
+        request_id: str | None = None,
         model: str = "agent",
     ) -> dict:
         """대화 끝에 메시지 하나를 넣는다. role은 human(사람), llm(LLM 답변), tool(도구 출력).
 
         처음에는 reads 없이 부른다. status가 need_read이면 instructions(읽는 규칙)와
-        input(메시지와 앞 문맥)을 읽고 schema에 맞는 JSON을 만들어, 같은 인자에 reads=[그 JSON]을
-        더해 다시 부른다. retry가 있으면 앞 답의 오류이니 고친 JSON을 reads 끝에 더한다.
+        input(메시지와 앞 문맥)을 읽고 schema에 맞는 JSON을 만들어, 같은 인자에 reads=[그 JSON]과
+        받은 request_id를 더해 다시 부른다. retry가 있으면 앞 답의 오류이니 고친 JSON을 reads 끝에
+        더하고 request_id는 새로 받은 것을 넘긴다. stale이 true면 그 사이 대화가 바뀌어 낸 답을
+        쓰지 않은 것이니, reads를 비우고 새 input으로 다시 읽는다.
         model에는 읽은 모델의 이름을 적는다. 결과의 status가 processed면 넣기가 끝난 것이다.
         """
-        reader = ScriptedReader(reads or [], model)
+        reader = ScriptedReader(reads or [], model, request_id)
         try:
             return core.add_message(existing(dialogue), speaker, text, reader=reader, role=role)
         except NeedReply as error:
@@ -152,17 +158,19 @@ def make_server(folder: Path):
         dialogue: str,
         request: str,
         formulations: list[dict | str] | None = None,
+        request_id: str | None = None,
         model: str = "agent",
     ) -> dict:
         """요청 문장(예: "결국 누가 가?")을 식으로 세워 계산하고 Lean으로 검증한다.
 
         처음에는 formulations 없이 부른다. status가 need_formulation이면 instructions와
         input(요청, 원자 목록, 활성 명제)을 읽고 schema에 맞는 식 JSON을 만들어, 같은 인자에
-        formulations=[그 식]을 더해 다시 부른다. retry가 있으면 앞 식이 검사나 Lean에서 떨어진
-        것이니 고친 식을 formulations 끝에 더한다. 결과의 formulation_text는 세운 식을 쉬운
-        문장으로 적은 것이니 사용자에게 함께 보여 준다.
+        formulations=[그 식]과 받은 request_id를 더해 다시 부른다. retry가 있으면 앞 식이 검사나
+        Lean에서 떨어진 것이니 고친 식을 formulations 끝에 더하고 request_id는 새로 받은 것을
+        넘긴다. stale이 true면 그 사이 대화가 바뀐 것이니 formulations를 비우고 다시 세운다.
+        결과의 formulation_text는 세운 식을 쉬운 문장으로 적은 것이니 사용자에게 함께 보여 준다.
         """
-        formulator = ScriptedReader(formulations or [], model)
+        formulator = ScriptedReader(formulations or [], model, request_id)
         try:
             return without_source(core.ask(existing(dialogue), request, formulator=formulator))
         except NeedReply as error:
