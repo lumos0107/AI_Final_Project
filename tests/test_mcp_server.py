@@ -94,6 +94,21 @@ def test_tools_are_listed_with_descriptions(tmp_path):
     assert [d["dialogue_id"] for d in found] == ["d1"]  # 읽을 수 없는 파일은 건너뜀
 
 
+def test_listed_name_opens_a_file_whose_inner_id_differs(tmp_path):
+    core.create(tmp_path / "inner.sqlite", "inner")
+    (tmp_path / "inner.sqlite").rename(tmp_path / "renamed.sqlite")
+
+    async def steps(client, call):
+        listed = await call("list_dialogues")
+        opened = await call("get_messages", dialogue=listed[0]["name"])
+        by_inner_id = await call("get_messages", dialogue=listed[0]["dialogue_id"])
+        return listed, opened, by_inner_id
+
+    listed, opened, by_inner_id = session(tmp_path, steps)
+    assert [(d["name"], d["dialogue_id"]) for d in listed] == [("renamed", "inner")]
+    assert opened == [] and "error" in by_inner_id
+
+
 def test_agent_reads_each_message_and_gets_the_same_db_as_the_app(tmp_path):
     folder = tmp_path / "dialogues"
     answers = replies("table_instruction")
@@ -114,6 +129,7 @@ def test_agent_reads_each_message_and_gets_the_same_db_as_the_app(tmp_path):
     assert [r["status"] for r in rows] == ["processed"] * 5
     assert listed == [
         dict(
+            name="table_instruction",
             dialogue_id="table_instruction",
             last_seq=5,
             people=listed[0]["people"],

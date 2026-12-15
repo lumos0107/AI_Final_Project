@@ -80,15 +80,18 @@ def make_server(folder: Path):
 
     @tool
     def list_dialogues() -> list[dict]:
-        """대화 폴더에 있는 대화 목록과 메시지 수를 돌려준다."""
+        """대화 폴더에 있는 대화 목록과 메시지 수를 돌려준다.
+
+        다른 도구의 dialogue에는 name(파일 이름)을 넘긴다. dialogue_id는 DB 안에 적힌 ID다.
+        """
         found = []
         for path in sorted(folder.glob("*.sqlite")):
             try:
-                found.append(core.summary(path))
+                row = core.summary(path)
             except InputError, OSError, sqlite3.Error:
                 continue
-        for row in found:
             row.pop("path")
+            found.append(dict(name=path.stem) | row)
         return found
 
     @tool
