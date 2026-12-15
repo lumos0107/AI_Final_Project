@@ -92,12 +92,11 @@ def withdraws(item, old):
             and conditions[0].get("subject") not in (None, item["speaker"])
             and dict(conditions[0], subject=new["subject"]) == new
         )
-    # '못 감'처럼 새 단정 자체가 같은 약속을 명시적으로 철회하는 경우.
-    return (
-        new.get("negation") == "못"
-        and "못" in text
-        and any(dict(new, negation=None) == fact for fact in prior.get("results", ()))
+    negation = new.get("negation")
+    explicit = (negation == "못" and "못" in text) or (
+        negation == "안" and re.search(r"(?<!\w)안", text) is not None
     )
+    return explicit and any(dict(new, negation=None) == fact for fact in prior.get("results", ()))
 
 
 def correction_problem(db, item, old, at_seq=None):

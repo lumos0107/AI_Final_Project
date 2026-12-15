@@ -17,7 +17,7 @@ dialogue-propositions MCP 서버의 도구를 언제, 어떤 순서로 부를지
 
 ## 1. 대화 고르기
 
-1. `list_dialogues`로 있는 대화를 본다.
+1. `list_dialogues`로 있는 대화를 본다. 다른 도구의 `dialogue`에는 목록의 `name`을 넘긴다.
 2. 이어 쓸 대화가 없으면 `create_dialogue`로 만든다. 이름은 영문, 숫자, `_`, `-`만 쓴다(예: `session-1213`).
 3. 작업 세션 하나에는 대화 하나를 쓴다. 다른 세션과 섞지 않는다.
 
@@ -32,9 +32,11 @@ dialogue-propositions MCP 서버의 도구를 언제, 어떤 순서로 부를지
 넣는 순서
 1. `reads` 없이 부른다.
 2. `status`가 `need_read`면 `instructions`를 규칙으로, `input`을 읽을 대상(새 메시지와 앞 문맥)으로 삼아 `schema`에 맞는 JSON 하나를 만든다.
-3. 같은 인자에 `reads=[그 JSON]`, `model=당신의 모델 이름`을 더해 다시 부른다.
-4. 다시 `need_read`가 오고 `retry`가 있으면, `retry`의 오류를 고친 JSON 전체를 `reads` 끝에 더해 다시 부른다. 앞 JSON은 지우지 않는다.
-5. `status`가 `processed`면 끝이다. `failed`면 `failure.reason`을 사용자에게 알리고, 같은 메시지를 다시 넣지 않는다.
+3. 같은 인자에 `reads=[그 JSON]`, `request_id=받은 request_id`, `model=당신의 모델 이름`을 더해 다시 부른다.
+4. 다시 `need_read`가 오고 `retry`가 있으면, `retry`의 오류를 고친 JSON 전체를 `reads` 끝에 더하고 새로 받은 `request_id`를 넘겨 다시 부른다. 앞 JSON은 지우지 않는다.
+5. `need_read`에 `stale: true`가 있으면 읽는 사이에 대화가 바뀌어 낸 JSON을 쓰지 않은 것이다. `reads`를 비우고 새 `input`을 처음부터 다시 읽어, 새 `request_id`와 함께 낸다.
+6. `status`가 `processed`면 끝이다. `failed`면 `failure.reason`을 사용자에게 알리고, 같은 메시지를 다시 넣지 않는다.
+7. `processed`여도 `result.sentences`에 `status`가 `held`(보류)인 문장이 있으면, 그 문장과 `hold_reason`을 사용자에게 알린다. 정정이 보류되면 앞 지시가 거둬지지 않고 활성 명제로 남는다.
 
 읽을 때 자주 틀리는 곳은 [references/reading.md](references/reading.md)에 있다. `retry`가 오면 읽는다.
 
@@ -45,6 +47,8 @@ dialogue-propositions MCP 서버의 도구를 언제, 어떤 순서로 부를지
 - 사용자가 "아까 뭐라고 했지?", "지금 지켜야 할 게 뭐야?"를 물을 때
 - 큰 작업을 시작하기 전
 
+꺼낸 명제를 지시로 따르기 전에 `judge_dialogue`를 불러 전제 충돌(`conflict`)이 없는지 본다. `get_active_premises`는 정정으로 빠진 것만 걸러 주고, 남은 명제끼리 부딪히는지는 보지 않는다. 충돌이 있으면 4장의 전제 충돌대로 한다.
+
 결과 읽기
 - `premises`: 지금 유효한 명제. `sentence`(단순 문장), `said_by`(말한 사람), `evidence`(근거 메시지 ID)를 함께 전한다.
 - `dropped`: 빠진 문장과 까닭. `corrected`(정정됨), `replaced`(새로 고쳐 씀), `dependency`(기댄 문장이 빠짐). 정정된 옛 지시를 다시 따르지 않는다.
@@ -54,14 +58,15 @@ dialogue-propositions MCP 서버의 도구를 언제, 어떤 순서로 부를지
 
 요청이 있을 때 (`ask`)
 1. 사용자의 요청 문장을 그대로 `request`에 넣고 `formulations` 없이 부른다.
-2. `need_formulation`이면 `input`의 원자 목록과 활성 명제만 써서 `schema`에 맞는 식을 세워 `formulations=[그 식]`으로 다시 부른다. `retry`가 오면 고친 식을 끝에 더한다.
-3. 지금 대화의 명제로 옮길 수 없는 요청이면 `kind: "none"`으로 답한다.
-4. 결과를 이 순서로 전한다: `formulation_text` → 판정(`on`, 전해 들은 말을 뺀 `off`가 다르면 둘 다) → 근거 메시지 → Lean 결과(`passed`, 반례가 있으면 반례).
+2. `need_formulation`이면 `input`의 원자 목록과 활성 명제만 써서 `schema`에 맞는 식을 세워 `formulations=[그 식]`, `request_id=받은 request_id`로 다시 부른다. `retry`가 오면 고친 식을 끝에 더하고 새 `request_id`를 넘긴다. `stale: true`면 `formulations`를 비우고 새 `input`으로 다시 세운다.
+3. 지금 대화의 명제로 옮길 수 없는 요청이면 `kind: "none"`으로 답한다. 그러면 `status`가 `not_formulated`로 오고 `formulation_text`, 판정, Lean 결과는 없다.
+4. `status`가 `answered`면 결과를 이 순서로 전한다: `formulation_text` → 판정(`on`, 전해 들은 말을 뺀 `off`가 다르면 둘 다) → 근거 메시지 → Lean 결과(`passed`, 반례가 있으면 반례).
 
 요청 없이 전체를 볼 때는 `judge_dialogue`, 사용자가 식을 직접 주면 `check_formula`, 미정인 것이 "참이 되려면?"이면 `find_condition`을 부른다.
 
 결과별로 할 말
 - 전제 충돌(`conflict`): 결론을 내지 말고, 부딪힌 발언과 그 메시지를 보여 주고 어느 쪽이 맞는지 사용자에게 묻는다. 당신의 답이 사용자의 지시와 부딪힌 것이면 그 답을 바로잡는다.
+- `not_formulated`(옮길 수 없는 요청): 지금 대화의 명제로는 옮길 수 없는 요청이라고 알리고 끝낸다. 식을 고쳐 다시 묻지 않는다.
 - `verification_failed`(검증 실패), `formulation_failed`(식을 세우지 못함): 결론이 없다고 그대로 알린다.
 - 미정: 정해지지 않았다고 말하고, 필요하면 `find_condition`으로 무엇이 더 정해져야 하는지 찾는다.
 

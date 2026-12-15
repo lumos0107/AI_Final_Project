@@ -3,6 +3,8 @@
 import json
 import os
 import subprocess
+import sys
+import time
 from types import SimpleNamespace
 
 import pytest
@@ -85,6 +87,22 @@ def test_retry_prompt_carries_previous_answer_and_errors():
 def test_failures_become_call_failures(result):
     with pytest.raises(CallFailure):
         ClaudeCodeReader(runner=lambda *a, **k: result).read(AskRequest({}))
+
+
+def test_run_returns_output_and_exit_code():
+    code = "import sys; print(sys.stdin.read().upper()); sys.exit(3)"
+    done = claude_code.run([sys.executable, "-c", code], stdin="abc", timeout=30)
+    assert (done.stdout.strip(), done.returncode) == ("ABC", 3)
+
+
+def test_timeout_also_stops_a_child_that_holds_the_output():
+    """명령 아래에서 뜬 프로세스가 출력을 쥐고 있어도, 시간 제한이 지나면 곧 끝난다."""
+    child = "import time; time.sleep(120)"
+    parent = f"import subprocess, sys; subprocess.run([sys.executable, '-c', {child!r}])"
+    started = time.monotonic()
+    with pytest.raises(subprocess.TimeoutExpired):
+        claude_code.run([sys.executable, "-c", parent], stdin="", timeout=2)
+    assert time.monotonic() - started < 30
 
 
 def test_timeout_is_a_call_failure():
