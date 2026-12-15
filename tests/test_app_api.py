@@ -1,6 +1,7 @@
 """앱 화면이 부르는 함수(src/app/api.py)를 Claude Code 없이 확인한다."""
 
 import pytest
+from test_reason_lean import needs_lean
 
 from src.app.api import Api, parse_lines
 from src.dialogue.db import InputError
@@ -37,13 +38,24 @@ def test_demo_loads_without_claude_and_shows_results(tmp_path):
     assert [p["id"] for p in view["active"]["premises"]] == ["m2.s1", "m3.s2"]
 
     judged = api.judge("demo-pottery-fee")
-    assert judged["lean"]["status"] == "passed" and "source" not in judged["lean"]
+    assert "source" not in judged["lean"]
     target = next(a["id"] for a in view["active"]["atoms"] if a["kind"] == "target")
     assert judged["on"]["judgments"][target]["value"] is True
     assert judged["off"]["judgments"][target]["value"] is None
+
+
+@needs_lean
+def test_demo_judgment_is_verified_and_its_condition_is_found(tmp_path):
+    api = Api(tmp_path, reader_factory=NoReader())
+    api.load_demo("pottery_fee")
+    atoms = api.view("demo-pottery-fee")["active"]["atoms"]
+    target = next(a["id"] for a in atoms if a["kind"] == "target")
+    judged = api.judge("demo-pottery-fee")
+    assert judged["status"] == "answered" and judged["lean"]["status"] == "passed"
     found = api.condition("demo-pottery-fee", target)
     assert found["on"]["condition_status"] == "already_true"
     assert found["off"]["condition_status"] == "found"
+
 
 
 def test_errors_come_back_as_messages(tmp_path):
