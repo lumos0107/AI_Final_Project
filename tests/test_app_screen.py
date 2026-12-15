@@ -1,4 +1,4 @@
-"""앱 화면 스크립트(app.js)가 대화를 바꾸는 사이에 늦게 온 응답을 어디에 넣는지 확인한다."""
+"""앱 화면 스크립트(app.js)가 늦게 온 응답과 넣다 멈춘 줄을 어디에 두는지 확인한다."""
 
 import json
 import shutil
@@ -13,7 +13,7 @@ needs_node = pytest.mark.skipif(shutil.which("node") is None, reason="node 명�
 
 
 @needs_node
-def test_late_replies_stay_with_the_dialogue_that_asked():
+def test_late_replies_and_unsent_lines_are_kept_in_the_right_place():
     done = subprocess.run(
         [shutil.which("node"), str(CHECK), str(ROOT / "src/app/web/app.js")],
         capture_output=True,
@@ -27,4 +27,7 @@ def test_late_replies_stay_with_the_dialogue_that_asked():
         current="B",
         view="B",
         result_on_same_dialogue="B",
+        left_after_failed_read="다(도구): 셋째 줄",
+        left_after_error="나(LLM): 둘째 줄\n다(도구): 셋째 줄",
+        error_names_the_line=True,
     )

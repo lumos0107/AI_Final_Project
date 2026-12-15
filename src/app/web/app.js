@@ -282,6 +282,9 @@ async function addMessage() {
   state.sending = false; $("send").disabled = false;
 }
 
+const ROLE_MARK = { human: "", llm: "(LLM)", tool: "(도구)" };
+function lineText(m) { return `${m.speaker}${ROLE_MARK[m.role]}: ${m.text}`; }
+
 async function createDialogue() {
   const name = $("new-name").value.trim(), lines = $("new-lines").value;
   state.draft = { name, lines };
@@ -293,11 +296,17 @@ async function createDialogue() {
     await open(name);
     for (const [i, m] of rows.entries()) {
       state.busy = `Claude Code가 메시지를 읽는 중입니다 (${i + 1}/${rows.length})…`; render();
+      let stored = false;
       try {
         const row = await call("add_message", name, m.speaker, m.role, m.text);
+        stored = true;
         if (row.status === "failed") throw new Error(`처리하지 못함: ${row.failure.reason}`);
       } catch (e) {
-        throw new Error(`${i + 1}번째 줄에서 멈춤(뒤 ${rows.length - i - 1}줄은 넣지 않음): ${e.message}`);
+        // 넣지 못한 줄은 원문으로 되돌려 "새 대화" 입력란에 남긴다. 처리하지 못한 줄은 대화에 들어갔으니 뺀다.
+        const left = rows.slice(stored ? i + 1 : i);
+        state.draft = { name, lines: left.map(lineText).join("\n") };
+        const kept = left.length ? ` 넣지 않은 ${left.length}줄은 "새 대화" 입력란에 남겨 두었습니다.` : "";
+        throw new Error(`${i + 1}번째 줄에서 멈춤: ${e.message}.${kept}`);
       } finally {
         await open(name);
       }

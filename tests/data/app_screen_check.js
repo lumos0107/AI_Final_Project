@@ -1,4 +1,5 @@
-// 앱 화면 스크립트(app.js)를 화면 없이 불러, 대화를 바꾸는 사이에 늦게 온 응답이 어디에 들어가는지 본다.
+// 앱 화면 스크립트(app.js)를 화면 없이 불러, 대화를 바꾸는 사이에 늦게 온 응답이 어디에 들어가는지와
+// 여러 줄을 넣다 멈췄을 때 남은 줄이 어디에 남는지 본다.
 // 쓰는 법: node app_screen_check.js <app.js 경로>. 결과를 JSON 한 줄로 낸다.
 "use strict";
 const fs = require("fs");
@@ -24,8 +25,11 @@ globalThis.window = {
     demos: async () => [],
     dialogues: async () => [],
     claude_status: async () => ({ installed: true, logged_in: true }),
-    view: (name) => later("view:" + name),
+    view: (name) => (name === "made" ? Promise.resolve(globalThis.madeView) : later("view:" + name)),
     ask: (name) => later("ask:" + name),
+    parse: async () => globalThis.rows,
+    create: async (name) => ({ dialogue_id: name }),
+    add_message: async (name, speaker) => globalThis.replies[speaker],
   },
 };
 
@@ -56,6 +60,22 @@ vm.runInThisContext(`(async () => {
   await settle();
   waiting["ask:B"]({ status: "answered", from: "B" }); await again;
   out.result_on_same_dialogue = state.result && state.result.data.from;
+
+  // 4) 세 줄을 넣다 둘째 줄에서 멈춘다. 넣지 못한 줄은 원문으로 "새 대화" 입력란에 남는다.
+  globalThis.madeView = view("made");
+  globalThis.rows = [
+    { speaker: "가", role: "human", text: "첫 줄" },
+    { speaker: "나", role: "llm", text: "둘째 줄" },
+    { speaker: "다", role: "tool", text: "셋째 줄" },
+  ];
+  const fill = () => { $("new-name").value = "made"; $("new-lines").value = "아무 글"; };
+  globalThis.replies = { 가: { status: "processed" }, 나: { status: "failed", failure: { reason: "읽지 못함" } } };
+  fill(); await createDialogue();
+  out.left_after_failed_read = state.draft.lines;
+  globalThis.replies = { 가: { status: "processed" }, 나: { error: "Claude Code에 로그인하지 않았습니다" } };
+  fill(); await createDialogue();
+  out.left_after_error = state.draft.lines;
+  out.error_names_the_line = state.error.startsWith("2번째 줄에서 멈춤");
 
   console.log(JSON.stringify(out));
 })().catch((error) => { console.error(error); process.exit(1); });`);
