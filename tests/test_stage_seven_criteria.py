@@ -280,20 +280,45 @@ def test_7_7_wrong_goal_is_shown_with_a_counterexample_from_lean(tmp_path, name)
     assert checked
 
 
-def test_7_7_without_a_lean_result_the_answer_is_marked_as_not_verified(tmp_path):
-    """Lean이 답하지 못하면 식과 요청은 결론을 내지 않고, 전체 판정은 검증 실패로 표시한다."""
+def test_7_7_without_a_lean_result_no_conclusion_is_given(tmp_path):
+    """Lean이 답하지 못하면 전체 판정, 식, 조건 찾기, 요청 모두 결론을 내지 않는다."""
     path = build(tmp_path, "pottery_fee")
     (atom,) = targets(path)
 
     def no_answer(source, timeout=None):
         return None
 
-    judged = core.judge(path, no_answer)
-    assert (judged["status"], judged["lean"]["status"]) == ("verification_failed", "failed")
     for result in (
+        core.judge(path, no_answer),
         core.formula(path, judge_goal(atom), no_answer),
         core.condition(path, atom, no_answer),
         core.ask(path, "어떻게 돼?", formulator=Formulator(judge_goal(atom)), runner=no_answer),
     ):
         assert result["status"] == "verification_failed"
         assert "on" not in result and "off" not in result and result["tries"]
+
+
+@needs_node
+def test_7_7_screen_shows_no_judgment_when_lean_gave_no_result(tmp_path):
+    """검증에 실패한 전체 판정을 화면 스크립트에 넣으면 판정 없이 검증 실패만 그린다."""
+    api = Api(tmp_path, reader_factory=lambda: None, lean=lambda source, timeout=None: None)
+    api.load_demo("mt")
+    name = "demo-mt"
+    failed = api.judge(name)
+    assert failed["status"] == "verification_failed"
+    given = tmp_path / "given.json"
+    given.write_text(
+        json.dumps(dict(view=api.view(name), all=failed, one=failed)), encoding="utf-8"
+    )
+    done = subprocess.run(
+        [shutil.which("node"), str(RENDER), str(ROOT / "src/app/web/app.js"), str(given)],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        timeout=60,
+    )
+    assert done.returncode == 0, done.stderr
+    drawn = json.loads(done.stdout)["all"]
+    assert drawn["lean_failed"] == 1 and drawn["lean_passed"] == 0
+    assert (drawn["with_hearsay"], drawn["without_hearsay"]) == (0, 0)
+    assert (drawn["true_marks"], drawn["open_marks"], drawn["changed_marks"]) == (0, 0, 0)

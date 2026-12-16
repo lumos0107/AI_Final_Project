@@ -158,7 +158,8 @@ def test_app_hands_its_runner_to_every_check(tmp_path):
     target = next(a["id"] for a in atoms if a["kind"] == "target")
     goal = dict(kind="judge", goal=dict(op="atom", id=target), premises=None)
     judged = api.judge(name)
-    assert (judged["lean"]["status"], judged["lean"]["reason"]) == ("failed", "timeout")
+    assert judged["status"] == "verification_failed" and "on" not in judged
+    assert all("시간" in error for t in judged["tries"] for error in t["errors"])
     # 길마다 따로 센다. 한 길이라도 고른 실행기를 안 쓰면 잡힌다.
     api._reader_factory = Formulator
     for check in (

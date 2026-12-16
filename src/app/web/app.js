@@ -228,6 +228,9 @@ function answerView(d) {
 }
 
 function allView(d) {
+  if (d.status !== "answered") {
+    return `<p class="notice notice--error">검증 실패: Lean으로 확인하지 못해 판정을 보이지 않습니다. ${esc((d.tries || []).map((t) => t.errors.join("; ")).join(" / "))}</p>`;
+  }
   const sides = ["on", "off"].map((mode) => {
     const x = d[mode];
     const title = mode === "on" ? "전해 들은 말을 넣은 결과" : "전해 들은 말을 뺀 결과";
@@ -244,9 +247,7 @@ function allView(d) {
       }).join("");
     return `<div><article class="card"><div class="message-row__lines"><span class="section-title">${title}</span>${rows || `<span class="muted">판정할 대상이 없습니다</span>`}</div></article></div>`;
   });
-  const failed = d.status === "verification_failed"
-    ? `<p class="notice notice--error">Lean 검증 실패: 아래 판정은 검증되지 않았습니다.</p>` : "";
-  return failed + `<div class="columns">${sides.join("")}</div>` + leanView(d.lean, d.tries);
+  return `<div class="columns">${sides.join("")}</div>` + leanView(d.lean, d.tries);
 }
 
 function newDialogueView() {
