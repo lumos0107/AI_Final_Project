@@ -18,8 +18,9 @@ def main(argv=None):
     command.add_argument(
         "--lean",
         choices=LEAN_RUNNERS,
-        default="direct",
-        help="Lean 검증을 실행할 길. mcp는 lean-lsp-mcp 서버를 거치고, 안 되면 direct로 돌아간다",
+        default="mcp",
+        help="Lean 검증을 실행할 길. mcp는 lean-lsp-mcp 서버를 거치고, 안 되면 direct로 돌아간다. "
+        "direct는 lean 명령을 직접 실행한다",
     )
     args = command.parse_args(argv)
     args.dir.mkdir(parents=True, exist_ok=True)

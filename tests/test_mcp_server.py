@@ -29,9 +29,11 @@ def session(folder, steps, *options):
     """서버를 띄우고 steps(client)를 돌린다. 도구 결과는 구조화된 값으로 꺼낸다."""
 
     async def main():
+        # 시험은 lean-lsp-mcp를 내려받지 않도록, 따로 고르지 않으면 Lean을 직접 실행한다.
+        lean = () if "--lean" in options else ("--lean", "direct")
         params = StdioServerParameters(
             command=sys.executable,
-            args=["-m", "src.mcp_server", "--dir", str(folder), *options],
+            args=["-m", "src.mcp_server", "--dir", str(folder), *lean, *options],
         )
         async with Client(params) as client:
 

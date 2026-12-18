@@ -148,11 +148,11 @@ Skill은 `skills/dialogue-propositions` 폴더를 쓰는 프로젝트의 `.claud
 
 ### 라. Lean 검증을 MCP 서버에 맡기기
 
-앱과 MCP 서버는 Lean 파일을 `lean` 명령으로 직접 실행합니다. 명령 끝에 `--lean mcp`를 붙이면 Lean용 MCP 서버 [lean-lsp-mcp](https://github.com/oOo0oOo/lean-lsp-mcp)를 띄워 그 도구(`lean_run_code`)로 실행합니다.
+앱과 MCP 서버는 Lean 파일을 Lean용 MCP 서버 [lean-lsp-mcp](https://github.com/oOo0oOo/lean-lsp-mcp)에 맡겨 그 도구(`lean_run_code`)로 실행합니다. 옵션을 붙이지 않아도 이 길로 돕니다. 명령 끝에 `--lean direct`를 붙이면 `lean` 명령을 직접 실행합니다.
 
 ```bash
-uv run python -m src.app --dir dialogues --lean mcp
-uv run python -m src.mcp_server --dir dialogues --lean mcp
+uv run python -m src.app --dir dialogues
+uv run python -m src.mcp_server --dir dialogues --lean direct
 ```
 
 1) 따로 설치할 것은 없습니다. 처음 쓸 때 `uvx`가 lean-lsp-mcp 0.33.0을 받습니다.
@@ -179,7 +179,7 @@ claude mcp add --transport http dialogue-propositions https://(서버 주소)/mc
    DIALOGUE_MCP_USERS="$(cat users.txt)" uv run python -m src.mcp_server --http --dir dialogues
    ```
 
-3) 리눅스 서버(Debian, Ubuntu)에는 저장소를 받은 뒤 `deploy/setup.sh`를 한 번 실행합니다. uv, Lean, 서비스 등록, HTTPS 인증서(Caddy)를 차례로 깝니다. 이렇게 올린 서버는 Lean 검증을 lean-lsp-mcp에 맡깁니다(`--lean mcp`).
+3) 리눅스 서버(Debian, Ubuntu)에는 저장소를 받은 뒤 `deploy/setup.sh`를 한 번 실행합니다. uv, Lean, 서비스 등록, HTTPS 인증서(Caddy)를 차례로 깝니다. 이렇게 올린 서버도 Lean 검증을 lean-lsp-mcp에 맡깁니다.
 
    ```bash
    sudo DIALOGUE_MCP_USERS_FILE=/root/users.txt bash deploy/setup.sh (서버의 공인 IP)
