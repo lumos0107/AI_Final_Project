@@ -18,6 +18,7 @@ from src.dialogue.db import InputError
 from src.interface import core
 from src.interface.core import DIALOGUE_ID
 from src.interface.scripted import NeedReply, ScriptedReader, request_data
+from src.reason.lean import run_lean
 from src.reason.tables import TooManyAtoms
 
 GUIDE = """대화(여러 사람이 주고받은 말, LLM 세션 포함)를 메시지마다 명제로 저장하고,
@@ -63,7 +64,7 @@ def explained(func):
     return run
 
 
-def make_server(folder: Path):
+def make_server(folder: Path, lean=run_lean):
     folder = Path(folder)
     mcp = MCPServer("dialogue-propositions", instructions=GUIDE)
 
@@ -151,7 +152,7 @@ def make_server(folder: Path):
         전해 들은 말을 넣은 결과(on)와 뺀 결과(off), 바뀐 대상(changed_targets),
         근거 메시지, Lean 검증 결과와 반례를 함께 돌려준다.
         """
-        return without_source(core.judge(existing(dialogue)))
+        return without_source(core.judge(existing(dialogue), lean))
 
     @tool
     def ask(
@@ -172,18 +173,20 @@ def make_server(folder: Path):
         """
         formulator = ScriptedReader(formulations or [], model, request_id)
         try:
-            return without_source(core.ask(existing(dialogue), request, formulator=formulator))
+            return without_source(
+                core.ask(existing(dialogue), request, formulator=formulator, runner=lean)
+            )
         except NeedReply as error:
             return need("need_formulation", error)
 
     @tool
     def check_formula(dialogue: str, formulation: dict) -> dict:
         """세운 식을 직접 넣어 계산하고 Lean으로 검증한다. 형식은 ask의 schema와 같다."""
-        return without_source(core.formula(existing(dialogue), formulation))
+        return without_source(core.formula(existing(dialogue), formulation, lean))
 
     @tool
     def find_condition(dialogue: str, atom: str) -> dict:
         """미정인 원자가 참으로 확정되려면 무엇이 더 정해져야 하는지 근거 메시지와 함께 찾는다."""
-        return without_source(core.condition(existing(dialogue), atom))
+        return without_source(core.condition(existing(dialogue), atom, lean))
 
     return mcp

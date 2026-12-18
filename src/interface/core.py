@@ -14,8 +14,15 @@ from src.formula.tree import tree_to_data
 from src.reason.ask import answer_formula, answer_request, judge_all
 from src.reason.inputs import build_input
 from src.reason.lean import run_lean
+from src.reason.lean_mcp import McpLean
 
 DIALOGUE_ID = re.compile(r"[A-Za-z0-9_-]{1,64}")
+LEAN_RUNNERS = ("direct", "mcp")
+
+
+def lean_runner(kind):
+    """Lean을 실행할 길을 고른다. direct는 lean 명령을 직접, mcp는 lean-lsp-mcp 서버를 거친다."""
+    return McpLean() if kind == "mcp" else run_lean
 
 
 def create(path, dialogue_id):
