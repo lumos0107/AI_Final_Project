@@ -31,6 +31,10 @@ venv/
 # 세션 점검 결과: 사용자 메시지가 그대로 들어 있음
 swearbench-out/
 
+# 앱과 MCP 서버가 만드는 대화 DB: 대화 원문이 그대로 들어 있음
+dialogues/
+*.sqlite
+
 # 빌드 결과와 로그
 dist/
 build/
