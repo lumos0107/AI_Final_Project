@@ -21,7 +21,8 @@ def inspect_formula(value, path="formula"):
         elif op == "count":
             try:
                 require_fields(node, ("op", "rule", "cmp", "k"), path)
-                count_bounds(node, path)
+                if node["k"] not in ("all", "some") or node["cmp"] != "ge":
+                    count_bounds(node, path)
                 rule = require_fields(
                     node["rule"], ("from", "predicate", "event", "exclude_subject"), path + ".rule"
                 )

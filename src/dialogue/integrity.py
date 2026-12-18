@@ -400,10 +400,19 @@ def check_atoms(db, rows, people, external, events):
             )
         if r["formula"] is not None:
             item = r["item"]
+            conditions = (
+                [] if item.get("condition_kind") == "even_if" else item.get("conditions", [])
+            )
+            results = item.get("results", [])
+            ordered = (
+                results + conditions
+                if item.get("condition_kind") == "only_if"
+                else conditions + results
+            )
             exclusions = [
                 None if f["include_speaker"] else r["speaker_id"]
-                for f in item.get("conditions", [])
-                if item.get("condition_kind") != "even_if" and f["kind"] == "count"
+                for f in ordered
+                if f["kind"] in ("count", "quantified")
             ]
             require(
                 [rule["exclude_subject"] for rule in rules] == exclusions,

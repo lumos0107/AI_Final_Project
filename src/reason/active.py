@@ -20,7 +20,7 @@ class Premise:
 @dataclass(frozen=True)
 class Dropped:
     id: str
-    reason: str  # corrected, replaced, dependency
+    reason: str  # corrected, replaced, dependency, empty_scope
     by: str | None  # 정정한 문장, 대신한 문장, 빠진 기댄 문장
 
 

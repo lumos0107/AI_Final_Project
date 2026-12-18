@@ -226,6 +226,8 @@ def revision_problem(db, change, old, current, mid):
         if old["status"] != "held":
             return "앞 문장이 보류 상태가 아닙니다"
         if old["waiting_for_limit"]:
+            if any(f["kind"] == "measure_value" for f in before.get("results", [])):
+                return "비교 기준을 기다리는 값은 저장한 칸으로 다시 계산합니다"
             return "비교 기준을 기다리는 금액은 저장한 칸으로 다시 계산합니다"
         if not preserves_held_slots(before, replacement):
             return "보류 당시 이미 정해진 칸이 달라졌습니다"
@@ -386,7 +388,7 @@ def reprocess_sentences(db, message, batch, checked):
         SELECT * FROM sentences s WHERE s.id NOT IN (SELECT id FROM inactive) AND
             ((s.status='held' AND s.waiting_for_limit=1) OR (s.status='proposition' AND EXISTS (
                 SELECT 1 FROM json_each(s.read_item,'$.results') r
-                WHERE json_extract(r.value,'$.kind')='amount_value')))
+                WHERE json_extract(r.value,'$.kind') IN ('amount_value','measure_value'))))
         ORDER BY s.rowid""").fetchall()
     rebuilt = False
     for old in amounts:

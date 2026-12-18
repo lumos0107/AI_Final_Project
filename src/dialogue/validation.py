@@ -6,6 +6,7 @@ from copy import deepcopy
 from dataclasses import dataclass, field
 
 from src.dialogue.entities import TABLE, add_declaration, is_local_ref
+from src.dialogue.measures import magnitude
 from src.dialogue.readers import SCHEMA
 from src.formula.tree import FormatError, require_fields
 
@@ -22,7 +23,9 @@ def shape(value, schema, path):
                     and value.get("kind") in node["properties"]["kind"]["enum"]
                 ):
                     return shape(value, node, path)
-            elif node["type"] == ("null" if value is None else "string"):
+            elif node["type"] == (
+                "null" if value is None else "integer" if type(value) is int else "string"
+            ):
                 return shape(value, node, path)
         raise FormatError(path, "허용한 값의 종류가 아닙니다")
     kind = schema["type"]
@@ -252,6 +255,8 @@ class Inspector:
                 raise FormatError(path + "." + join, JOIN_FIX)
             for i, fact in enumerate(it[group]):
                 field_path = f"{path}.{group}[{i}]"
+                if fact["kind"] == "quantified":
+                    predicates.append(fact["predicate"])
                 if "subject" in fact:
                     fact["subject"] = self.resolve(
                         fact["subject"], ("people", "external"), field_path + ".subject"
@@ -259,6 +264,15 @@ class Inspector:
                     predicates.append(fact["predicate"])
                 if "event" in fact:
                     fact["event"] = self.resolve(fact["event"], ("events",), field_path + ".event")
+                if fact["kind"] in ("measure_limit", "measure_value"):
+                    try:
+                        magnitude(fact)
+                    except ValueError:
+                        raise FormatError(
+                            field_path, "날짜, 요일, 시각 또는 수량의 값과 단위를 확인하세요"
+                        ) from None
+                if fact["kind"] == "count" and isinstance(fact["k"], str) and fact["cmp"] != "ge":
+                    raise FormatError(field_path, "all과 some은 ge로 셉니다")
                 if fact.get("basis") == "unknown":
                     it.update(kind="held", reason="금액이 1인당인지 총액인지 알 수 없습니다")
         self.predicates(predicates)

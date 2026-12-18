@@ -340,7 +340,18 @@
           ]
         },
         "k": {
-          "type": "integer"
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string",
+              "enum": [
+                "all",
+                "some"
+              ]
+            }
+          ]
         },
         "cmp": {
           "$ref": "#/$defs/comparison"
@@ -517,6 +528,12 @@
               },
               {
                 "$ref": "#/$defs/amount_value"
+              },
+              {
+                "$ref": "#/$defs/measure_value"
+              },
+              {
+                "$ref": "#/$defs/quantified"
               }
             ]
           }
@@ -547,6 +564,9 @@
               },
               {
                 "$ref": "#/$defs/amount_limit"
+              },
+              {
+                "$ref": "#/$defs/measure_limit"
               }
             ]
           }
@@ -650,6 +670,152 @@
         "kind",
         "prior",
         "replacement"
+      ]
+    },
+    "measure_limit": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "measure_limit"
+          ]
+        },
+        "event": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "metric": {
+          "type": "string"
+        },
+        "dimension": {
+          "type": "string",
+          "enum": [
+            "date",
+            "weekday",
+            "time",
+            "quantity"
+          ]
+        },
+        "unit": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        },
+        "cmp": {
+          "$ref": "#/$defs/comparison"
+        }
+      },
+      "required": [
+        "kind",
+        "event",
+        "metric",
+        "dimension",
+        "unit",
+        "value",
+        "cmp"
+      ]
+    },
+    "measure_value": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "measure_value"
+          ]
+        },
+        "event": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "metric": {
+          "type": "string"
+        },
+        "dimension": {
+          "type": "string",
+          "enum": [
+            "date",
+            "weekday",
+            "time",
+            "quantity"
+          ]
+        },
+        "unit": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "event",
+        "metric",
+        "dimension",
+        "unit",
+        "value"
+      ]
+    },
+    "quantified": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "quantified"
+          ]
+        },
+        "predicate": {
+          "type": "string"
+        },
+        "event": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "k": {
+          "type": "string",
+          "enum": [
+            "all",
+            "some"
+          ]
+        },
+        "include_speaker": {
+          "type": "boolean"
+        },
+        "negated": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "kind",
+        "predicate",
+        "event",
+        "k",
+        "include_speaker",
+        "negated"
       ]
     }
   }
