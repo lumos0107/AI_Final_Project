@@ -120,6 +120,8 @@ cd AI_Final_Project
 uv sync
 ```
 
+설치한 뒤 터미널을 새로 열고 `uv --version`, `elan --version`, `claude --version`이 모두 나오는지 봅니다. `elan`을 찾지 못하면 앱은 열리지만 판정이 "lean 명령을 찾지 못했습니다"로 끝납니다. 이때는 elan이 설치된 폴더(macOS와 Linux는 `~/.elan/bin`, Windows는 `%USERPROFILE%\.elan\bin`)를 `PATH`에 더합니다.
+
 ### 나. 앱
 
 ```bash
@@ -130,7 +132,7 @@ uv run python -m src.app --dir dialogues
 2) "데모 불러오기"로 저장한 대화를 열거나, "새 대화"에 한 줄에 하나씩 `화자: 메시지`를 적어 넣습니다. LLM 답변은 `화자(LLM): 메시지`, 도구 출력은 `화자(도구): 메시지`로 적습니다.
 3) "묻기" 탭에서 요청을 넣거나 "전체 판정"을 누릅니다.
 
-대화는 `--dir` 폴더에 대화마다 `이름.sqlite` 파일로 저장됩니다.
+대화는 `--dir` 폴더에 대화마다 `이름.sqlite` 파일로 저장됩니다. 대화 원문이 그대로 들어 있어서 `dialogues/` 폴더와 `.sqlite` 파일은 git에 올라가지 않게 해 두었습니다.
 
 Claude Code가 없거나 로그인하지 않아도 "데모 불러오기", "전체 판정", 식을 직접 넣는 확인, 조건 찾기는 됩니다. 새 메시지를 넣는 것과 요청 문장으로 묻는 것만 Claude Code를 씁니다.
 
@@ -144,7 +146,19 @@ Claude Code에 등록하는 예입니다. `(레포 폴더)`와 `(대화 폴더)`
 claude mcp add dialogue-propositions -- uv run --directory "(레포 폴더)" python -m src.mcp_server --dir "(대화 폴더)"
 ```
 
-Skill은 `skills/dialogue-propositions` 폴더를 쓰는 프로젝트의 `.claude/skills/` 아래로 복사합니다.
+Skill은 `skills/dialogue-propositions` 폴더를 통째로, MCP 도구를 쓸 프로젝트의 `.claude/skills/` 아래에 복사합니다. 레포 폴더에서 실행하고, `(쓸 프로젝트)`는 그 프로젝트의 절대 경로로 바꿉니다.
+
+```bash
+# macOS, Linux, Git Bash
+mkdir -p "(쓸 프로젝트)/.claude/skills"
+cp -r skills/dialogue-propositions "(쓸 프로젝트)/.claude/skills/"
+```
+
+```powershell
+# Windows PowerShell
+New-Item -ItemType Directory -Force "(쓸 프로젝트)\.claude\skills"
+Copy-Item -Recurse skills\dialogue-propositions "(쓸 프로젝트)\.claude\skills\"
+```
 
 ### 라. Lean 검증을 MCP 서버에 맡기기
 
@@ -169,3 +183,17 @@ uv run python -m src.mcp_server --dir dialogues --lean mcp
 | `uv run pytest` | 시험 전체 |
 | 환경 변수 `LEAN_MCP_LIVE=1`을 주고 `uv run pytest tests/test_reason_lean_mcp.py` | 실제 lean-lsp-mcp를 띄워 직접 실행과 결과가 같은지 확인 |
 | `uv run ruff format --check .`, `uv run ruff check .` | 코드 모양 검사 |
+
+환경 변수는 이렇게 줍니다.
+
+```bash
+# macOS, Linux, Git Bash
+LEAN_MCP_LIVE=1 uv run pytest tests/test_reason_lean_mcp.py
+```
+
+```powershell
+# Windows PowerShell
+$env:LEAN_MCP_LIVE = "1"
+uv run pytest tests/test_reason_lean_mcp.py
+Remove-Item Env:LEAN_MCP_LIVE
+```
