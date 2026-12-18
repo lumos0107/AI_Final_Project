@@ -212,7 +212,9 @@ def test_lean_failure_goes_back_to_formulation_then_reports_verification_failure
     direct = answer_formula(calc, judge_b(), runner=broken)
     assert direct["status"] == "verification_failed" and len(direct["tries"]) == 3
     assert direct["tries"][0]["errors"] == ["Lean 오류: on_1 error: unknown package 'Std'"]
-    assert judge_all(calc, runner=broken)["status"] == "verification_failed"
+    whole = judge_all(calc, runner=broken)
+    assert whole["status"] == "verification_failed" and len(whole["tries"]) == 3
+    assert not {"on", "off", "changed_targets", "lean"} & set(whole)
 
 
 def test_failure_kind_follows_the_last_attempt_that_reached_a_stage():

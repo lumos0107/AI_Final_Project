@@ -150,7 +150,8 @@ def make_server(folder: Path, lean=run_lean):
         """요청 없이 판정할 대상을 모두 판정한다(확정 참, 확정 거짓, 미정).
 
         전해 들은 말을 넣은 결과(on)와 뺀 결과(off), 바뀐 대상(changed_targets),
-        근거 메시지, Lean 검증 결과와 반례를 함께 돌려준다.
+        근거 메시지, Lean 검증 결과와 반례를 함께 돌려준다. Lean 검증이 통과하지 못하면
+        status가 verification_failed이고 판정은 돌려주지 않는다.
         """
         return without_source(core.judge(existing(dialogue), lean))
 

@@ -326,7 +326,10 @@ def answer_formula(calc, data, runner=run_lean):
 
 
 def judge_all(calc, runner=run_lean):
-    """요청 없이 모든 원자를 두 설정으로 판정하고, 결론마다 Lean 검증을 붙인다."""
+    """요청 없이 모든 원자를 두 설정으로 판정하고, 결론마다 Lean 검증을 붙인다.
+
+    Lean 검증이 끝내 통과하지 못하면 식을 넣었을 때와 같이 판정을 돌려주지 않는다.
+    """
     results = dict(on=judge(calc, "on"), off=judge(calc, "off"))
     changed, state = [], None
     if results["on"]["status"] == results["off"]["status"] == "normal":
@@ -356,12 +359,14 @@ def judge_all(calc, runner=run_lean):
         if lean["status"] in ("passed", NOTHING):
             break
         tries.append(dict(attempt=attempt, stage="lean", errors=[lean_trouble(lean)]))
+    else:
+        return dict(status="verification_failed", last_seq=calc.last_seq, tries=tries)
     for name, found in lean["counterexamples"].items():
         mode, _, rest = name.partition("_")
         key = rest.rsplit("_", 1)[0]
         results[mode]["judgments"][key]["counterexample"] = found
     return dict(
-        status="answered" if lean["status"] in ("passed", NOTHING) else "verification_failed",
+        status="answered",
         last_seq=calc.last_seq,
         on=results["on"],
         off=results["off"],
