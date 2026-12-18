@@ -6,7 +6,7 @@ from pathlib import Path
 import webview
 
 from src.app.api import Api
-from src.interface.core import LEAN_RUNNERS, lean_runner
+from src.interface.core import lean_choice, lean_runner
 
 WEB = Path(__file__).with_name("web")
 
@@ -17,10 +17,12 @@ def main(argv=None):
     command.add_argument("--debug", action="store_true", help="개발자 도구를 연다")
     command.add_argument(
         "--lean",
-        choices=LEAN_RUNNERS,
+        type=lean_choice,
+        metavar="{direct,mcp,주소}",
         default="mcp",
         help="Lean 검증을 실행할 길. mcp는 lean-lsp-mcp 서버를 거치고, 안 되면 direct로 돌아간다. "
-        "direct는 lean 명령을 직접 실행한다",
+        "direct는 lean 명령을 직접 실행한다. http로 시작하는 주소를 주면 올려 둔 "
+        "Lean 검증 서버에 맡겨, 이 PC에 Lean이 없어도 된다",
     )
     args = command.parse_args(argv)
     args.dir.mkdir(parents=True, exist_ok=True)

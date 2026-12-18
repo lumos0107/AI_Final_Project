@@ -7,21 +7,17 @@
 """
 
 import functools
-import inspect
 import json
 import sqlite3
-from contextvars import ContextVar
 from pathlib import Path
 
 from mcp.server import MCPServer
-from mcp.server.mcpserver import Context
 from mcp.server.mcpserver.exceptions import ToolError
 
 from src.dialogue.db import InputError
 from src.interface import core
 from src.interface.core import DIALOGUE_ID
 from src.interface.scripted import NeedReply, ScriptedReader, request_data
-from src.mcp_server.http import user_of
 from src.reason.lean import run_lean
 from src.reason.tables import TooManyAtoms
 
@@ -68,51 +64,17 @@ def explained(func):
     return run
 
 
-def make_server(folder: Path, lean=run_lean, users=None):
-    """users(이름 → 열쇠)를 주면 요청의 열쇠로 사람을 가려, 저마다 folder 아래 자기 폴더만 쓴다."""
-    base = Path(folder)
+def make_server(folder: Path, lean=run_lean):
+    folder = Path(folder)
     mcp = MCPServer("dialogue-propositions", instructions=GUIDE)
-    mcp.users = users
-    here = ContextVar("dialogue_folder")
 
     def tool(func):
-        """도구를 부를 때마다 그 요청이 쓸 대화 폴더를 정해 둔다."""
-
-        @explained
-        @functools.wraps(func)
-        def inner(*args, ctx, **kwargs):
-            mark = here.set(folder_for(ctx))
-            try:
-                return func(*args, **kwargs)
-            finally:
-                here.reset(mark)
-
-        # 요청 정보(ctx)를 받는다고 밝혀 둔다. 도구의 인자 목록에는 나오지 않는다.
-        def run(*args, **kwargs):
-            return inner(*args, **kwargs)
-
-        functools.update_wrapper(run, func)
-
-        shown = inspect.signature(func)
-        extra = inspect.Parameter("ctx", inspect.Parameter.KEYWORD_ONLY, annotation=Context)
-        run.__signature__ = shown.replace(parameters=[*shown.parameters.values(), extra])
-        run.__annotations__ = func.__annotations__ | dict(ctx=Context)
-        return mcp.tool()(run)
-
-    def folder_for(ctx):
-        if users is None:
-            return base
-        name = user_of(ctx.headers, users)
-        if name is None:
-            raise InputError("열쇠가 없거나 틀립니다")
-        mine = base / name
-        mine.mkdir(parents=True, exist_ok=True)
-        return mine
+        return mcp.tool()(explained(func))
 
     def db_path(dialogue):
         if not isinstance(dialogue, str) or not DIALOGUE_ID.fullmatch(dialogue):
             raise InputError("대화 이름은 영문, 숫자, _, - 로 64자까지 씁니다")
-        return here.get() / f"{dialogue}.sqlite"
+        return folder / f"{dialogue}.sqlite"
 
     def existing(dialogue):
         path = db_path(dialogue)
@@ -127,7 +89,7 @@ def make_server(folder: Path, lean=run_lean, users=None):
         다른 도구의 dialogue에는 name(파일 이름)을 넘긴다. dialogue_id는 DB 안에 적힌 ID다.
         """
         found = []
-        for path in sorted(here.get().glob("*.sqlite")):
+        for path in sorted(folder.glob("*.sqlite")):
             try:
                 row = core.summary(path)
             except InputError, OSError, sqlite3.Error:

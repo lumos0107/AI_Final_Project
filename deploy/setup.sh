@@ -1,18 +1,16 @@
 #!/usr/bin/env bash
-# 리눅스 서버(Debian, Ubuntu) 한 대에 MCP 서버를 올린다. 서버에서 root로 한 번 실행한다.
+# 리눅스 서버(Debian, Ubuntu) 한 대에 Lean 검증 MCP 서버를 올린다. 서버에서 root로 한 번 실행한다.
 #
-#   sudo DIALOGUE_MCP_USERS_FILE=/root/users.txt bash deploy/setup.sh <서버의 공인 IP>
+#   sudo bash deploy/setup.sh <서버의 공인 IP>
 #
-# users.txt에는 '이름=열쇠'를 한 줄에 하나씩 적는다(열쇠는 24자 이상).
+# 이 서버는 Lean 파일만 받아 실행한다. 대화와 열쇠는 두지 않는다.
 # 끝나면 주소는 https://<IP를 -로 이은 것>.sslip.io/mcp 이다. 인증서는 Caddy가 받아 온다.
 set -euo pipefail
 
 IP="${1:?서버의 공인 IP를 적어 주세요}"
-USERS_FILE="${DIALOGUE_MCP_USERS_FILE:?DIALOGUE_MCP_USERS_FILE에 열쇠 파일 경로를 적어 주세요}"
 HOST="$(echo "$IP" | tr . -).sslip.io"
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 APP=/opt/dialogue-mcp
-DATA=/var/lib/dialogue-mcp
 ELAN_VERSION=4.5.0
 
 apt-get update
@@ -25,10 +23,10 @@ if ! swapon --show | grep -q /swapfile; then
 fi
 
 id dialogue >/dev/null 2>&1 || useradd --system --create-home --home-dir "$APP" --shell /usr/sbin/nologin dialogue
-mkdir -p "$APP/app" "$DATA"
+mkdir -p "$APP/app"
+rm -rf "$APP/app/src"
 cp -r "$REPO/src" "$REPO/pyproject.toml" "$REPO/uv.lock" "$REPO/README.md" "$APP/app/"
-install -m 600 "$USERS_FILE" "$APP/users.txt"
-chown -R dialogue:dialogue "$APP" "$DATA"
+chown -R dialogue:dialogue "$APP"
 
 # uv, 파이썬 패키지, Lean을 서버 계정 아래에 깐다.
 run() { sudo -u dialogue -H env PATH="$APP/.local/bin:$APP/.elan/bin:/usr/bin:/bin" "$@"; }
@@ -40,7 +38,7 @@ run sh /tmp/elan-init.sh -y --default-toolchain none --no-modify-path
 TOOLCHAIN="$(run sh -c "cd $APP/app && uv run --no-sync python -c 'from src.reason.lean import TOOLCHAIN; print(TOOLCHAIN)'")"
 run elan toolchain install "$TOOLCHAIN"
 
-sed "s|@APP@|$APP|g; s|@DATA@|$DATA|g" "$REPO/deploy/dialogue-mcp.service" > /etc/systemd/system/dialogue-mcp.service
+sed "s|@APP@|$APP|g" "$REPO/deploy/dialogue-mcp.service" > /etc/systemd/system/dialogue-mcp.service
 
 # Caddy가 HTTPS를 맡고 안쪽 서버로 넘긴다.
 if ! command -v caddy >/dev/null; then
