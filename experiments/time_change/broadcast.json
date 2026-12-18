@@ -1,0 +1,9 @@
+{
+  "dialogue_id": "broadcast",
+  "messages": [
+    {"speaker": "소리별", "text": "나 지금 방송 중이야."},
+    {"speaker": "구름콩", "text": "소리별이 방송하면 나는 녹음하고, 방송하지 않으면 나도 녹음하지 않아."},
+    {"speaker": "소리별", "text": "나 지금 방송 안 해."},
+    {"speaker": "소리별", "text": "구름콩은 지금 녹음 중이야?"}
+  ]
+}

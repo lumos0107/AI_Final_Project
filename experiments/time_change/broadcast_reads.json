@@ -1,0 +1,55 @@
+[
+  {
+    "new_entities": {
+      "people": [], "events": [], "external": [],
+      "targets": [{"ref": "@t1", "subject": "p1", "predicate": "방송", "event": null,
+                   "evidence": [{"message": "m1", "quote": "나 지금 방송 중이야."}]}]
+    },
+    "items": [{
+      "kind": "claim", "reason": null, "speaker": "p1",
+      "evidence": [{"message": "m1", "quote": "나 지금 방송 중이야."}],
+      "results": [{"kind": "fact", "subject": "p1", "predicate": "방송", "event": null, "negation": null}],
+      "result_join": "all", "conditions": [], "condition_join": null, "condition_kind": null,
+      "hearsay": false, "source": "p1", "fills": [], "relation": null
+    }],
+    "revisions": []
+  },
+  {
+    "new_entities": {
+      "people": [], "events": [], "external": [],
+      "targets": [{"ref": "@t1", "subject": "p2", "predicate": "녹음", "event": null,
+                   "evidence": [{"message": "m2", "quote": "나는 녹음하고"}]}]
+    },
+    "items": [{
+      "kind": "claim", "reason": null, "speaker": "p2",
+      "evidence": [{"message": "m2", "quote": "소리별이 방송하면 나는 녹음하고, 방송하지 않으면 나도 녹음하지 않아."}],
+      "results": [{"kind": "fact", "subject": "p2", "predicate": "녹음", "event": null, "negation": null}],
+      "result_join": "all",
+      "conditions": [{"kind": "fact", "subject": "p1", "predicate": "방송", "event": null, "negation": null}],
+      "condition_join": "all", "condition_kind": "iff",
+      "hearsay": false, "source": "p2", "fills": [], "relation": null
+    }],
+    "revisions": []
+  },
+  {
+    "new_entities": {"people": [], "events": [], "external": [], "targets": []},
+    "items": [{
+      "kind": "claim", "reason": null, "speaker": "p1",
+      "evidence": [{"message": "m3", "quote": "나 지금 방송 안 해."}],
+      "results": [{"kind": "fact", "subject": "p1", "predicate": "방송", "event": null, "negation": "안"}],
+      "result_join": "all", "conditions": [], "condition_join": null, "condition_kind": null,
+      "hearsay": false, "source": "p1", "fills": [], "relation": null
+    }],
+    "revisions": []
+  },
+  {
+    "new_entities": {"people": [], "events": [], "external": [], "targets": []},
+    "items": [{
+      "kind": "no_proposition", "reason": "question", "speaker": "p1",
+      "evidence": [{"message": "m4", "quote": "구름콩은 지금 녹음 중이야?"}],
+      "results": [], "result_join": null, "conditions": [], "condition_join": null, "condition_kind": null,
+      "hearsay": false, "source": "p1", "fills": [], "relation": null
+    }],
+    "revisions": []
+  }
+]
