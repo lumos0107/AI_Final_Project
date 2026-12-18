@@ -1,0 +1,68 @@
+/* 화면 배치. 값은 tokens.css의 변수만 쓴다. */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  display: flex; background: var(--color-bg); color: var(--color-text-default);
+  font-family: var(--font-family-base); font-size: var(--font-size-md); line-height: var(--font-line);
+}
+h1, h2, h3, p { margin: 0; }
+
+.sidebar {
+  width: 240px; flex: 0 0 240px; display: flex; flex-direction: column; gap: var(--space-4);
+  padding: var(--space-5) var(--space-4); background: var(--color-surface);
+  border-right: 1px solid var(--color-border);
+}
+.sidebar__title { font-size: var(--font-size-lg); font-weight: 700; }
+.sidebar__list { flex: 1; display: flex; flex-direction: column; gap: var(--space-1); overflow-y: auto; }
+.sidebar__item {
+  display: flex; flex-direction: column; padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md); cursor: pointer; text-align: left;
+  border: 0; background: none; font: inherit; color: inherit;
+}
+.sidebar__item--on { background: var(--color-primary-subtle); color: var(--color-primary); font-weight: 500; }
+.sidebar__status {
+  display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md); background: var(--color-bg); font-size: var(--font-size-sm);
+}
+.status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: var(--space-2); }
+.status-dot--on { background: var(--color-true); }
+.status-dot--off { background: var(--color-held); }
+
+.main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.header {
+  display: flex; align-items: flex-end; gap: var(--space-6); padding: var(--space-4) var(--space-6) 0;
+  background: var(--color-surface); border-bottom: 1px solid var(--color-border);
+}
+.header[hidden], .composer[hidden] { display: none; }
+.header__title { display: flex; flex-direction: column; padding-bottom: var(--space-3); }
+.header__title h2 { font-size: var(--font-size-xl); font-weight: 700; }
+.tabs { display: flex; gap: var(--space-1); }
+.tabs__tab {
+  padding: var(--space-2) var(--space-3); border: 0; border-bottom: 2px solid transparent;
+  background: none; font: inherit; color: var(--color-text-muted); cursor: pointer;
+}
+.tabs__tab--on { color: var(--color-primary); font-weight: 700; border-bottom-color: var(--color-primary); }
+
+.body { flex: 1; overflow-y: auto; padding: var(--space-4) var(--space-6); display: flex; flex-direction: column; gap: var(--space-3); }
+.columns { display: flex; gap: var(--space-4); }
+.columns > * { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-3); }
+.column-head { display: flex; gap: var(--space-4); font-size: var(--font-size-sm); font-weight: 500; color: var(--color-text-muted); }
+.column-head > :first-child { flex: 0 0 300px; }
+.section-title { font-size: var(--font-size-md); font-weight: 700; }
+.stack { display: flex; flex-direction: column; gap: var(--space-2); }
+.row { display: flex; gap: var(--space-2); align-items: center; flex-wrap: wrap; }
+.empty { color: var(--color-text-muted); padding: var(--space-6) 0; }
+.notice { padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); background: var(--color-held-subtle); color: var(--color-held); }
+.notice--error { background: var(--color-false-subtle); color: var(--color-false); }
+
+.table { width: 100%; border-collapse: collapse; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); }
+.table th, .table td { text-align: left; padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--color-border); vertical-align: top; }
+.nowrap, .table th { white-space: nowrap; }
+.table th { font-size: var(--font-size-sm); font-weight: 500; color: var(--color-text-muted); }
+
+.composer {
+  display: flex; gap: var(--space-2); align-items: center; padding: var(--space-3) var(--space-6);
+  background: var(--color-surface); border-top: 1px solid var(--color-border);
+}
+.composer__speaker { width: 120px; }
+.composer__text { flex: 1; }

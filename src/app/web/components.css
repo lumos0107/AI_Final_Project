@@ -1,0 +1,62 @@
+/* 부품: 시안에서 두 번 이상 나온 요소. 값은 tokens.css의 변수만 쓴다. */
+.button {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: var(--space-2) var(--space-4); border-radius: var(--radius-md);
+  border: 1px solid var(--color-primary); background: var(--color-primary);
+  color: var(--color-text-inverse); font: inherit; font-size: var(--font-size-md);
+  font-weight: 500; cursor: pointer;
+}
+.button--secondary { background: var(--color-surface); color: var(--color-primary); }
+.button--small { padding: 0 var(--space-2); font-size: var(--font-size-sm); }
+.button:disabled { opacity: 0.5; cursor: default; }
+
+.input {
+  padding: var(--space-2) var(--space-3); border-radius: var(--radius-md);
+  border: 1px solid var(--color-border); background: var(--color-surface);
+  color: var(--color-text-default); font: inherit; font-size: var(--font-size-md);
+}
+.input::placeholder { color: var(--color-text-muted); }
+textarea.input { resize: vertical; line-height: var(--font-line); }
+
+.tag {
+  display: inline-flex; align-items: center; padding: 0 var(--space-2);
+  border-radius: var(--radius-sm); font-size: var(--font-size-sm); font-weight: 500;
+  background: var(--color-bg); color: var(--color-text-muted); white-space: nowrap;
+}
+.tag--true { background: var(--color-true-subtle); color: var(--color-true); }
+.tag--false { background: var(--color-false-subtle); color: var(--color-false); }
+.tag--held { background: var(--color-held-subtle); color: var(--color-held); }
+.tag--hearsay { background: var(--color-hearsay-subtle); color: var(--color-hearsay); }
+.tag--info { background: var(--color-primary-subtle); color: var(--color-primary); }
+
+.id { font-family: var(--font-family-mono); font-size: var(--font-size-sm); color: var(--color-text-muted); }
+.formula { font-family: var(--font-family-mono); font-size: var(--font-size-md); color: var(--color-primary); }
+.muted { color: var(--color-text-muted); font-size: var(--font-size-sm); }
+
+.evidence { display: inline-flex; gap: var(--space-1); flex-wrap: wrap; align-items: center; }
+.evidence__chip {
+  font-family: var(--font-family-mono); font-size: var(--font-size-sm);
+  padding: 0 var(--space-1); border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border); color: var(--color-text-muted); cursor: pointer;
+  background: var(--color-surface);
+}
+
+.card {
+  display: flex; gap: var(--space-4); padding: var(--space-3) var(--space-4);
+  background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg);
+}
+.card--flash { border-color: var(--color-primary); }
+
+.message-row__source { flex: 0 0 300px; display: flex; flex-direction: column; gap: var(--space-1); }
+.message-row__lines { flex: 1; display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.sentence-line { display: flex; flex-direction: column; gap: var(--space-1); }
+.sentence-line__top { display: flex; gap: var(--space-2); align-items: center; flex-wrap: wrap; }
+
+.badge {
+  display: inline-flex; padding: 0 var(--space-2); border-radius: var(--radius-sm);
+  font-size: var(--font-size-sm); font-weight: 700;
+}
+.badge--true { background: var(--color-true-subtle); color: var(--color-true); }
+.badge--false { background: var(--color-false-subtle); color: var(--color-false); }
+.badge--open { background: var(--color-held-subtle); color: var(--color-held); }
+.badge--conflict { background: var(--color-false); color: var(--color-text-inverse); }
