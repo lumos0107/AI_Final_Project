@@ -204,6 +204,29 @@ def preserves_held_slots(before, after):
     return True
 
 
+def matches_merge_part(before, current, half):
+    """현재 조각에서 비어 있던 주어와 사건만 앞 문장의 같은 칸에서 빌릴 수 있다."""
+    keys = ("condition_kind", "condition_join", "result_join")
+    if any(half[k] != current.get(k) for k in keys):
+        return False
+    prior = before.get("conditions", []) + before.get("results", [])
+    for group in ("conditions", "results"):
+        facts = current.get(group)
+        if facts is None or len(facts) != len(half[group]):
+            return False
+        for part, merged in zip(facts, half[group], strict=True):
+            if part.keys() != merged.keys():
+                return False
+            for field, value in part.items():
+                if value == merged[field]:
+                    continue
+                if value is not None or field not in ("subject", "event"):
+                    return False
+                if not any(fact.get(field) == merged[field] for fact in prior):
+                    return False
+    return True
+
+
 def revision_problem(db, change, old, current, mid):
     kind, replacement = change["kind"], change["replacement"]
     if old["status"] not in ("simple", "held", "proposition") or has_correction(db, old["id"]):
@@ -241,8 +264,7 @@ def revision_problem(db, change, old, current, mid):
     half = other_half(before, replacement)
     if half is None or current.get("relation") or replacement["relation"]:
         return "결과 없는 조건 조각과 결과 발언 한 쌍이 아닙니다"
-    keys = ("conditions", "results", "condition_kind", "condition_join", "result_join")
-    if any(half[k] != current.get(k) for k in keys):
+    if not matches_merge_part(before, current, half):
         return "현재 발언이 묶음에서 앞 칸을 뺀 나머지와 다릅니다"
     result_part = before if before.get("results") else current
     for fragment in (before, current):
