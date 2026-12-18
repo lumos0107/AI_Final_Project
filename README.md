@@ -179,7 +179,7 @@ claude mcp add --transport http dialogue-propositions https://(서버 주소)/mc
    DIALOGUE_MCP_USERS="$(cat users.txt)" uv run python -m src.mcp_server --http --dir dialogues
    ```
 
-3) 리눅스 서버(Debian, Ubuntu)에는 저장소를 받은 뒤 `deploy/setup.sh`를 한 번 실행합니다. uv, Lean, 서비스 등록, HTTPS 인증서(Caddy)를 차례로 깝니다.
+3) 리눅스 서버(Debian, Ubuntu)에는 저장소를 받은 뒤 `deploy/setup.sh`를 한 번 실행합니다. uv, Lean, 서비스 등록, HTTPS 인증서(Caddy)를 차례로 깝니다. 이렇게 올린 서버는 Lean 검증을 lean-lsp-mcp에 맡깁니다(`--lean mcp`).
 
    ```bash
    sudo DIALOGUE_MCP_USERS_FILE=/root/users.txt bash deploy/setup.sh (서버의 공인 IP)

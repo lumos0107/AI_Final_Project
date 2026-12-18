@@ -10,7 +10,7 @@ WorkingDirectory=@APP@/app
 Environment=PATH=@APP@/.local/bin:@APP@/.elan/bin:/usr/bin:/bin
 Environment=PYTHONUTF8=1
 # 열쇠 파일('이름=열쇠' 한 줄에 하나)을 읽어 환경 변수로 넘긴다. 명령줄에는 열쇠가 나오지 않는다.
-ExecStart=/bin/sh -c 'DIALOGUE_MCP_USERS="$(cat @APP@/users.txt)" exec uv run --no-sync python -m src.mcp_server --http --host 127.0.0.1 --port 8000 --dir @DATA@'
+ExecStart=/bin/sh -c 'DIALOGUE_MCP_USERS="$(cat @APP@/users.txt)" exec uv run --no-sync python -m src.mcp_server --http --host 127.0.0.1 --port 8000 --dir @DATA@ --lean mcp'
 Restart=on-failure
 NoNewPrivileges=true
 ProtectSystem=full
