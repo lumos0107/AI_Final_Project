@@ -12,6 +12,7 @@ from test_dialogue_replay import contents
 from src.dialogue.db import create_dialogue, open_dialogue
 from src.dialogue.pipeline import append_dialogue, append_message
 from src.dialogue.readers import CallFailure, FakeReader
+from src.interface import core
 
 CASES = (*DEMOS, "retry_and_failure")
 
@@ -80,6 +81,39 @@ def test_whole_and_each_give_same_db(tmp_path, name):
             assert row["status"] == status
             reader.finish()
     assert dump_db(path, statuses) == expected
+
+
+def add_with_core(path, message, replies, status):
+    reader = FakeReader(replies)
+    row = core.add_message(path, **message, reader=reader)
+    assert row["status"] == status
+    reader.finish()
+
+
+@pytest.mark.parametrize("name", CASES)
+def test_core_add_message_after_any_prefix_matches_whole(tmp_path, name):
+    expected = whole_dump(tmp_path / "whole", name)
+    messages, groups, statuses = dialogue_case(name)
+    steps = list(zip(messages, groups, statuses, strict=True))
+    # 앞부분이 비면 처음부터 앱과 MCP의 공통 함수로 한 건씩 넣는다.
+    for cut in range(len(messages) + 1):
+        path = tmp_path / f"prefix-{cut}"
+        core.create(path, name)
+        if cut:
+            with closing(open_dialogue(path)) as db:
+                append_batch(db, messages[:cut], groups[:cut], statuses[:cut])
+        for message, replies, status in steps[cut:]:
+            add_with_core(path, message, replies, status)
+        assert dump_db(path, statuses) == expected, cut
+
+
+def test_core_add_message_preserves_surrounding_whitespace(tmp_path):
+    messages, groups, statuses = dialogue_case("mt")
+    text = f"  {messages[0]['text']}\t\n"
+    path = tmp_path / "spaces"
+    core.create(path, "mt")
+    add_with_core(path, dict(messages[0], text=text), groups[0], statuses[0])
+    assert core.messages(path)[0]["text"] == text
 
 
 @st.composite
