@@ -39,3 +39,7 @@ exclude = ["docs/**/*.md"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+
+[tool.uv]
+# 받아 둔 빌드를 다시 쓸지 정할 때 소스가 바뀐 것도 본다. 플러그인이 새 판으로 바뀌면 다시 빌드한다.
+cache-keys = [{ file = "pyproject.toml" }, { file = "src/**" }]

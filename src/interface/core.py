@@ -25,10 +25,10 @@ def lean_runner(kind):
     """Lean을 실행할 길을 고른다.
 
     direct는 lean 명령을 직접, mcp는 lean-lsp-mcp 서버를 거친다. http로 시작하는 주소를 주면
-    올려 둔 Lean 검증 서버에 맡긴다.
+    올려 둔 Lean 검증 서버에 맡기고, 서버에 닿지 못하면 이 PC의 lean-lsp-mcp로 돌아간다.
     """
     if kind.startswith(("http://", "https://")):
-        return RemoteLean(kind)
+        return RemoteLean(kind, fallback=McpLean())
     return McpLean() if kind == "mcp" else run_lean
 
 

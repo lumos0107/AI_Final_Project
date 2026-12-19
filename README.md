@@ -138,7 +138,20 @@ Claude Code가 없거나 로그인하지 않아도 "데모 불러오기", "전�
 
 ### 다. MCP 서버와 Skill
 
-Claude Code에 등록하는 예입니다. `(레포 폴더)`와 `(대화 폴더)`는 내 PC의 절대 경로로 바꿉니다. 등록 설정의 작업 폴더는 쓰이지 않으므로 레포 위치를 `--directory`로 넘깁니다.
+Claude Code에는 플러그인으로 설치합니다. MCP 서버 등록과 Skill 두 개(`dialogue-propositions`, `setup`)가 함께 들어옵니다.
+
+```bash
+claude plugin marketplace add lumos0107/AI_Final_Project
+claude plugin install dialogue-propositions@dialogue-propositions
+```
+
+1) 설치한 뒤 Claude Code를 다시 열고 `/dialogue-propositions:setup`을 실행합니다. `uv`가 있는지, 도구가 연결됐는지, 검증이 되는지 확인합니다.
+2) MCP 서버는 이 PC에서 `uvx`로 뜹니다. 저장소를 따로 받지 않습니다.
+3) Lean 검증은 올려 둔 Lean 검증 서버에 먼저 맡깁니다("마." 참고). 서버에 닿지 않으면 이 PC의 Lean을 쓰고, 이 PC에 Lean이 없으면 `setup` Skill이 물어본 뒤 Lean 4.36.0을 설치합니다.
+4) 대화 DB는 홈 폴더의 `.dialogue-propositions/dialogues`에 저장됩니다.
+5) 그 뒤로는 대화를 주고 "결국 어떻게 돼?"처럼 물으면 됩니다. 도구를 부르는 순서는 Skill이 안내합니다.
+
+플러그인을 쓰지 않고 저장소를 받아 직접 등록하는 예입니다. `(레포 폴더)`와 `(대화 폴더)`는 내 PC의 절대 경로로 바꿉니다. 등록 설정의 작업 폴더는 쓰이지 않으므로 레포 위치를 `--directory`로 넘깁니다.
 
 ```bash
 claude mcp add dialogue-propositions -- uv run --directory "(레포 폴더)" python -m src.mcp_server --dir "(대화 폴더)"
@@ -173,8 +186,10 @@ claude mcp add dialogue-propositions -- uvx --from git+https://github.com/lumos0
 Claude Code에 "이 MCP 서버를 등록해 줘"라고 하고 위 줄을 주어도 됩니다. `uv`가 없으면 Claude Code가 설치부터 합니다. 등록한 뒤 Claude Code를 다시 열면 도구가 보입니다.
 
 1) `--lean`에 주소를 주면 Lean 파일을 그 서버에 맡깁니다. 서버는 lean-lsp-mcp로 실행하고, 안 되면 서버의 `lean` 명령으로 실행합니다.
-2) 서버에 닿지 못하면 이 PC의 `lean` 명령으로 돌아가고, 그 사실을 표준 오류에 한 줄 적습니다. 이 PC에 Lean이 없으면 그때는 검증 실패로 답합니다.
+2) 서버에 닿지 못하면 이 PC의 Lean으로 돌아가고(lean-lsp-mcp, 안 되면 `lean` 명령), 그 사실을 표준 오류에 한 줄 적습니다. 이 PC에 Lean이 없으면 그때는 검증 실패로 답합니다.
 3) 앱도 같은 옵션을 받습니다(`uv run python -m src.app --lean https://(Lean 검증 서버 주소)/mcp`).
+4) 서버 주소가 응답하지 않으면 판정마다 20초쯤 기다린 뒤 이 PC의 Lean으로 돌아갑니다.
+5) 클라이언트는 서버가 돌려준 Lean 출력을 그대로 믿습니다. 올려 둔 서버를 내리면 플러그인 설정(`.claude-plugin/plugin.json`)의 `--lean` 주소도 함께 빼고 새 판을 냅니다. 내린 서버의 IP가 다른 사람에게 넘어가면 같은 주소로 검증 결과를 꾸밀 수 있기 때문입니다.
 
 Lean 검증 서버를 올리는 사람:
 

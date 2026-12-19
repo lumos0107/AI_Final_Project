@@ -12,7 +12,12 @@ from src.mcp_server.server import make_server
 
 def main(argv=None):
     command = argparse.ArgumentParser(description=__doc__)
-    command.add_argument("--dir", type=Path, default=Path("dialogues"), help="대화 DB를 두는 폴더")
+    command.add_argument(
+        "--dir",
+        type=lambda text: Path(text).expanduser(),
+        default=Path("dialogues"),
+        help="대화 DB를 두는 폴더. ~로 시작하면 홈 폴더 아래로 읽는다",
+    )
     command.add_argument(
         "--lean",
         type=lean_choice,

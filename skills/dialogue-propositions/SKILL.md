@@ -36,9 +36,16 @@ dialogue-propositions MCP 서버의 도구를 언제, 어떤 순서로 부를지
 4. 다시 `need_read`가 오고 `retry`가 있으면, `retry`의 오류를 고친 JSON 전체를 `reads` 끝에 더하고 새로 받은 `request_id`를 넘겨 다시 부른다. 앞 JSON은 지우지 않는다.
 5. `need_read`에 `stale: true`가 있으면 읽는 사이에 대화가 바뀌어 낸 JSON을 쓰지 않은 것이다. `reads`를 비우고 새 `input`을 처음부터 다시 읽어, 새 `request_id`와 함께 낸다.
 6. `status`가 `processed`면 끝이다. `failed`면 `failure.reason`을 사용자에게 알리고, 같은 메시지를 다시 넣지 않는다.
-7. `processed`여도 `result.sentences`에 `status`가 `held`(보류)인 문장이 있으면, 그 문장과 `hold_reason`을 사용자에게 알린다. 정정이 보류되면 앞 지시가 거둬지지 않고 활성 명제로 남는다.
+7. `processed`여도 `result.sentences`에 `status`가 `held`(보류)인 문장이 있으면, 그 문장과 `hold_reason`을 사용자에게 알린다. 정정이 보류되면 앞 지시가 거둬지지 않고 활성 명제로 남는다. 조각을 앞 문장에 묶은 메시지는 조각(`m2.part1` 꼴)이 `no_proposition`, 묶인 문장이 `proposition`으로 나온다. 조각이 `held`로 남아 있으면 묶기가 받아들여지지 않은 것이다.
 
-읽을 때 자주 틀리는 곳은 [references/reading.md](references/reading.md)에 있다. `retry`가 오면 읽는다.
+조각 메시지 묶기
+- 조건만 있거나 결과만 있는 메시지(예: 앞에서 "나는 신청할게."라고 한 사람이 이어서 "참가비가 2만 원 이하면.")는 같은 화자의 바로 앞 문장에 붙는 조각이다. 이때는 두 가지를 함께 낸다.
+  1. `items`에 지금 메시지의 조각 하나. `kind`는 `held`, `reason`은 "결과 없는 조건 조각"(결과만 있으면 "조건 없는 결과 조각")으로 두고, 읽은 조건이나 결과 칸은 채운다.
+  2. `revisions`에 `kind: "merge"` 하나. `prior`는 앞 문장, `replacement`는 앞 문장과 지금 조각을 합친 문장 전체다. `prior`의 `quote`와 `sentence_id`는 `input`이 준 앞 문장의 것을 그대로 쓴다. 앞 문장의 인용은 메시지 전체가 아닐 수 있다.
+- `items`를 비우고 `revisions`만 내면 `retry`로 조각을 넣는 모양을 알려 주며 한 번 다시 읽기를 요청한다. 다시 낸 JSON에도 조각이 없으면 묶지 않고, 지금 메시지는 보류되며 앞 문장은 조건 없이 남는다.
+- 모양은 [references/reading.md](references/reading.md)의 "다. 조각 메시지 묶기 예"에 있다. 조각 메시지를 처음 만나면 읽는다.
+
+읽을 때 자주 틀리는 곳도 [references/reading.md](references/reading.md)에 있다. `retry`가 오면 읽는다.
 
 ## 3. 앞에서 정한 것 다시 꺼내기 (`get_active_premises`)
 
