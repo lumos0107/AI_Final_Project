@@ -145,10 +145,11 @@ claude plugin marketplace add lumos0107/AI_Final_Project
 claude plugin install dialogue-propositions@dialogue-propositions
 ```
 
-1) 설치한 뒤 Claude Code를 다시 열고 `/dialogue-propositions:setup`을 실행합니다. `uv`와 Lean 4.36.0이 있는지 확인하고, 없으면 물어본 뒤 설치합니다.
+1) 설치한 뒤 Claude Code를 다시 열고 `/dialogue-propositions:setup`을 실행합니다. `uv`가 있는지, 도구가 연결됐는지, 검증이 되는지 확인합니다.
 2) MCP 서버는 이 PC에서 `uvx`로 뜹니다. 저장소를 따로 받지 않습니다.
-3) 대화 DB는 홈 폴더의 `.dialogue-propositions/dialogues`에 저장됩니다.
-4) 그 뒤로는 대화를 주고 "결국 어떻게 돼?"처럼 물으면 됩니다. 도구를 부르는 순서는 Skill이 안내합니다.
+3) Lean 검증은 올려 둔 Lean 검증 서버에 먼저 맡깁니다("마." 참고). 서버에 닿지 않으면 이 PC의 Lean을 쓰고, 이 PC에 Lean이 없으면 `setup` Skill이 물어본 뒤 Lean 4.36.0을 설치합니다.
+4) 대화 DB는 홈 폴더의 `.dialogue-propositions/dialogues`에 저장됩니다.
+5) 그 뒤로는 대화를 주고 "결국 어떻게 돼?"처럼 물으면 됩니다. 도구를 부르는 순서는 Skill이 안내합니다.
 
 플러그인을 쓰지 않고 저장소를 받아 직접 등록하는 예입니다. `(레포 폴더)`와 `(대화 폴더)`는 내 PC의 절대 경로로 바꿉니다. 등록 설정의 작업 폴더는 쓰이지 않으므로 레포 위치를 `--directory`로 넘깁니다.
 
@@ -185,7 +186,7 @@ claude mcp add dialogue-propositions -- uvx --from git+https://github.com/lumos0
 Claude Code에 "이 MCP 서버를 등록해 줘"라고 하고 위 줄을 주어도 됩니다. `uv`가 없으면 Claude Code가 설치부터 합니다. 등록한 뒤 Claude Code를 다시 열면 도구가 보입니다.
 
 1) `--lean`에 주소를 주면 Lean 파일을 그 서버에 맡깁니다. 서버는 lean-lsp-mcp로 실행하고, 안 되면 서버의 `lean` 명령으로 실행합니다.
-2) 서버에 닿지 못하면 이 PC의 `lean` 명령으로 돌아가고, 그 사실을 표준 오류에 한 줄 적습니다. 이 PC에 Lean이 없으면 그때는 검증 실패로 답합니다.
+2) 서버에 닿지 못하면 이 PC의 Lean으로 돌아가고(lean-lsp-mcp, 안 되면 `lean` 명령), 그 사실을 표준 오류에 한 줄 적습니다. 이 PC에 Lean이 없으면 그때는 검증 실패로 답합니다.
 3) 앱도 같은 옵션을 받습니다(`uv run python -m src.app --lean https://(Lean 검증 서버 주소)/mcp`).
 
 Lean 검증 서버를 올리는 사람:

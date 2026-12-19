@@ -7,6 +7,8 @@ from types import SimpleNamespace
 
 from test_result_skill import front_matter
 
+from src.interface.core import lean_choice
+
 ROOT = Path(__file__).parents[1]
 PLUGIN = json.loads((ROOT / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
 MARKET = json.loads((ROOT / ".claude-plugin" / "marketplace.json").read_text(encoding="utf-8"))
@@ -38,7 +40,8 @@ def test_mcp_server_entry_runs_a_name_this_project_installs():
     assert args[2] in PROJECT["project"]["scripts"]
     # 대화 DB는 쓰는 사람의 홈 폴더 아래에 둔다. Claude Code를 연 폴더마다 흩어지지 않는다.
     assert args[args.index("--dir") + 1].startswith("~/")
-    assert "--lean" not in args
+    # Lean 검증은 올려 둔 서버에 먼저 맡긴다. 닿지 않으면 이 PC의 Lean으로 돌아간다.
+    assert lean_choice(args[args.index("--lean") + 1]).startswith("https://")
 
 
 def test_dir_under_home_is_read_from_the_home_folder(tmp_path, monkeypatch):

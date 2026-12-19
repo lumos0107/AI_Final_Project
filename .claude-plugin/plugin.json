@@ -23,7 +23,9 @@
         "${CLAUDE_PLUGIN_ROOT}",
         "dialogue-mcp",
         "--dir",
-        "~/.dialogue-propositions/dialogues"
+        "~/.dialogue-propositions/dialogues",
+        "--lean",
+        "https://8-230-30-54.sslip.io/mcp"
       ]
     }
   }

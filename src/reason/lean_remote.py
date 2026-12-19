@@ -2,7 +2,7 @@
 
 run_lean과 같은 꼴로 부른다. 이 PC에 Lean이 없어도 검증을 받는다. 서버로 가는 것은
 Lean 파일 글(원자 ID로 적힌 식)뿐이고, 대화 원문과 DB는 이 PC에 남는다.
-서버에 닿지 못하면 fallback(이 PC의 Lean 직접 실행)으로 돌아간다.
+서버에 닿지 못하면 fallback(이 PC의 Lean)으로 돌아간다.
 """
 
 import json
