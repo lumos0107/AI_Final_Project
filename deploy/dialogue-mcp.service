@@ -1,0 +1,19 @@
+# Lean 검증 MCP 서버를 서버가 켜질 때마다 띄운다. setup.sh가 @APP@를 채워 넣는다.
+[Unit]
+Description=dialogue-propositions Lean verification MCP server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=dialogue
+WorkingDirectory=@APP@/app
+Environment=PATH=@APP@/.local/bin:@APP@/.elan/bin:/usr/bin:/bin
+Environment=PYTHONUTF8=1
+ExecStart=@APP@/.local/bin/uv run --no-sync python -m src.lean_server --host 127.0.0.1 --port 8000
+Restart=on-failure
+NoNewPrivileges=true
+ProtectSystem=full
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

@@ -4,6 +4,7 @@ import json
 import os
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 from test_app_api import NoReader
@@ -136,6 +137,17 @@ def test_close_before_any_call_does_nothing():
 def test_runner_is_chosen_by_name():
     assert core.lean_runner("direct") is run_lean
     assert isinstance(core.lean_runner("mcp"), McpLean)
+
+
+@pytest.mark.parametrize(("options", "kind"), [((), "mcp"), (("--lean", "direct"), "direct")])
+def test_mcp_server_uses_lean_mcp_unless_told_otherwise(tmp_path, monkeypatch, options, kind):
+    from src.mcp_server import __main__ as entry
+
+    chosen = []
+    monkeypatch.setattr(entry, "lean_runner", lambda name: chosen.append(name) or name)
+    monkeypatch.setattr(entry, "make_server", lambda *args, **kwargs: SimpleNamespace(run=int))
+    entry.main(["--dir", str(tmp_path), *options])
+    assert chosen == [kind]
 
 
 def test_app_hands_its_runner_to_every_check(tmp_path):

@@ -15,14 +15,28 @@ from src.reason.ask import answer_formula, answer_request, judge_all
 from src.reason.inputs import build_input
 from src.reason.lean import run_lean
 from src.reason.lean_mcp import McpLean
+from src.reason.lean_remote import RemoteLean
 
 DIALOGUE_ID = re.compile(r"[A-Za-z0-9_-]{1,64}")
 LEAN_RUNNERS = ("direct", "mcp")
 
 
 def lean_runner(kind):
-    """Lean을 실행할 길을 고른다. direct는 lean 명령을 직접, mcp는 lean-lsp-mcp 서버를 거친다."""
+    """Lean을 실행할 길을 고른다.
+
+    direct는 lean 명령을 직접, mcp는 lean-lsp-mcp 서버를 거친다. http로 시작하는 주소를 주면
+    올려 둔 Lean 검증 서버에 맡긴다.
+    """
+    if kind.startswith(("http://", "https://")):
+        return RemoteLean(kind)
     return McpLean() if kind == "mcp" else run_lean
+
+
+def lean_choice(text):
+    """명령줄의 --lean 값을 확인한다. direct, mcp, 또는 Lean 검증 서버의 주소."""
+    if text in LEAN_RUNNERS or text.startswith(("http://", "https://")):
+        return text
+    raise ValueError(text)
 
 
 def create(path, dialogue_id):
