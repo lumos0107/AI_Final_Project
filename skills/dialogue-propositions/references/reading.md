@@ -18,3 +18,43 @@
 5. "표는 넣지 마"처럼 누군가에게 시키는 말은 명제 없는 말이 아니다. 시킨 일을 결과로 읽는다(예: 주체 AI 도우미, 서술 "답변에 표를 넣다", 부정 "안"). 받는 사람이 하나로 정해지지 않으면 `held`다.
 
 다시 낼 때는 오류가 난 칸만이 아니라 현재 메시지의 JSON 전체를 다시 만들어 `reads` 끝에 더한다.
+
+## 다. 조각 메시지 묶기 예
+
+m1 유진 "토요일 도예 수업, 나는 신청할게." 다음에 m2 유진 "참가비가 1인당 2만 원 이하면."이 온 경우, m2는 이렇게 읽는다. `items`의 조각과 `revisions`의 묶음을 둘 다 낸다.
+
+```json
+{
+  "new_entities": {"people": [], "events": [], "external": [], "targets": []},
+  "items": [
+    {
+      "kind": "held", "reason": "결과 없는 조건 조각", "speaker": "p1",
+      "evidence": [{"message": "m2", "quote": "참가비가 1인당 2만 원 이하면."}],
+      "results": [], "result_join": null,
+      "conditions": [{"kind": "amount_limit", "amount": "참가비", "event": "e1", "basis": "per_person", "cmp": "le", "threshold_won": 20000}],
+      "condition_join": "all", "condition_kind": "if",
+      "hearsay": false, "source": "p1", "fills": [], "relation": null
+    }
+  ],
+  "revisions": [
+    {
+      "kind": "merge",
+      "prior": {"message": "m1", "quote": "토요일 도예 수업, 나는 신청할게.", "sentence_id": "m1.s1"},
+      "replacement": {
+        "kind": "claim", "reason": null, "speaker": "p1",
+        "evidence": [
+          {"message": "m1", "quote": "토요일 도예 수업, 나는 신청할게."},
+          {"message": "m2", "quote": "참가비가 1인당 2만 원 이하면."}
+        ],
+        "results": [{"kind": "fact", "subject": "p1", "predicate": "신청", "event": "e1", "negation": null}],
+        "result_join": "all",
+        "conditions": [{"kind": "amount_limit", "amount": "참가비", "event": "e1", "basis": "per_person", "cmp": "le", "threshold_won": 20000}],
+        "condition_join": "all", "condition_kind": "if",
+        "hearsay": false, "source": "p1", "fills": [], "relation": null
+      }
+    }
+  ]
+}
+```
+
+`sentence_id`는 `input`이 앞 문장의 ID를 주었으면 그 값을, 주지 않았으면 `null`을 쓴다. 칸의 이름과 값은 도구가 준 `schema`를 따른다.

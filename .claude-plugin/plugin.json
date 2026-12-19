@@ -1,0 +1,30 @@
+{
+  "name": "dialogue-propositions",
+  "version": "0.1.0",
+  "description": "대화를 메시지마다 명제로 저장하고, 무엇이 정해졌는지를 명제 계산과 Lean 검증으로 근거 메시지와 함께 알려 주는 MCP 도구와 그 사용 순서를 담은 Skill.",
+  "author": {
+    "name": "lumos0107, lgosoup"
+  },
+  "repository": "https://github.com/lumos0107/AI_Final_Project",
+  "homepage": "https://github.com/lumos0107/AI_Final_Project",
+  "keywords": [
+    "mcp",
+    "skill",
+    "dialogue",
+    "propositional-logic",
+    "lean"
+  ],
+  "skills": "./skills/",
+  "mcpServers": {
+    "dialogue-propositions": {
+      "command": "uvx",
+      "args": [
+        "--from",
+        "${CLAUDE_PLUGIN_ROOT}",
+        "dialogue-mcp",
+        "--dir",
+        "~/.dialogue-propositions/dialogues"
+      ]
+    }
+  }
+}
