@@ -46,7 +46,13 @@ if ! command -v caddy >/dev/null; then
   curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/debian.deb.txt' > /etc/apt/sources.list.d/caddy-stable.list
   apt-get update && apt-get install -y caddy
 fi
-printf '%s {\n\treverse_proxy 127.0.0.1:8000\n}\n' "$HOST" > /etc/caddy/Caddyfile
+# Caddyfile은 이 서버 하나만 두는 설정으로 통째로 덮어쓴다. 앞의 설정이 다르면 날짜를 붙여 남겨 둔다.
+CADDYFILE=/etc/caddy/Caddyfile
+NEW_CADDYFILE=$(printf '%s {\n\treverse_proxy 127.0.0.1:8000\n}' "$HOST")
+if [ -f "$CADDYFILE" ] && [ "$(cat "$CADDYFILE")" != "$NEW_CADDYFILE" ]; then
+  cp "$CADDYFILE" "$CADDYFILE.bak-$(date +%Y%m%d%H%M%S)"
+fi
+printf '%s\n' "$NEW_CADDYFILE" > "$CADDYFILE"
 
 systemctl daemon-reload
 systemctl enable --now dialogue-mcp
