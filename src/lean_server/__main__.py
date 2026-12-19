@@ -24,8 +24,8 @@ def main(argv=None):
     command.add_argument(
         "--port",
         type=int,
-        default=int(os.environ.get("PORT", "8000")),
-        help="들을 포트. 기본은 환경 변수 PORT, 없으면 8000",
+        default=int(os.environ.get("PORT") or "8000"),
+        help="들을 포트. 기본은 환경 변수 PORT, 없거나 비었으면 8000",
     )
     args = command.parse_args(argv)
     app = http_app(make_server(lean_runner(args.lean)))
