@@ -10,7 +10,7 @@ const STATUS = {
   held: ["보류", "held"], replaced: ["대체됨", ""], split: ["쪼갬", ""], new: ["새 문장", ""],
 };
 const ORIGIN = { merge: "묶음", rebuilt: "다시 만듦", split: "조각" };
-const DROPPED = { corrected: "정정됨", replaced: "대체됨", dependency: "기댄 문장이 빠짐" };
+const DROPPED = { corrected: "정정됨", replaced: "대체됨", dependency: "기댄 문장이 빠짐", empty_scope: "조건이나 결과에서 셀 사람이 없음" };
 const KIND = { target: "판정할 대상", external: "외부 사실", other: "그 밖" };
 const VALUE = (v) => (v === true ? ["참", "true"] : v === false ? ["거짓", "false"] : ["미정", "open"]);
 
@@ -33,7 +33,14 @@ function formula(tree, names = aliases(), top = true) {
   switch (tree.op) {
     case "atom": return names[tree.id] || tree.id;
     case "not": return "¬" + args[0];
-    case "count": return `#(${args.join(", ")}) ${tree.cmp === "ge" ? "≥" : "≤"} ${tree.k}`;
+    case "count":
+      if (tree.rule) {
+        const who = tree.rule.exclude_subject ? `${tree.rule.exclude_subject} 제외` : "화자 포함";
+        const scope = [tree.rule.event, tree.rule.predicate, who].filter(Boolean).join(", ");
+        if (tree.k === "all" || tree.k === "some") return `${tree.k === "all" ? "모두" : "한 명 이상"}(${scope})`;
+        return `#(${scope}) ${tree.cmp === "ge" ? "≥" : "≤"} ${tree.k}`;
+      }
+      return `#(${args.join(", ")}) ${tree.cmp === "ge" ? "≥" : "≤"} ${tree.k}`;
     case "imp": text = args.join(" → "); break;
     case "iff": text = args.join(" ↔ "); break;
     case "and": text = args.join(" ∧ "); break;

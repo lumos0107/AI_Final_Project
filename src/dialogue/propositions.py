@@ -7,6 +7,7 @@ from collections import defaultdict
 from src.dialogue.atoms import atom_id, ensure_atom
 from src.dialogue.db import encode
 from src.dialogue.entities import names_in
+from src.dialogue.measures import LIMITS, VALUES, description, magnitude
 from src.dialogue.sentences import count_scope
 from src.dialogue.stored_tree import inspect_formula
 
@@ -19,7 +20,7 @@ class CannotForm(ValueError):
 
 
 class MissingLimit(CannotForm):
-    """금액 기준이 들어오면 같은 칸으로 식을 다시 만들 수 있다."""
+    """비교 기준이 들어오면 같은 칸으로 식을 다시 만들 수 있다."""
 
 
 def operation(op, *args):
@@ -30,7 +31,9 @@ def joined(nodes, join):
     return nodes[0] if len(nodes) == 1 else operation({"all": "and", "any": "or"}[join], *nodes)
 
 
-def amount_group(fact):
+def comparison_group(fact):
+    if fact["kind"] in ("measure_limit", "measure_value"):
+        return fact["event"], fact["metric"], fact["dimension"], fact["unit"]
     return fact["event"], fact["amount"], fact["basis"]
 
 
@@ -40,7 +43,7 @@ def limits_in(db, names):
     previous, candidates = [], []
     for raw, status in rows:
         item = json.loads(raw)
-        limits = [f for f in item["conditions"] if f["kind"] == "amount_limit"]
+        limits = [f for f in item["conditions"] if f["kind"] in LIMITS]
         if limits and item["condition_kind"] != "even_if":
             if status == "simple":
                 candidates.append((item, limits))
@@ -52,7 +55,7 @@ def limits_in(db, names):
     while True:
         groups = defaultdict(dict)
         for fact in previous + [f for _, limits in candidates for f in limits]:
-            groups[amount_group(fact)][fact["cmp"], fact["threshold_won"]] = fact
+            groups[comparison_group(fact)][fact["cmp"], magnitude(fact)] = fact
         valid = []
         for item, limits in candidates:
             try:
@@ -66,6 +69,8 @@ def limits_in(db, names):
 
 
 def limit_predicate(fact):
+    if fact["kind"] == "measure_limit":
+        return description(fact)
     basis = {"per_person": "1인당", "total": "총액"}[fact["basis"]]
     bound = fact["threshold_won"]
     won = f"{bound // 10000:,}만 원" if bound and bound % 10000 == 0 else f"{bound:,}원"
@@ -74,7 +79,9 @@ def limit_predicate(fact):
 
 
 def count_node(fact, item):
-    scope = count_scope(item)
+    scope = (
+        (fact["predicate"], fact["event"]) if fact["kind"] == "quantified" else count_scope(item)
+    )
     if scope is None:
         raise CannotForm("인원 조건에서 셀 대상의 서술과 사건을 하나로 정할 수 없습니다")
     predicate, event = scope
@@ -84,7 +91,7 @@ def count_node(fact, item):
         "event": event,
         "exclude_subject": None if fact["include_speaker"] else item["speaker"],
     }
-    cmp, k = fact["cmp"], fact["k"]
+    cmp, k = fact.get("cmp", "ge"), fact["k"]
     if cmp == "lt" and k == 0:
         return operation("not", dict(op="count", rule=rule, cmp="ge", k=0))
     if cmp == "gt":
@@ -113,17 +120,22 @@ def compile_item(item, limits, names):
         if kind == "fact":
             positive = atom(fact["subject"], fact["predicate"], fact["event"])
             return operation("not", positive) if fact["negation"] else positive
-        if kind == "count":
-            return count_node(fact, item)
-        if kind == "amount_limit":
+        if kind in ("count", "quantified"):
+            counted = count_node(fact, item)
+            return operation("not", counted) if fact.get("negated") else counted
+        if kind in LIMITS:
             return limit_atom(fact)
-        bounds = limits.get(amount_group(fact))
+        bounds = limits.get(comparison_group(fact))
         if not bounds:
-            raise MissingLimit(WAITING_FOR_LIMIT)
+            raise MissingLimit(
+                WAITING_FOR_LIMIT
+                if kind == "amount_value"
+                else "같은 대상과 단위의 비교 기준이 없습니다"
+            )
         values = []
         for (cmp, threshold), limit in sorted(bounds.items()):
             leaf = limit_atom(limit)
-            true = COMPARE[cmp](fact["value_won"], threshold)
+            true = COMPARE[cmp](magnitude(fact), threshold)
             values.append(leaf if true else operation("not", leaf))
         return joined(values, "all")
 
@@ -144,8 +156,8 @@ def write_propositions(db, *, defer_values=False):
         "SELECT id,read_item FROM sentences WHERE status='simple' ORDER BY rowid"
     ).fetchall():
         item = json.loads(raw)
-        if defer_values and any(r["kind"] == "amount_value" for r in item["results"]):
-            continue  # 자리 7이 같은 메시지에 묶인 금액 조건을 추가할 수 있다.
+        if defer_values and any(r["kind"] in VALUES for r in item["results"]):
+            continue  # 자리 7이 같은 메시지에 묶인 비교 조건을 추가할 수 있다.
         try:
             formula, definitions = compile_item(item, limits, names)
         except CannotForm as error:

@@ -140,7 +140,8 @@ def make_server(folder: Path, lean=run_lean):
         """지금 유효한 활성 명제(정정, 묶음, 풀린 보류 반영)를 근거 메시지와 함께 돌려준다.
 
         세션이 요약(compact)된 뒤 앞에서 정한 것과 바로잡은 것을 다시 꺼낼 때 쓴다.
-        dropped는 빠진 문장과 까닭(corrected 정정됨, replaced 대체됨, dependency 기댄 문장이 빠짐),
+        dropped는 빠진 문장과 까닭(corrected 정정됨, replaced 대체됨, dependency 기댄 문장이 빠짐,
+        empty_scope 조건이나 결과에서 셀 사람이 없음),
         atoms는 원자 ID와 한글 뜻의 대응표다.
         """
         return core.active(existing(dialogue))

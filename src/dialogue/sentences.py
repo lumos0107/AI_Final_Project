@@ -1,5 +1,7 @@
 """검사한 발언을 고정된 한국어 문장 틀로 읽는다."""
 
+from src.dialogue.measures import description
+
 NOMINAL_PREDICATES = ("참석", "신청", "발송", "회비 납부")
 
 
@@ -12,10 +14,17 @@ def particle(name, consonant, vowel):
 def phrase(fact, names, speaker):
     kind = fact["kind"]
     event = names.get(fact.get("event"), "")
-    if kind == "count":
+    if kind in ("measure_limit", "measure_value"):
+        return " ".join(filter(None, (event, description(fact)))) + "이다"
+    if kind in ("count", "quantified"):
         scope = "포함하고" if fact["include_speaker"] else "제외하고"
-        cmp = {"ge": "이상", "le": "이하", "gt": "초과", "lt": "미만"}[fact["cmp"]]
-        counted = f"{fact['k']}명 {particle(cmp, '이', '가')}"
+        if fact["k"] == "all":
+            counted = "모든 사람이"
+        elif fact["k"] == "some":
+            counted = "누군가가" if kind == "quantified" else "한 사람이라도"
+        else:
+            cmp = {"ge": "이상", "le": "이하", "gt": "초과", "lt": "미만"}[fact["cmp"]]
+            counted = f"{fact['k']}명 {particle(cmp, '이', '가')}"
         action = phrase(
             dict(
                 kind="fact",
@@ -27,7 +36,8 @@ def phrase(fact, names, speaker):
             names,
             speaker,
         )
-        return f"{particle(speaker, '을', '를')} {scope} {counted} {action}"
+        text = f"{particle(speaker, '을', '를')} {scope} {counted} {action}"
+        return f"「{text}」는 사실이 아니다" if fact.get("negated") else text
     if kind in ("amount_limit", "amount_value"):
         amount = " ".join(filter(None, (event, fact["amount"])))
         basis = {"per_person": "1인당", "total": "총액"}[fact["basis"]]

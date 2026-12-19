@@ -45,6 +45,10 @@ class CalcInput:
         raise InputError(f"없는 원자입니다: {key}")
 
 
+class EmptyScope(InputError):
+    """판정 대상이 생기면 같은 규칙을 다시 펼친다."""
+
+
 def expand(node, targets, people, path="formula"):
     """저장 나무를 계산 나무로 바꾼다. 인원 규칙은 지금의 판정할 대상으로 펼친다.
 
@@ -65,7 +69,12 @@ def expand(node, targets, people, path="formula"):
         and subject in people
         and subject != rule["exclude_subject"]
     )
-    return Count(members, node["cmp"], node["k"])
+    k = node["k"]
+    if k in ("all", "some"):
+        if not members:
+            raise EmptyScope("셀 사람이 없습니다")
+        k = len(members) if k == "all" else 1
+    return Count(members, node["cmp"], k)
 
 
 def build_input(db):
@@ -96,21 +105,20 @@ def build_input(db):
         AtomInfo(r["id"], r["label"], kind(r), r["subject_id"], r["predicate"], r["event_id"])
         for r in rows
     )
+    active = []
+    dropped = list(dropped)
+    for p in premises:
+        try:
+            formula = expand(p.formula, targets, people)
+        except EmptyScope:
+            dropped.append(Dropped(p.id, "empty_scope", None))
+            continue
+        active.append(CalcPremise(p.id, p.sentence, formula, p.speaker, p.hearsay, p.evidence))
     return CalcInput(
         dialogue_id=info["dialogue_id"],
         last_seq=info["last_seq"],
         atoms=atoms,
-        premises=tuple(
-            CalcPremise(
-                p.id,
-                p.sentence,
-                expand(p.formula, targets, people),
-                p.speaker,
-                p.hearsay,
-                p.evidence,
-            )
-            for p in premises
-        ),
+        premises=tuple(active),
         dropped=tuple(dropped),
         names=tuple((key, p["name"]) for key, p in catalog["people"].items()),
     )
