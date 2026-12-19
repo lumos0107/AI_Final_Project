@@ -162,6 +162,34 @@ def test_other_lean_code_is_refused(line):
     assert refusal("\n".join(lines[:-1] + [line, lines[-1]])) is not None
 
 
+@pytest.mark.parametrize(
+    "inserted",
+    [
+        "x #eval 1",
+        "#eval 1",
+        "x open IO in x",
+        "(set_option maxHeartbeats 0 in x)",
+        "(by native_decide)",
+        "(dlg_p1_go_e1 || run_cmd)",
+        "(x || 1#2eval)",
+        "(fun dlg_p1_go_e1 => dlg_p1_go_e1)",
+    ],
+)
+def test_commands_inside_a_formula_line_are_refused(inserted):
+    """식 줄 안에 명령이나 선언하지 않은 이름을 끼워 넣으면 받지 않는다."""
+    lines = SOURCE.split("\n")
+    index = next(i for i, line in enumerate(lines) if line.startswith("    (H1 : "))
+    lines[index] = f"    (H1 : {inserted} = true)"
+    assert refusal("\n".join(lines)) is not None
+
+
+def test_names_must_be_declared_in_the_same_theorem():
+    lines = SOURCE.split("\n")
+    index = next(i for i, line in enumerate(lines) if line.startswith("    (H1 : "))
+    lines[index] = "    (H1 : other_name = true)"
+    assert refusal("\n".join(lines)) is not None
+
+
 def test_changed_head_end_or_size_is_refused():
     lines = SOURCE.split("\n")
     assert refusal("\n".join(["import Lean"] + lines[1:])) is not None

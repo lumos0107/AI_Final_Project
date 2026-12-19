@@ -23,22 +23,63 @@ MAX_SOURCE = 400_000
 GUIDE = """Lean 검증만 하는 서버. 대화 명제 분석 MCP 서버(dialogue-propositions)가 --lean 옵션에
 이 주소를 받아 부른다. 사람이나 에이전트가 직접 부를 도구는 없다."""
 
-NAME = r"(?:[A-Za-z_][A-Za-z0-9_]*|«[A-Za-z0-9_]+»)"
-# 식에는 이름, 숫자, 괄호와 Bool·비트벡터 연산 기호만 온다. 점, 따옴표, 명령(#...)은 올 수 없다.
-EXPR = r"[A-Za-z0-9_«»()!&|=≤+# ]+"
+WORD = r"[A-Za-z_][A-Za-z0-9_]*"
+NAME = rf"(?:{WORD}|«[A-Za-z0-9_]+»)"
+# 식은 낱말 단위로만 받는다. 이름, 숫자, 비트벡터 숫자(1#2), 괄호와 Bool·비트벡터 연산 기호다.
+# #은 비트벡터 숫자 안에만 온다. 점, 따옴표, 명령(#eval 등)은 올 수 없다.
+TOKEN = rf"(?:{NAME}|[0-9]+#[0-9]+|[0-9]+|&&|\|\||==|[()!≤+])"
+EXPR = rf"{TOKEN}(?: ?{TOKEN})*"
+# 식에 올 수 있는 낱말은 이것과 그 정리에서 선언한 원자 이름뿐이다.
+EXPR_WORDS = frozenset(("true", "false", "bif", "then", "else", "decide"))
+# 정리와 원자 이름으로 쓰면 Lean이 명령이나 예약어로 읽을 수 있는 낱말.
+RESERVED = EXPR_WORDS | frozenset(
+    """open import set_option namespace section end def theorem lemma example abbrev instance
+    structure class inductive axiom variable universe macro macro_rules syntax elab elab_rules
+    notation infix infixl infixr prefix postfix attribute initialize builtin_initialize run_cmd
+    run_elab run_meta mutual deriving private protected noncomputable partial unsafe opaque export
+    in at by do fun let have show match with from if where local scoped omit include exact calc
+    nomatch nofun native_decide bv_decide dbg_trace implemented_by extern sorry Bool False True
+    Type Prop Sort""".split()
+)
 HEAD = ("import Std.Tactic.BVDecide", "", "#eval Lean.versionString", "")
-LINES = [
+COMMENT = re.compile(r"(?:-- [^\r]*)?")
+THEOREM = re.compile(rf"theorem (?P<name>{WORD})(?: :)?")
+BINDER = re.compile(rf"    \((?P<names>{NAME}(?: {NAME})*) : Bool\)")
+FORMULAS = [
     re.compile(pattern)
     for pattern in (
-        r"",
-        r"-- [^\r]*",
-        rf"theorem {NAME}(?: :)?",
-        rf"    \({NAME}(?: {NAME})* : Bool\)",
-        rf"    \(H[0-9]+ : {EXPR} = true\)",
-        rf"    : (?:False|{EXPR} = true) := by bv_decide",
-        rf"    (?:\(|&& ){EXPR}(?:\) = true := by decide)?",
+        rf"    \(H[0-9]+ : (?P<expr>{EXPR}) = true\)",
+        rf"    : (?:False|(?P<expr>{EXPR}) = true) := by bv_decide",
+        rf"    (?:\(|&& )(?P<expr>{EXPR})(?:\) = true := by decide)?",
     )
 ]
+
+
+def words(text):
+    """낱말을 (이름, «»로 감쌌는지) 짝으로 꺼낸다. «»로 감싼 이름은 예약어로 읽히지 않는다."""
+    return [
+        (w.strip("«»"), w.startswith("«")) for w in re.findall(rf"«[A-Za-z0-9_]+»|{WORD}", text)
+    ]
+
+
+def accepted(line, declared):
+    """받는 꼴의 줄이면 그 정리에서 쓸 수 있는 원자 이름 묶음을, 아니면 None을 돌려준다."""
+    if COMMENT.fullmatch(line):
+        return declared
+    if match := THEOREM.fullmatch(line):
+        return set() if match["name"] not in RESERVED else None
+    if match := BINDER.fullmatch(line):
+        names = words(match["names"])
+        if any(name in RESERVED for name, quoted in names if not quoted):
+            return None
+        return {name for name, _ in names}
+    for pattern in FORMULAS:
+        if (match := pattern.fullmatch(line)) and all(
+            name in declared or (not quoted and name in EXPR_WORDS)
+            for name, quoted in words(match["expr"] or "")
+        ):
+            return declared
+    return None
 
 
 def refusal(source):
@@ -48,8 +89,10 @@ def refusal(source):
     lines = source.split("\n")
     if tuple(lines[: len(HEAD)]) != HEAD or lines[-1] != f'#eval "{END}"':
         return "이 서버가 받는 꼴의 Lean 파일이 아닙니다"
+    declared = set()
     for number, line in enumerate(lines[len(HEAD) : -1], len(HEAD) + 1):
-        if not any(pattern.fullmatch(line) for pattern in LINES):
+        declared = accepted(line, declared)
+        if declared is None:
             return f"이 서버가 받는 꼴의 Lean 파일이 아닙니다({number}번째 줄)"
     return None
 
