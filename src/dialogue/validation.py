@@ -63,6 +63,17 @@ NO_PROPOSITION_FIX = (
 )
 DIRECT_SOURCE_FIX = "직접 발언의 source는 speaker와 같은 참여자 ID입니다"
 JOIN_FIX = "목록이 있으면 묶음을 all 또는 any로, 목록이 비었으면 null로 둡니다"
+MERGE_FILLS_FIX = "묶는 앞말에서 빌린 것은 빼고 다른 앞말에서 빌린 것만 fills에 적으세요."
+MERGE_CONDITION_FIX = (
+    "items에 현재 말만 인용한 조건 조각을 넣으세요. kind=held, results=[], result_join=null로 "
+    "두고 reason에 보류 사유를 적으세요. "
+    "conditions, condition_kind, condition_join을 채우세요. " + MERGE_FILLS_FIX
+)
+MERGE_RESULT_FIX = (
+    "items에 현재 말만 인용한 결과 조각을 넣으세요. kind=claim, reason=null로 두고 "
+    "results에 결과를, result_join에 all 또는 any를 적으세요. "
+    "조건 목록은 [], 종류와 묶음은 null입니다. " + MERGE_FILLS_FIX
+)
 
 
 @dataclass
@@ -263,6 +274,31 @@ class Inspector:
                     it.update(kind="held", reason="금액이 1인당인지 총액인지 알 수 없습니다")
         self.predicates(predicates)
 
+    def check_merge_part(self, prior, replacement, path):
+        mid = self.current["id"]
+        here = [q for q in replacement["evidence"] if q["message"] == mid]
+
+        def overlaps(spans):
+            return any(q["start"] < s["end"] and s["start"] < q["end"] for q in here for s in spans)
+
+        current = [it for it in self.result.items if overlaps(it["evidence"])]
+        if not current:
+            # 같은 조각이 다른 검사에서 빠졌거나 인용 위치를 모르면 그 오류만 안내한다.
+            for hold in self.result.holds:
+                if hold["owner"].startswith("items["):
+                    spans = [s for s in hold["evidence"] if s["message"] == mid]
+                    if not spans or overlaps(spans):
+                        return
+            raise FormatError(
+                path, MERGE_CONDITION_FIX if prior["has_results"] else MERGE_RESULT_FIX
+            )
+        if not any(
+            bool(it["conditions"]) == prior["has_results"]
+            and bool(it["results"]) == prior["has_conditions"]
+            for it in current
+        ):
+            raise FormatError(path + ".replacement", "조건 조각과 결과 발언이 필요합니다")
+
     def inspect(self, root):
         require_fields(root, ("new_entities", "items", "revisions"), "output")
         declarations = require_fields(root["new_entities"], tuple(TABLE), "new_entities")
@@ -329,28 +365,7 @@ class Inspector:
                             )
                         self.item(row["replacement"], path + ".replacement", old["speaker_id"])
                         if row["kind"] == "merge":
-                            here = [
-                                q
-                                for q in row["replacement"]["evidence"]
-                                if q["message"] == self.current["id"]
-                            ]
-                            current = [
-                                it
-                                for it in self.result.items
-                                if any(
-                                    q["start"] < s["end"] and s["start"] < q["end"]
-                                    for q in here
-                                    for s in it["evidence"]
-                                )
-                            ]
-                            if current and not any(
-                                bool(it["conditions"]) == prior["has_results"]
-                                and bool(it["results"]) == prior["has_conditions"]
-                                for it in current
-                            ):
-                                raise FormatError(
-                                    path + ".replacement", "조건 조각과 결과 발언이 필요합니다"
-                                )
+                            self.check_merge_part(prior, row["replacement"], path)
                         self.result.revisions.append(row)
                         self.result.revision_indices.append(i)
                 except FormatError as error:
