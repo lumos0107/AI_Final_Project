@@ -477,7 +477,7 @@ flowchart LR
 | 코드 규칙 | 이름과 폴더 규칙. ruff가 PR마다 자동으로 검사 | [코드](CONTRIBUTING.md#마-코드) |
 | 작업 보드 | 11/24까지 GitHub Projects, 그 뒤로는 이슈와 PR. 달력으로 정리 | [작업 보드](docs/collaboration/03_project_board.md), [진행 달력](docs/collaboration/04_calendar.md) |
 | 데일리 | 어제 한 일, 오늘 할 일, 막힌 점 | [1주차](https://github.com/lumos0107/AI_Final_Project/issues/22), [2주차](https://github.com/lumos0107/AI_Final_Project/issues/25), [3주차](https://github.com/lumos0107/AI_Final_Project/issues/34), [4주차부터](https://github.com/lumos0107/AI_Final_Project/issues/65) |
-| 주간 회고 | 유지할 것, 문제, 시도할 것(KPT) | [1주차](https://github.com/lumos0107/AI_Final_Project/issues/43#issuecomment-7481035195), [2주차](https://github.com/lumos0107/AI_Final_Project/issues/43#issuecomment-7481035829), [3주차](https://github.com/lumos0107/AI_Final_Project/issues/43#issuecomment-7588899419), [4주차](https://github.com/lumos0107/AI_Final_Project/issues/43#issuecomment-7868833063) |
+| 주간 회고 | 유지할 것, 문제, 시도할 것(KPT) | [1주차](https://github.com/lumos0107/AI_Final_Project/issues/43#issuecomment-7481035195), [2주차](https://github.com/lumos0107/AI_Final_Project/issues/43#issuecomment-7481035829), [3주차](https://github.com/lumos0107/AI_Final_Project/issues/43#issuecomment-7588899419), [4주차](https://github.com/lumos0107/AI_Final_Project/issues/43#issuecomment-7868833063), [마감 주](https://github.com/lumos0107/AI_Final_Project/issues/43#issuecomment-7886723202) |
 
 ### 다. 회의에서 정한 것
 

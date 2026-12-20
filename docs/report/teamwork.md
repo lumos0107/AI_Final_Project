@@ -58,3 +58,4 @@
 2) [2주차](https://github.com/lumos0107/AI_Final_Project/issues/43#issuecomment-7481035829)
 3) [3주차](https://github.com/lumos0107/AI_Final_Project/issues/43#issuecomment-7588899419)
 4) [4주차](https://github.com/lumos0107/AI_Final_Project/issues/43#issuecomment-7868833063)
+5) [마감 주](https://github.com/lumos0107/AI_Final_Project/issues/43#issuecomment-7886723202)
