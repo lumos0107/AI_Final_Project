@@ -66,6 +66,10 @@
 
 ### 나. 시연
 
+[시연 영상 보기(7분)](docs/report/video/demo.mp4) · 설치, 명령줄 실행, 앱, Claude Code에 MCP 서버를 붙여 단톡방 대화 묻기, AI 세션 지시 추적 순서입니다.
+
+![도예 수업 참가비 대화를 앱에서 판정하고 "참이 되려면?"으로 조건을 찾는 장면](docs/report/images/demo_app.gif)
+
 전해 들은 말을 뺀 결과에서 준호의 "참이 되려면?"을 눌러 보세요. 수빈의 참석만 확인해도 충분합니다. 수빈이 가면 지현도 가고(m2), 둘이 가면 준호도 가기 때문입니다(m4). 교수님이 안 오시는 것이 확인돼도 됩니다(m3).
 
 ![준호의 참석이 참이 되려면 필요한 조건 두 가지를 찾은 화면](docs/report/images/app_3_condition.png)
@@ -83,6 +87,10 @@
 [표 지시 대화](examples/demo/table_instruction.json)에서 수아는 “답변에 표를 넣지 마”라고 합니다(m1). AI가 “표를 넣겠습니다”라고 답한 순간(m2)에는 **전제 충돌**이 뜹니다. 수아가 지시를 다시 확인하고(m3) AI가 자기 말을 취소하면(m4) 충돌이 풀립니다.
 
 앞부분이 요약된 뒤에도 저장해 둔 대화에서 유효한 지시를 조회하면 **표를 넣지 않는다**는 판정과 근거 m3가 남습니다. 데모를 한 번에 불러오면 마지막 상태가 보입니다. [시점별 정답](examples/demo/table_instruction_expected.json) · [검증 코드](tests/test_stage_seven_criteria.py#L99-L131) · [앱 화면 네 장](docs/report/screens.md)
+
+Claude Code에서도 같은 일을 할 수 있습니다. 대화를 붙여 넣고 물으면 지켜야 할 지시와 근거 메시지가 나오고, 수아가 표 금지를 취소하면 그 지시가 빠집니다.
+
+![Claude Code에서 AI 세션 대화의 지켜야 할 지시를 묻고, 표 금지를 취소한 뒤 다시 묻는 장면](docs/report/images/demo_ai_session.gif)
 
 ## 3. 기술 구조
 
@@ -162,6 +170,8 @@ claude plugin install dialogue-propositions@dialogue-propositions
 3) 대화는 홈 폴더의 `.dialogue-propositions/dialogues`에 저장됩니다.
 
 **대화 데이터 관리** · 원문과 읽기 기록은 PC에 저장됩니다. 새 메시지를 읽을 때 연결한 AI를 사용하며 원격 Lean 서버에는 검증용 파일만 보냅니다. [저장 위치와 삭제 방법](docs/report/run_options.md#대화-데이터-관리)
+
+![Claude Code의 /mcp 화면에서 도구 9개를 확인하고 단톡방 대화로 "누가 와?"를 묻는 장면](docs/report/images/demo_mcp.gif)
 
 플러그인 없이 등록하기, Lean 없이 쓰기, 명령줄은 [실행 옵션](docs/report/run_options.md)에 있습니다.
 
