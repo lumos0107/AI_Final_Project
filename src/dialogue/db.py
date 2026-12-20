@@ -9,7 +9,7 @@ from tempfile import TemporaryDirectory
 
 SCHEMA_VERSION = 4
 RULE_VERSION = "dialogue-3"
-PROMPT_VERSION = "read-4"
+PROMPT_VERSION = "read-5"
 ROLES = ("human", "llm", "tool")
 TABLES = (
     "dialogue_info",
