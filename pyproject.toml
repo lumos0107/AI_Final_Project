@@ -1,6 +1,6 @@
 [project]
 name = "dialogue-proposition"
-version = "0.1.0"
+version = "0.1.1"
 description = "한국어 대화 속 조건부 약속과 주장을 명제식으로 분석합니다."
 requires-python = ">=3.14"
 dependencies = [
