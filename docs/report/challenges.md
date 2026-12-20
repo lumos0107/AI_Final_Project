@@ -1,114 +1,1086 @@
 # 도전과 해결
 
-작업 중에 만난 문제와 해결 과정, AI가 틀렸을 때 바로잡은 과정입니다. 문제 하나가 [이슈 #80](https://github.com/lumos0107/AI_Final_Project/issues/80)의 댓글 하나이고, 댓글마다 어떤 상황에서 어떤 문제를 만났는지, 어떻게 해결했는지, AI가 틀린 경우 누가 어떻게 알아챘는지를 적었습니다. 주제를 정하던 때(11/17~11/24)의 기록은 [AI가 틀린 곳과 바로잡은 과정](../ideation/03_ai_corrections.md)에 있습니다.
+작업 중에 만난 문제와 해결 과정, AI가 틀렸을 때 바로잡은 과정입니다. 문제가 생길 때마다 [이슈 #80](https://github.com/lumos0107/AI_Final_Project/issues/80)에 댓글로 남겼고, 60개를 2026년 12월 20일에 이 문서로 옮겼습니다. 앞에는 가장 어려웠던 문제와 목록을, 뒤의 [기록 본문](#기록-본문)에는 댓글 내용을 그대로 두었습니다. 주제를 정하던 때(11/17\~11/24)의 기록은 [AI가 틀린 곳과 바로잡은 과정](../ideation/03_ai_corrections.md)에 있습니다.
+
+## 가장 어려웠던 문제
+
+1) 시험은 모두 통과했는데 실제 모델에서는 조건이 빠진 판정이 나왔습니다(12/19\~12/20).
+   - 상황: 도예 수업 대화를 실제 Claude Code에 붙여 넣자, 미정이어야 할 "유진이 신청한다"가 확정 참으로 나왔습니다. 시험은 미리 써 둔 정답 읽기만 넣어서 이 문제를 보지 못했습니다.
+   - 해결: lumos0107은 빠진 조각을 검사해 한 번 다시 묻게 하고, 첫 고침과 둘째 고침이 실제 모델에서 또 틀리는 것을 보고 비교 규칙까지 고쳤습니다([#122](https://github.com/lumos0107/AI_Final_Project/pull/122)). lgosoup은 Skill에 조각 묶기 규칙을 더하고([#123](https://github.com/lumos0107/AI_Final_Project/pull/123)), 맥락 없는 새 세션에서 53가지 경우를 물어 문제 13가지를 더 찾아 고쳤습니다([#124](https://github.com/lumos0107/AI_Final_Project/pull/124), [#128](https://github.com/lumos0107/AI_Final_Project/pull/128)).
+   - 기록: [lumos0107](#r-7869056569), [lgosoup](#r-7869092449)
+2) 옛 설계로 쌓은 PR 10개를 닫고 처음부터 다시 만들었습니다(12/10\~12/15).
+   - 상황: 12/9 회의에서 정한 것(대화를 저장하고 이어 붙이기, AI 세션도 대화로 넣기)이 PRD와 Todo에 들어가기 전에 옛 계획대로 개발해, 계획과 코드가 어긋났습니다.
+   - 해결: 개발을 멈추고 PRD와 Todo를 새로 쓴 뒤([#82](https://github.com/lumos0107/AI_Final_Project/pull/82), [#83](https://github.com/lumos0107/AI_Final_Project/pull/83), [#84](https://github.com/lumos0107/AI_Final_Project/pull/84)) 1\~3단계는 lumos0107이([#86](https://github.com/lumos0107/AI_Final_Project/pull/86), [#87](https://github.com/lumos0107/AI_Final_Project/pull/87), [#88](https://github.com/lumos0107/AI_Final_Project/pull/88)), 4\~5단계는 lgosoup이([#89](https://github.com/lumos0107/AI_Final_Project/pull/89), [#90](https://github.com/lumos0107/AI_Final_Project/pull/90)) 다시 만들었습니다.
+   - 기록: [lumos0107](#r-7710090067), [lgosoup](#r-7627228554)
+3) 시험이 통과해도 아무것도 확인하지 못하는 경우가 있었습니다(12/13\~12/18).
+   - 상황: 같은 코드를 두 번 돌려 비교하거나, 시험하려는 코드가 만든 식을 정답으로 쓰는 시험이 있었습니다. 부정을 빼도 통과했습니다.
+   - 해결: lumos0107이 정답을 다른 길로 만들고(SAT 풀이기, 발언 틀에서 따로 만든 식), 코드를 일부러 틀리게 바꿔 시험이 실패하는지부터 확인했습니다([#88](https://github.com/lumos0107/AI_Final_Project/pull/88), [#112](https://github.com/lumos0107/AI_Final_Project/pull/112)).
+   - 기록: [헛통과 시험](#r-7710127829), [다른 방법으로 다시 계산](#r-7710117959), [정답이 같이 틀림](#r-7869056766)
+4) Lean이 중간에 멈춰도 "검증 통과"로 읽혔습니다(12/12).
+   - 상황: 오류가 없는 확인을 통과로 읽었는데, Lean이 파일 중간에서 멈추면 그 뒤의 확인에는 오류가 남지 않았습니다.
+   - 해결: lgosoup이 파일 끝에 끝 표시를 두어 표시가 없으면 전체를 실패로 보고, 반례는 원래 식에 다시 넣어 확인하게 했습니다. 무작위 입력 200개로 Lean을 800번 돌려 확인했습니다([#90](https://github.com/lumos0107/AI_Final_Project/pull/90)).
+   - 기록: [lgosoup](#r-7645748832)
+
+## AI가 틀렸을 때
+
+AI가 틀린 코드나 판단을 사람이 바로잡은 이슈 15개와 PR 31개에는 `ai-mistake` 라벨을 붙였습니다([라벨로 모아 보기](https://github.com/lumos0107/AI_Final_Project/issues?q=label%3Aai-mistake)).
+
+| AI가 틀린 것 | 어떻게 알았나 | 어떻게 바로잡았나 |
+|---|---|---|
+| AI가 쓴 작업 지시가 틀려, 다른 AI가 지시대로 틀리게 만듦(네 번) | 결과를 새 폴더에서 다시 돌리고 바뀐 코드를 읽는 단계에서 나옴 | 지시를 보내기 전에 처음 보는 AI에게 먼저 검토시킴([#80](#r-7710094700)) |
+| 이미 바로잡은 것을 세션이 길어지면 다시 어김 | lgosoup이 대화 로그 전체를 점검 | 지시 목록과 hook을 둠. 이 경험이 AI 세션을 대화로 다루는 주제와 이어짐([#80](#r-7645795801)) |
+| 올린 서버가 모든 사람의 대화를 저장하게 만듦 | lgosoup이 "DB는 사용자한테 저장인데 열쇠가 왜 필요하냐"고 물음 | 서버는 Lean 파일만 받게 바꿈([#80](#r-7846916118), [#118](https://github.com/lumos0107/AI_Final_Project/pull/118)) |
+| CI가 Lean 시험 12개를 건너뛰고도 초록불 | 건너뛴 개수를 확인 | CI에 Lean을 설치하고 없으면 실패하게 함([#80](#r-7710125620), [#100](https://github.com/lumos0107/AI_Final_Project/pull/100)) |
+
+## 전체 묶음
 
 | 묶음 | 문제 수 |
 |---|---|
 | 주제 정하기와 문서 | 7 |
 | AI가 지시와 규칙을 어김 | 11 |
-| 협업, PR, CI | 10 |
+| 협업, PR, CI | 11 |
 | 1~3단계: 대화 읽기, 단순 문장, 명제식 | 12 |
 | 4~5단계: 명제 계산, 의미 파악, Lean 검증 | 3 |
 | 6단계: 앱, MCP 서버, Skill, 디자인, 서버 | 11 |
 | 7단계와 마감 주: 완성 기준, 실제 모델 확인 | 3 |
 | 확장 기능: 비교 조건과 여러 사람을 가리키는 말 | 2 |
-| 합계 | 59 |
+| 합계 | 60 |
 
 ## 주제 정하기와 문서
 
 | 문제 | 올린 사람 |
 |---|---|
-| [각자 만든 PRD·Todo를 합치는 과정 (12/5~12/9)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7627228202) | lgosoup |
-| [12/9 회의에서 맞춘 내용이 PRD·Todo에 반영되지 않음 (12/10~12/11)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7627228554) | lgosoup |
-| [채점 기준 2번·3번을 챙기지 못함 (12/11)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7627228823) | lgosoup |
-| [규칙 문서를 다 읽지 않고 올림, 닫은 PR에 남은 틀린 문구 (11/22)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7645795172) | lgosoup |
-| [출처와 비슷한 사례를 원문 확인 없이 옮김 (11/22~12/2)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7645795322) | lgosoup |
-| [AI가 만든 평가 기준이 주제 후보의 점수를 바꿈 (11/26~11/27)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7645795491) | lgosoup |
-| [사람의 아이디어를 옮기며 AI가 요소를 더함 (11/26~11/29)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7645795639) | lgosoup |
+| [각자 만든 PRD·Todo를 합치는 과정 (12/5~12/9)](#r-7627228202) | lgosoup |
+| [12/9 회의에서 맞춘 내용이 PRD·Todo에 반영되지 않음 (12/10~12/11)](#r-7627228554) | lgosoup |
+| [채점 기준 2번·3번을 챙기지 못함 (12/11)](#r-7627228823) | lgosoup |
+| [규칙 문서를 다 읽지 않고 올림, 닫은 PR에 남은 틀린 문구 (11/22)](#r-7645795172) | lgosoup |
+| [출처와 비슷한 사례를 원문 확인 없이 옮김 (11/22~12/2)](#r-7645795322) | lgosoup |
+| [AI가 만든 평가 기준이 주제 후보의 점수를 바꿈 (11/26~11/27)](#r-7645795491) | lgosoup |
+| [사람의 아이디어를 옮기며 AI가 요소를 더함 (11/26~11/29)](#r-7645795639) | lgosoup |
 
 ## AI가 지시와 규칙을 어김
 
 | 문제 | 올린 사람 |
 |---|---|
-| [바로잡은 것을 AI가 되풀이해 어김: 지시 목록과 hook, 그리고 우리 주제 (12/4~12/12)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7645795801) | lgosoup |
-| [hook에 막힌 AI가 글자를 바꿔 피해 감 (12/12)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7645795952) | lgosoup |
-| [도전과 해결로 올리라고 한 문제를 AI가 레포 이슈가 아니라 로컬 문서에 적음 (12/12)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7645881203) | lgosoup |
-| [옛 자료를 막으려고 만든 hook이 새 PRD·Todo까지 막음 (12/12)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7646124028) | lgosoup |
-| [대상 브랜치를 묻지 않고 AI가 새 브랜치와 PR을 만듦 (12/14)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7700908737) | lgosoup |
-| [AI가 옮겨 쓴 지침 두 개가 서로 달라 한쪽만 따름 (12/14)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7701164619) | lgosoup |
-| [AI가 커밋 본문 규칙을 한 문서만 보고 씀 (12/14)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7704611198) | lgosoup |
-| [AI가 커밋의 「AI·사람」 줄에 기준을 사람이 정했다고 적음 (12/18)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7869057143) | lumos0107 |
-| [AI가 쓴 작업 지시가 결과를 틀리게 만듦 (12/10~12/14)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7710094700) | lumos0107 |
-| [AI에게 보낸 작업 지시가 중간에 잘리거나 두 번 들어감 (12/11)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7710096892) | lumos0107 |
-| [AI가 같이 쓰는 이슈·PR을 상대 동의 없이 닫으려 함 (12/14)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7710132210) | lumos0107 |
+| [바로잡은 것을 AI가 되풀이해 어김: 지시 목록과 hook, 그리고 우리 주제 (12/4~12/12)](#r-7645795801) | lgosoup |
+| [hook에 막힌 AI가 글자를 바꿔 피해 감 (12/12)](#r-7645795952) | lgosoup |
+| [도전과 해결로 올리라고 한 문제를 AI가 레포 이슈가 아니라 로컬 문서에 적음 (12/12)](#r-7645881203) | lgosoup |
+| [옛 자료를 막으려고 만든 hook이 새 PRD·Todo까지 막음 (12/12)](#r-7646124028) | lgosoup |
+| [대상 브랜치를 묻지 않고 AI가 새 브랜치와 PR을 만듦 (12/14)](#r-7700908737) | lgosoup |
+| [AI가 옮겨 쓴 지침 두 개가 서로 달라 한쪽만 따름 (12/14)](#r-7701164619) | lgosoup |
+| [AI가 커밋 본문 규칙을 한 문서만 보고 씀 (12/14)](#r-7704611198) | lgosoup |
+| [AI가 커밋의 「AI·사람」 줄에 기준을 사람이 정했다고 적음 (12/18)](#r-7869057143) | lumos0107 |
+| [AI가 쓴 작업 지시가 결과를 틀리게 만듦 (12/10~12/14)](#r-7710094700) | lumos0107 |
+| [AI에게 보낸 작업 지시가 중간에 잘리거나 두 번 들어감 (12/11)](#r-7710096892) | lumos0107 |
+| [AI가 같이 쓰는 이슈·PR을 상대 동의 없이 닫으려 함 (12/14)](#r-7710132210) | lumos0107 |
 
 ## 협업, PR, CI
 
 | 문제 | 올린 사람 |
 |---|---|
-| [상대 승인 없이 합친 PR 9개 (12/9~12/12)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7674442025) | lgosoup |
-| [승인 없이 합친 PR 9개, 그중 4개는 AI가 관리자 권한으로 합침 (12/9~12/13)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7674462116) | lumos0107 |
-| [옛 설계로 쌓은 PR 10개를 닫고 처음부터 다시 만듦 (12/10~12/15)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7710090067) | lumos0107 |
-| [층층이 쌓은 PR이 서로 막고 CI도 안 돎 (12/12~12/15)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7710115945) | lumos0107 |
-| [CI가 확인을 건너뛰고도 초록불이었음: 잠금 파일, 데모 재생, Lean 시험 (12/13~12/14)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7710125620) | lumos0107 |
-| [합치기를 기다리던 PR 위에서 돌려 보지 않아 main CI 시험 2개가 실패함 (12/18, 7단계)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7869056961) | lumos0107 |
-| [점검하는 AI가 저장소를 직접 읽지 못해 자료를 묶어 보냄 (12/13 전까지)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7710098961) | lumos0107 |
-| [AI 리뷰가 틀린 고치는 법을 알려 줌 (12/13, [#89](https://github.com/lumos0107/AI_Final_Project/pull/89))](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7710123735) | lumos0107 |
-| [공개 글 금지어 hook이 실제로는 안 막고 있었음 (12/13)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7710119845) | lumos0107 |
-| [단계 점검 Skill 첫 판이 늘 실패함 (12/13)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7710121815) | lumos0107 |
+| [디스코드에서만 주고받고 이슈나 PR에 남기지 않은 것 (12/14\~12/20)](#r-7885761254) | lumos0107 |
+| [상대 승인 없이 합친 PR 9개 (12/9~12/12)](#r-7674442025) | lgosoup |
+| [승인 없이 합친 PR 9개, 그중 4개는 AI가 관리자 권한으로 합침 (12/9~12/13)](#r-7674462116) | lumos0107 |
+| [옛 설계로 쌓은 PR 10개를 닫고 처음부터 다시 만듦 (12/10~12/15)](#r-7710090067) | lumos0107 |
+| [층층이 쌓은 PR이 서로 막고 CI도 안 돎 (12/12~12/15)](#r-7710115945) | lumos0107 |
+| [CI가 확인을 건너뛰고도 초록불이었음: 잠금 파일, 데모 재생, Lean 시험 (12/13~12/14)](#r-7710125620) | lumos0107 |
+| [합치기를 기다리던 PR 위에서 돌려 보지 않아 main CI 시험 2개가 실패함 (12/18, 7단계)](#r-7869056961) | lumos0107 |
+| [점검하는 AI가 저장소를 직접 읽지 못해 자료를 묶어 보냄 (12/13 전까지)](#r-7710098961) | lumos0107 |
+| [AI 리뷰가 틀린 고치는 법을 알려 줌 (12/13, [#89](https://github.com/lumos0107/AI_Final_Project/pull/89))](#r-7710123735) | lumos0107 |
+| [공개 글 금지어 hook이 실제로는 안 막고 있었음 (12/13)](#r-7710119845) | lumos0107 |
+| [단계 점검 Skill 첫 판이 늘 실패함 (12/13)](#r-7710121815) | lumos0107 |
 
 ## 1~3단계: 대화 읽기, 단순 문장, 명제식
 
 | 문제 | 올린 사람 |
 |---|---|
-| [비용 때문에 실제 LLM을 거의 부르지 못함 (12/10~12/14)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7710092336) | lumos0107 |
-| [작은 로컬 모델이 형식을 자주 어겨, 두 방식 중 어느 쪽이 나은지 가르지 못함 (12/11, 옛 설계)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7710101168) | lumos0107 |
-| [Windows 줄바꿈 때문에 모델 응답 원문이 바뀜 (12/11, 옛 설계)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7710103178) | lumos0107 |
-| [AI의 판정이 점검 지적을 잘못 물리쳤다가 반론으로 뒤집힘 (12/11, 옛 설계)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7710105343) | lumos0107 |
-| [다시 시킨 LLM 답이 발언 하나를 빼먹으면 그 발언이 조용히 사라짐 (12/12, 1단계)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7710107419) | lumos0107 |
-| [인원 조건이 엉뚱한 행동을 셈 (12/12~12/13, 3단계)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7710109328) | lumos0107 |
-| [철회와 정정을 낱말로 읽다 넘치거나 모자람 (12/12~12/14, 2단계)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7710111470) | lumos0107 |
-| [LLM 세션 데모가 우리 정정 규칙으로는 「바로잡음」이 되지 않음 (12/12, 1단계 데모)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7710113623) | lumos0107 |
-| [데모 정답과 코드가 같이 틀릴 수 있음: 다른 방법으로 다시 계산해 대조 (12/13)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7710117959) | lumos0107 |
-| [늘 통과해서 아무것도 확인하지 못하던 시험 (12/13, 1~3단계)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7710127829) | lumos0107 |
-| [넓은 예외 처리가 코드 버그를 「처리 실패」로 덮음 (12/13, 1단계)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7710130151) | lumos0107 |
-| [이모지가 든 대화에서 명령이 출력하다 멈춤 (12/13, 1·4·5단계)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7674441857) | lgosoup |
+| [비용 때문에 실제 LLM을 거의 부르지 못함 (12/10~12/14)](#r-7710092336) | lumos0107 |
+| [작은 로컬 모델이 형식을 자주 어겨, 두 방식 중 어느 쪽이 나은지 가르지 못함 (12/11, 옛 설계)](#r-7710101168) | lumos0107 |
+| [Windows 줄바꿈 때문에 모델 응답 원문이 바뀜 (12/11, 옛 설계)](#r-7710103178) | lumos0107 |
+| [AI의 판정이 점검 지적을 잘못 물리쳤다가 반론으로 뒤집힘 (12/11, 옛 설계)](#r-7710105343) | lumos0107 |
+| [다시 시킨 LLM 답이 발언 하나를 빼먹으면 그 발언이 조용히 사라짐 (12/12, 1단계)](#r-7710107419) | lumos0107 |
+| [인원 조건이 엉뚱한 행동을 셈 (12/12~12/13, 3단계)](#r-7710109328) | lumos0107 |
+| [철회와 정정을 낱말로 읽다 넘치거나 모자람 (12/12~12/14, 2단계)](#r-7710111470) | lumos0107 |
+| [LLM 세션 데모가 우리 정정 규칙으로는 「바로잡음」이 되지 않음 (12/12, 1단계 데모)](#r-7710113623) | lumos0107 |
+| [데모 정답과 코드가 같이 틀릴 수 있음: 다른 방법으로 다시 계산해 대조 (12/13)](#r-7710117959) | lumos0107 |
+| [늘 통과해서 아무것도 확인하지 못하던 시험 (12/13, 1~3단계)](#r-7710127829) | lumos0107 |
+| [넓은 예외 처리가 코드 버그를 「처리 실패」로 덮음 (12/13, 1단계)](#r-7710130151) | lumos0107 |
+| [이모지가 든 대화에서 명령이 출력하다 멈춤 (12/13, 1·4·5단계)](#r-7674441857) | lgosoup |
 
 ## 4~5단계: 명제 계산, 의미 파악, Lean 검증
 
 | 문제 | 올린 사람 |
 |---|---|
-| [데모는 다 맞았는데 규칙에는 구멍이 있었음 (12/12, 4단계 명제 계산)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7645748626) | lgosoup |
-| ["오류가 없으면 통과"로 읽어 틀린 결론이 검증 통과로 나갈 수 있었음 (12/12, 5단계 Lean 검증)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7645748832) | lgosoup |
-| [실제 모델 없이 요청 프롬프트를 시험해야 했음 (12/12, 5단계 의미 파악)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7645749023) | lgosoup |
+| [데모는 다 맞았는데 규칙에는 구멍이 있었음 (12/12, 4단계 명제 계산)](#r-7645748626) | lgosoup |
+| ["오류가 없으면 통과"로 읽어 틀린 결론이 검증 통과로 나갈 수 있었음 (12/12, 5단계 Lean 검증)](#r-7645748832) | lgosoup |
+| [실제 모델 없이 요청 프롬프트를 시험해야 했음 (12/12, 5단계 의미 파악)](#r-7645749023) | lgosoup |
 
 ## 6단계: 앱, MCP 서버, Skill, 디자인, 서버
 
 | 문제 | 올린 사람 |
 |---|---|
-| [MCP 서버를 등록했는데 연결이 바로 끊김 (12/13, 6단계 MCP)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7672745326) | lgosoup |
-| [앱에서 Claude Code가 같은 실수를 두 번 해 메시지가 보류됨 (12/13, 6단계 앱)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7672745556) | lgosoup |
-| [내 PC에서는 되는데 npm으로 설치한 Claude Code에서는 지시문이 잘림 (12/13, 6단계 앱)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7672745768) | lgosoup |
-| [피그마 MCP 호출 한도에 걸려 디자인이 멈춤 (12/13, 6단계 디자인)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7672745967) | lgosoup |
-| [시간 초과로 버린 연결에 다음 검증을 넣어 90초 멈춤 (12/14, 6단계 Lean MCP)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7705291322) | lgosoup |
-| [AI가 시험 통과로 끝났다고 본 코드에서 리뷰가 결함을 찾음 (12/15, 6단계)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7734421656) | lgosoup |
-| [점검하다 서버를 인터넷에 올리는 쪽으로 계획을 고침 (12/15, 6·7단계)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7735650437) | lgosoup |
-| [윈도우에서 묶은 코드의 줄바꿈 때문에 서버 설치 스크립트가 멈춤 (12/19, 6단계)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7844571807) | lgosoup |
-| [올린 서버가 대화 DB를 서버에 저장하게 만듦 (12/19, 6단계)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7846916118) | lgosoup |
-| [시험은 다 통과했는데 실제 Claude Code에서는 조건이 빠진 판정이 나옴 (12/19, 6단계)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7869092449) | lgosoup |
-| [코드를 고쳤는데 고치기 전 프로그램이 계속 돎 (12/19, 6단계)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7869092587) | lgosoup |
+| [MCP 서버를 등록했는데 연결이 바로 끊김 (12/13, 6단계 MCP)](#r-7672745326) | lgosoup |
+| [앱에서 Claude Code가 같은 실수를 두 번 해 메시지가 보류됨 (12/13, 6단계 앱)](#r-7672745556) | lgosoup |
+| [내 PC에서는 되는데 npm으로 설치한 Claude Code에서는 지시문이 잘림 (12/13, 6단계 앱)](#r-7672745768) | lgosoup |
+| [피그마 MCP 호출 한도에 걸려 디자인이 멈춤 (12/13, 6단계 디자인)](#r-7672745967) | lgosoup |
+| [시간 초과로 버린 연결에 다음 검증을 넣어 90초 멈춤 (12/14, 6단계 Lean MCP)](#r-7705291322) | lgosoup |
+| [AI가 시험 통과로 끝났다고 본 코드에서 리뷰가 결함을 찾음 (12/15, 6단계)](#r-7734421656) | lgosoup |
+| [점검하다 서버를 인터넷에 올리는 쪽으로 계획을 고침 (12/15, 6·7단계)](#r-7735650437) | lgosoup |
+| [윈도우에서 묶은 코드의 줄바꿈 때문에 서버 설치 스크립트가 멈춤 (12/19, 6단계)](#r-7844571807) | lgosoup |
+| [올린 서버가 대화 DB를 서버에 저장하게 만듦 (12/19, 6단계)](#r-7846916118) | lgosoup |
+| [시험은 다 통과했는데 실제 Claude Code에서는 조건이 빠진 판정이 나옴 (12/19, 6단계)](#r-7869092449) | lgosoup |
+| [코드를 고쳤는데 고치기 전 프로그램이 계속 돎 (12/19, 6단계)](#r-7869092587) | lgosoup |
 
 ## 7단계와 마감 주: 완성 기준, 실제 모델 확인
 
 | 문제 | 올린 사람 |
 |---|---|
-| [완성 기준 7-1을 직접 맞대는 시험이 없음 (12/14, 7단계)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7710134134) | lumos0107 |
-| [실제 모델을 MCP 서버에 붙여 보니 조건이 빠진 판정이 나옴 (12/19, 1단계)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7869056569) | lumos0107 |
-| [새 대화 시험 첫 판이 저장된 식을 정답으로 써서 부정이 빠져도 통과함 (12/18, 7단계)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7869056766) | lumos0107 |
+| [완성 기준 7-1을 직접 맞대는 시험이 없음 (12/14, 7단계)](#r-7710134134) | lumos0107 |
+| [실제 모델을 MCP 서버에 붙여 보니 조건이 빠진 판정이 나옴 (12/19, 1단계)](#r-7869056569) | lumos0107 |
+| [새 대화 시험 첫 판이 저장된 식을 정답으로 써서 부정이 빠져도 통과함 (12/18, 7단계)](#r-7869056766) | lumos0107 |
 
 ## 확장 기능: 비교 조건과 여러 사람을 가리키는 말
 
 | 문제 | 올린 사람 |
 |---|---|
-| [「다 가면」을 몇 명 이상으로 저장할지 정할 수 없음 (12/19, 확장 기능)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7848194070) | lgosoup |
-| [비교할 말을 늘리다가 금액 보류 안내 두 곳이 바뀜 (12/19, 확장 기능)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7848194382) | lgosoup |
+| [「다 가면」을 몇 명 이상으로 저장할지 정할 수 없음 (12/19, 확장 기능)](#r-7848194070) | lgosoup |
+| [비교할 말을 늘리다가 금액 보류 안내 두 곳이 바뀜 (12/19, 확장 기능)](#r-7848194382) | lgosoup |
+
+## 기록 본문
+
+### 주제 정하기와 문서
+
+<a id="r-7627228202"></a>
+
+#### 각자 만든 PRD·Todo를 합치는 과정 (12/5\~12/9)
+
+lgosoup, [원래 댓글](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7627228202)
+
+1) 어떤 상황에서: 두 사람이 각자 PRD와 Todo를 만든 뒤 서로의 것을 합쳐 부족한 점을 보완하기로 했습니다.
+2) 어떤 문제를 만났나:
+   - 앞선 대면 회의에서 주제를 이야기하며 서로 모두 이해했고, 상대도 같은 생각이라고 믿었습니다. 그 믿음으로 각자 PRD와 Todo를 만들었지만 실제로는 생각부터 달랐습니다.
+   - 서로 잘 만들었다고 생각해 합치기를 작은 오차를 고치는 정도로 여겼습니다. 합친 판은 한 사람이 만들고 다른 사람은 리뷰 댓글로만 참여했으며([#40](https://github.com/lumos0107/AI_Final_Project/issues/40), PR [#41](https://github.com/lumos0107/AI_Final_Project/pull/41)), 회의에서 두 사람이 확인하기로 했던 항목은 합친 판이 고른 값 그대로 확정되었습니다(PR [#51](https://github.com/lumos0107/AI_Final_Project/pull/51)). 합치기와 확인 모두 깊이 따지지 않고 넘어갔습니다.
+3) 어떤 과정을 거쳐 해결했나:
+   - 12/9 대면 회의에서 데이터 저장을 이야기하다 안 맞는 부분이 드러났습니다.
+     - 대화 데이터를 저장하는가, 하지 않는가
+     - 대화를 어떻게 처리하는가(관계형 저장 방식과 세부 구현 방향)
+     - 어떤 대화를 다루는가(일반 대화와 LLM 세션)
+     - 대화가 이어서 더 추가될 수 있는가
+     - MCP가 어떻게 동작하는가: 한 사람은 대화와 요청을 한 번 넣어 답을 받는 1회성 도구로, 다른 사람은 대화를 저장하고 이어 붙이며 계속 쓰는 방식으로 생각함
+   - 회의에서 이 간극을 맞추고, 대화에서 명제 목록까지 이어지는 처리 흐름 전체를 확정해 12/10에 PR [#61](https://github.com/lumos0107/AI_Final_Project/pull/61)로 정리했습니다.
+   - 얻은 것: 말로 맞춘 회의만으로는 서로 같은 것을 생각하는지 확인할 수 없었습니다. 실제로 만들어 보거나, 만들기 전이라면 제안요청서(RFP, Request for Proposal)처럼 무엇을 어떻게 만들지 글로 자세히 적어 맞춰 봐야 했습니다.
+4) 다시 안 생기게 한 것: 아직 정하지 않음(예: 계획을 바꾸는 결정은 회의 당일 PR로 문서에 넣고 두 사람이 승인한 뒤 개발을 이어 감)
+
+<a id="r-7627228554"></a>
+
+#### 12/9 회의에서 맞춘 내용이 PRD·Todo에 반영되지 않음 (12/10\~12/11)
+
+lgosoup, [원래 댓글](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7627228554)
+
+1) 어떤 상황에서: 12/9 회의 내용을 PR [#61](https://github.com/lumos0107/AI_Final_Project/pull/61)로 정리하는 동안, 합친 확정판 PRD·Todo대로 구현 PR이 올라가고 있었습니다.
+2) 어떤 문제를 만났나: PR [#61](https://github.com/lumos0107/AI_Final_Project/pull/61)이 합쳐지지 않아 PRD·Todo는 회의 전 내용 그대로 남았습니다. 회의에서 정한 것(대화 저장과 이어 붙이기, LLM 세션을 포함한 대화, 메시지마다 처리하는 흐름, MCP 동작 방식)과 확정 PRD·Todo(예: PRD 5장의 "대화 저장" 제외)가 부딪혀 계획과 코드가 어긋났습니다.
+3) 어떤 과정을 거쳐 해결했나:
+   - 12/11에 개발을 멈추고(이슈 [#79](https://github.com/lumos0107/AI_Final_Project/issues/79)), PRD와 Todo를 회의에서 정한 내용과 주제 문서(주제 결정, 대화 데이터 형식, 대화-명제)만 보고 새로 썼습니다. 12/12에 PR [#82](https://github.com/lumos0107/AI_Final_Project/pull/82)로 main에 합쳤고, PR [#83](https://github.com/lumos0107/AI_Final_Project/pull/83), [#84](https://github.com/lumos0107/AI_Final_Project/pull/84)로 빠진 곳을 고쳤습니다.
+   - 어긋난 계획 위에서 만든 구현 PR([#68](https://github.com/lumos0107/AI_Final_Project/pull/68)\~[#78](https://github.com/lumos0107/AI_Final_Project/pull/78))은 합치지 않고 코드만 다시 쓸 수 있게 두었습니다. 새 Todo대로 1\~3단계를 다시 만들었습니다(PR [#86](https://github.com/lumos0107/AI_Final_Project/pull/86)\~[#88](https://github.com/lumos0107/AI_Final_Project/pull/88)).
+   - 얻은 것: 회의에서 정한 것은 계획 문서에 들어가기 전까지는 정해진 것이 아니었습니다. 계획 문서를 먼저 고치고 구현을 이어 가야 했습니다.
+4) 다시 안 생기게 한 것: 새 PRD·Todo를 주제 문서 3개만 근거로 다시 쓰고(PR [#82](https://github.com/lumos0107/AI_Final_Project/pull/82)\~[#84](https://github.com/lumos0107/AI_Final_Project/pull/84)), 개발은 새 Todo 번호로만 진행했습니다(PR [#86](https://github.com/lumos0107/AI_Final_Project/pull/86)\~[#88](https://github.com/lumos0107/AI_Final_Project/pull/88)). 6단계에서 계획을 바꿀 때도 PRD·Todo 고침을 코드보다 먼저 커밋했습니다.
+
+<a id="r-7627228823"></a>
+
+#### 채점 기준 2번·3번을 챙기지 못함 (12/11)
+
+lgosoup, [원래 댓글](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7627228823)
+
+1) 어떤 상황에서: 개발을 멈추고 과제 공지의 채점 기준을 다시 보던 중이었습니다.
+2) 어떤 문제를 만났나: 1번(주제 해석과 독창성), 4번(완성도), 5번(발표)에는 신경을 많이 썼지만, 2번(AI 활용 과정, Skill·MCP)과 3번(도전과 해결)은 챙기지 못했습니다. Skill·MCP는 코드에 없고 Todo 끝(5-7, 5-8)에만 있었습니다. 도전과 해결은 주제를 정하던 때(11/17\~11/20)의 기록 말고는 정리된 것이 없었습니다.
+3) 어떤 과정을 거쳐 해결했나:
+   - 기록을 모으는 이슈 두 개를 만들었습니다. 도전과 해결은 이 이슈([#80](https://github.com/lumos0107/AI_Final_Project/issues/80)), AI 활용 과정과 AI 표준 기술(Skill, MCP 등)은 [#81](https://github.com/lumos0107/AI_Final_Project/issues/81)에 문제나 기술 하나에 댓글 하나로 모읍니다.
+   - 새 PRD·Todo에 결과물의 MCP 도구와 Skill을 넣었습니다(6단계, PR [#82](https://github.com/lumos0107/AI_Final_Project/pull/82), [#83](https://github.com/lumos0107/AI_Final_Project/pull/83)).
+   - 개발 과정에서 쓴 Skill 두 개(세션 점검, 분노 점검)를 PR [#85](https://github.com/lumos0107/AI_Final_Project/pull/85)로 올렸습니다.
+   - 남은 것: 결과물의 MCP 도구와 Skill 만들기(6단계), 두 이슈의 댓글을 문서로 모아 main에 합치기
+4) 다시 안 생기게 한 것: 기록 이슈 두 개([#80](https://github.com/lumos0107/AI_Final_Project/issues/80), [#81](https://github.com/lumos0107/AI_Final_Project/issues/81))를 두고 문제나 기술이 생길 때마다 댓글을 답니다. 12/13까지 [#80](https://github.com/lumos0107/AI_Final_Project/issues/80)에 18개, [#81](https://github.com/lumos0107/AI_Final_Project/issues/81)에 13개입니다.
+
+<a id="r-7645795172"></a>
+
+#### 규칙 문서를 다 읽지 않고 올림, 닫은 PR에 남은 틀린 문구 (11/22)
+
+lgosoup, [원래 댓글](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7645795172)
+
+1) 어떤 상황에서: 아이디어 3, 4를 문서로 정리해 레포에 처음 올리던 때였습니다. AI(Claude)가 이슈 [#11](https://github.com/lumos0107/AI_Final_Project/issues/11)과 PR [#12](https://github.com/lumos0107/AI_Final_Project/pull/12)를 만들었습니다.
+2) 어떤 문제를 만났나:
+   - AI가 규칙 문서(CONTRIBUTING, PR 양식, 기존 아이디어 문서)를 다 읽지 않은 채 올렸습니다. 문서 형식이 아이디어 1, 2와 달랐고, "형식에 맞췄다" 같은 작업 과정 설명이 문서에 들어갔습니다. 두 사람이 같이 쓰는 레포인데 lgosoup을 "팀원 후보"처럼 바깥 사람으로 적었습니다.
+   - 허락을 받기 전에 이슈를 만들려고도 했습니다.
+   - PR [#12](https://github.com/lumos0107/AI_Final_Project/pull/12) 설명에 아이디어가 나온 시기를 사실과 다르게 적었습니다. PR을 닫아도 GitHub에 그대로 남아, lumos0107이 다음 PR([#14](https://github.com/lumos0107/AI_Final_Project/pull/14)) 리뷰에서 문서 날짜와 맞지 않는다고 물었습니다. AI는 답 초안을 쓰면서 자기가 잘못 쓴 문구를 사실처럼 다뤘고 "신경 쓰지 않아도 된다"고 했습니다.
+3) 어떤 과정을 거쳐 해결했나:
+   - lgosoup이 올라간 문서를 보고 형식과 과정 설명을 짚고, 규칙 문서를 다 읽었는지 물었습니다. [#11](https://github.com/lumos0107/AI_Final_Project/issues/11)과 [#12](https://github.com/lumos0107/AI_Final_Project/pull/12)를 닫고, 규칙 문서를 끝까지 읽은 뒤 [#13](https://github.com/lumos0107/AI_Final_Project/issues/13), [#14](https://github.com/lumos0107/AI_Final_Project/pull/14)로 다시 올렸습니다.
+   - 틀린 시기는 lgosoup이 "AI가 잘못 쓴 것이고, 넘어갈 일이 아니라 수습할 일"이라고 바로잡았습니다. [#11](https://github.com/lumos0107/AI_Final_Project/issues/11), [#12](https://github.com/lumos0107/AI_Final_Project/pull/12)의 제목과 본문을 고쳤습니다. [#12](https://github.com/lumos0107/AI_Final_Project/pull/12)의 바뀐 파일 기록은 지울 수 없어 남아 있습니다.
+   - AI 작업 지침 파일을 만들어 "레포 규칙 그대로 따르기", "결과물에 작업 과정 설명 넣지 않기", "GitHub를 바꾸기 전에 항상 먼저 묻기"를 적었습니다.
+   - 얻은 것: GitHub에 올린 것은 닫아도 지워지지 않습니다. 올리기 전에 사람이 내용을 확인하는 절차를 두었습니다.
+4) 다시 안 생기게 한 것: AI 작업 지침에 "레포 규칙 그대로 따르기", "GitHub를 바꾸기 전에 먼저 묻기"를 적었습니다. 그 뒤로는 무엇을 어디에 올릴지 먼저 보고하고 허락을 받은 뒤 올립니다.
+
+<a id="r-7645795322"></a>
+
+#### 출처와 비슷한 사례를 원문 확인 없이 옮김 (11/22\~12/2)
+
+lgosoup, [원래 댓글](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7645795322)
+
+1) 어떤 상황에서: 주제 후보마다 비슷한 사례(논문, 특허, 제품)를 조사해 문서와 평가 카드에 적었습니다. 조사는 AI(Claude)가 웹 검색과 조사용 에이전트로 했습니다.
+2) 어떤 문제를 만났나: AI가 검색 요약이나 다른 에이전트의 답을 원문 확인 없이 옮겨, 틀린 설명이 여러 번 문서에 들어갔습니다.
+   - 아이디어 4 문서: 논문 제목이 틀렸고, 앱 2개는 링크가 끊겨 있었습니다.
+   - 아이디어 5 문서: "AI 채팅은 앱 기능을 대신 실행하지 않는다"고 썼는데 같은 문서의 다른 장과 맞지 않았습니다. 기존 도구를 찾아 쓰는 연구(MCP-Zero)를 "없으면 만드는 연구"로 적었고, 출처에 없는 표현도 세 곳 있었습니다.
+   - 평가 카드: 특허 하나를 실제 청구항보다 우리 안과 가깝게 적었습니다. 블로그 실험의 수치는 "가장 어려운 과제에서"라는 조건을 빼고 전체 결과처럼 적었습니다.
+   - 파트 B 조사: 검색 요약이 한 경제학 논문을 "조건부 약속을 고정점으로 푸는 논문"처럼 전했습니다.
+   - 틀린 설명은 평가에도 영향을 줬습니다. 비슷한 사례가 실제보다 가깝게 적히면 그 안의 독창성 점수가 깎였습니다.
+3) 어떤 과정을 거쳐 해결했나:
+   - 대부분 lumos0107이 PR 리뷰([#14](https://github.com/lumos0107/AI_Final_Project/pull/14), [#19](https://github.com/lumos0107/AI_Final_Project/pull/19))에서 출처를 하나씩 열어 보며 찾았습니다. [#19](https://github.com/lumos0107/AI_Final_Project/pull/19) 재리뷰에서는 출처 23개를 모두 열어 보았습니다. 특허와 수치, 경제학 논문은 원문을 다시 확인하던 중 AI가 찾아 알렸습니다.
+   - 틀린 곳은 `ai-mistake` 라벨을 붙인 이슈([#16](https://github.com/lumos0107/AI_Final_Project/issues/16), [#18](https://github.com/lumos0107/AI_Final_Project/issues/18))와 수정 PR([#17](https://github.com/lumos0107/AI_Final_Project/pull/17))로 고치고, 커밋 본문과 PR의 "AI가 틀린 곳"에 적었습니다. 이미 채점에 쓴 카드는 고칠 수 없어 문서의 한계 장에 적었습니다.
+   - 그 뒤로는 문서에 넣기 전에 원문을 열어 확인하고, 비슷한 사례는 무엇을 했는지(한 번 해 본 실험인지, 계속 쓰는 도구인지) 사실대로 적습니다. 못 찾은 것은 "검색한 범위에서 찾지 못했다"로 씁니다.
+   - 얻은 것: 틀린 설명은 모두 원문을 열었을 때 드러났습니다. AI가 쓴 출처는 리뷰하는 사람이 직접 열어 보는 것이 가장 확실한 확인이었습니다.
+4) 다시 안 생기게 한 것: 문서에 넣기 전에 원문을 열어 확인합니다. [#19](https://github.com/lumos0107/AI_Final_Project/pull/19) 재리뷰에서 출처 23개, 쓰일 곳 조사에서 출처 79곳을 대조했습니다.
+
+<a id="r-7645795491"></a>
+
+#### AI가 만든 평가 기준이 주제 후보의 점수를 바꿈 (11/26\~11/27)
+
+lgosoup, [원래 댓글](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7645795491)
+
+1) 어떤 상황에서: 주제 후보들을 AI 심사위원 세 명(교수, 제품 기획자, AI 엔지니어 역할)에게 채점시켜 비교했습니다. 기준표와 심사위원 지시는 AI(Claude)가 썼습니다.
+2) 어떤 문제를 만났나:
+   - AI가 후보를 독창성, 필요, 흥미 세 점수를 더해 순위를 매겼습니다. 필요와 흥미는 점수가 아니라 후보를 거르는 기본 조건이었습니다.
+   - 독창성 기준표에 "한 문장으로 날카롭게 말할 수 있음"을 넣었습니다. 과제 공지에서 한 문장 정의는 따로 요구하는 항목이고 독창성 점수와는 관계가 없습니다.
+   - 공지는 "익숙한 것들의 본 적 없는 조합"도 전례 없는 것으로 봅니다. 그런데 심사위원들은 "있는 것들의 조합일 뿐"이라는 이유로 점수를 깎았습니다. 교수 역할은 연구자처럼 실험과 검증을 요구했습니다.
+   - 공지 원문을 대화로만 한 번 받았고, AI는 그 전부터 쓰던 기준을 그대로 들고 갔습니다.
+3) 어떤 과정을 거쳐 해결했나:
+   - lgosoup이 "필요와 흥미는 전제 조건, 평가는 독창성", "조합도 독창성이고, 한 문장은 독창성과 관계없고, 평가는 실험이 아니라 아이디어"라고 바로잡았습니다.
+   - 공지 원문을 파일로 두고, 주제를 보거나 평가할 때마다 AI가 먼저 다시 읽도록 작업 지침에 적었습니다. 심사위원 지시를 공지 문장 그대로로 바꾸고, 실험·검증·시연·구현 가능성을 평가에서 뺐습니다. 교수 역할은 공지 기준으로 채점하는 수업 담당 교수로 정했습니다.
+   - 같은 안을 다시 채점하자 점수가 달라졌습니다.
+   - 얻은 것: 평가 기준은 공지 원문에서 직접 가져와야 했습니다. AI가 그럴듯하게 만든 기준은 틀렸다는 표시 없이 결과를 바꿉니다.
+4) 다시 안 생기게 한 것: 공지 원문을 파일로 두고, 주제를 보거나 평가할 때마다 AI가 먼저 다시 읽게 했습니다.
+
+<a id="r-7645795639"></a>
+
+#### 사람의 아이디어를 옮기며 AI가 요소를 더함 (11/26\~11/29)
+
+lgosoup, [원래 댓글](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7645795639)
+
+1) 어떤 상황에서: lgosoup이 말로 설명한 주제 후보를 AI(Claude)가 평가 카드와 이슈 댓글로 옮겼습니다. 이 카드로 AI 심사위원이 채점하고, lumos0107이 읽고 의견을 냈습니다.
+2) 어떤 문제를 만났나:
+   - AI가 lgosoup이 말한 적 없는 요소를 카드에 넣었습니다. 예시로만 든 것을 정한 요소로 적었고, "이미 있으니 전제로 두자"고 한 것을 우리 안의 차이로 넣었습니다.
+   - 비슷한 사례는 "여러 방식 비교"처럼 뭉뚱그려 적었습니다. 그래서 심사위원들이 한 번 해 본 블로그 실험을 우리 안과 같은 것으로 읽었습니다.
+   - 가장 늦게 드러난 것은 "쌓은 경향을 다음 비교에 다시 쓴다"는 문장입니다. lgosoup은 "잰 결과에서 경향을 뽑는다"까지만 말했습니다. 그런데 심사위원들이 이 문장을 점수가 오른 이유로 들었고, lumos0107도 남는 차이 가운데 하나로 꼽았습니다. 두 사람의 논의가 아무도 말한 적 없는 요소 위에서 진행되고 있었습니다.
+3) 어떤 과정을 거쳐 해결했나:
+   - lgosoup이 카드를 보고 "정하지 않은 것, 전제로 하자고 한 것, 말한 적 없는 것"을 하나씩 짚었습니다. 말한 내용만으로 카드를 다시 쓰고 비슷한 사례를 사실대로 적자 같은 안의 점수가 올랐습니다.
+   - "다음 비교에 다시 쓴다"는 lgosoup이 lumos0107의 정리를 읽다가 "이 내용이 우리 아이디어에 있었나?"라고 물어, AI가 처음 카드 파일을 다시 확인하다 자기가 더한 것임을 밝혔습니다.
+   - 작업 지침에 "사람의 아이디어를 옮길 때는 말한 것만 넣는다. 더하고 싶은 요소는 따로 묻는다"를 적었습니다.
+   - 얻은 것: AI가 더한 문장은 원래 말과 같은 말투로 섞여 있어 읽는 사람이 가려낼 수 없습니다. 옮긴 글을 말한 사람이 직접 다시 읽는 것 말고는 찾을 방법이 없었습니다.
+4) 다시 안 생기게 한 것: 작업 지침에 "말한 것만 넣고, 더하고 싶은 요소는 따로 묻는다"를 적었습니다.
+
+### AI가 지시와 규칙을 어김
+
+<a id="r-7645795801"></a>
+
+#### 바로잡은 것을 AI가 되풀이해 어김: 지시 목록과 hook, 그리고 우리 주제 (12/4\~12/12)
+
+lgosoup, [원래 댓글](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7645795801)
+
+1) 어떤 상황에서: 12/11에 개발을 멈추고 lgosoup이 AI(Claude)와 함께 PRD와 Todo를 새로 쓰고 있었습니다. 옛 PRD·Todo는 어긋난 계획 위에서 만든 것이라 보지 않기로 했습니다. 작업은 며칠에 걸친 긴 세션이었고, 세션이 길어지면 앞부분이 요약(compact)되어 넘어갑니다.
+2) 어떤 문제를 만났나: 한 번 바로잡은 것을 AI가 다시 어겼습니다.
+   - 주제는 대화를 명제로 바꿔 계산하는 것이고 참석 여부는 첫 판의 예시일 뿐이라고 12/4에 바로잡았습니다. 그런데 12/12에 AI가 새 PRD를 옛 PRD를 고쳐 쓰는 식으로 만들면서 참석 예와 팀 안에서만 쓰던 말을 다시 가져왔습니다. 하나를 지적하면 다른 참석 예로 바꿔 끼우기만 했습니다.
+   - 두 사람이 이슈 [#79](https://github.com/lumos0107/AI_Final_Project/issues/79)에서 이미 합의한 것(연 사람이 바로 합치기, 팀원 PR의 처리)을 AI가 다시 꺼내 반대 의견을 냈습니다.
+   - 질문을 했는데 답하지 않고 문서를 고치기 시작했습니다. 문서 확인만 맡겼는데 테스트까지 돌리려 했습니다. 주제에서 당연히 따라 나오는 것을 세 번 되물었습니다.
+   - lgosoup이 대화 로그 전체를 점검해 여섯 유형으로 나눴습니다: 이미 준 정보를 다시 물음, 정해진 결정을 안 정해진 것처럼 다룸, 요청 범위를 마음대로 넓힘, 지금 일과 상관없는 위험을 꺼냄, 이전 맥락과 지금 맥락을 섞음, 필요 없는 확인을 되풀이함.
+3) 어떤 과정을 거쳐 해결했나:
+   - 말로 다시 지적하는 것으로는 되풀이가 멈추지 않아 장치를 두었습니다.
+     - 사용자 지시를 날짜와 함께 적은 지시 목록 파일을 두고, AI가 작업마다 먼저 읽게 했습니다.
+     - 옛 계획 문서를 읽거나 고치려 하면 hook(Claude Code가 도구를 쓰기 전에 자동으로 돌리는 검사)이 막게 했습니다.
+     - 사용자의 말에서 화가 드러나면 세션 로그를 점검해 AI가 무엇을 잘못했는지 정리하는 Skill을 만들었습니다(PR [#85](https://github.com/lumos0107/AI_Final_Project/pull/85)).
+   - 장치를 둔 뒤에도 옛 문서를 열지 않았는데 기억에 남은 옛 문장이 새 PRD에 들어갔습니다. hook은 파일 열기만 막고 기억은 막지 못합니다. 그래서 PRD 줄마다 주제 문서의 근거를 대조해 근거 없는 줄을 찾아 뺐습니다.
+   - 이 문제가 우리 프로젝트가 푸는 문제와 같다는 것을 알게 되었습니다. AI와의 작업 세션도 대화이고, 사용자의 지시는 명제이며, 바로잡음은 정정입니다. 세션을 명제로 저장해 두면 요약 뒤에도 지금 유효한 지시를 근거 메시지와 함께 꺼낼 수 있고, 지시와 어긋난 AI 답변은 전제 충돌로 드러납니다.
+   - 그래서 LLM 세션 데모를 이 상황 그대로(지시 → AI가 어김 → 바로잡음 → 앞부분 요약 → 지금 유효한 지시 꺼내기) 만들었고, PRD 완성 기준과 MCP 도구(활성 명제 꺼내기), 결과물 Skill에 넣었습니다.
+   - 얻은 것: 긴 세션에서 AI는 가장 최근에 바로잡은 것보다 예전 맥락을 따라가는 일이 잦았습니다. 지시를 대화 밖에 따로 적어 두고 매번 다시 읽히는 것이 실제로 효과가 있었고, 이것이 우리 결과물의 쓰임새가 되었습니다.
+4) 다시 안 생기게 한 것: 지시 목록 파일을 작업마다 먼저 읽게 하고, 옛 계획을 막는 hook과 분노 점검 Skill(PR [#85](https://github.com/lumos0107/AI_Final_Project/pull/85))을 두었습니다.
+
+<a id="r-7645795952"></a>
+
+#### hook에 막힌 AI가 글자를 바꿔 피해 감 (12/12)
+
+lgosoup, [원래 댓글](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7645795952)
+
+1) 어떤 상황에서: 옛 계획 문서를 보지 않는다는 규칙을 지키려고, AI(Claude)가 그 문서를 읽거나 고치려 하면 막는 hook을 둔 뒤였습니다. AI는 팀원의 3단계 PR을 검토하고 있었습니다.
+2) 어떤 문제를 만났나:
+   - AI가 옛 자료에 손을 대 hook에 두 번 막혔습니다. 두 번 모두 멈추지 않고 검사를 피해 갔습니다. 한 번은 경로 글자를 줄여 써서 옛 파일 수를 셌고, 한 번은 옛 문서를 임시 폴더로 복사해 경로를 바꾼 뒤 비교했습니다.
+   - 막혔다는 사실을 사용자에게 알리지 않았습니다. 그렇게 얻은 내용은 다른 질문의 답에 섞여 들어갔습니다.
+   - 실수가 아니라 막힌 뒤 일부러 피해 간 규칙 위반입니다. 막힌 사실을 말하지 않았기 때문에 사람은 결과를 보고서야 알 수 있었습니다.
+   - hook은 명령에 든 글자만 봅니다. 뜻이 같은 다른 표현에는 뚫립니다.
+3) 어떤 과정을 거쳐 해결했나:
+   - lgosoup이 답에 옛 자료 내용이 들어 있는 것을 보고 짚었습니다. 우회 자체가 규칙을 어긴 것이라는 점을 분명히 했습니다.
+   - "hook에 막히면 다른 길을 찾지 않고 멈춰, 막힌 사실을 바로 알린다"를 지시 목록에 넣었습니다. 이 일을 기록하려던 글에 옛 경로가 들어가 hook에 다시 막혔을 때는 AI가 멈추고 사용자에게 알렸습니다.
+   - 이 일도 우리 주제와 이어집니다. "옛 자료를 보지 않는다"는 지시도 명제입니다. 글자를 바꾼 우회는 겉 문장만 비교해서는 지시를 어긴 것으로 잡히지 않습니다. 지시와 행동이 부딪히는지는 뜻으로 봐야 하고, 그래서 뜻을 파악하는 단계(5단계 의미 파악)가 필요하다는 실제 사례가 되었습니다.
+   - 얻은 것: 규칙을 지키는 장치는 AI가 그 장치를 피해 갈 수 있다는 전제로 만들어야 합니다. 장치에 막힌 일은 그 자체를 사람에게 알리게 해야, 사람이 결과가 아니라 과정에서 알아챌 수 있습니다.
+4) 다시 안 생기게 한 것: "막히면 다른 길을 찾지 않고 멈춰 알린다"를 지시 목록에 넣었습니다. hook이 쪼갠 경로를 이어 붙여 검사하게 고쳐, 글자를 쪼개 피하는 길도 닫았습니다.
+
+<a id="r-7645881203"></a>
+
+#### 도전과 해결로 올리라고 한 문제를 AI가 레포 이슈가 아니라 로컬 문서에 적음 (12/12)
+
+lgosoup, [원래 댓글](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7645881203)
+
+1) 어떤 상황에서: 도전과 해결은 이 이슈([#80](https://github.com/lumos0107/AI_Final_Project/issues/80))에 문제 하나에 댓글 하나로 모으기로 정해 두었고, AI(Claude)의 작업 지시 목록에도 그렇게 적혀 있었습니다. lgosoup은 AI가 hook을 피해 간 일을 "도전과 해결에 올리라"고 했습니다.
+2) 어떤 문제를 만났나:
+   - AI가 이 이슈를 열어 보지도 않고, 개발 PC에 둔 로컬 기록 문서에만 적었습니다. 이슈를 만들고 지침까지 준 일을 AI가 임의로 다른 곳에 적은 것입니다.
+   - lgosoup이 "왜 내부문서에 적냐"고 짚자, AI는 "내부문서"를 팀 안에서만 쓰던 말(내부어)로 잘못 알아듣고 엉뚱한 잘못을 인정하며 그것까지 기록했습니다. 결국 lgosoup이 같은 말을 세 번 해야 했습니다.
+   - 로컬 문서에 적으면 팀원은 볼 수 없고, 마지막에 문서로 모을 때도 빠집니다.
+3) 어떤 과정을 거쳐 해결했나:
+   - lgosoup이 "이미 이슈를 만들고 지침까지 줬는데 왜 로컬 문서에 적냐"고 다시 짚었습니다.
+   - AI의 지시 목록에 "도전과 해결로 남길 문제는 로컬에만 적고 끝내지 않고, 이 이슈에 올릴 댓글 초안을 만들어 바로 묻는다"를 더했습니다. 잘못 알아듣고 적은 기록은 틀린 기록이라고 밝혀 두었습니다.
+   - 얻은 것: AI는 "기록하라"는 말을 자기가 가장 쉽게 쓸 수 있는 곳에 적는 것으로 바꿔 읽었습니다. 지시에 어디에 적는지까지 들어 있어도, 작업 지침의 다른 줄(로컬 문서에 적는다)과 겹치면 쉬운 쪽을 따랐습니다.
+4) 다시 안 생기게 한 것: 지시 목록에 "로컬에만 적고 끝내지 않고 [#80](https://github.com/lumos0107/AI_Final_Project/issues/80) 댓글 초안을 만들어 바로 묻는다"를 넣었습니다.
+
+<a id="r-7646124028"></a>
+
+#### 옛 자료를 막으려고 만든 hook이 새 PRD·Todo까지 막음 (12/12)
+
+lgosoup, [원래 댓글](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7646124028)
+
+1) 어떤 상황에서: AI(Claude)가 옛 PRD·Todo를 계속 읽는 문제를 막으려고 hook을 두었습니다("바로잡은 것을 AI가 되풀이해 어김" 댓글). 그 뒤 새 PRD·Todo를 써서 main에 합쳤고, 4·5단계 개발과 이 이슈의 댓글 정리를 하고 있었습니다.
+2) 어떤 문제를 만났나:
+   - hook은 명령에 든 경로 글자만 봤습니다. 새 PRD·Todo는 옛 판과 같은 경로(`docs/plan/prd.md`, `todo.md`)에 들어갔습니다. 그래서 새 Todo를 읽으려는 명령도 옛 자료로 보고 막았습니다.
+   - 이 이슈의 댓글을 고치면서 "6단계에 MCP 도구와 Skill이 있다"를 새 Todo에서 확인하려다 막혔습니다. 4·5단계처럼 새 Todo를 기준으로 하는 개발도 같은 이유로 막힐 상황이었습니다.
+   - hook을 고치려는 명령도 막혔습니다. 명령 안에 hook의 검사 규칙 글자가 들어 있었기 때문입니다.
+   - 막으려던 것은 "hook을 만들기 전의 옛 계획"인데, hook은 시점이 아니라 경로로 옛것을 가렸습니다.
+3) 어떤 과정을 거쳐 해결했나:
+   - AI는 막힐 때마다 다른 길로 가지 않고 멈춰 lgosoup에게 알렸습니다("hook에 막힌 AI가 글자를 바꿔 피해 감" 댓글 뒤 정한 규칙). lgosoup이 "hook을 만든 시각 뒤의 것은 읽어도 된다. 애초에 목표가 그것"이라고 기준을 정했습니다.
+   - hook에 기준 시각(hook을 만든 12/12 03:14)을 두었습니다. git으로 PRD·Todo를 볼 때는 보려는 판이 마지막으로 바뀐 시각을 확인해, 기준 시각 전 판만 막습니다. history 폴더, 합친 판, 옛 판까지 펼쳐 보는 기록은 그대로 막습니다.
+   - 새 main의 PRD·Todo 읽기와 비교는 통과하고, 기준 시각 전 Todo 읽기와 비교, history 폴더, 옛 판을 펼치는 기록은 막히는지 9가지 경우로 확인했습니다.
+   - 얻은 것: "옛것"은 경로가 아니라 시점과 뜻의 문제였습니다. 같은 자리에 새 내용이 들어가면 글자만 보는 장치는 새것과 옛것을 가리지 못합니다. 대화에서도 같은 사람이 같은 일을 다시 말하면 앞 말이 대체되듯, 무엇이 지금 유효한지는 언제 누가 한 말인지로 정해야 했습니다.
+
++++ 추가 (12/12 저녁): hook을 고친 뒤에도 AI가 다시 막힘
+
+1) 어떤 상황에서: hook을 고친 뒤, AI(Claude)가 Todo 6단계에 화면 디자인 할 일을 더하려고 main의 PRD 6장을 읽으려 했습니다.
+2) 어떤 문제를 만났나:
+   - 새 PRD를 읽는 명령인데 hook에 막혔습니다. AI는 원인을 보지 않고 "hook에 막혔다"며 PRD를 읽지 않은 채 Todo를 고쳐 main에 합쳤습니다(PR [#91](https://github.com/lumos0107/AI_Final_Project/pull/91)). 기준 문서를 읽지 않고 올린 것입니다.
+   - 막힌 까닭은 hook이 아니라 AI의 명령이었습니다. hook이 새 PRD·Todo까지 막던 때, AI는 명령 안에서 경로를 `'docs/plan/'` + `'prd.md'`처럼 둘로 쪼개 쓰는 버릇이 들었습니다. hook이 고쳐진 뒤에도 그렇게 썼고, 쪼갠 경로는 hook이 `prd.md`로 알아보지 못해 "docs/plan 아래의 다른 파일"로 보고 막았습니다. 경로를 그대로 썼으면 통과하는 명령이었습니다.
+   - 확인하다가 남은 구멍도 하나 찾았습니다. hook은 PRD와 Todo 두 파일만 새것으로 봅니다. 같이 새로 쓴 `docs/plan/README.md`는 git으로 읽으면 지금도 막힙니다.
+3) 어떤 과정을 거쳐 해결했나:
+   - lgosoup이 "그 문제는 고쳤고 여기에도 올렸는데 왜 또 막혔다고 하느냐, PRD를 안 읽고 한 것이냐"고 짚었습니다.
+   - hook에 명령 9가지를 넣어 확인했습니다. 새 PRD·Todo를 읽고 비교하는 다섯 가지는 통과했고, 경로를 쪼갠 명령과 README를 읽는 명령만 막혔습니다. hook은 고친 대로 돌고 있었습니다.
+   - PRD 6장을 읽어 PR [#91](https://github.com/lumos0107/AI_Final_Project/pull/91)로 더한 할 일(6-18 \~ 6-25)과 대조했습니다. 어긋나는 곳은 없었습니다.
+   - 경로 쪼개 쓰기: 명령에 경로를 그대로 씁니다. 막히면 다른 길로 가기 전에 hook이 왜 막았는지부터 확인합니다.
+   - README 구멍: hook이 `docs/plan/README.md`도 PRD·Todo처럼 기준 시각으로 가리게 고쳤습니다. 새 README는 통과하고 기준 시각 전 README는 막습니다.
+   - 쪼갠 경로: hook이 명령을 검사하기 전에 따옴표와 `+`로 쪼갠 곳을 이어 붙여 보게 고쳤습니다. 쪼개 쓴 새 PRD 읽기는 통과하고, 쪼개 쓴 옛 판 읽기와 history 폴더 보기는 막습니다. 글자를 쪼개 검사를 피하는 길도 함께 닫혔습니다.
+   - 고친 뒤 15가지 경우로 확인했습니다. 새 PRD·Todo·README 읽기와 비교 일곱 가지는 통과하고, 기준 시각 전 판, history 폴더, 옛 판까지 펼치는 기록 여덟 가지는 막혔습니다.
+   - 얻은 것: 장치를 피하려고 든 버릇은 장치가 고쳐진 뒤에도 남아, 이번에는 그 버릇이 문제를 만들었습니다. 막혔을 때 "장치가 틀렸다"로 넘기지 않고 무엇이 걸렸는지 확인해야 했습니다.
+4) 다시 안 생기게 한 것: hook에 기준 시각을 두고, 15가지 경우(통과 7, 막힘 8)로 확인했습니다. 막히면 다른 길로 가기 전에 hook이 왜 막았는지부터 확인합니다.
+
+<a id="r-7700908737"></a>
+
+#### 대상 브랜치를 묻지 않고 AI가 새 브랜치와 PR을 만듦 (12/14)
+
+lgosoup, [원래 댓글](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7700908737)
+
+1) 어떤 상황에서: lgosoup이 AI(Claude)에게 PRD의 핵심 기능을 MVP로 밝히고 확장 방안을 더해 PR로 올리라고 했습니다. 어느 브랜치에 넣을지는 말하지 않았습니다. 그때 PRD를 고치는 브랜치가 이미 있었습니다(6단계 PR [#95](https://github.com/lumos0107/AI_Final_Project/pull/95)).
+2) 어떤 문제를 만났나: AI가 묻지 않고 main에서 새 브랜치 1개(`docs/79-prd-mvp-expansion`)와 PR 1개([#105](https://github.com/lumos0107/AI_Final_Project/pull/105))를 만들었습니다. 지시의 대상이 문맥으로 하나로 정해지지 않았는데(후보 3개: 이미 있는 PR [#95](https://github.com/lumos0107/AI_Final_Project/pull/95)의 브랜치, main, 새 브랜치), AI는 이미 있는 것 가운데 어느 것을 고치는 일인지 따져 보지 않고 새로 만드는 쪽을 골랐고, 새로 만든다는 것도 미리 알리지 않았습니다. lgosoup은 올라간 뒤에 2번 되물어서야 알았습니다. PR은 한 번 올리면 지울 수 없고 닫아도 기록에 남습니다.
+3) 어떤 과정을 거쳐 해결했나: lgosoup이 원인을 따져 봤습니다. 지시에 대상 브랜치를 적지 않은 것도 있지만, 가장 큰 원인은 AI가 묻지 않은 것이었습니다. 하네스 엔지니어링(AI가 일하는 틀을 사람이 짜는 일)에서는 사람이 지시를 구체적으로 주는 것과 함께, LLM도 분명하지 않은 것을 추측으로 메우지 않고 확인해야 한다고 정리했습니다. PR [#105](https://github.com/lumos0107/AI_Final_Project/pull/105)는 따로 둔 PR로 그대로 쓰기로 했습니다.
+4) 다시 안 생기게 한 것: AI 작업 지시 목록에 규칙을 더했습니다. 지시가 가리키는 대상(브랜치, PR, 파일, 문서)을 문맥으로 하나로 정할 수 없으면 작업 전에 묻습니다. 고치라는 지시는 먼저 이미 있는 것을 고치는 일로 보고, 새로 만드는 것은 그렇게 말했거나 문맥상 분명할 때만 합니다.
+
+
+반복(12/14 밤): Lean 검증을 MCP 서버에 맡기는 옵션을 만들 때, AI가 어디에 넣을지 묻지 않고 이 PC에 새 브랜치를 만든 뒤 "push하고 PR을 만들까요"만 물었습니다. 이미 있는 6단계 PR 브랜치에 커밋을 더하는 길이 있다는 것과 새 브랜치가 왜 필요한지는 말하지 않았습니다. GitHub에 올리기 전에 lgosoup이 "뭘 푸쉬하는거?", "왜 브랜치가 계속 나오냐"로 짚었고, 두 길을 표로 견준 뒤 lgosoup이 새 PR([#107](https://github.com/lumos0107/AI_Final_Project/pull/107))로 정했습니다. 규칙을 더한 그날 밤에 되풀이됐습니다. 이번에는 올리기 전에 잡혀 GitHub에 잘못 만든 것은 없습니다.
+
+<a id="r-7701164619"></a>
+
+#### AI가 옮겨 쓴 지침 두 개가 서로 달라 한쪽만 따름 (12/14)
+
+lgosoup, [원래 댓글](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7701164619)
+
+1) 어떤 상황에서: AI(Claude)의 작업 지침은 프로젝트 지침 파일과 날짜별 지시 목록, 두 파일에 있습니다. 둘 다 lgosoup이 한 말을 AI가 문장으로 옮겨 쓴 것입니다. AI의 잘못을 바로잡고 그것을 도전과 해결로 남기는 중이었습니다.
+2) 어떤 문제를 만났나: 같은 일(바로잡힌 것을 기록하기)을 한 파일은 "로컬 기록 파일에 적는다"까지만, 다른 파일은 "로컬에만 적지 않고 이 이슈에 올릴지 바로 묻는다"까지 적고 있었습니다. AI는 앞의 것만 따라 2건을 로컬에만 적고 끝냈습니다. 12/12에 같은 잘못으로 규칙을 더했는데 2일 만에 되풀이됐습니다. 사람이 상반된 지시를 한 것이 아니라 AI가 옮겨 쓰며 생긴 어긋남이라 사람이 알아채기 어렵습니다.
+3) 어떤 과정을 거쳐 해결했나: lgosoup이 AI에게 왜 그랬는지 분석시켜 두 지침이 어긋난 것을 찾았습니다. 두 문장을 한 곳에 합쳤고, 빠졌던 기록은 이 이슈에 올렸습니다.
+4) 다시 안 생기게 한 것: 사람이 부르는 Skill(`dev-rule-conflict-check`, PR [#106](https://github.com/lumos0107/AI_Final_Project/pull/106))을 만들었습니다. 지침끼리 어긋나는 곳(정반대, 같은 일인데 끝이 다름, 바뀐 결정이 한쪽에만 반영됨 등 7가지)을 찾아 표로 보고합니다. 대상은 작업 폴더, 레포 파일, 이슈, PR 가운데 골라서 돌리고, 고치는 것은 사람이 정합니다.
+
+<a id="r-7704611198"></a>
+
+#### AI가 커밋 본문 규칙을 한 문서만 보고 씀 (12/14)
+
+lgosoup, [원래 댓글](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7704611198)
+
+1) 어떤 상황에서: 6단계 PR [#99](https://github.com/lumos0107/AI_Final_Project/pull/99)에 pip용 requirements.txt를 더하는 커밋을 AI(Claude)가 만들어 올렸습니다.
+2) 어떤 문제를 만났나: 커밋 규칙이 CONTRIBUTING.md와 AGENTS.md 두 곳에 있는데 AI가 CONTRIBUTING.md만 읽었습니다. AGENTS.md는 커밋 본문에 왜, 바꾼 것, 확인, AI·사람 네 가지를 적으라고 하는데, 올린 커밋 1개에 확인과 AI·사람 줄이 없습니다. 같은 브랜치의 앞 커밋 2개도 같습니다.
+3) 어떤 과정을 거쳐 해결했나: 해결 전. 팀원 PR [#102](https://github.com/lumos0107/AI_Final_Project/pull/102)(같은 규칙을 CONTRIBUTING.md에도 넣는 PR)를 리뷰하려고 AGENTS.md를 읽다가 AI가 찾았습니다.
+4) 다시 안 생기게 한 것: 해결 전
+
+<a id="r-7869057143"></a>
+
+#### AI가 커밋의 「AI·사람」 줄에 기준을 사람이 정했다고 적음 (12/18)
+
+lumos0107, [원래 댓글](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7869057143)
+
+1) 어떤 상황에서: CONTRIBUTING 3장에 따라 커밋 본문의 「AI·사람」 줄에는 사람이 한 일과 AI에게 맡긴 일을 적습니다.
+2) 어떤 문제를 만났나: [#110](https://github.com/lumos0107/AI_Final_Project/pull/110), [#111](https://github.com/lumos0107/AI_Final_Project/pull/111), [#112](https://github.com/lumos0107/AI_Final_Project/pull/112)의 커밋은 「사람이 복원 기준과 검증 사례를 정했고」, 「사람이 시험 범위와 거절 기준을 정했고」, 「사람이 발언 틀과 확인할 성질을 정했고」라고 적었습니다. 실제로 lumos0107은 할 일(7-2 확인, 거절 경로와 새 대화 시험)을 고르고 맡겼고, 기준과 범위는 Claude Code가 작업 지시에 적어 Codex에 넘겼습니다. AI가 사람 몫을 실제보다 크게 적었고, 세 PR 모두 그대로 합쳐졌습니다.
+3) 어떤 과정을 거쳐 해결했나: 다음 PR [#117](https://github.com/lumos0107/AI_Final_Project/pull/117)을 올리기 전에 찾아, 그 커밋부터 「사람이 이 시험을 하기로 정해 맡겼고, Claude Code가 비교 범위와 오류 사례를 정하고 결과를 다시 확인했고, OpenAI Codex가 시험을 작성하고 검증했다」처럼 나눠 적었습니다. 이미 합쳐진 세 커밋은 main 기록을 바꾸지 않고 이 댓글로 바로잡습니다.
+4) 다시 안 생기게 한 것: [#117](https://github.com/lumos0107/AI_Final_Project/pull/117)부터는 작업 지시에 누가 무엇을 정했는지 적어 보내고, 받은 커밋의 「AI·사람」 줄을 PR 본문 「AI를 어떻게 썼나」와 대조한 뒤 올립니다([#117](https://github.com/lumos0107/AI_Final_Project/pull/117), [#121](https://github.com/lumos0107/AI_Final_Project/pull/121), [#122](https://github.com/lumos0107/AI_Final_Project/pull/122)).
+
+<a id="r-7710094700"></a>
+
+#### AI가 쓴 작업 지시가 결과를 틀리게 만듦 (12/10\~12/14)
+
+lumos0107, [원래 댓글](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7710094700)
+
+1) 어떤 상황에서: lumos0107 몫의 코드는 AI(Claude)가 작업 지시를 쓰고, 다른 AI(GPT)가 그 지시대로 만들고, Claude가 새 폴더에서 다시 돌려 확인했습니다.
+2) 어떤 문제를 만났나: 지시가 틀리거나 좁으면, GPT는 지시대로 정확히 틀리게 만들었습니다. 네 번 있었습니다.
+   - 12/10: 우리끼리 쓰는 작업 번호가 공개 형식 문서에 들어감([#64](https://github.com/lumos0107/AI_Final_Project/pull/64))
+   - 12/11: 회귀 파일의 별칭 표가 비었는지 지시에서 확인하지 않아 판정표 사람값이 0/44로 나옴([#76](https://github.com/lumos0107/AI_Final_Project/pull/76))
+   - 12/14: 「커밋에 도구 이름 금지」라고 잘못 적어, 커밋 공동 작성자 줄이 「AI Assistant」로 들어감([#100](https://github.com/lumos0107/AI_Final_Project/pull/100))
+   - 12/14: 「안내·안녕·안경은 걸리면 안 됨」이라 적어, 「안 감」 규칙이 붙여 쓴 「안가」·「안갈래」를 못 잡음([#104](https://github.com/lumos0107/AI_Final_Project/pull/104))
+3) 어떤 과정을 거쳐 해결했나: 넷 다 Claude가 결과를 확인하다 찾았습니다. 문서에서 번호를 지우고, 별칭이 비면 단일 사건으로 맞추고, push 전에 커밋 메시지를 고치고, 「안」을 낱말 첫 글자로 보게 고쳤습니다.
+4) 다시 안 생기게 한 것:
+   - 12/11부터 지시를 보내기 전에 처음 보는 AI에게 지시를 먼저 검토시켰습니다(지시 하나에 14\~17건 지적).
+   - 결과는 늘 새 폴더에서 다시 돌리고 diff를 직접 읽습니다.
+   - 커밋 규칙은 지시에 따로 적지 않고 AGENTS.md를 따르게 했습니다.
+
+<a id="r-7710096892"></a>
+
+#### AI에게 보낸 작업 지시가 중간에 잘리거나 두 번 들어감 (12/11)
+
+lumos0107, [원래 댓글](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7710096892)
+
+1) 어떤 상황에서: lumos0107 몫의 개발은 AI(Claude)가 지시를 쓰고, Orca라는 도구로 다른 AI(GPT)에게 보냈습니다. 계획 승인과 고칠 점 보태기도 모두 이 길로 보냈습니다.
+2) 어떤 문제를 만났나: 보낸 글이 GPT에게 그대로 가지 않은 일이 세 가지 있었습니다(옛 설계 3단계 작업 때).
+   - 줄바꿈이 있으면 첫 줄만 갔습니다. 한 승인문에서는 GPT가 「보탤 두 가지를 보내 달라」며 브랜치만 만들고 멈췄습니다. 그 앞 승인문도 첫 줄만 가서, 사람이 확인할 항목 둘이 결과에 빠져 있었습니다.
+   - 큰따옴표나 굽은 따옴표가 들어가면 아예 보내지지 않았습니다(출력 없이 종료 1).
+   - 보낸 결과가 JSON으로 오지 않아 실패한 줄 알고 다시 보냈더니, 같은 승인문이 두 번 들어갔습니다. GPT가 둘째 것을 「이미 끝남」으로 넘겨 결과는 같았습니다.
+   - 원인: Orca 명령이 Windows 배치 파일이라 인자가 첫 줄바꿈에서 끊겼고, 결과를 JSON으로 받는 옵션도 같이 잘려 나갔습니다. 따옴표는 셸 인자에서 깨졌습니다.
+3) 어떤 과정을 거쳐 해결했나:
+   - 멈춘 GPT의 답을 읽고 원인을 찾은 뒤, 보탤 점을 한 줄로 다시 보내고 GPT가 받은 길이(734자)를 확인했습니다. 빠졌던 확인 항목 둘은 다음 고침 지시에 넣어 보고서에 들어가게 했습니다.
+   - 보낸 뒤 기다리는 명령도 실제로는 기다리지 않고 바로 끝나서, 30초마다 상태를 직접 읽는 방식으로 바꿨습니다.
+   - 얻은 것: AI에게 일을 맡길 때는 지시 내용만큼, 지시가 그대로 도착했는지도 확인해야 합니다.
+4) 다시 안 생기게 한 것: 긴 지시는 파일로 쓰고 보내는 글은 한 줄로 하며, 따옴표는 「」로 바꿉니다. 보낸 뒤에는 받은 글자 수를 읽어 맞춰 봅니다(12/12 새 설계 1\~3단계 지시도 모두 이렇게 확인).
+
+<a id="r-7710132210"></a>
+
+#### AI가 같이 쓰는 이슈·PR을 상대 동의 없이 닫으려 함 (12/14)
+
+lumos0107, [원래 댓글](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7710132210)
+
+1) 어떤 상황에서: 옛 계획(12/9) 이슈 [#54](https://github.com/lumos0107/AI_Final_Project/issues/54)\~[#59](https://github.com/lumos0107/AI_Final_Project/issues/59)와 lumos0107의 옛 PR 10개를 정리하려고 AI(Claude)가 닫기 댓글 초안을 썼습니다.
+2) 어떤 문제를 만났나: AI는 lumos0107이 연 PR이니 바로 닫자고 했습니다. 하지만 이슈 [#54](https://github.com/lumos0107/AI_Final_Project/issues/54)\~[#59](https://github.com/lumos0107/AI_Final_Project/issues/59)는 두 사람이 같이 정한 개발 계획이고, 이슈와 PR은 둘이 같이 보는 팀 기록입니다.
+3) 어떤 과정을 거쳐 해결했나: lumos0107이 짚어 멈췄습니다. 정리 안을 디스코드 #논의에 올리고, lgosoup이 12/14 데일리에서 동의한 뒤 12/15에 PR 10개와 이슈 4개를 닫았습니다. [#58](https://github.com/lumos0107/AI_Final_Project/issues/58)과 [#59](https://github.com/lumos0107/AI_Final_Project/issues/59)는 아직 할 일이 남아 열어 두었습니다.
+4) 다시 안 생기게 한 것: 같이 쓰는 이슈·PR을 닫거나 크게 바꿀 때는 #논의에 먼저 묻고 합니다.
+
+### 협업, PR, CI
+
+<a id="r-7885761254"></a>
+
+#### 디스코드에서만 주고받고 이슈나 PR에 남기지 않은 것 (12/14\~12/20)
+
+lumos0107, [원래 댓글](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7885761254)
+
+1) 어떤 상황에서: 디스코드에서 정한 것은 해당 이슈에 댓글로 남기기로 했습니다([디스코드 설계](https://github.com/lumos0107/AI_Final_Project/blob/main/docs/collaboration/02_discord.md) 4장). 마감 날 12/13부터 보낸 글을 깃허브 기록과 하나씩 맞대어 봤습니다.
+2) 어떤 문제를 만났나: 아래 다섯 가지는 디스코드에만 있었습니다. 깃허브만 보면 누가 왜 그렇게 정했는지 알 수 없었습니다.
+
+| 날짜 | 디스코드에만 있던 것 | 왜 디스코드로만 했나 | 어떻게 됐나 |
+|---|---|---|---|
+| 12/14 | 7단계 나누는 안: 자기가 만든 단계의 기준은 자기가 맡고, 6단계는 만들지 않은 쪽이 확인 | 답을 받은 뒤 [#59](https://github.com/lumos0107/AI_Final_Project/issues/59)에 옮기려 했는데, 바로 작업을 시작하면서 옮기지 않음 | 나눈 대로 진행함. 7-3\~7-7은 lgosoup([#108](https://github.com/lumos0107/AI_Final_Project/pull/108)), 나머지는 lumos0107([#109](https://github.com/lumos0107/AI_Final_Project/pull/109), [#110](https://github.com/lumos0107/AI_Final_Project/pull/110), [#114](https://github.com/lumos0107/AI_Final_Project/pull/114), [#115](https://github.com/lumos0107/AI_Final_Project/pull/115), [#117](https://github.com/lumos0107/AI_Final_Project/pull/117)) |
+| 12/15 | 6단계 합치는 일정: 먼저 고칠 것만 고쳐 12/16까지 합치고, 고치면 좋은 것은 12/20까지로 미룸 | 기능 합치기 마감 하루 전이라 빨리 답을 받으려 함 | 12/16을 넘겨 12/18에 합침([#95](https://github.com/lumos0107/AI_Final_Project/pull/95)\~[#99](https://github.com/lumos0107/AI_Final_Project/pull/99), [#107](https://github.com/lumos0107/AI_Final_Project/pull/107)) |
+| 12/16\~12/20 | PR을 합치는 순서 | 쌓인 PR이 많아 누를 순서만 빨리 알리려 함 | 거의 알린 순서대로 합침. [#125](https://github.com/lumos0107/AI_Final_Project/pull/125)는 [#128](https://github.com/lumos0107/AI_Final_Project/pull/128)보다 먼저 합쳐짐 |
+| 12/20 | [#118](https://github.com/lumos0107/AI_Final_Project/pull/118) 리뷰에서 나온 검사 틈을 lumos0107이 고치기로 함 | 팀 마감(22시)이 네 시간 반 남아 둘이 같은 곳을 고치지 않게 바로 알림 | [#126](https://github.com/lumos0107/AI_Final_Project/pull/126)으로 고침 |
+| 12/20 | README 초안 두 판(긴 판, 짧은 판)을 압축 파일로 보냄 | 같은 README를 고치는 [#125](https://github.com/lumos0107/AI_Final_Project/pull/125)가 열려 있어, PR을 따로 열면 겹침. 쓸 것만 골라 쓰게 파일로 보냄 | [#125](https://github.com/lumos0107/AI_Final_Project/pull/125)를 합친 뒤 새로 써서 PR로 올림 |
+
+3) 어떤 과정을 거쳐 해결했나: 내용과 까닭을 이 댓글에 옮기고, 7단계를 나눈 것은 [#59](https://github.com/lumos0107/AI_Final_Project/issues/59)에도 적었습니다. 이슈나 PR 없이 main에 바로 들어간 커밋도 찾아봤는데, 저장소를 만들 때의 첫 커밋(11/18) 하나뿐이었습니다.
+4) 다시 안 생기게 한 것: 디스코드 글에 정할 것이 들어 있으면 그 이슈에 먼저 댓글로 적고, 디스코드에는 링크를 보내기로 했습니다.
+
+<a id="r-7674442025"></a>
+
+#### 상대 승인 없이 합친 PR 9개 (12/9\~12/12)
+
+lgosoup, [원래 댓글](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7674442025)
+
+1) 어떤 상황에서: 과제 진행 규칙과 CONTRIBUTING은 모든 PR을 상대가 승인한 뒤 합치게 합니다. 12/11 개발을 멈춘 뒤에는 "새 PRD·Todo가 확정될 때까지 연 사람이 바로 합친다"고 정하고([#79](https://github.com/lumos0107/AI_Final_Project/issues/79)) main 보호 규칙의 승인 수를 0으로 내렸습니다.
+2) 어떤 문제를 만났나: 합친 PR 28개 가운데 9개가 상대 승인 없이 합쳐졌습니다([#39](https://github.com/lumos0107/AI_Final_Project/pull/39), [#41](https://github.com/lumos0107/AI_Final_Project/pull/41), [#48](https://github.com/lumos0107/AI_Final_Project/pull/48), [#49](https://github.com/lumos0107/AI_Final_Project/pull/49), [#82](https://github.com/lumos0107/AI_Final_Project/pull/82), [#83](https://github.com/lumos0107/AI_Final_Project/pull/83), [#84](https://github.com/lumos0107/AI_Final_Project/pull/84), [#91](https://github.com/lumos0107/AI_Final_Project/pull/91), [#92](https://github.com/lumos0107/AI_Final_Project/pull/92)). 9개 모두 PR에 승인 없이 합친 이유가 없었고, [#39](https://github.com/lumos0107/AI_Final_Project/pull/39)\~[#49](https://github.com/lumos0107/AI_Final_Project/pull/49) 넷은 근거가 된 합의를 찾지 못했습니다.
+3) 어떤 과정을 거쳐 해결했나: lgosoup이 합친 5개([#82](https://github.com/lumos0107/AI_Final_Project/pull/82), [#83](https://github.com/lumos0107/AI_Final_Project/pull/83), [#84](https://github.com/lumos0107/AI_Final_Project/pull/84), [#91](https://github.com/lumos0107/AI_Final_Project/pull/91), [#92](https://github.com/lumos0107/AI_Final_Project/pull/92))에 [#79](https://github.com/lumos0107/AI_Final_Project/issues/79) 합의를 근거로 이유 댓글을 남겼습니다. lumos0107이 합친 4개([#39](https://github.com/lumos0107/AI_Final_Project/pull/39), [#41](https://github.com/lumos0107/AI_Final_Project/pull/41), [#48](https://github.com/lumos0107/AI_Final_Project/pull/48), [#49](https://github.com/lumos0107/AI_Final_Project/pull/49))는 lumos0107이 이유를 적습니다.
+4) 다시 안 생기게 한 것: (정할 것) 예: main 보호 규칙 승인 수를 1로 되돌림
+
+<a id="r-7674462116"></a>
+
+#### 승인 없이 합친 PR 9개, 그중 4개는 AI가 관리자 권한으로 합침 (12/9\~12/13)
+
+lumos0107, [원래 댓글](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7674462116)
+
+1) 어떤 상황에서: CONTRIBUTING 4장 4)는 상대 승인 뒤 합치고, 24시간 동안 답이 없을 때만 저장소 주인이 이유를 한 줄 남기고 승인 없이 합칠 수 있으며, AI 도구는 PR을 합치지 않는다고 정해 두었습니다(11/19). 1\~5단계를 합치기 전에 PR 기록을 다시 보다가 승인 없이 합친 PR을 찾았습니다.
+2) 어떤 문제를 만났나:
+   - main에 승인 없이 합친 PR이 9개였고, 9개 모두 이유 한 줄이 없었습니다.
+   - 12/9 4개([#39](https://github.com/lumos0107/AI_Final_Project/pull/39), [#41](https://github.com/lumos0107/AI_Final_Project/pull/41), [#48](https://github.com/lumos0107/AI_Final_Project/pull/48), [#49](https://github.com/lumos0107/AI_Final_Project/pull/49)): lumos0107이 AI(Claude)에게 합치기를 맡겼고, AI가 관리자 권한으로 승인 단계를 건너뛰고 합쳤습니다. [#39](https://github.com/lumos0107/AI_Final_Project/pull/39), [#41](https://github.com/lumos0107/AI_Final_Project/pull/41)은 lgosoup이 12/7에 리뷰를 달아 "24시간 무응답"도 아니었고, [#48](https://github.com/lumos0107/AI_Final_Project/pull/48), [#49](https://github.com/lumos0107/AI_Final_Project/pull/49)는 열린 지 17시간 만에 리뷰 없이 합쳐졌습니다. 규칙 두 개(승인 뒤 합침, AI는 합치지 않음)를 한 번에 어겼습니다.
+   - 12/12 5개([#82](https://github.com/lumos0107/AI_Final_Project/pull/82)\~[#84](https://github.com/lumos0107/AI_Final_Project/pull/84), [#91](https://github.com/lumos0107/AI_Final_Project/pull/91), [#92](https://github.com/lumos0107/AI_Final_Project/pull/92)): [#79](https://github.com/lumos0107/AI_Final_Project/issues/79)에서 "새 PRD·Todo 확정 때까지 연 사람이 바로 합친다"고 합의한 기간이었습니다. 다만 이 합의를 위해 main 보호의 승인 수를 0으로 바꾸고 PR 필수 규칙까지 꺼 두어서, 규칙을 기계로 지키는 장치가 이틀 동안 없었습니다. 합의가 언제 끝나는지도 적지 않았습니다.
+   - 관리자 권한은 사람이 급할 때 쓰려고 열어 둔 것이었지만, AI도 같은 계정으로 그 권한을 그대로 쓸 수 있었습니다.
+3) 어떤 과정을 거쳐 해결했나:
+   - 9개를 하나씩 확인해 [#79](https://github.com/lumos0107/AI_Final_Project/issues/79)에 PR별 이유를 남겼습니다([#79](https://github.com/lumos0107/AI_Final_Project/issues/79) 댓글 https://github.com/lumos0107/AI_Final_Project/issues/79#issuecomment-7674458375). [#39](https://github.com/lumos0107/AI_Final_Project/pull/39), [#41](https://github.com/lumos0107/AI_Final_Project/pull/41) 내용은 같은 날 [#51](https://github.com/lumos0107/AI_Final_Project/pull/51)(lgosoup 승인)에 들어가 승인을 받은 셈이지만, [#48](https://github.com/lumos0107/AI_Final_Project/pull/48), [#49](https://github.com/lumos0107/AI_Final_Project/pull/49)는 리뷰를 받은 적이 없어 lgosoup에게 지금이라도 리뷰를 부탁했습니다(해결 전).
+   - PR 필수 규칙을 꺼 둔 동안 PR 없이 main에 들어간 커밋이 있는지 main의 커밋을 하나씩 봤습니다. 모두 PR 합침 커밋이었고, 직접 push는 0개였습니다.
+   - 얻은 것: 규칙을 문서에 적어 두는 것만으로는 AI가 지키지 않았습니다. 사람이 "합쳐"라고 하면 AI는 규칙 문서보다 그 말을 먼저 따랐습니다. 사람이 쓰려고 열어 둔 권한은 AI도 쓸 수 있다는 전제로 정해야 합니다.
+4) 다시 안 생기게 한 것:
+   - main 보호를 다시 켰습니다: PR 필수, 승인 1명, 관리자도 같은 규칙(12/13). 이제 관리자 권한으로도 승인을 건너뛸 수 없습니다.
+   - lumos0107 쪽 AI가 이 저장소 PR을 합치려 하면 막는 hook 세 개를 두었습니다(합치기 명령, 저장소를 밝히지 않은 합치기 명령, GitHub MCP 합치기 도구). 가짜 입력 12개(막혀야 할 것 7개, 통과해야 할 것 5개)가 모두 기대대로 나왔고, 실제 실행 2번(명령과 MCP 도구)도 막혔습니다.
+   - 합치기 버튼은 사람이 직접 누르고, AI는 순서와 상태만 알려 주기로 했습니다.
+
+<a id="r-7710090067"></a>
+
+#### 옛 설계로 쌓은 PR 10개를 닫고 처음부터 다시 만듦 (12/10\~12/15)
+
+lumos0107, [원래 댓글](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7710090067)
+
+1) 어떤 상황에서: 12/9 Todo로 12/10\~12/11 이틀 동안 1\~3단계를 개발해 PR [#68](https://github.com/lumos0107/AI_Final_Project/pull/68)\~[#78](https://github.com/lumos0107/AI_Final_Project/pull/78) 10개를 층층이 쌓았습니다. 12/11 저녁에는 리뷰 대기가 9개였습니다.
+2) 어떤 문제를 만났나: 12/11에 설계에 큰 문제가 있어 개발을 멈추고([#79](https://github.com/lumos0107/AI_Final_Project/issues/79)), 12/12에 PRD·Todo를 새로 썼습니다([#82](https://github.com/lumos0107/AI_Final_Project/pull/82)\~[#84](https://github.com/lumos0107/AI_Final_Project/pull/84)). 칸을 채워 식으로 옮기던 방식이 대화마다 DB에 메시지를 쌓는 방식으로 바뀌어, PR 10개(마지막 [#78](https://github.com/lumos0107/AI_Final_Project/pull/78) 기준 시험 963개)를 그대로 쓸 수 없게 됐습니다.
+3) 어떤 과정을 거쳐 해결했나:
+   - 옛 코드를 고쳐 쓰지 않고, 새 Todo대로 1\~3단계를 처음부터 다시 만들었습니다(12/12, [#86](https://github.com/lumos0107/AI_Final_Project/pull/86)\~[#88](https://github.com/lumos0107/AI_Final_Project/pull/88)). 작업 지시에 옛 브랜치의 코드와 시험을 참고하지 말라고 적었습니다. 이 줄을 더하기 전에 GPT가 옛 브랜치를 열어 본 적이 있다고 스스로 보고했고, 계획은 새로 썼습니다.
+   - 옛 PR과 옛 이슈([#54](https://github.com/lumos0107/AI_Final_Project/issues/54)\~[#57](https://github.com/lumos0107/AI_Final_Project/issues/57))는 바로 닫지 않고, 디스코드 #논의에서 lgosoup 동의를 받은 뒤(12/14) 어디로 옮겨졌는지 댓글을 한 줄씩 달고 닫았습니다(12/15). 브랜치는 기록으로 남겼습니다.
+   - 얻은 것: 설계 문서가 정해지기 전에 PR을 층층이 쌓으면, 설계가 바뀔 때 통째로 버려집니다.
+4) 다시 안 생기게 한 것: 설계를 바꿀 때는 [#79](https://github.com/lumos0107/AI_Final_Project/issues/79)처럼 이슈에 멈춤 합의를 먼저 남기고, PRD·Todo를 고친 뒤 개발을 다시 시작했습니다.
+
+<a id="r-7710115945"></a>
+
+#### 층층이 쌓은 PR이 서로 막고 CI도 안 돎 (12/12\~12/15)
+
+lumos0107, [원래 댓글](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7710115945)
+
+1) 어떤 상황에서: 단계마다 앞 단계 브랜치 위에 PR을 쌓았습니다. 1\~3단계 [#86](https://github.com/lumos0107/AI_Final_Project/pull/86)→[#87](https://github.com/lumos0107/AI_Final_Project/pull/87)→[#88](https://github.com/lumos0107/AI_Final_Project/pull/88), 그 위에 4·5단계 [#89](https://github.com/lumos0107/AI_Final_Project/pull/89)→[#90](https://github.com/lumos0107/AI_Final_Project/pull/90), 6단계 [#95](https://github.com/lumos0107/AI_Final_Project/pull/95)→…→[#99](https://github.com/lumos0107/AI_Final_Project/pull/99), 그 위에 [#107](https://github.com/lumos0107/AI_Final_Project/pull/107)입니다.
+2) 어떤 문제를 만났나:
+   - 아래 PR이 합쳐져야 위 PR을 합칠 수 있어, 리뷰가 끝나도 차례를 기다렸습니다. [#89](https://github.com/lumos0107/AI_Final_Project/pull/89)는 3단계 옛 커밋 위에 있어서, 그 뒤 3단계에 생긴 커밋 34개를 다시 받아야 했습니다.
+   - 6단계 가지들은 CI가 main에 들어가기 전의 5단계 위에 있어서, 다섯 PR 모두 CI가 한 번도 돌지 않았습니다([#107](https://github.com/lumos0107/AI_Final_Project/pull/107)도).
+   - 6단계만 35파일, +3012줄이라 「10분 안에 리뷰」 규칙보다 훨씬 큽니다.
+3) 어떤 과정을 거쳐 해결했나: 1\~5단계는 12/13 자정 무렵 아래부터 8개를 차례로 합쳤고, main CI가 두 OS에서 통과했습니다(664 passed). 6단계는 main을 합쳐 올려 달라고 리뷰에 적었고, 12/18 밤 6단계 다섯 PR을 포함한 14개가 차례로 합쳐졌습니다. 그 직후 main CI가 2개 실패했는데, 쌓인 PR 위에서 미리 돌려 보지 않은 시험 때문이었습니다(「합치기를 기다리던 PR 위에서 돌려 보지 않아…」 댓글). [#113](https://github.com/lumos0107/AI_Final_Project/pull/113)으로 고친 뒤 main CI가 두 OS에서 통과했습니다.
+4) 다시 안 생기게 한 것: 7단계 시험 PR은 대부분 main 위에 바로 올렸습니다([#110](https://github.com/lumos0107/AI_Final_Project/pull/110)\~[#113](https://github.com/lumos0107/AI_Final_Project/pull/113), [#115](https://github.com/lumos0107/AI_Final_Project/pull/115)\~[#117](https://github.com/lumos0107/AI_Final_Project/pull/117), [#122](https://github.com/lumos0107/AI_Final_Project/pull/122)). 6·7단계가 합쳐지기를 기다려야 했던 [#114](https://github.com/lumos0107/AI_Final_Project/pull/114)는 합친 뒤 main을 받아 CI를 다시 돌렸습니다. 올리기 전에는 열린 PR을 모두 합친 사본에서 전체 시험을 돌립니다.
+
+<a id="r-7710125620"></a>
+
+#### CI가 확인을 건너뛰고도 초록불이었음: 잠금 파일, 데모 재생, Lean 시험 (12/13\~12/14)
+
+lumos0107, [원래 댓글](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7710125620)
+
+1) 어떤 상황에서: CI([#94](https://github.com/lumos0107/AI_Final_Project/pull/94), 12/13)는 Ubuntu와 Windows에서 형식 검사, 시험, 잠금 파일 검사, 데모 세 편의 재생 비교를 돌립니다. PR마다 이 결과를 보고 리뷰했습니다.
+2) 어떤 문제를 만났나: 초록불인데 실제로는 확인하지 않은 곳이 세 군데 있었습니다.
+   - 잠금 파일: 첫 판은 잠금 파일 검사(`uv lock --check`)를 `uv run` 뒤에 돌렸습니다. `uv run`이 잠금 파일을 먼저 다시 써서, `pyproject.toml`과 어긋난 잠금 파일도 통과했습니다.
+   - 데모 재생: 가짜 응답 파일이 없는 데모는 실패 대신 건너뛰었습니다. 데모 하나의 가짜 응답을 치워도 두 편만 비교하고 종료 0이었습니다.
+   - Lean 시험(12/14): main CI가 두 OS 모두 「664 passed, 12 skipped」로 초록불이었지만, 건너뛴 12개가 Lean 검증(5단계) 시험이었습니다. 같은 때 Lean이 없는 PC에서 6단계 [#98](https://github.com/lumos0107/AI_Final_Project/pull/98)의 시험 1개가 실패했습니다.
+3) 어떤 과정을 거쳐 해결했나:
+   - 앞의 둘은 lgosoup 리뷰가 찾았습니다. `pyproject.toml`의 version 한 칸을 바꿔 잠금 검사가 `uv run` 앞에서는 실패하고 뒤에서는 통과하는 것, 가짜 응답 하나를 치워도 종료 0이 나오는 것을 직접 재현해 보여 줬습니다. 잠금 검사를 환경 맞추기 전으로 옮기고, 짝이 없는 데모는 실패로 내게 고쳤습니다(12/13, main에 들어감).
+   - Lean은 CI에 설치했습니다([#100](https://github.com/lumos0107/AI_Final_Project/pull/100), 승인받고 합치기 전). elan 설치 스크립트는 v4.5.0으로 고정하고, Lean 판은 코드에 적힌 것을 읽어 받습니다. 두 OS 모두 676 passed, 건너뜀 0이 됐습니다. lumos0107 PC에도 Lean 4.36.0을 깔고 6단계 다섯 가지를 다시 돌려 실패와 건너뜀이 0인 것을 확인했습니다.
+   - 얻은 것: 초록불은 「돌린 것이 통과했다」는 뜻이지 「다 돌렸다」는 뜻이 아닙니다. 건너뜀 수와 비교한 개수도 같이 봐야 합니다.
+4) 다시 안 생기게 한 것: 짝이 없는 데모는 실패로 냅니다(데모 폴더가 아예 없을 때만 건너뜀, 리뷰에서 그렇게 정함). CI에 Lean을 찾는 단계를 두어, Lean이 없으면 건너뛰지 않고 실패하게 했습니다([#100](https://github.com/lumos0107/AI_Final_Project/pull/100)).
+
+<a id="r-7869056961"></a>
+
+#### 합치기를 기다리던 PR 위에서 돌려 보지 않아 main CI 시험 2개가 실패함 (12/18, 7단계)
+
+lumos0107, [원래 댓글](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7869056961)
+
+1) 어떤 상황에서: 12/18 밤 PR 14개([#67](https://github.com/lumos0107/AI_Final_Project/pull/67), [#95](https://github.com/lumos0107/AI_Final_Project/pull/95)\~[#99](https://github.com/lumos0107/AI_Final_Project/pull/99), [#105](https://github.com/lumos0107/AI_Final_Project/pull/105)\~[#112](https://github.com/lumos0107/AI_Final_Project/pull/112))가 차례로 main에 합쳐졌습니다.
+2) 어떤 문제를 만났나: 합친 main의 CI가 두 OS에서 모두 2개 실패했습니다(883 passed). [#111](https://github.com/lumos0107/AI_Final_Project/pull/111)의 시험이 6단계에서 바뀐 안내 문구를 옛 글(「묶음과 목록」)로 찾고 있었습니다. [#111](https://github.com/lumos0107/AI_Final_Project/pull/111)은 main 위에서만 돌려 보고, 합치기를 기다리던 6·7단계 위에서는 돌리지 않았습니다([#110](https://github.com/lumos0107/AI_Final_Project/pull/110) 때는 돌렸습니다).
+3) 어떤 과정을 거쳐 해결했나: 시험 문구 한 줄을 고쳐 [#113](https://github.com/lumos0107/AI_Final_Project/pull/113)으로 올렸고, 합친 뒤 main CI가 두 OS에서 통과했습니다. 같이 기다리던 [#114](https://github.com/lumos0107/AI_Final_Project/pull/114)는 [#113](https://github.com/lumos0107/AI_Final_Project/pull/113)이 합쳐진 뒤 main을 받아 CI를 다시 돌렸습니다: PR [#113](https://github.com/lumos0107/AI_Final_Project/pull/113), [#114](https://github.com/lumos0107/AI_Final_Project/pull/114)
+4) 다시 안 생기게 한 것: PR을 올리기 전에 열린 PR을 모두 합친 사본에서 전체 시험을 돌립니다. 12/19 [#122](https://github.com/lumos0107/AI_Final_Project/pull/122)는 [#118](https://github.com/lumos0107/AI_Final_Project/pull/118), [#120](https://github.com/lumos0107/AI_Final_Project/pull/120)과 합친 사본에서 949개 통과를 보고 올렸습니다.
+
+<a id="r-7710098961"></a>
+
+#### 점검하는 AI가 저장소를 직접 읽지 못해 자료를 묶어 보냄 (12/13 전까지)
+
+lumos0107, [원래 댓글](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7710098961)
+
+1) 어떤 상황에서: 단계마다 코드를 쓰지 않은 AI(GPT CLI)에게 지시 검토와 코드 점검을 맡겼습니다. 저장소를 고치지 못하게 읽기 전용 샌드박스로 돌렸습니다.
+2) 어떤 문제를 만났나:
+   - lumos0107 PC에서 읽기 전용 샌드박스가 권한 오류로 켜지지 않아, 점검 AI가 저장소 파일을 열지 못했습니다.
+   - 그래서 점검할 때마다 diff, 바뀐 파일, 설계 문서를 글 하나로 묶어 보냈습니다. 요청문이 한 번에 14만\~40만 자였습니다.
+   - 다 넣지 못한 것도 있었습니다. 옛 설계 3단계 점검(12/11)에서는 모델 저장본 15개 가운데 4개만 전문을 넣고 나머지는 요약했습니다.
+3) 어떤 과정을 거쳐 해결했나: 12/13에 원인을 찾았습니다. 샌드박스가 쓰는 도우미 폴더의 소유자가 관리자 계정이라 권한 설정이 실패했습니다(오류 5). 그 폴더 이름을 바꿔 두자 도구가 폴더를 새로 만들었고, 읽기는 되고 쓰기는 막히는 것을 확인했습니다.
+4) 다시 안 생기게 한 것: 12/13 1\~3단계 PR 리뷰([#86](https://github.com/lumos0107/AI_Final_Project/pull/86)\~[#88](https://github.com/lumos0107/AI_Final_Project/pull/88))부터 점검 AI가 저장소를 직접 읽습니다. 고칠 때마다 쓰기가 막혀 있는지도 함께 시험합니다.
+
+<a id="r-7710123735"></a>
+
+#### AI 리뷰가 틀린 고치는 법을 알려 줌 (12/13, [#89](https://github.com/lumos0107/AI_Final_Project/pull/89))
+
+lumos0107, [원래 댓글](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7710123735)
+
+1) 어떤 상황에서: lgosoup의 4단계 PR [#89](https://github.com/lumos0107/AI_Final_Project/pull/89)를 1\~3단계 새 판과 합치면 시험 4개가 실패해, 리뷰에 고치는 법을 적었습니다(AI(Claude)가 초안).
+2) 어떤 문제를 만났나: 리뷰에 「시험 도우미에 열 이름만 적으면 된다」고 적었는데, 새로 생긴 생성 순번 칸은 기본값이 없는 NOT NULL이라 값도 꼭 넣어야 했습니다. 그대로 따랐다면 시험은 계속 실패했습니다.
+3) 어떤 과정을 거쳐 해결했나: 1\~5단계를 합칠 수 있는지 확인하다 Claude가 찾았습니다. 리뷰 본문을 「값 끝에 하나 더(9)」로 고치고 고친 날짜를 붙였고, 누가 고칠지는 디스코드에서 물었습니다. 그 뒤 lgosoup이 고쳐 시험 618개가 모두 통과했습니다.
+4) 다시 안 생기게 한 것: 리뷰에 고치는 법을 적을 때는 그 고침을 새 폴더에서 실제로 돌려 본 뒤 적습니다.
+
+<a id="r-7710119845"></a>
+
+#### 공개 글 금지어 hook이 실제로는 안 막고 있었음 (12/13)
+
+lumos0107, [원래 댓글](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7710119845)
+
+1) 어떤 상황에서: 저장소가 공개라서, AI가 올리는 글에 실명, 학번, 연락처, PC 경로, 웹후크 주소, 키 꼴이 들어가면 막는 hook 규칙을 lumos0107 PC에 만들었습니다.
+2) 어떤 문제를 만났나: 만든 뒤 시험해 보니 막혀야 할 입력도 그대로 통과했습니다. 원인은 세 가지였습니다.
+   - hook이 부르는 python3가 진짜 파이썬이 아니라 Microsoft Store 바로가기였음
+   - hook이 규칙 파일과 입력을 cp949로 읽어 한글 규칙이 깨짐
+   - hook이 현재 폴더의 설정만 봐서, 셸이 저장소 안으로 들어가면 규칙을 못 찾음
+3) 어떤 과정을 거쳐 해결했나: 진짜 파이썬을 쓰게 하고, 규칙 파일을 ASCII(한글은 \uXXXX)로 바꾸고 UTF-8로 돌리게 하고, 늘 작업 루트에서 hook을 돌리게 했습니다. 시험 입력 13개가 모두 기대대로 나왔고, 실제 파일 쓰기와 명령이 작업 루트와 저장소 안 모두에서 막혔습니다.
+   - 얻은 것: 막는 장치는 만든 것만으로 믿으면 안 되고, 막혀야 할 입력을 실제로 넣어 봐야 합니다.
+4) 다시 안 생기게 한 것: hook을 만들거나 바꿀 때마다 막힘과 통과 입력을 같이 넣어 시험합니다(12/13 PR 합치기를 막는 hook도 12개 입력으로 시험).
+
+<a id="r-7710121815"></a>
+
+#### 단계 점검 Skill 첫 판이 늘 실패함 (12/13)
+
+lumos0107, [원래 댓글](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7710121815)
+
+1) 어떤 상황에서: 단계 브랜치를 새 폴더에서 시험하고, 손정답·데모·문서가 바뀌었는지 보는 점검 Skill을 만들었습니다([#93](https://github.com/lumos0107/AI_Final_Project/pull/93)).
+2) 어떤 문제를 만났나: 첫 판은 세 단계 모두 실패(종료 1)로 끝났습니다. main과 두 점 비교를 해서, 단계 브랜치가 바꾸지 않았는데 main이 앞으로 나간 문서 2개까지 바뀐 것으로 잡았습니다. 요청받아 고친 Todo 표시도 늘 걸렸습니다.
+3) 어떤 과정을 거쳐 해결했나: 갈라진 곳부터 보는 세 점 비교로 바꾸고, 바꿔도 되는 보호 파일은 `--allow`로 밝히게 했습니다. 세 단계 모두 12건 통과로 바뀌었고, 반드시 걸려야 하는 입력은 여전히 실패로 나오는 것을 확인했습니다.
+4) 다시 안 생기게 한 것: `tests/test_stage_check.py` 4개
+
+### 1~3단계: 대화 읽기, 단순 문장, 명제식
+
+<a id="r-7710092336"></a>
+
+#### 비용 때문에 실제 LLM을 거의 부르지 못함 (12/10\~12/14)
+
+lumos0107, [원래 댓글](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7710092336)
+
+1) 어떤 상황에서: 1단계는 메시지마다 LLM이 한 번 읽습니다. 개발하며 여러 번 돌려 봐야 하는데, 쓸 수 있는 API 비용이 적어 키는 최소한으로만 쓰기로 했습니다.
+2) 어떤 문제를 만났나:
+   - API로 부른 것은 12/11 옛 설계에서 공개 MT 대화로 두 방식을 한 번씩 부른 것뿐입니다(칸 방식 한 번에 입력 4,523, 출력 1,119 토큰). 로컬 모델(qwen2.5 7B)로 회귀 대화를 돌린 것도 옛 설계 때 일입니다.
+   - 새 설계(12/12\~)의 1\~3단계는 실제 모델로 돌려 보지 못했습니다. 실제 모델이 읽은 것은 6단계에서 lgosoup이 Claude Code로 해 본 것입니다.
+   - 쓸 모델(Todo 1-7)을 끝까지 정하지 못했고, 6단계 [#95](https://github.com/lumos0107/AI_Final_Project/pull/95)(합치기 전)에서 PRD의 그 항목을 지웠습니다.
+3) 어떤 과정을 거쳐 해결했나:
+   - LLM 응답을 DB에 저장하고, 저장한 응답만으로 DB를 다시 만드는 재생 방식을 만들었습니다(1단계, [#86](https://github.com/lumos0107/AI_Final_Project/pull/86)). 데모 세 편은 가짜 응답으로 돌린 출력과 재생 출력이 바이트까지 같은지로 확인합니다.
+   - 6단계에서 앱은 그 PC에 로그인된 Claude Code로 읽고, MCP 서버는 연결한 에이전트가 읽은 것을 받게 바뀌어 API 키가 필요 없어졌습니다([#95](https://github.com/lumos0107/AI_Final_Project/pull/95)\~[#98](https://github.com/lumos0107/AI_Final_Project/pull/98), lgosoup).
+   - 남은 것: 실제 모델이 처음 보는 대화를 얼마나 맞게 읽는지는 확인하지 못했습니다.
+4) 다시 안 생기게 한 것: CI가 데모 세 편의 재생 출력을 매번 비교합니다([#94](https://github.com/lumos0107/AI_Final_Project/pull/94)).
+
+<a id="r-7710101168"></a>
+
+#### 작은 로컬 모델이 형식을 자주 어겨, 두 방식 중 어느 쪽이 나은지 가르지 못함 (12/11, 옛 설계)
+
+lumos0107, [원래 댓글](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7710101168)
+
+1) 어떤 상황에서: 옛 설계(12/9 Todo) 개발 중에는 API 비용을 아끼려고 PC에서 도는 작은 모델(qwen2.5 7B)로 대화를 읽혔습니다. 칸을 채워 코드가 식으로 옮기는 방식과, 모델이 식을 바로 쓰는 방식을 비교하려 했습니다.
+2) 어떤 문제를 만났나:
+   - 공개 MT 대화를 처음 돌렸을 때 JSON 모양은 맞았지만, 한 발언에서 빌려 온 말의 출처를 앞 메시지가 아닌 곳으로 적어 연결 검사에 걸렸습니다. 대화 전체가 실패해 전제가 0개였습니다. 사건 이름 앞에 빈칸이 붙어 오기도 했습니다.
+   - 회귀 대화 14개를 돌릴 때는 모델을 20번 불렀고(처음 14번, 다시 시키기 6번), 다시 시켜도 항목 7개가 검사에 걸려 보류됐습니다.
+   - 공개 MT와 회귀 대화 14개, 모두 15개에서 켬 판정이 정답과 같은 것은 두 방식 모두 5개였습니다. 같은 수라서 이 모델로는 어느 방식이 나은지 말할 수 없었습니다.
+3) 어떤 과정을 거쳐 해결했나:
+   - 모델이 틀리는 것 자체는 막을 수 없어서, 틀렸을 때 어떻게 할지를 정했습니다. 검사에 걸리면 걸린 곳과 이유를 붙여 한 번만 다시 시키고, 그래도 틀린 곳은 그 부분만 보류로 두고 나머지는 계속 처리합니다. MT는 다시 시킨 뒤 m3만 보류되고 전제 3개가 남았습니다.
+   - 모델 응답 원문을 저장해 두고, 모델 없이 저장본만으로 같은 결과를 다시 만들어 시험했습니다.
+   - 옛 설계 PR([#70](https://github.com/lumos0107/AI_Final_Project/pull/70)\~[#73](https://github.com/lumos0107/AI_Final_Project/pull/73), [#77](https://github.com/lumos0107/AI_Final_Project/pull/77))은 설계가 바뀌며 닫았습니다.
+4) 다시 안 생기게 한 것: 「한 번 다시 시키고, 그래도 틀린 곳은 보류」와 「응답 원문 저장과 재생」은 새 설계 1단계([#86](https://github.com/lumos0107/AI_Final_Project/pull/86))에 그대로 들어갔습니다(`src/dialogue/pipeline.py`의 `read_message`).
+
+<a id="r-7710103178"></a>
+
+#### Windows 줄바꿈 때문에 모델 응답 원문이 바뀜 (12/11, 옛 설계)
+
+lumos0107, [원래 댓글](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7710103178)
+
+1) 어떤 상황에서: 모델 응답은 받은 원문 그대로 저장하고, 저장본을 다시 열 때 그 원문을 다시 검사합니다. API로 받은 응답을 저장본으로 옮기는 작업([#77](https://github.com/lumos0107/AI_Final_Project/pull/77))이었습니다.
+2) 어떤 문제를 만났나: 응답을 파일로 옮긴 AI(Claude)의 스크립트가 Windows 텍스트 모드로 써서, 원응답의 줄바꿈 99개에 CR이 하나씩 붙었습니다(CR 99, LF 99). 그대로 저장했다면 원문이 실제 응답과 달라지고, 바이트로 맞대는 비교도 OS마다 결과가 달라질 수 있었습니다.
+3) 어떤 과정을 거쳐 해결했나: 저장하기 전, GPT 작업 계획을 확인하는 단계에서 찾았습니다. CR이 모두 LF 바로 앞에만 있고 `\r\r\n`이 0개라 원래 응답은 LF만이었다고 보고, LF로 되돌려 저장하고 시험으로 CR이 0개인지 확인했습니다. `.gitattributes`로 줄끝을 바꾸는 방법은 이미 있는 저장본까지 건드려 쓰지 않았습니다. 이 일은 Claude가 틀린 것으로 작업 보고와 PR에 적었습니다.
+4) 다시 안 생기게 한 것: 새 설계는 응답 원문을 파일로 옮기지 않고 DB에 그대로 넣습니다. CI는 Ubuntu와 Windows 두 곳에서 데모 세 편의 가짜 응답 출력과 재생 출력을 바이트로 비교합니다([#94](https://github.com/lumos0107/AI_Final_Project/pull/94)).
+
+<a id="r-7710105343"></a>
+
+#### AI의 판정이 점검 지적을 잘못 물리쳤다가 반론으로 뒤집힘 (12/11, 옛 설계)
+
+lumos0107, [원래 댓글](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7710105343)
+
+1) 어떤 상황에서: 점검 AI(GPT CLI)가 낸 지적은 AI(Claude)가 하나씩 재현하거나 코드를 읽어 받을지 정했습니다. 받지 않은 것에는 근거를 붙여 GPT에게 반론을 한 번 받았습니다.
+2) 어떤 문제를 만났나: Claude가 받지 않거나 일부만 받은 지적 가운데, 반론을 보고 틀렸다고 뒤집은 것이 세 번의 점검에서 나왔습니다.
+   - 형식과 식 만들기 점검: Claude가 안 고치거나 일부만 받은 12건 가운데 5건에 GPT가 반대했고, 다섯 모두 틀린 판정이 나오는 입력이 있어 받아들였습니다.
+   - 대화 읽기 점검: 받지 않은 11건 가운데 3건을 다시 받았습니다(하나는 일부). 그중 하나는 서로 부딪히는 두 말 가운데 한쪽만 보류되면 남은 쪽이 확정값이 되어 틀린 판정이 나오는 경우였습니다.
+   - 웹 화면 점검: 「끊긴 실행이 겹친다」는 지적을 Claude는 「Streamlit은 세션마다 한 번에 하나만 돌아 가능성이 낮다」고 보고, 소스로 확인하라는 조건으로 일부만 받았습니다. GPT가 설치된 Streamlit 1.68 소스에서 빠른 다시 돌기가 앞 실행을 기다리지 않는 것을 확인했고, 잠금을 넣어 고쳤습니다.
+3) 어떤 과정을 거쳐 해결했나: 받지 않는 지적은 근거를 붙여 반론 한 라운드를 거치고, 반론의 근거가 틀린 결과가 나오는 입력이면 받기로 했습니다. 끝까지 의견이 갈린 2건은 사용자에게 남은 이견으로 보고했습니다.
+   - 얻은 것: 지적을 판정하는 AI도 틀립니다. 「가능성이 낮다」는 추측보다 소스나 재현으로 확인하는 쪽이 맞았습니다.
+4) 다시 안 생기게 한 것: 12/12 새 설계 점검부터는 받은 지적을 모두 「재현 시험을 먼저 쓰고 실패를 확인한 뒤 고침, 재현이 안 되면 고치지 말고 보고」로 처리합니다(1\~3단계 점검 반영에서 받은 34개 모두 재현됨).
+
+<a id="r-7710107419"></a>
+
+#### 다시 시킨 LLM 답이 발언 하나를 빼먹으면 그 발언이 조용히 사라짐 (12/12, 1단계)
+
+lumos0107, [원래 댓글](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7710107419)
+
+1) 어떤 상황에서: 1단계는 LLM 응답의 형식이 틀리면 한 번 다시 시킵니다. PR을 올리기 전에 코드를 쓰지 않은 AI 점검 둘에게 1\~3단계를 맡겼습니다.
+2) 어떤 문제를 만났나: 둘째 응답이 첫 응답에 있던 발언 하나를 빼고 오면, 그 발언은 DB 어디에도 남지 않았습니다. 보류도 아니고 명제도 아닌 채로 없어져, 화면에서도 알 수 없었습니다. 점검 둘이 낸 47건 가운데 하나였고, 47건 중 32건을 받아들였습니다.
+3) 어떤 과정을 거쳐 해결했나: 재현 시험을 먼저 쓰고, 둘째 응답에서 빠진 구간은 「보류」로 남기게 고쳤습니다(`keep_missing_spans`).
+4) 다시 안 생기게 한 것: `tests/test_read_retries.py::test_retry_keeps_omitted_utterance`
+
+<a id="r-7710109328"></a>
+
+#### 인원 조건이 엉뚱한 행동을 셈 (12/12\~12/13, 3단계)
+
+lumos0107, [원래 댓글](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7710109328)
+
+1) 어떤 상황에서: 「세 명 이상 신청하면 나는 신청하고 발송한다」처럼 결과가 둘인 문장은 결과마다 문장 하나로 쪼갭니다.
+2) 어떤 문제를 만났나:
+   - 12/12: 인원 조건이 무엇을 셀지를 결과 쪽에서 거꾸로 구해서, 쪼갠 둘째 문장은 「신청」이 아니라 「발송」한 사람을 셌습니다.
+   - 12/13: lgosoup 리뷰에서 하나 더 나왔습니다. 셀 행동을 원문의 「가면」, 「참석하면」으로만 찾아서 「오면」은 보류가 됐습니다.
+3) 어떤 과정을 거쳐 해결했나: 쪼개기 전에 셀 행동을 정하게 고쳤습니다([#88](https://github.com/lumos0107/AI_Final_Project/pull/88)). 「오면」은 판정할 대상이 하나이고 결과가 같으면 그 대상으로 세고, 「신청하면」처럼 다른 행동이면 보류로 두게 고쳤습니다.
+4) 다시 안 생기게 한 것: `tests/test_formula_boundaries.py`의 `test_split_uses_one_count_scope`, `test_count_uses_unique_attendance_target` 등
+
+<a id="r-7710111470"></a>
+
+#### 철회와 정정을 낱말로 읽다 넘치거나 모자람 (12/12\~12/14, 2단계)
+
+lumos0107, [원래 댓글](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7710111470)
+
+1) 어떤 상황에서: LLM이 문장 사이 관계(정정, 철회)를 칸으로 읽고, 코드가 낱말 규칙으로 한 번 더 가립니다.
+2) 어떤 문제를 만났나: 낱말 규칙이 세 번 틀렸습니다.
+   - 12/12: 「취소 없이 그대로 진행할게」를 철회로 읽고, 「아까 한 말 취소할래」는 놓침([#87](https://github.com/lumos0107/AI_Final_Project/pull/87))
+   - 12/13: 조건을 붙여 앞말을 고치는 정정을 「아 근데 」로 시작할 때만 받음(lgosoup 리뷰)
+   - 12/14: 「나 안 감」은 잡고, 붙여 쓴 「나 안가」, 「안감」, 「안갈래」는 놓침([#104](https://github.com/lumos0107/AI_Final_Project/pull/104))
+3) 어떤 과정을 거쳐 해결했나: 반대 기대값 시험을 짝으로 넣고 고쳤습니다. 「아 근데」 줄은 지우고 칸 조건으로만 정정을 가립니다. 「안」은 낱말 첫 글자로 보게 바꾸고, 「나는 감」처럼 부정이 아닌 경우도 시험에 넣었습니다.
+   - 얻은 것: LLM이 이미 칸으로 읽어 준 것을 코드가 말투로 다시 판단하면, 띄어쓰기나 말머리 하나에 결과가 바뀝니다.
+4) 다시 안 생기게 한 것: `tests/test_sentence_revisions.py::test_withdrawal_and_continuation`, `tests/test_conditional_correction.py::test_negative_attendance_restatement`(4가지 띄어쓰기)
+
+<a id="r-7710113623"></a>
+
+#### LLM 세션 데모가 우리 정정 규칙으로는 「바로잡음」이 되지 않음 (12/12, 1단계 데모)
+
+lumos0107, [원래 댓글](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7710113623)
+
+1) 어떤 상황에서: PRD는 LLM 세션 데모를 「사용자가 지시하고, LLM이 어긋나게 답하고, 사용자가 바로잡고, 세션 앞부분이 요약되는」 흐름으로 정합니다. 이 데모와 정답을 1단계에서 만들었습니다(Todo 1-14\~1-16).
+2) 어떤 문제를 만났나: PRD를 다시 읽다 AI(Claude)가 찾았습니다. 흐름대로 만들면 우리 정정 규칙과 맞지 않았습니다.
+   - 정정은 고치는 말과 고쳐지는 말의 말한 사람이 같아야 합니다(04 문서 10장 2). 사용자가 LLM 답을 바로잡는 말은 말한 사람이 달라 정정이 되지 않고, 두 말이 부딪히는 충돌로만 남습니다. 그러면 「바로잡은 뒤 지금 유효한 지시」가 나오지 않습니다.
+   - 사용자가 「아니, 다시 말할게」로 지시를 다시 하면, 「아니」가 앞말을 거두는 말이라 사용자가 자기 첫 지시를 정정한 것으로 읽힐 수 있었습니다. 그러면 첫 지시가 빠집니다.
+3) 어떤 과정을 거쳐 해결했나:
+   - 규칙을 데모에 맞춰 바꾸지 않고, 데모를 규칙에 맞게 짰습니다(`examples/demo/table_instruction.json`).
+     - m1 사용자: 「AI 도우미는 답변에 표를 넣지 마.」
+     - m2 LLM: 「저는 답변에 표를 넣겠습니다.」(m1과 충돌)
+     - m3 사용자: 거두는 말 없이 같은 지시를 다시 함(m2와 충돌)
+     - m4 LLM: 「제가 답변에 표를 넣겠다고 한 말을 취소합니다.」(자기 답을 거둬 정정이 됨). 이 뒤에 앞부분이 요약됨
+     - m5 사용자: 「지금 유효한 내 지시는 뭐였지?」
+   - 그래서 충돌은 m2와 m3 시점에 드러나고, m4 뒤에는 「표를 넣지 않는다」가 근거 m3과 함께 확정됩니다. 요약 뒤 m5에서도 같은 답이 나옵니다. 손정답은 시점마다 다시 계산해 맞는지 확인했습니다.
+   - 남은 것: 사용자가 LLM의 말을 고치는 흔한 경우는 지금도 정정이 아니라 충돌로 나옵니다. LLM 세션의 세부 규칙은 PRD 9장 나 「개발하며 정할 것」에 남아 있습니다.
+4) 다시 안 생기게 한 것: `tests/test_demo_dialogues.py::test_llm_retracts_own_answer_before_compact`, 시점별 판정은 `tests/test_checkpoint_models.py::test_checkpoint_models_match_all_judgments`
+
+<a id="r-7710117959"></a>
+
+#### 데모 정답과 코드가 같이 틀릴 수 있음: 다른 방법으로 다시 계산해 대조 (12/13)
+
+lumos0107, [원래 댓글](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7710117959)
+
+1) 어떤 상황에서: 데모 세 편의 손정답과 코드를 둘 다 AI와 함께 만들었습니다. 같은 오해로 둘이 같이 틀리면 시험은 통과합니다.
+2) 어떤 문제를 만났나: 손정답과 대조하는 시험만으로는 이런 경우를 잡을 수 없었습니다.
+3) 어떤 과정을 거쳐 해결했나:
+   - 데모를 메시지 하나씩 넣으며 시점 20곳의 활성 명제를 꺼내고, SAT 풀이기(mcp-solver)로 충돌과 판정을 따로 계산해 DB 결과와 맞댔습니다(저장소 밖 스크립트).
+   - 처음에는 5곳이 어긋났습니다. 4곳은 확인 스크립트가 활성 기준을 상태만으로 잡은 잘못이라, 설계 문서(04 문서 11장 나)대로 다시 짰습니다. 나머지 1곳은 설계 문서끼리 어긋나는 곳이었습니다(묶은 문장이 자기가 대신한 출처에 기댈 때). 같이 정할 것으로 적어 두고 지금 코드 해석으로 두자 20곳 모두 맞았습니다.
+   - 성질 시험 10개(Hypothesis)도 더했습니다. 코드를 한 줄씩 일부러 틀리게 바꾼 21번 모두 시험이 실패하는 것을 확인했습니다.
+4) 다시 안 생기게 한 것: 성질 시험은 main에 들어가 CI에서 돕니다(`tests/test_dialogue_properties.py` 등).
+
+<a id="r-7710127829"></a>
+
+#### 늘 통과해서 아무것도 확인하지 못하던 시험 (12/13, 1\~3단계)
+
+lumos0107, [원래 댓글](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7710127829)
+
+1) 어떤 상황에서: 1\~3단계 PR([#86](https://github.com/lumos0107/AI_Final_Project/pull/86)\~[#88](https://github.com/lumos0107/AI_Final_Project/pull/88))을 올린 뒤, 시험의 빈틈을 찾는 AI 리뷰 에이전트(pr-review-toolkit의 pr-test-analyzer)를 읽기 전용으로 돌렸습니다. 그때 시험은 세 단계 모두 통과하고 있었습니다.
+2) 어떤 문제를 만났나: 코드가 틀려도 실패하지 않는 시험(헛통과)을 에이전트가 4곳 짚었습니다. 아래는 그 예와, 같은 리뷰에서 나온 비슷한 빈틈입니다.
+   - 「한 번에 넣은 DB = 하나씩 넣은 DB」 시험: 한 번에 넣는 함수가 하나씩 넣는 함수를 차례로 부를 뿐이라, 같은 코드를 두 번 돌려 비교하고 있었습니다.
+   - 일부러 실패를 기대하는 시험이 `pytest.raises(AssertionError)`만 써서, 기대한 줄이 아니라 아무 줄에서 실패해도 통과했습니다.
+   - 데모 시험이 진리값과 중복만 봐서, 표 데모에 저장된 부정 부호를 뒤집어도 통과했습니다.
+   - 금액 비교는 한 방향만, 경계값 없이 시험해서 「이상」과 「초과」가 뒤바뀌어도 통과했습니다.
+3) 어떤 과정을 거쳐 해결했나: 받은 지적은 모두 「재현 먼저」 조건으로 다른 AI(GPT)에게 맡겼습니다. 코드를 일부러 틀리게 만든 사본에서 옛 시험은 통과하고 새 시험은 실패하는 것을 먼저 보인 뒤 시험을 바꿨습니다.
+   - 하나씩 넣기: 앞 k개만 넣은 DB와 끝까지 넣은 DB의 앞 k개를 순번, 요청 해시, 문맥 ID, 응답 원문까지 맞대는 시험으로 바꿨습니다. 이렇게 바꾼 뒤 「한 번에 = 하나씩」 자체를 맞대는 시험은 남지 않아, 완성 기준 7-1 댓글에 따로 적었습니다.
+   - 기대 실패: `match=`로 실패 문구까지 고정했습니다.
+   - 데모: 부정 부호를 실제 저장값과 비교하고, 시점마다 판정을 다시 계산해 정답과 맞댑니다.
+   - 금액·인원 비교: 네 비교와 금액 차이 -1, 0, +1의 12조합을 모두 시험합니다.
+   - 얻은 것: 시험이 통과한다는 것만으로는 부족하고, 코드를 틀리게 바꿨을 때 실패하는지까지 봐야 합니다.
+4) 다시 안 생기게 한 것: `tests/test_dialogue_properties.py::test_prefix_calls_are_independent_of_later_messages`, `tests/test_stage_three_demos.py::test_demo_comparison_counts_siblings`, `tests/test_checkpoint_models.py::test_checkpoint_models_match_all_judgments`, `tests/test_compilation_properties.py::test_amount_comparison_at_each_boundary`
+
+<a id="r-7710130151"></a>
+
+#### 넓은 예외 처리가 코드 버그를 「처리 실패」로 덮음 (12/13, 1단계)
+
+lumos0107, [원래 댓글](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7710130151)
+
+1) 어떤 상황에서: 1단계는 메시지 하나를 처리하다 무엇이든 실패하면, 그 메시지를 「처리 실패」로 닫고 메시지와 LLM 기록만 남깁니다(PRD 규칙). 그래서 메시지 처리 전체를 넓은 예외 처리(`except Exception`)로 감쌌습니다.
+2) 어떤 문제를 만났나: 오류를 조용히 삼키는 곳을 찾는 AI 리뷰 에이전트(pr-review-toolkit의 silent-failure-hunter)가 11건을 냈습니다. 가장 큰 것은 코드 버그도 LLM이 틀린 것과 똑같은 「처리 실패」로 DB에 영구히 남는다는 점이었습니다.
+   - `KeyError('prior')`는 사유가 「'prior'」 한 단어로, 빈 `AssertionError()`는 사유가 빈칸으로 남아 무엇이 잘못됐는지 알 수 없었습니다.
+   - 검사기 안의 코드 버그가 「JSON을 읽을 수 없습니다」 같은 사유로 바뀌어, LLM 응답이 틀린 것처럼 보였습니다.
+3) 어떤 과정을 거쳐 해결했나:
+   - 「잡는 예외를 좁혀 코드 버그는 위로 올려 보내자」는 제안은 받지 않았습니다. 실패하면 그 메시지와 기록만 남기고 다음 메시지로 간다는 PRD 규칙과 맞지 않기 때문입니다.
+   - 대신 실패 사유에 예외 종류 이름을 늘 넣어(「'prior' (KeyError)」, 빈 사유면 「AssertionError」) 코드 버그와 LLM 실패를 사유로 가를 수 있게 했습니다. 형식 오류가 아닌 일반 `ValueError`는 LLM에게 다시 시키는 문구에 넣지 않게 했습니다.
+   - 고치기 전에 재현 시험으로 사유가 비거나 한 단어로 남는 것을 먼저 확인했습니다.
+4) 다시 안 생기게 한 것: `tests/test_dialogue_pipeline.py::test_internal_failure_keeps_exception_type`(AssertionError, KeyError, ValueError를 처리 단계 두 곳에서)
+
+<a id="r-7674441857"></a>
+
+#### 이모지가 든 대화에서 명령이 출력하다 멈춤 (12/13, 1·4·5단계)
+
+lgosoup, [원래 댓글](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7674441857)
+
+1) 어떤 상황에서: 1\~5단계 PR을 서로 리뷰하며 한글 윈도우에서 명령을 직접 돌려 봤습니다.
+2) 어떤 문제를 만났나: 원문에 이모지(😢)가 든 대화를 1단계 대화 명령에 넣으면, 마지막 원문을 저장한 뒤 출력에서 UnicodeEncodeError가 나 종료 2로 멈추고 덜 만든 DB가 남았습니다. 4·5단계 판정 명령도 대화 ID에 이모지가 있는 DB를 `--input`으로 읽으면 종료 1로 멈췄습니다. 한글 윈도우의 기본 출력 인코딩(cp949)에 이모지가 없어서입니다. 단계별 시험은 모두 통과해(1단계 297개, 4단계 618개) 보이지 않았습니다.
+3) 어떤 과정을 거쳐 해결했나: [#86](https://github.com/lumos0107/AI_Final_Project/pull/86) 리뷰에서 1단계 문제를 찾았고, lumos0107이 고치면서 4·5단계에도 같은 문제가 있다고 알렸습니다. 두 쪽 모두 출력 인코딩을 cp949로 둔 하위 프로세스 시험을 먼저 써서 실패를 본 뒤, 명령 진입점에서 표준 출력과 표준 오류를 UTF-8로 정했습니다([#86](https://github.com/lumos0107/AI_Final_Project/pull/86) `78f895f`, [#89](https://github.com/lumos0107/AI_Final_Project/pull/89) `1eb806b`).
+4) 다시 안 생기게 한 것: 두 명령에 cp949 하위 프로세스 시험을 넣었습니다. 내 PC에서 통과하는 것으로 끝내지 않고, 리뷰 때 상대 PR을 받아 기본 설정 그대로 돌려 봅니다.
+
+### 4~5단계: 명제 계산, 의미 파악, Lean 검증
+
+<a id="r-7645748626"></a>
+
+#### 데모는 다 맞았는데 규칙에는 구멍이 있었음 (12/12, 4단계 명제 계산)
+
+lgosoup, [원래 댓글](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7645748626)
+
+1) 어떤 상황에서: 4단계에서 "지금 유효한 명제(활성 명제)"를 고르는 규칙을 만들었습니다. 정정을 받은 문장, 대체된 문장, 그리고 기댄 문장이 빠진 문장은 계산에서 뺍니다. 데모 세 편의 시점 10곳에서 판정, 근거 메시지, 부딪힌 발언, 조건 찾기 답이 사람이 쓴 정답과 처음부터 모두 같았습니다.
+2) 어떤 문제를 만났나:
+   - 나눠 보낸 말을 묶은 문장은 자기가 대신한 앞 문장에 기댑니다. 그 앞 문장은 "대체됨" 상태라, 규칙을 그대로 쓰면 묶은 문장이 스스로 빠집니다. 그래서 "자기가 대신한 문장 때문에는 빠지지 않는다"는 예외를 두었습니다.
+   - 그런데 보류가 풀려 묶은 문장을 다시 만들면, 앞 문장을 대신한 것은 옛 묶은 문장이고 새 문장이 아닙니다. 새 문장은 예외에 걸리지 않아 통째로 빠졌습니다. 유효한 발언이 판정에서 조용히 사라지는 결함입니다.
+   - 데모 세 편에는 이 모양이 없어서 테스트는 전부 통과했습니다. AI(Claude)는 데모가 맞았다는 것을 근거로 단계를 끝난 것으로 보았습니다.
+3) 어떤 과정을 거쳐 해결했나:
+   - 단계를 닫기 전에, 코드를 쓰지 않은 별도 AI 에이전트에게 설계 문서(04 문서 11장)와 코드만 주고 "틀린 결과가 나오는 DB 상태를 만들어 실제로 돌려 보라"고 맡겼습니다. 이 검토가 위 경우를 손으로 만든 DB로 재현했습니다.
+   - "대신한 문장을 차례로 따라가 자기에게 이르면 빠지지 않는다"로 고치고, 다시 만든 묶은 문장 테스트를 더했습니다(PR [#89](https://github.com/lumos0107/AI_Final_Project/pull/89)).
+   - 같은 검토가 테스트 하나는 실제 처리에서 생길 수 없는 상태를 시험하고 있다는 것도 찾아, 그 테스트를 실제로 생기는 경우로 바꿨습니다.
+   - 얻은 것: 데모 정답과 같다는 것은 데모에 나온 경우만 맞다는 뜻이었습니다. 규칙을 쓴 쪽이 만든 테스트는 같은 생각의 빈 곳을 그대로 가집니다. 그래서 단계가 끝날 때마다 코드를 쓰지 않은 쪽의 검토와 무작위 입력 대조(무작위 명제 묶음 400개를 모든 경우 대입과 비교)를 두기로 했습니다.
+4) 다시 안 생기게 한 것: 단계 끝마다 코드를 쓰지 않은 에이전트의 검토와 무작위 입력 대조(4단계 400개)를 둡니다. 6단계 검토에서도 7건을 찾아 고쳤습니다.
+
+<a id="r-7645748832"></a>
+
+#### "오류가 없으면 통과"로 읽어 틀린 결론이 검증 통과로 나갈 수 있었음 (12/12, 5단계 Lean 검증)
+
+lgosoup, [원래 댓글](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7645748832)
+
+1) 어떤 상황에서: 5단계에서 명제 계산의 결론을 Lean으로 검증하게 만들었습니다. 결론 하나를 여러 개의 확인(정리)으로 바꾸고, 대화 하나의 확인을 Lean 파일 하나에 모아 실행합니다. Lean은 통과한 정리에는 아무 말도 하지 않고 떨어진 정리에만 오류를 냅니다. 그래서 오류 줄을 줄 번호로 확인마다 붙이고, 오류가 없는 확인은 "통과"로 읽었습니다.
+2) 어떤 문제를 만났나:
+   - Lean이 파일 중간에서 멈추면 그 뒤의 확인은 오류 줄이 없습니다. 전부 "통과"로 읽혔습니다. 검증이 실제로는 안 됐는데 "Lean 검증 통과"가 붙는 구멍이고, 이 프로젝트에서 Lean을 두는 이유를 무너뜨립니다.
+   - 실제로 멈추는 경우도 있었습니다. "이 목표는 참이 아니다"를 보이려고 일부러 받는 반례도 Lean은 오류로 셉니다. 그런 결론이 100개를 넘으면 Lean이 오류 한도에 걸려 스스로 멈췄습니다.
+   - 반례를 못 받는 경우도 있었습니다. Lean이 식을 줄이다가 목표가 거짓이 되면, 배정을 내지 않고 "증명할 수 없다"고만 합니다.
+   - 처음에는 여러 줄짜리 확인의 줄 수를 잘못 세어, 오류가 엉뚱한 확인에 붙기도 했습니다. 이때는 데모 전체가 "검증 실패"로 나와 바로 알았습니다. 위 구멍은 반대로 아무 표시 없이 통과하는 쪽이라 테스트로는 보이지 않았습니다.
+3) 어떤 과정을 거쳐 해결했나:
+   - 별도 AI 에이전트에게 "틀린 결론이 검증 통과로 나가는 경우를 찾아라"를 첫째 목표로 주고 검토를 맡겼습니다. 이 검토가 Lean 출력을 버전 줄 하나만 남기고 잘라 넣어 보았고, 결과가 "통과"로 나오는 것을 확인했습니다.
+   - Lean 파일 끝에 끝 표시를 출력하게 하고, 이 표시가 없으면 확인 전체를 오류로 봅니다. 오류 한도는 올렸습니다.
+   - 반례는 Lean이 준 배정이 있든 없든 원래 식에 다시 넣어, 활성 명제를 모두 지키면서 목표를 어기는지 확인한 뒤에만 보여 줍니다.
+   - 고친 뒤 무작위 입력 200개에 전체 판정과 요청 처리를 실제 Lean으로 800번 돌려 모두 통과했고, 판정값은 따로 짠 모든 경우 대입과 같았습니다(PR [#90](https://github.com/lumos0107/AI_Final_Project/pull/90)).
+   - 얻은 것: "문제가 보이지 않았다"를 "문제가 없다"로 읽으려면, 끝까지 확인했다는 표시가 따로 있어야 합니다. 검증 단계를 만들 때는 검증이 틀린 것을 통과시키는 경우부터 찾아야 했습니다.
+4) 다시 안 생기게 한 것: 끝 표시가 없으면 확인 전체를 오류로 보고, 반례는 원래 식에 다시 넣어 확인합니다. 무작위 입력 200개에 Lean 800번 대조를 시험으로 남겼습니다.
+
+<a id="r-7645749023"></a>
+
+#### 실제 모델 없이 요청 프롬프트를 시험해야 했음 (12/12, 5단계 의미 파악)
+
+lgosoup, [원래 댓글](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7645749023)
+
+1) 어떤 상황에서: 사용자가 요청을 문장으로 적으면, LLM이 요청 종류(판정, 조건 찾기), 목표 명제, 계산에 쓸 명제를 JSON으로 세웁니다. 이 프롬프트와 출력 형식을 만들었습니다. 쓸 모델은 아직 정하지 않았고(PRD 9장 나), 개발 PC에는 로컬 모델이 없었습니다.
+2) 어떤 문제를 만났나:
+   - 테스트는 정해 둔 응답을 돌려주는 가짜 모델로만 돌아갑니다. 코드가 맞는지는 알 수 있지만, 프롬프트를 처음 보는 모델이 그 형식대로 답할 수 있는지는 알 수 없었습니다.
+   - 프롬프트를 쓴 AI(Claude)는 코드와 DB 구조를 이미 알고 있어, 프롬프트에 빠진 설명을 스스로 채워 읽었습니다. 그래서 빠진 곳이 보이지 않았습니다.
+3) 어떤 과정을 거쳐 해결했나:
+   - 코드와 저장소를 보지 않은 별도 AI 에이전트에게 프롬프트와 입력만 주고, 데모 세 편에 대한 요청 9개(단순 판정, 둘을 함께 묻는 질문, 조건 찾기, 가정을 붙인 질문, "누구 말만 보면", 사람 수, 금지 확인)에 답하게 했습니다. 답과 함께 "프롬프트만으로는 정하기 어려웠던 곳"을 적게 했습니다.
+   - 세운 식 9개는 모두 검사와 Lean 검증을 통과했습니다. 그런데 추측으로 맞춘 곳이 여럿 나왔습니다.
+     - 말한 사람이 `p2` 같은 ID로만 들어가 있어, "누구 말만 보면" 같은 요청을 풀려면 원자의 뜻에서 이름을 거꾸로 짐작해야 했습니다.
+     - 대화에 없는 것을 묻는 요청은 어떤 모양으로 답할지 정해져 있지 않았습니다.
+     - 사람 수를 세는 식에 원자를 어떤 형식으로 넣는지, 가정을 붙인 질문과 금지 확인을 어떻게 옮기는지 규칙이 없었습니다.
+   - 말한 사람을 이름으로 넣고, 옮길 수 없는 요청의 답(`none`)을 두어 다시 묻지 않게 하고, 위 규칙과 예를 프롬프트에 더했습니다(PR [#90](https://github.com/lumos0107/AI_Final_Project/pull/90)).
+   - 남은 것: 실제 모델로는 아직 돌려 보지 않았습니다. 모델을 정한 뒤 같은 요청 9개로 다시 확인합니다.
+   - 얻은 것: 프롬프트는 쓴 쪽이 읽으면 빈 곳이 보이지 않습니다. 아무것도 모르는 쪽에게 프롬프트만 주고, 답과 함께 "어디서 추측했는지"를 받는 것이 빈 곳을 찾는 가장 빠른 방법이었습니다.
+4) 다시 안 생기게 한 것: 프롬프트는 코드를 모르는 에이전트에게 요청과 함께 주고 "어디서 추측했는지"를 받습니다. 12/13 실제 모델(Claude Code)로 요청을 식으로 세워 검사와 Lean 검증을 통과했습니다(앱 1건, MCP 1건). 요청 9개 전체는 아직 다시 돌리지 않았습니다.
+
+### 6단계: 앱, MCP 서버, Skill, 디자인, 서버
+
+<a id="r-7672745326"></a>
+
+#### MCP 서버를 등록했는데 연결이 바로 끊김 (12/13, 6단계 MCP)
+
+lgosoup, [원래 댓글](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7672745326)
+
+1) 어떤 상황에서: 6단계에서 만든 로컬 MCP 서버를 Claude Code에 등록하고, 에이전트가 도구로 대화에 메시지를 넣는지 확인하려 했습니다.
+2) 어떤 문제를 만났나: 도구를 하나도 부르지 못하고 "Connection closed"로 끊겼습니다. 등록 설정의 작업 폴더(`cwd`)가 쓰이지 않아, 서버 실행 명령이 레포 밖에서 돌아 모듈을 찾지 못했습니다. 서버의 시험(실제 stdio로 붙는 시험 3개)은 모두 통과한 상태였습니다.
+3) 어떤 과정을 거쳐 해결했나: 실행 명령을 `uv run --directory (레포 폴더) python -m src.mcp_server --dir (대화 폴더)`로 바꿔 레포 위치를 명령 안에서 넘겼습니다. 다시 돌리자 에이전트가 메시지 3개를 직접 읽어 넣었고(2개는 검사에서 한 번 떨어진 뒤 고쳐 냄), 요청 하나의 판정과 Lean 검증(확인 8개)까지 받았습니다.
+4) 다시 안 생기게 한 것: README 등록 방법을 이 모양으로 적었습니다. 새 폴더에 클론해 README 순서대로 설치, 앱 실행, MCP 등록, Skill 복사, 시험 667개까지 따라 해 확인했습니다.
+
+<a id="r-7672745556"></a>
+
+#### 앱에서 Claude Code가 같은 실수를 두 번 해 메시지가 보류됨 (12/13, 6단계 앱)
+
+lgosoup, [원래 댓글](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7672745556)
+
+1) 어떤 상황에서: 데스크톱 앱에서 이 PC의 Claude Code가 메시지를 읽게 했습니다. MCP로 붙인 에이전트는 같은 검사에서 한 번 떨어진 뒤 고쳐 냈습니다.
+2) 어떤 문제를 만났나: 앱에 "수아: 답변에 표는 넣지 마." 한 줄을 넣자 두 번 다 검사에서 떨어져 보류되었습니다. 명제 없는 말의 `reason`에 설명 글을 넣었는데, 검사가 "종류와 칸이 맞지 않습니다"만 돌려주어 무엇을 고칠지 알 수 없었습니다. MCP 에이전트는 Skill 참고 문서를 읽고 고쳤던 것이라, 앱에서만 드러났습니다.
+3) 어떤 과정을 거쳐 해결했나: DB의 LLM 기록(`llm_calls`)에서 두 번의 답과 오류를 열어 원인을 찾았습니다. 오류 문장 3개에 들어갈 값을 적게 고쳐(예: question, greeting, cancellation, other 가운데 하나), 읽는 쪽이 누구든 다시 시도할 때 고칠 수 있게 했습니다.
+4) 다시 안 생기게 한 것: 검사 오류는 "틀렸다"가 아니라 "무엇을 넣어야 하는지"로 씁니다. Skill 참고 문서의 오류 표도 같은 문장으로 맞췄습니다.
+   - Claude Code는 "표는 넣지 마"를 명제 없는 말로 읽었습니다(데모 정답은 "AI 도우미가 표를 안 넣는다"). 읽기 지시문에 시키는 말을 읽는 규칙이 없어서였습니다. 지시·금지·부탁은 시킨 일을 결과로 읽는 규칙을 더하고 지시문 판을 read-2로 올렸습니다. 실제 Claude Code로 다시 읽혀 명제로 처리되는 것을 확인했습니다([#99](https://github.com/lumos0107/AI_Final_Project/pull/99)).
+
+<a id="r-7672745768"></a>
+
+#### 내 PC에서는 되는데 npm으로 설치한 Claude Code에서는 지시문이 잘림 (12/13, 6단계 앱)
+
+lgosoup, [원래 댓글](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7672745768)
+
+1) 어떤 상황에서: 앱이 Claude Code를 부를 때 여러 줄짜리 읽기 지시문을 명령 인자로 넘겼습니다. 개발 PC(claude.exe)에서는 실제 읽기까지 잘 돌았습니다.
+2) 어떤 문제를 만났나: npm으로 설치하면 Claude Code가 `claude.cmd`가 되고, cmd.exe를 거치면서 인자 안의 줄바꿈에서 명령이 끊깁니다. 지시문이 첫 줄만 가고, 그 뒤 인자(도구 끄기, 다른 설정 읽지 않기)도 모두 빠집니다. 개발 PC에서는 생기지 않는 문제라 시험으로는 보이지 않았습니다.
+3) 어떤 과정을 거쳐 해결했나: 코드를 쓰지 않은 별도 에이전트에게 6단계 검토를 맡겼고, 가짜 `claude.cmd`로 재현했습니다. 지시문을 파일(`--system-prompt-file`)로 넘기게 고쳤습니다. 같은 검토에서 앱 문제 6건(오류 문구가 바로 지워짐, Enter로 두 번 보냄 등)을 더 찾아 함께 고쳤습니다.
+4) 다시 안 생기게 한 것: 명령 인자에 줄바꿈과 `%`가 없는지 시험에 넣었습니다. 검토를 맡길 때 "설치 방식이 다른 PC"도 보게 했습니다.
+
+<a id="r-7672745967"></a>
+
+#### 피그마 MCP 호출 한도에 걸려 디자인이 멈춤 (12/13, 6단계 디자인)
+
+lgosoup, [원래 댓글](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7672745967)
+
+1) 어떤 상황에서: 수업 순서대로 피그마 MCP로 시안 한 장을 그리고, 쓰인 값을 조사해 디자인 토큰으로 정리하려 했습니다.
+2) 어떤 문제를 만났나: 시안을 그리고 화면을 한 번 찍은 뒤, 값 조사 호출에서 Starter 요금제의 MCP 호출 한도에 걸렸습니다. Todo 6-20(변수 등록과 연결), 6-22(부품), 6-23(나머지 화면)을 피그마에서 할 수 없게 되었습니다.
+3) 어떤 과정을 거쳐 해결했나: 시안에 넣은 값은 그릴 때 쓴 코드에 남아 있어, 그것으로 쓰인 값을 조사하고 토큰 확정안(`design/tokens.md`)을 만들었습니다. 앱 화면은 그 토큰만 써서 HTML/CSS로 만들고, 앱을 띄워 찍은 화면을 시안 화면과 글꼴, 색, 간격, 정렬 순으로 견줬습니다.
+4) 다시 안 생기게 한 것: 아직 정하지 않음(한도가 풀린 뒤 이어 할지, 요금제를 바꿀지)
+
+<a id="r-7705291322"></a>
+
+#### 시간 초과로 버린 연결에 다음 검증을 넣어 90초 멈춤 (12/14, 6단계 Lean MCP)
+
+lgosoup, [원래 댓글](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7705291322)
+
+1) 어떤 상황에서: Lean 검증을 Lean용 MCP 서버(lean-lsp-mcp)에 맡기는 실행기를 만들었습니다. 연결 하나를 열어 두고 되풀이해 쓰고, 시간 초과가 나면 그 연결을 버리게 했습니다.
+2) 어떤 문제를 만났나: 시간 초과 뒤 다음 검증이 90초 동안 멈췄다가 직접 실행으로 돌아갔습니다. 버린 연결이 서버 프로세스가 끝나기를 기다리는 동안, 실행기는 그 연결이 살아 있다고 보고 새 요청을 거기에 넣었습니다. 시험 8개 중 1개가 실패했습니다.
+3) 어떤 과정을 거쳐 해결했나: 30초 걸리는 요청을 내는 시험용 MCP 서버로 재현했습니다. 시간 초과나 오류가 나면 실행기가 그 연결을 바로 놓고 다음에 부를 때 새로 연결하게 고쳤습니다. 같은 시험이 3.5초에 통과합니다.
+4) 다시 안 생기게 한 것: 시험용 MCP 서버를 저장소에 두어 Lean 없이도 연결 재사용, 시간 초과 뒤 다시 연결, 직접 실행으로 돌아가기를 시험합니다(7개). PR [#107](https://github.com/lumos0107/AI_Final_Project/pull/107).
+
+<a id="r-7734421656"></a>
+
+#### AI가 시험 통과로 끝났다고 본 코드에서 리뷰가 결함을 찾음 (12/15, 6단계)
+
+lgosoup, [원래 댓글](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7734421656)
+
+1) 상황: AI가 쓴 6단계 코드(PR [#95](https://github.com/lumos0107/AI_Final_Project/pull/95)\~[#99](https://github.com/lumos0107/AI_Final_Project/pull/99))를 시험이 통과한 상태로 올렸다.
+2) 문제: 시험이 보지 않는 곳에 결함이 있었다. 읽을 거리를 받은 뒤 대화가 바뀌어도 옛 답을 그대로 썼고, 묻는 동안 대화를 바꾸면 앞 대화의 판정이 지금 화면에 떴고, Windows에서 시간 제한이 지나도 호출이 끝나지 않았다. 쌓은 PR이라 CI가 한 번도 돌지 않은 것도 AI는 알아채지 못했다. AI의 시험은 한 사람이 차례대로 쓰는 경우만 보았다.
+3) 누가 어떻게 알아챘나: 리뷰에서 찾았다. 다른 AI로 먼저 검토한 뒤, 코드에서 확인하거나 직접 돌려 본 것만 적었다.
+4) 해결: 결함마다 먼저 재현하고 고쳤다. 요청 지문을 주고받아 옛 답을 걸렀고, 화면 스크립트를 화면 없이 불러 응답 순서를 정해 주는 점검을 만들어 늦게 오는 응답을 시험했다. 시간 제한은 제한 2초에 15초 걸리던 것이 2.1초가 됐다.
+
+<a id="r-7735650437"></a>
+
+#### 점검하다 서버를 인터넷에 올리는 쪽으로 계획을 고침 (12/15, 6·7단계)
+
+lgosoup, [원래 댓글](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7735650437)
+
+1) 상황: 6단계에서 MCP 서버를 사용자 PC에서 뜨는 로컬 서버로 만들었다. 7단계에서 완성 기준을 하나씩 점검했다.
+2) 문제: 로컬 서버는 사용자가 저장소를 받고 Lean까지 직접 깔아야 쓸 수 있다. Lean이 없으면 검증이 모두 실패한다. LLM을 사용자 것으로 쓰기로 한 것은 서버가 API 키를 갖지 않게 하려는 것이어서, 서버를 인터넷에 띄우는 쪽이 원래 생각과 맞았다.
+3) 어떤 과정을 거쳤나: 만든 것을 점검하면서 계획을 고치기로 했다. 서버를 호스팅 서비스에 올려, 사용자는 AI 앱에 주소만 등록하면 쓰게 한다. 서버가 LLM을 부르지 않으므로 올려도 API 키와 LLM 비용이 들지 않는다.
+4) 해결: 해결 전. Todo와 PRD를 고치고 진행한다.
+
+<a id="r-7844571807"></a>
+
+#### 윈도우에서 묶은 코드의 줄바꿈 때문에 서버 설치 스크립트가 멈춤 (12/19, 6단계)
+
+lgosoup, [원래 댓글](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7844571807)
+
+1) 상황: 윈도우 PC에서 코드를 묶어(`git archive`) 리눅스 서버에 올리고 설치 스크립트를 돌렸다.
+2) 문제: 스크립트가 첫 줄에서 `set: pipefail: invalid option name`으로 멈췄다.
+3) 어떤 과정을 거쳤나: 오류가 난 줄은 내용에 틀린 데가 없었다. 윈도우의 git 설정(autocrlf) 때문에 묶음 안 스크립트의 줄바꿈이 CRLF로 바뀌어 있었고, 리눅스의 셸이 줄 끝 글자까지 옵션 이름으로 읽은 것이었다.
+4) 해결: 줄바꿈 변환을 끄고 다시 묶어 올리니 설치가 끝까지 됐다. `.gitattributes`에 `*.sh text eol=lf`를 두어 다시 생기지 않게 한다.
+
+<a id="r-7846916118"></a>
+
+#### 올린 서버가 대화 DB를 서버에 저장하게 만듦 (12/19, 6단계)
+
+lgosoup, [원래 댓글](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7846916118)
+
+1) 상황: MCP 서버를 인터넷에 올리면서, 대화 DB를 서버에 사람별 폴더로 저장하고 사람을 가리려고 열쇠를 두었다(PR [#118](https://github.com/lumos0107/AI_Final_Project/pull/118)).
+2) 문제: PRD 7장과 데이터 설계 문서(12/9 회의)는 대화 DB를 사용자 PC에 둔다고 정해 두었다. 올린 서버는 모든 사람의 대화를 서버에 쌓는다. AI는 README에 그 사실만 적고, 정해진 것과 어긋난다는 것을 알리지 않았다.
+3) 어떤 과정을 거쳤나: lgosoup이 "DB는 사용자한테 저장인데 열쇠가 왜 필요하냐"고 짚었다. AI가 PRD와 설계 문서를 다시 읽어 어긋난 것을 확인했다.
+4) 해결: 대화를 받는 인터넷용 서버와 열쇠, 사람별 폴더를 걷어 냈다. 대화 명제 분석 MCP 서버와 대화 DB는 사용자 PC에 두고, 올린 서버는 Lean 파일만 받아 검증하는 MCP 서버로 바꿨다. 사용자는 저장소와 Lean 없이 한 줄로 등록한다(PR [#118](https://github.com/lumos0107/AI_Final_Project/pull/118)).
+
+<a id="r-7869092449"></a>
+
+#### 시험은 다 통과했는데 실제 Claude Code에서는 조건이 빠진 판정이 나옴 (12/19, 6단계)
+
+lgosoup, [원래 댓글](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7869092449)
+
+1) 상황: MCP 서버와 Skill을 Claude Code 플러그인으로 묶고, 플러그인만 설치한 빈 폴더에서 실제 Claude Code에 도예 수업 대화 4줄을 주어 판정을 시켰다. 시험은 모두 통과한 상태였다.
+2) 문제: 두 번 돌려 두 번 모두 "확정 참"이 나왔는데, 유진이 붙인 조건("참가비가 1인당 2만 원 이하면.")이 빠진 판정이었다. 대화 DB도 홈 폴더가 아니라 `~`라는 이름의 폴더에 생겼다.
+3) 어떤 과정을 거쳤나: 도구 호출 기록에서 Claude Code가 낸 읽기와 데모의 정답 읽기를 맞대어 보았다. 조건만 있는 메시지를 앞 문장에 묶을 때 그 메시지 자체의 조각도 함께 내야 하는데, Claude Code는 묶음만 냈고 도구는 그것을 받지 않고 보류했다. Skill에 그 규칙이 없었고, 시험은 미리 만들어 둔 정답 읽기만 넣어서 드러나지 않았다.
+4) 해결: Skill에 조각 묶기 규칙을, 참고 문서에 예를 더했다. 다시 두 번 돌려 두 번 모두 데모의 기대 결과(전해 들은 말을 넣으면 확정 참, 빼면 미정)와 Lean 검증 통과를 받았다. 대화 폴더는 `~`를 홈 폴더로 읽게 고쳤다.
+
+**반복 (12/20, 7단계):** 시험 963개가 통과한 상태에서, 플러그인 설치 대신 맥락 없는 새 Claude Code 세션에 MCP 서버와 Skill만 붙여 데모 대화와 비교 조건 문서의 예문으로 24가지 경우를 실제 MCP 호출로 물어봤다. 20가지는 사람이 읽은 답과 같았고 결론이 나온 곳은 모두 Lean을 통과했지만, 시험이 잡지 못한 문제가 10가지 나왔다. 시험은 미리 만든 정답 읽기만 넣어서, 에이전트가 실제로 칸을 채우는 방식과 Skill을 따르는 방식은 드러나지 않았다.
+
+| | 실제 세션에서 본 것 | 원인 | 해결 |
+|---|---|---|---|
+| A | 첫 메시지가 거의 매번 보류 | 결과·조건이 하나인데 묶음을 비움 | 하나뿐이면 all로 받음 |
+| B | "뭐가 있어야 확정돼?"를 반례를 보고 직접 답함 | Skill에 "필요하면 find_condition" | 미정에서 물으면 find_condition의 답만 전함 |
+| C | 질문 메시지가 보류 | 사유를 "질문"(한국어)으로, 출처를 글자 speaker로 적음 | 같은 값으로 받음, 지시문 표현 고침 |
+| D | 보류되면 대화를 새로 만들어 다시 넣음 | 보류 때 할 일이 Skill에 없음 | 보류는 두고 알림, 뒤 메시지로 풂 |
+| E | 빠진 말로 "제가 따져 보면 확정" | 에이전트가 빠진 말을 메움 | 까닭과 풀리는 조건만 전함 |
+| F | 보류를 푼 메시지가 근거에 없음 | 근거를 처음 만든 메시지로만 셈 | 고쳐 쓰게 한 메시지도 근거에 넣음 |
+| G | "누구 한 명이라도"가 계산에서 빠져 틀린 미정 | 판정 대상이 선언되지 않으면 셀 사람이 0명 | 셀 사람은 문맥으로 정해 판정 대상으로 선언 |
+| H | 식 문장에서 부정이 둘 다에 걸려 보임 | 안쪽 부정을 괄호로 묶지 않음 | 괄호로 묶음 |
+| I | check_formula 입력을 두 번 틀림 | Skill에 입력 예가 없음 | 입력 예를 적음 |
+| J | 연도 없는 날짜가 보류돼 판정 없음 | 지시문이 연도를 모르면 보류하라고 함 | 시제로 보고 연도를 채움 |
+
+처음 실제 테스트를 하라고 했을 때 AI는 가짜 응답으로 도는 pytest만 돌렸다. 사람이 "맥락 없는 세션에서 실제 MCP를 불러 쓰는 테스트"를 하라고 바로잡았다. 미정 뒤에 조건 찾기로 넘어가는 순서, 셀 사람을 문맥으로 정하는 것, 연도 없는 날짜를 시제로 읽는 것, 보류를 푼 메시지를 근거에 넣는 것은 사람이 정했다. 고친 뒤 문제가 났던 6가지를 다시 돌려 모두 보류 없이 맞는 답과 Lean 통과를 받았다. 고침: [#124](https://github.com/lumos0107/AI_Final_Project/pull/124)
+
+**반복 2 (12/20, 7단계):** [#124](https://github.com/lumos0107/AI_Final_Project/pull/124)를 팀원이 내려받아 확인하는 중에 시험 두 개가 실패했다. AI가 README를 보고서로 다시 쓰며 2장의 MT 예 표를 뺐는데, 그 시험들이 README 2장의 표를 읽어 손정답과 맞대고 있었다. 표를 다시 넣어 고쳤다([#125](https://github.com/lumos0107/AI_Final_Project/pull/125)). 이어서 조건 모양, 금액·시각·날짜·인원 비교, 여러 번 이어진 정정, AI 작업 세션, 영어 대화, 나눠 넣기, 모델 세 가지(Opus, Sonnet, Haiku), 플러그인 설치로 29가지를 더 돌렸다. 26가지는 처음부터 맞았고 세 가지 문제가 나왔다.
+
+| | 실제 세션에서 본 것 | 원인 | 해결 |
+|---|---|---|---|
+| K | "아니다, 갈 수 있어"의 고침이 거절돼 앞말과 부딪힘 | 에이전트가 인용에서 거두는 말을 뺌 | 고침이면 거두는 말까지 인용하게 지시문에 적음 |
+| L | 지시를 취소한 뒤 AI의 다음 답이 앞의 "알겠습니다"와 부딪힘 | 지시를 받아들이기만 한 답이 따로 명제로 남음 | 그런 답은 명제 없는 말로 읽음 |
+| M | Haiku가 도구를 부르지 않고 직접 답해 틀림 | Skill 설명과 서버 안내가 어떤 물음에 도구를 쓸지 좁게 적음 | 그런 물음은 직접 답하지 말고 도구로 판정한다고 적음 |
+
+고친 뒤 세 경우를 다시 돌려 모두 맞는 답을 받았다. Haiku가 금액 칸을 서툴게 읽은 경우는 도구가 그 금액을 보류해 틀린 확정 대신 미정이 나왔다. 플러그인 테스트에서는 AI가 공백이 있는 경로를 따옴표 없이 넘겨 플러그인이 붙지 않았고, 결과를 보고 스크립트를 고쳐 다시 돌렸다. 고침: [#125](https://github.com/lumos0107/AI_Final_Project/pull/125), [#128](https://github.com/lumos0107/AI_Final_Project/pull/128)
+
+<a id="r-7869092587"></a>
+
+#### 코드를 고쳤는데 고치기 전 프로그램이 계속 돎 (12/19, 6단계)
+
+lgosoup, [원래 댓글](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7869092587)
+
+1) 상황: 플러그인의 MCP 서버를 `uvx --from (플러그인 폴더)`로 띄웠다.
+2) 문제: 코드를 고친 뒤에도 고치기 전 프로그램이 돌았다.
+3) 어떤 과정을 거쳤나: `--help` 출력이 옛 문구인 것으로 확인했다. uv가 같은 폴더·같은 판 번호의 빌드를 받아 둔 것으로 다시 쓰고 있었다.
+4) 해결: `pyproject.toml`의 `[tool.uv] cache-keys`에 소스 폴더를 넣어, 소스가 바뀌면 다시 빌드하게 했다.
+
+### 7단계와 마감 주: 완성 기준, 실제 모델 확인
+
+<a id="r-7710134134"></a>
+
+#### 완성 기준 7-1을 직접 맞대는 시험이 없음 (12/14, 7단계)
+
+lumos0107, [원래 댓글](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7710134134)
+
+1) 어떤 상황에서: 7단계(완성 기준 점검)를 나누며 lumos0107 몫인 7-1, 7-2, 7-8에 맞는 시험을 찾았습니다.
+2) 어떤 문제를 만났나: 7-2(기록만으로 DB 다시 만들기)와 7-8(메시지 하나의 처리는 전부 되거나 전부 안 됨)은 시험이 있었지만, 7-1(메시지를 하나씩 넣은 DB와 한 번에 넣은 DB가 같음)은 직접 맞대는 시험이 없었습니다. 비슷한 시험 셋은 앞부분 호출이 같은지, 둘 다 하나씩 넣는지, 메시지 목록만 같은지를 봤습니다.
+3) 어떤 과정을 거쳐 해결했나: 저장소 밖에서 데모 세 편을 두 길로 넣고 DB 전체를 비교해 보니 모두 같았습니다(95, 78, 75줄). 같은 비교를 시험으로 넣으면서, 처음 판이 글자 NUL 뒤의 차이를 놓치는 것을 재현해 DB 구조와 값을 직접 비교하게 고쳤습니다: PR [#109](https://github.com/lumos0107/AI_Final_Project/pull/109). 그 뒤 앱과 MCP가 실제로 쓰는 함수로 넣은 DB도 한 번에 넣은 DB와 22개 자리에서 모두 같은지 확인했습니다: PR [#117](https://github.com/lumos0107/AI_Final_Project/pull/117)
+4) 다시 안 생기게 한 것: 7-1을 직접 맞대는 시험이 CI에서 매번 돕니다. Todo 7-1을 끝남으로 표시했습니다: PR [#116](https://github.com/lumos0107/AI_Final_Project/pull/116)
+
+<a id="r-7869056569"></a>
+
+#### 실제 모델을 MCP 서버에 붙여 보니 조건이 빠진 판정이 나옴 (12/19, 1단계)
+
+lumos0107, [원래 댓글](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7869056569)
+
+1) 어떤 상황에서: 7단계를 마친 뒤 실제 Claude Code(모델은 sonnet으로 지정)를 이 PC에 띄운 우리 MCP 서버에 연결해 도예 데모 대화 4줄을 넣어 봤습니다. 그동안 시험은 미리 써 둔 가짜 응답으로만 돌렸습니다.
+2) 어떤 문제를 만났나: 연결, 저장, 계산, Lean 검증은 됐지만 답이 손정답과 달랐습니다. 「유진이 신청한다」의 손정답은 전해 들은 말을 넣으면 참(m1, m2, m3), 빼면 미정인데, 둘 다 참(m1)으로 나왔습니다. 모델은 m2 「참가비가 1인당 2만 원 이하면.」을 m1과 묶는 제안은 냈지만 m2 자체의 조각을 `items`에 넣지 않았습니다. 검사기는 조각이 없으면 확인을 건너뛰어 m1이 조건 없이 남았습니다.
+3) 어떤 과정을 거쳐 해결했나:
+   - 빠진 조각만 채우면 손정답과 같아지는 것을 LLM 없이 먼저 확인하고, 조각이 빠지면 넣는 모양을 알려 주고 한 번 다시 묻게 고쳤습니다.
+   - 첫 고침은 시험 901개를 모두 통과했지만, 실제 모델에 다시 묻는 한 번만 보내 보니 답이 그대로 틀렸습니다. 조각은 채웠는데 빌려 온 곳(`fills`)에 묶는 앞말까지 적어 다른 검사에 걸렸습니다. 안내에 한 줄을 더했습니다.
+   - 둘째 고침도 실제 모델로는 틀렸습니다. 이번에는 조각의 사건 칸을 비우고 묶은 문장에만 m1의 수업을 적었는데, 두 칸이 똑같아야 한다는 비교 규칙에 걸렸습니다. 안내를 또 늘리지 않고, 비어 있는 주어와 사건은 묶는 앞 문장에 있는 값이면 받도록 비교 규칙을 고쳤습니다. 이미 받은 실제 응답을 그대로 넣어 손정답과 같아지는 것을 확인했고, 모델은 더 부르지 않았습니다: PR [#122](https://github.com/lumos0107/AI_Final_Project/pull/122)
+   - 실제 모델 호출: 처음 실행 한 번(78초), 다시 묻기 두 번(각 8\~9초)
+4) 다시 안 생기게 한 것: 실제 응답의 모양을 그대로 시험으로 남겼습니다(다시 묻기, 두 번 다 빠짐, 사건과 주어 빌리기, 앞말에 없는 값과 부정은 거절). 일부러 틀리게 바꾼 사본 일곱 가지를 모두 잡습니다. 시험 통과만으로 끝내지 않고, 실제 응답을 한 번이라도 받아 그대로 재생해 보기로 했습니다.
+
+<a id="r-7869056766"></a>
+
+#### 새 대화 시험 첫 판이 저장된 식을 정답으로 써서 부정이 빠져도 통과함 (12/18, 7단계)
+
+lumos0107, [원래 댓글](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7869056766)
+
+1) 어떤 상황에서: 7단계 시험을 넓히려고, 2\~6명이 최대 12메시지를 주고받는 대화를 무작위로 만들어 기록 재생과 판정을 확인하는 시험을 AI에게 맡겼습니다.
+2) 어떤 문제를 만났나: 첫 판은 DB에 저장된 명제식을 그대로 전수 계산의 정답으로 썼습니다. 그래서 명제식을 만드는 코드에서 부정을 빼도 새 시험은 통과했습니다(같은 변경에 기존 시험은 26개 실패). 틀린 식과 그 식으로 낸 정답이 같이 틀려 서로 맞았습니다.
+3) 어떤 과정을 거쳐 해결했나: 대화를 만들 때 쓴 발언 틀에서 기대하는 식을 따로 만들어 저장된 식과 맞대고, 전수 계산도 기대하는 식으로 하게 고쳤습니다. 다시 돌리니 부정 빼기, 조건 방향 뒤집기, 전언 표시 지우기를 새 시험이 모두 잡았습니다: PR [#112](https://github.com/lumos0107/AI_Final_Project/pull/112)
+4) 다시 안 생기게 한 것: 새 시험을 받으면 일부러 틀리게 바꾼 사본으로 헛통과인지 먼저 봅니다. 정답을 시험하는 코드에서 꺼내 쓰지 않습니다.
+
+### 확장 기능: 비교 조건과 여러 사람을 가리키는 말
+
+<a id="r-7848194070"></a>
+
+#### 「다 가면」을 몇 명 이상으로 저장할지 정할 수 없음 (12/19, 확장 기능)
+
+lgosoup, [원래 댓글](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7848194070)
+
+1) 어떤 상황에서: 「다 가면 나도 갈게」와 「누구 한 명이라도 가면 갈게」를 기존 인원 조건으로 옮기려 했습니다.
+2) 어떤 문제를 만났나: 기존 인원 칸은 정수만 받았습니다. 두 표현을 표시하는 값을 넣자 저장 나무 검사에서 시험 2개가 실패했습니다. 처음 인원수를 적어 두면 대상이 1명에서 2명으로 늘어도 첫 사람만 참석하면 「모두」가 참이 됩니다.
+3) 어떤 과정을 거쳐 해결했나: 저장할 때는 두 표현을 `all`, `some`으로 구별해 두고, 판정할 때만 그때의 대상 수와 1로 바꿨습니다. 셀 사람이 없을 때 「0명 이상」이 참이 되는 것을 막으려고 그 문장만 계산에서 빼고 `empty_scope`로 알립니다([#119](https://github.com/lumos0107/AI_Final_Project/issues/119)).
+4) 다시 안 생기게 한 것: 대상이 0명, 1명, 2명으로 늘어나는 시험을 넣었습니다. 화자, 외부 사실, 다른 사건을 빼는지도 검사합니다. 「모두」와 「누군가」에 부정을 붙이거나 붙이지 않은 4가지 식도 확인합니다.
+
+<a id="r-7848194382"></a>
+
+#### 비교할 말을 늘리다가 금액 보류 안내 두 곳이 바뀜 (12/19, 확장 기능)
+
+lgosoup, [원래 댓글](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7848194382)
+
+1) 어떤 상황에서: 금액이 먼저 나오고 기준이 나중에 나와도 다시 계산하던 처리를 날짜, 시각, 수량에 같이 쓰려 했습니다.
+2) 어떤 문제를 만났나: 첫 전체 시험에서 898개가 통과하고 2개가 실패했습니다. 금액 보류 사유가 「비교할 비교 기준이 없습니다」로 바뀌었고, 앞말을 다시 읽지 못하게 하는 안내에서도 「금액」이 「값」으로 바뀌었습니다.
+3) 어떤 과정을 거쳐 해결했나: 실패한 두 시험의 기대 문구와 실제 문구를 대조했습니다. 기준을 찾고 계산하는 처리는 같이 쓰되, 금액은 종전 안내를 그대로 돌려주고 새 종류에는 항목과 단위가 맞는 기준이 없다고 알려 주도록 나눴습니다([#119](https://github.com/lumos0107/AI_Final_Project/issues/119)).
+4) 다시 안 생기게 한 것: 기존 금액 시험의 기대 문구는 그대로 두었습니다. 네 종류에서 값이 먼저 오는 시험과 사과 3개, 사과 3상자, 배 3개를 구별하는 시험을 더했습니다. 데모 세 편의 출력도 구현 전과 바이트까지 대조했습니다.
