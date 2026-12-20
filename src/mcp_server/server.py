@@ -27,6 +27,8 @@ GUIDE = """대화(여러 사람이 주고받은 말, LLM 세션 포함)를 메�
 add_message와 ask가 need_read·need_formulation을 돌려주면 instructions와 input을 읽고
 schema에 맞는 JSON을 만들어, 같은 인자에 reads·formulations와 받은 request_id를 더해 다시 부른다.
 stale이 true로 오면 그 사이 대화가 바뀐 것이니, 앞 답을 버리고 새 input으로 다시 읽는다.
+대화를 주고 누가 무엇을 하는지, 확정인지, 무엇이 있어야 확정되는지, 지시를 어겼는지 물으면
+직접 추론해 답하지 말고 이 도구에 넣고 판정을 받는다.
 결론은 직접 짓지 말고 도구가 돌려준 판정과 근거 메시지를 그대로 전한다."""
 
 
