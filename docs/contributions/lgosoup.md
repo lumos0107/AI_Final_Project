@@ -6,7 +6,7 @@ lgosoup이 이 프로젝트에서 한 일을 PR, 이슈, 문서, 코드, 기록 
 
 | PR (합침) | 이슈 | 이슈·PR 댓글 | 리뷰한 PR | 리뷰 줄 댓글 |
 |---|---|---|---|---|
-| 41 (36) | 19 | 107 | 39 | 58 |
+| 43 (38) | 19 | 107 | 39 | 58 |
 
 | 주 | PR | 이슈 | 댓글 |
 |---|---|---|---|
@@ -14,7 +14,7 @@ lgosoup이 이 프로젝트에서 한 일을 PR, 이슈, 문서, 코드, 기록 
 | 2주차: 핵심 기능 | 1 | 2 | 14 |
 | 3주차: 확장과 테스트 | 5 | 7 | 17 |
 | 4주차: 측정과 다듬기 | 20 | 5 | 55 |
-| 마감 주: 버그만 고침 | 10 | 1 | 16 |
+| 마감 주: 버그만 고침 | 12 | 1 | 16 |
 
 ## 2. 맡은 일과 한 일
 
@@ -106,6 +106,8 @@ lgosoup이 이 프로젝트에서 한 일을 PR, 이슈, 문서, 코드, 기록 
 | [#133](https://github.com/lumos0107/AI_Final_Project/pull/133) | 12/20 | docs: 커밋 목록에 #128 \~ #130의 커밋 7개를 더하기 ([#43](https://github.com/lumos0107/AI_Final_Project/issues/43)) | 닫음 |
 | [#135](https://github.com/lumos0107/AI_Final_Project/pull/135) | 12/20 | fix: PyPI 설치 데모와 앱 메시지 손실 수정 ([#79](https://github.com/lumos0107/AI_Final_Project/issues/79)) | 합침 |
 | [#136](https://github.com/lumos0107/AI_Final_Project/pull/136) | 12/20 | Update README with new definition section | 합침 |
+| [#138](https://github.com/lumos0107/AI_Final_Project/pull/138) | 12/20 | chore: 패키지와 플러그인 판을 0.1.1로 올리기 ([#79](https://github.com/lumos0107/AI_Final_Project/issues/79)) | 합침 |
+| [#139](https://github.com/lumos0107/AI_Final_Project/pull/139) | 12/20 | Update README.md | 합침 |
 
 ## 4. 이슈
 
@@ -184,11 +186,11 @@ lgosoup이 이 프로젝트에서 한 일을 PR, 이슈, 문서, 코드, 기록 
 
 | 위치 | 더한 줄 | PR |
 |---|---|---|
-| [.claude-plugin/](../../.claude-plugin/) | 53 | [#123](https://github.com/lumos0107/AI_Final_Project/pull/123) |
+| [.claude-plugin/](../../.claude-plugin/) | 55 | [#123](https://github.com/lumos0107/AI_Final_Project/pull/123), [#138](https://github.com/lumos0107/AI_Final_Project/pull/138) |
 | [deploy/](../../deploy/) | 80 | [#118](https://github.com/lumos0107/AI_Final_Project/pull/118) |
 | [experiments/](../../experiments/) | 173 | [#131](https://github.com/lumos0107/AI_Final_Project/pull/131) |
 | [experiments/lean-check/](../../experiments/lean-check/) | 147 | [#31](https://github.com/lumos0107/AI_Final_Project/pull/31) |
-| [pyproject.toml](../../pyproject.toml) | 28 | [#96](https://github.com/lumos0107/AI_Final_Project/pull/96), [#98](https://github.com/lumos0107/AI_Final_Project/pull/98), [#118](https://github.com/lumos0107/AI_Final_Project/pull/118), [#123](https://github.com/lumos0107/AI_Final_Project/pull/123), [#135](https://github.com/lumos0107/AI_Final_Project/pull/135) |
+| [pyproject.toml](../../pyproject.toml) | 29 | [#96](https://github.com/lumos0107/AI_Final_Project/pull/96), [#98](https://github.com/lumos0107/AI_Final_Project/pull/98), [#118](https://github.com/lumos0107/AI_Final_Project/pull/118), [#123](https://github.com/lumos0107/AI_Final_Project/pull/123), [#135](https://github.com/lumos0107/AI_Final_Project/pull/135), [#138](https://github.com/lumos0107/AI_Final_Project/pull/138) |
 | [src/app/](../../src/app/) | 1033 | [#98](https://github.com/lumos0107/AI_Final_Project/pull/98), [#107](https://github.com/lumos0107/AI_Final_Project/pull/107), [#108](https://github.com/lumos0107/AI_Final_Project/pull/108), [#118](https://github.com/lumos0107/AI_Final_Project/pull/118), [#120](https://github.com/lumos0107/AI_Final_Project/pull/120), [#123](https://github.com/lumos0107/AI_Final_Project/pull/123), [#135](https://github.com/lumos0107/AI_Final_Project/pull/135) |
 | [src/dialogue/](../../src/dialogue/) | 360 | [#90](https://github.com/lumos0107/AI_Final_Project/pull/90), [#98](https://github.com/lumos0107/AI_Final_Project/pull/98), [#99](https://github.com/lumos0107/AI_Final_Project/pull/99), [#120](https://github.com/lumos0107/AI_Final_Project/pull/120), [#124](https://github.com/lumos0107/AI_Final_Project/pull/124), [#128](https://github.com/lumos0107/AI_Final_Project/pull/128), [#135](https://github.com/lumos0107/AI_Final_Project/pull/135) |
 | [src/interface/](../../src/interface/) | 199 | [#95](https://github.com/lumos0107/AI_Final_Project/pull/95), [#107](https://github.com/lumos0107/AI_Final_Project/pull/107), [#118](https://github.com/lumos0107/AI_Final_Project/pull/118), [#123](https://github.com/lumos0107/AI_Final_Project/pull/123) |

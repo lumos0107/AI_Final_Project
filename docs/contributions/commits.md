@@ -1,6 +1,6 @@
 # 커밋 목록
 
-main에 들어간 커밋을 날짜별로 모은 문서입니다. 합치기 커밋은 뺐고, 2026년 12월 20일 [c2c7960](https://github.com/lumos0107/AI_Final_Project/commit/c2c7960) 기준 333개입니다(lumos0107 186개, lgosoup 147개). 날짜는 커밋을 쓴 날입니다. 날마다 한 일을 짧게 보려면 [진행 달력](../collaboration/04_calendar.md)을 보면 됩니다.
+main에 들어간 커밋을 날짜별로 모은 문서입니다. 합치기 커밋은 뺐고, 2026년 12월 20일 [2583038](https://github.com/lumos0107/AI_Final_Project/commit/2583038) 기준 335개입니다(lumos0107 186개, lgosoup 149개). 날짜는 커밋을 쓴 날입니다. 날마다 한 일을 짧게 보려면 [진행 달력](../collaboration/04_calendar.md)을 보면 됩니다.
 
 ## 11/18 (1개)
 
@@ -427,7 +427,7 @@ main에 들어간 커밋을 날짜별로 모은 문서입니다. 합치기 커�
 | lgosoup | [e395072](https://github.com/lumos0107/AI_Final_Project/commit/e3950722eeafc9db92eacd005b976b78891d6e7f) | fix: Lean 검증 서버가 식 줄에 끼워 넣은 명령을 거절하기 ([#79](https://github.com/lumos0107/AI_Final_Project/issues/79)) |
 | lgosoup | [fe3c311](https://github.com/lumos0107/AI_Final_Project/commit/fe3c311ef94a1b9bc99636a42406a74e466729e0) | fix: 빈 PORT 값과 기존 Caddyfile 덮어쓰기 막기 ([#79](https://github.com/lumos0107/AI_Final_Project/issues/79)) |
 
-## 12/20 (28개)
+## 12/20 (30개)
 
 | 쓴 사람 | 커밋 | 한 일 |
 |---|---|---|
@@ -459,3 +459,5 @@ main에 들어간 커밋을 날짜별로 모은 문서입니다. 합치기 커�
 | lumos0107 | [55c1f3b](https://github.com/lumos0107/AI_Final_Project/commit/55c1f3b6fcbc871cb397cbe955cfbd8e80c9352a) | test: SAT로 다시 계산한 코드와 실제 모델 응답 원본을 실험 폴더에 넣기 ([#59](https://github.com/lumos0107/AI_Final_Project/issues/59)) |
 | lgosoup | [1d9ec08](https://github.com/lumos0107/AI_Final_Project/commit/1d9ec084e542534a4142b8cbf58518cf6edc4fd6) | fix: 설치 데모와 앱 메시지 손실 수정 ([#79](https://github.com/lumos0107/AI_Final_Project/issues/79)) |
 | lgosoup | [b8c3e3f](https://github.com/lumos0107/AI_Final_Project/commit/b8c3e3f722e4e78825108a493a04900e0e80a3ea) | Update README with new definition section |
+| lgosoup | [60859b2](https://github.com/lumos0107/AI_Final_Project/commit/60859b2e380e9e644434576a45a12593b051868f) | chore: 패키지와 플러그인 판을 0.1.1로 올리기 ([#79](https://github.com/lumos0107/AI_Final_Project/issues/79)) |
+| lgosoup | [3bb6543](https://github.com/lumos0107/AI_Final_Project/commit/3bb6543a64a3f66249634b1e80fec4e1c54b151b) | Update README.md |
