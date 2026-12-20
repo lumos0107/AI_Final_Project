@@ -61,7 +61,7 @@
 
 | 위치 | 바꾼 일 |
 |---|---|
-| `src/dialogue/read_v1.schema.json`, `prompts/read_v1.txt`, `validation.py`, `db.py` | 읽기 칸과 예, 잘못된 값 검사, 지시문 판을 read-3으로 변경(그 뒤 #124에서 read-4) |
+| `src/dialogue/read_v1.schema.json`, `prompts/read_v1.txt`, `validation.py`, `db.py` | 읽기 칸과 예, 잘못된 값 검사, 지시문 판을 read-3으로 변경(그 뒤 #124에서 read-4, #128에서 read-5) |
 | `src/dialogue/measures.py`, `sentences.py` | 값 변환과 한국어 문장 만들기 |
 | `src/dialogue/propositions.py`, `relations.py` | 기존 금액 기준 수집, 비교, 보류와 재계산을 새 종류까지 넓힘 |
 | `src/dialogue/stored_tree.py`, `integrity.py` | 저장된 인원 규칙과 화자 포함 여부 검사 |
