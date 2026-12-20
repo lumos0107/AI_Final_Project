@@ -6,7 +6,7 @@ lumos0107이 이 프로젝트에서 한 일을 PR, 이슈, 문서, 코드, 기�
 
 | PR (합침) | 이슈 | 이슈·PR 댓글 | 리뷰한 PR | 리뷰 줄 댓글 |
 |---|---|---|---|---|
-| 45 (35) | 25 | 110 | 26 | 27 |
+| 48 (37) | 25 | 110 | 29 | 27 |
 
 | 주 | PR | 이슈 | 댓글 |
 |---|---|---|---|
@@ -14,13 +14,30 @@ lumos0107이 이 프로젝트에서 한 일을 PR, 이슈, 문서, 코드, 기�
 | 2주차: 핵심 기능 | 0 | 1 | 17 |
 | 3주차: 확장과 테스트 | 7 | 13 | 12 |
 | 4주차: 측정과 다듬기 | 24 | 1 | 64 |
-| 마감 주: 버그만 고침 | 10 | 0 | 13 |
+| 마감 주: 버그만 고침 | 13 | 0 | 13 |
 
-## 2. 맡은 일
+## 2. 맡은 일과 한 일
+
+### 가. 맡은 일
 
 1) 조사: 파트 A(대화 → 단순 문장 → 명제식)
 2) 개발: 1단계 대화, 2단계 단순 문장, 3단계 수학 명제식
 3) 같이 한 단계: 공통 작업 규칙과 CI, 7단계 완성 기준 점검(7-1, 7-2, 7-8, 7-9, 7-10)
+
+### 나. 한 일
+
+대화를 받아 명제식으로 바꾸고 저장하는 앞부분과, 결과를 믿을 수 있는지 확인하는 시험과 CI를 맡았습니다.
+
+1) 조사: 같은 질문을 AI 셋에 맡겨 답을 대조하고, 인용된 논문 16편이 실제로 있는지와 근거 18곳을 원문으로 확인해 7곳을 고쳤습니다([#29](https://github.com/lumos0107/AI_Final_Project/pull/29)). 대화 예로 3·4단계와 LLM 첫 시험을 해 보고([#49](https://github.com/lumos0107/AI_Final_Project/pull/49)), 쓰일 곳을 조사했습니다([#48](https://github.com/lumos0107/AI_Final_Project/pull/48)).
+2) 1단계 대화: 대화마다 SQLite DB 하나를 두고, LLM 응답을 저장해 그 기록만으로 DB를 다시 만드는 재생 방식을 만들었습니다. 실제 LLM을 거의 부르지 못하는 상황에서도 같은 결과를 되풀이해 확인할 수 있게 한 부분입니다. 데모 대화 세 편과 정답도 만들었습니다([#86](https://github.com/lumos0107/AI_Final_Project/pull/86)).
+3) 2단계 단순 문장: 정정, 철회, 나눠 보낸 말 묶기, 보류가 풀리면 다시 처리하기를 만들었습니다([#87](https://github.com/lumos0107/AI_Final_Project/pull/87)). "안 간다"로 고친 말이 띄어쓰기에 따라 빠지던 것도 고쳤습니다([#104](https://github.com/lumos0107/AI_Final_Project/pull/104)).
+4) 3단계 수학 명제식: 명제식 나무, 원자, 인원·금액 조건을 만들고, 메시지 하나를 처리할 때마다 18가지를 검사해 걸리면 통째로 되돌리게 했습니다([#64](https://github.com/lumos0107/AI_Final_Project/pull/64), [#88](https://github.com/lumos0107/AI_Final_Project/pull/88), [#101](https://github.com/lumos0107/AI_Final_Project/pull/101)).
+5) 시험과 CI: Ubuntu와 Windows에서 시험 전체, Lean 검증, 데모 재생 비교를 PR마다 돌립니다([#94](https://github.com/lumos0107/AI_Final_Project/pull/94), [#100](https://github.com/lumos0107/AI_Final_Project/pull/100)). 2\~6명이 나누는 대화를 무작위로 만들어 판정을 전수 계산과 맞대는 시험, 원문과 LLM 기록만 남기고 DB를 다시 만드는 시험, 잘못된 입력의 거절 사유 시험을 더했습니다([#109](https://github.com/lumos0107/AI_Final_Project/pull/109), [#110](https://github.com/lumos0107/AI_Final_Project/pull/110), [#111](https://github.com/lumos0107/AI_Final_Project/pull/111), [#112](https://github.com/lumos0107/AI_Final_Project/pull/112), [#117](https://github.com/lumos0107/AI_Final_Project/pull/117)).
+6) 앱과 MCP의 결과가 같은지([#114](https://github.com/lumos0107/AI_Final_Project/pull/114)), README만 보고 실행되는지([#115](https://github.com/lumos0107/AI_Final_Project/pull/115)) 확인했습니다.
+7) 실제 모델 확인: 실제 Claude Code를 MCP 서버에 붙여 조건이 빠진 판정을 찾아 고쳤습니다([#122](https://github.com/lumos0107/AI_Final_Project/pull/122)).
+8) 리뷰: lgosoup의 PR 29개를 리뷰했습니다. 예를 들어 Lean 검증 서버가 정해진 꼴이 아닌 명령을 통과시키는 것을 재현해 변경을 요청하고([#118](https://github.com/lumos0107/AI_Final_Project/pull/118)), 고친 뒤 남은 틈은 직접 막았습니다([#126](https://github.com/lumos0107/AI_Final_Project/pull/126)).
+9) 확장 시험: 시간이 지나 참이 바뀌는 명제를 시점마다 판정해 보는 시험을 했습니다([#121](https://github.com/lumos0107/AI_Final_Project/pull/121)).
+10) 협업: 이슈·브랜치·커밋·리뷰 규칙과 PR 양식([#4](https://github.com/lumos0107/AI_Final_Project/pull/4), [#8](https://github.com/lumos0107/AI_Final_Project/pull/8)), 여러 코드 AI가 함께 읽는 작업 규칙과 단계 점검 Skill([#93](https://github.com/lumos0107/AI_Final_Project/pull/93)), 진행 달력([#127](https://github.com/lumos0107/AI_Final_Project/pull/127))을 만들었습니다.
 
 ## 3. PR
 
@@ -41,7 +58,7 @@ lumos0107이 이 프로젝트에서 한 일을 PR, 이슈, 문서, 코드, 기�
 | [#39](https://github.com/lumos0107/AI_Final_Project/pull/39) | 12/6 | docs: lumos0107 PRD, Todo, 활용 ([#38](https://github.com/lumos0107/AI_Final_Project/issues/38)) | 합침 |
 | [#41](https://github.com/lumos0107/AI_Final_Project/pull/41) | 12/6 | docs: 두 판 합친 PRD, Todo 초안 ([#40](https://github.com/lumos0107/AI_Final_Project/issues/40)) | 합침 |
 | [#48](https://github.com/lumos0107/AI_Final_Project/pull/48) | 12/9 | docs: 활용처 조사: MCP, 서비스, 앱 ([#46](https://github.com/lumos0107/AI_Final_Project/issues/46)) | 합침 |
-| [#49](https://github.com/lumos0107/AI_Final_Project/pull/49) | 12/9 | docs: 파트 A 12/3~4 조사·시험 기록 06~08 ([#47](https://github.com/lumos0107/AI_Final_Project/issues/47)) | 합침 |
+| [#49](https://github.com/lumos0107/AI_Final_Project/pull/49) | 12/9 | docs: 파트 A 12/3\~4 조사·시험 기록 06\~08 ([#47](https://github.com/lumos0107/AI_Final_Project/issues/47)) | 합침 |
 | [#51](https://github.com/lumos0107/AI_Final_Project/pull/51) | 12/9 | docs: 개발 전 문서 확정: README, PRD·Todo 확정판, MCP 목표 ([#50](https://github.com/lumos0107/AI_Final_Project/issues/50)) | 합침 |
 | [#53](https://github.com/lumos0107/AI_Final_Project/pull/53) | 12/9 | docs: 범위를 약속·주장 전반과 수량 조건으로 넓히고 Todo 날짜 빼기 ([#52](https://github.com/lumos0107/AI_Final_Project/issues/52)) | 합침 |
 
@@ -88,6 +105,9 @@ lumos0107이 이 프로젝트에서 한 일을 PR, 이슈, 문서, 코드, 기�
 | [#117](https://github.com/lumos0107/AI_Final_Project/pull/117) | 12/19 | test: 앱과 MCP가 쓰는 함수로 넣은 DB도 한 번에 넣은 DB와 비교 ([#59](https://github.com/lumos0107/AI_Final_Project/issues/59)) | 합침 |
 | [#121](https://github.com/lumos0107/AI_Final_Project/pull/121) | 12/19 | spike: 시간에 따라 바뀌는 명제를 시점마다 판정해 보기 ([#55](https://github.com/lumos0107/AI_Final_Project/issues/55)) | 합침 |
 | [#122](https://github.com/lumos0107/AI_Final_Project/pull/122) | 12/19 | fix: 묶기에서 현재 메시지의 조건이나 결과 조각이 빠지면 한 번 다시 읽기 ([#59](https://github.com/lumos0107/AI_Final_Project/issues/59)) | 합침 |
+| [#126](https://github.com/lumos0107/AI_Final_Project/pull/126) | 12/20 | fix: Lean 검증 서버가 선언 줄과 정리 이름 줄의 명령 낱말을 거절하기 ([#79](https://github.com/lumos0107/AI_Final_Project/issues/79)) | 합침 |
+| [#127](https://github.com/lumos0107/AI_Final_Project/pull/127) | 12/20 | docs: 진행 달력을 더하고 폴더 표를 실제 폴더와 맞추기 ([#43](https://github.com/lumos0107/AI_Final_Project/issues/43)) | 합침 |
+| [#129](https://github.com/lumos0107/AI_Final_Project/pull/129) | 12/20 | docs: README를 보고서로 다시 쓰고 기록과 회의 사진을 문서로 모으기 (#80, #81) | 열림 |
 
 ## 4. 이슈
 
@@ -108,7 +128,7 @@ lumos0107이 이 프로젝트에서 한 일을 PR, 이슈, 문서, 코드, 기�
 | [#38](https://github.com/lumos0107/AI_Final_Project/issues/38) | 12/6 | lumos0107 PRD, Todo, 활용 작성 | docs, ai-mistake |
 | [#40](https://github.com/lumos0107/AI_Final_Project/issues/40) | 12/6 | 두 판 합친 PRD, Todo 초안 | docs, ai-mistake |
 | [#46](https://github.com/lumos0107/AI_Final_Project/issues/46) | 12/9 | 활용처 조사: MCP, 서비스, 앱 | docs, ai-mistake |
-| [#47](https://github.com/lumos0107/AI_Final_Project/issues/47) | 12/9 | 파트 A 12/3~4 조사·시험 기록 올리기(06~08) | docs, ai-mistake |
+| [#47](https://github.com/lumos0107/AI_Final_Project/issues/47) | 12/9 | 파트 A 12/3\~4 조사·시험 기록 올리기(06\~08) | docs, ai-mistake |
 | [#50](https://github.com/lumos0107/AI_Final_Project/issues/50) | 12/9 | 개발 전 문서 확정: README, PRD·Todo 확정판, MCP 목표 | docs |
 | [#52](https://github.com/lumos0107/AI_Final_Project/issues/52) | 12/9 | 범위 넓히기: 약속·주장 전반, 수량 조건, 명제식 꼴 전부, Todo 날짜 빼기 | docs |
 | [#54](https://github.com/lumos0107/AI_Final_Project/issues/54) | 12/9 | 개발 1단계: 공개 MT 예 하나로 끝까지 | feat |
@@ -267,26 +287,26 @@ lumos0107이 이 프로젝트에서 한 일을 PR, 이슈, 문서, 코드, 기�
 
 ### 가. 도전과 해결 ([#80](https://github.com/lumos0107/AI_Final_Project/issues/80))
 
-1) [승인 없이 합친 PR 9개, 그중 4개는 AI가 관리자 권한으로 합침 (12/9~12/13)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7674462116)
-2) [옛 설계로 쌓은 PR 10개를 닫고 처음부터 다시 만듦 (12/10~12/15)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7710090067)
-3) [비용 때문에 실제 LLM을 거의 부르지 못함 (12/10~12/14)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7710092336)
-4) [AI가 쓴 작업 지시가 결과를 틀리게 만듦 (12/10~12/14)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7710094700)
+1) [승인 없이 합친 PR 9개, 그중 4개는 AI가 관리자 권한으로 합침 (12/9\~12/13)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7674462116)
+2) [옛 설계로 쌓은 PR 10개를 닫고 처음부터 다시 만듦 (12/10\~12/15)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7710090067)
+3) [비용 때문에 실제 LLM을 거의 부르지 못함 (12/10\~12/14)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7710092336)
+4) [AI가 쓴 작업 지시가 결과를 틀리게 만듦 (12/10\~12/14)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7710094700)
 5) [AI에게 보낸 작업 지시가 중간에 잘리거나 두 번 들어감 (12/11)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7710096892)
 6) [점검하는 AI가 저장소를 직접 읽지 못해 자료를 묶어 보냄 (12/13 전까지)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7710098961)
 7) [작은 로컬 모델이 형식을 자주 어겨, 두 방식 중 어느 쪽이 나은지 가르지 못함 (12/11, 옛 설계)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7710101168)
 8) [Windows 줄바꿈 때문에 모델 응답 원문이 바뀜 (12/11, 옛 설계)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7710103178)
 9) [AI의 판정이 점검 지적을 잘못 물리쳤다가 반론으로 뒤집힘 (12/11, 옛 설계)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7710105343)
 10) [다시 시킨 LLM 답이 발언 하나를 빼먹으면 그 발언이 조용히 사라짐 (12/12, 1단계)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7710107419)
-11) [인원 조건이 엉뚱한 행동을 셈 (12/12~12/13, 3단계)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7710109328)
-12) [철회와 정정을 낱말로 읽다 넘치거나 모자람 (12/12~12/14, 2단계)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7710111470)
+11) [인원 조건이 엉뚱한 행동을 셈 (12/12\~12/13, 3단계)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7710109328)
+12) [철회와 정정을 낱말로 읽다 넘치거나 모자람 (12/12\~12/14, 2단계)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7710111470)
 13) [LLM 세션 데모가 우리 정정 규칙으로는 「바로잡음」이 되지 않음 (12/12, 1단계 데모)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7710113623)
-14) [층층이 쌓은 PR이 서로 막고 CI도 안 돎 (12/12~12/15)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7710115945)
+14) [층층이 쌓은 PR이 서로 막고 CI도 안 돎 (12/12\~12/15)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7710115945)
 15) [데모 정답과 코드가 같이 틀릴 수 있음: 다른 방법으로 다시 계산해 대조 (12/13)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7710117959)
 16) [공개 글 금지어 hook이 실제로는 안 막고 있었음 (12/13)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7710119845)
 17) [단계 점검 Skill 첫 판이 늘 실패함 (12/13)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7710121815)
 18) [AI 리뷰가 틀린 고치는 법을 알려 줌 (12/13, #89)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7710123735)
-19) [CI가 확인을 건너뛰고도 초록불이었음: 잠금 파일, 데모 재생, Lean 시험 (12/13~12/14)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7710125620)
-20) [늘 통과해서 아무것도 확인하지 못하던 시험 (12/13, 1~3단계)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7710127829)
+19) [CI가 확인을 건너뛰고도 초록불이었음: 잠금 파일, 데모 재생, Lean 시험 (12/13\~12/14)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7710125620)
+20) [늘 통과해서 아무것도 확인하지 못하던 시험 (12/13, 1\~3단계)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7710127829)
 21) [넓은 예외 처리가 코드 버그를 「처리 실패」로 덮음 (12/13, 1단계)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7710130151)
 22) [AI가 같이 쓰는 이슈·PR을 상대 동의 없이 닫으려 함 (12/14)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7710132210)
 23) [완성 기준 7-1을 직접 맞대는 시험이 없음 (12/14, 7단계)](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7710134134)
@@ -309,7 +329,7 @@ lumos0107이 이 프로젝트에서 한 일을 PR, 이슈, 문서, 코드, 기�
 
 ### 다. 주간 회고 ([#43](https://github.com/lumos0107/AI_Final_Project/issues/43))
 
-1) [4주차 (12/10~12/16, 데일리 #65)](https://github.com/lumos0107/AI_Final_Project/issues/43#issuecomment-7868833063)
+1) [4주차 (12/10\~12/16, 데일리 #65)](https://github.com/lumos0107/AI_Final_Project/issues/43#issuecomment-7868833063)
 
 ### 라. 데일리 스크럼
 
@@ -337,7 +357,7 @@ lumos0107이 이 프로젝트에서 한 일을 PR, 이슈, 문서, 코드, 기�
 | [#32](https://github.com/lumos0107/AI_Final_Project/issues/32) | 12/9 | [정리하고 닫습니다](https://github.com/lumos0107/AI_Final_Project/issues/32#issuecomment-7545368012) |
 | [#61](https://github.com/lumos0107/AI_Final_Project/pull/61) | 12/10 | [DB 이야기 관련해서 의견 남겨요.](https://github.com/lumos0107/AI_Final_Project/pull/61#issuecomment-7580661250) |
 | [#61](https://github.com/lumos0107/AI_Final_Project/pull/61) | 12/10 | [문서 읽고 의견 남겨요. MT 켬·끔 결과와 근거, 5장 마의 정정 예(m6)는 직접 계산해 보니 맞아요. …](https://github.com/lumos0107/AI_Final_Project/pull/61#issuecomment-7580707754) |
-| [#64](https://github.com/lumos0107/AI_Final_Project/pull/64) | 12/11 | [점검 고침 커밋 b51ceeb를 더했습니다. 1-1~1-3 전체를 따로 점검해 나온 지적 가운데 이 PR의 …](https://github.com/lumos0107/AI_Final_Project/pull/64#issuecomment-7592271362) |
+| [#64](https://github.com/lumos0107/AI_Final_Project/pull/64) | 12/11 | [점검 고침 커밋 b51ceeb를 더했습니다. 1-1\~1-3 전체를 따로 점검해 나온 지적 가운데 이 PR의 …](https://github.com/lumos0107/AI_Final_Project/pull/64#issuecomment-7592271362) |
 | [#86](https://github.com/lumos0107/AI_Final_Project/pull/86) | 12/13 | [꼼꼼하게 돌려 봐 줘서 고마워요! 하나씩 커밋으로 나눠 고쳤고, 고치기 전에 재현 시험이 실패하는 걸 먼저 …](https://github.com/lumos0107/AI_Final_Project/pull/86#issuecomment-7673530277) |
 | [#87](https://github.com/lumos0107/AI_Final_Project/pull/87) | 12/13 | [꼼꼼하게 돌려 봐 줘서 고마워요! 지금 끝(`c4e8017`)에서 네 검사 모두 통과하고 `pytest`는 …](https://github.com/lumos0107/AI_Final_Project/pull/87#issuecomment-7673530500) |
 | [#88](https://github.com/lumos0107/AI_Final_Project/pull/88) | 12/13 | [꼼꼼하게 돌려 봐 줘서 고마워요! 지금 끝(`26528bb`)에서 네 검사 모두 통과하고 `pytest`는 …](https://github.com/lumos0107/AI_Final_Project/pull/88#issuecomment-7673530679) |
@@ -375,3 +395,6 @@ lumos0107이 이 프로젝트에서 한 일을 PR, 이슈, 문서, 코드, 기�
 | [#118](https://github.com/lumos0107/AI_Final_Project/pull/118) | lgosoup | 변경 요청, 승인 | 0 |
 | [#120](https://github.com/lumos0107/AI_Final_Project/pull/120) | lgosoup | 승인 | 0 |
 | [#123](https://github.com/lumos0107/AI_Final_Project/pull/123) | lgosoup | 변경 요청, 승인 | 0 |
+| [#124](https://github.com/lumos0107/AI_Final_Project/pull/124) | lgosoup | 승인 | 0 |
+| [#125](https://github.com/lumos0107/AI_Final_Project/pull/125) | lgosoup | 변경 요청, 승인 | 0 |
+| [#128](https://github.com/lumos0107/AI_Final_Project/pull/128) | lgosoup | 변경 요청 | 0 |
