@@ -6,18 +6,20 @@
 import json
 import re
 import sqlite3
+from contextlib import closing
 from pathlib import Path
 
 from src.app import claude_code
-from src.dialogue.db import InputError
+from src.dialogue.db import InputError, new_output, open_dialogue
+from src.dialogue.pipeline import append_message
 from src.dialogue.readers import ROOT, CallFailure, FakeReader
-from src.dialogue.session import load_session
+from src.dialogue.session import EXAMPLES, load_session
 from src.interface import core
 from src.interface.core import DIALOGUE_ID
 from src.reason.lean import run_lean
 from src.reason.tables import TooManyAtoms
 
-DEMOS = ROOT.parents[1] / "examples" / "demo"
+DEMOS = EXAMPLES / "demo"
 EXPECTED = (InputError, TooManyAtoms, CallFailure, OSError, ValueError, sqlite3.Error)
 LINE = re.compile(
     r"^(?P<speaker>[^:：()（）]+?)\s*(?:[(（](?P<role>사람|LLM|llm|도구)[)）])?\s*[:：]\s*(?P<text>.+)$"
@@ -135,14 +137,30 @@ class Api:
             raise InputError(f"없는 데모입니다: {demo}")
         name = f"demo-{demo}".replace("_", "-")
         path = self._path(name)
-        if path.exists():
-            return dict(name=name, created=False)
         _, messages = load_session(DEMOS / f"{demo}.json")
+        if path.exists():
+            # 사용자가 뒤에 이어 쓴 메시지는 보존하고 원래 데모 부분만 확인한다.
+            with closing(open_dialogue(path, readonly=True)) as db:
+                rows = db.execute(
+                    "SELECT speaker_name, role, text, status FROM messages ORDER BY seq LIMIT ?",
+                    (len(messages),),
+                ).fetchall()
+            expected = [(m["speaker"], m["role"], m["text"], "processed") for m in messages]
+            if [tuple(row) for row in rows] != expected:
+                raise InputError(
+                    f"{name}에 다른 대화나 미완성 데모가 있습니다. 새 폴더에서 열어 주세요."
+                )
+            return dict(name=name, created=False)
         replies = json.loads((ROOT / "fixtures" / f"{demo}_reads_v1.json").read_text("utf-8"))
         reader = FakeReader(replies)
-        core.create(path, name)
-        for message in messages:
-            core.add_message(path, **message, reader=reader)
+        with new_output(path, name) as db:
+            for message in messages:
+                result = append_message(db, **message, reader=reader)
+                if result["status"] == "failed":
+                    raise InputError(
+                        f"{result['message']} 처리 실패: {result['failure']['reason']}"
+                    )
+            reader.finish()
         return dict(name=name, created=True)
 
     @guarded

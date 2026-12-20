@@ -77,5 +77,22 @@ vm.runInThisContext(`(async () => {
   out.left_after_error = state.draft.lines;
   out.error_names_the_line = state.error.startsWith("2번째 줄에서 멈춤");
 
+  // 전송을 기다리며 새로 입력한 줄과 처음 불러오기에 실패한 이유는 남아야 한다.
+  $("speaker").value = "가"; $("text").value = "앞 메시지";
+  globalThis.replies.가 = new Promise((resolve) => { waiting.send = resolve; });
+  const pending = addMessage();
+  $("text").value = "다음 메시지";
+  waiting.send({status: "processed"}); await pending;
+  out.next_message = $("text").value;
+  state.view = null; state.current = null; state.tab = "messages";
+  await busy("데모 불러오기", async () => { throw new Error("불러오기 실패"); });
+  out.first_error_visible = $("body").innerHTML.includes("불러오기 실패");
+  const warnings = messageRow({
+    id: "m2", speaker: "가", text: "다시", sentences: [],
+    processing_notes: [{ prior: "m1.s1", reason: "앞말 <유지>" }],
+    declaration_holds: [{ owner: "new_entities.events[0]", reason: "이름 없음" }],
+  });
+  out.notes = warnings.includes("m1.s1") && warnings.includes("앞말 &lt;유지&gt;");
+  out.holds = warnings.includes("이름 없음");
   console.log(JSON.stringify(out));
 })().catch((error) => { console.error(error); process.exit(1); });`);

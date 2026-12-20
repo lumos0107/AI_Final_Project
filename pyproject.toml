@@ -18,6 +18,15 @@ build-backend = "hatchling.build"
 [tool.hatch.build.targets.wheel]
 packages = ["src"]
 
+[tool.hatch.build.targets.wheel.force-include]
+"examples/mt.json" = "src/_examples/mt.json"
+"examples/demo/mt.json" = "src/_examples/demo/mt.json"
+"examples/demo/pottery_fee.json" = "src/_examples/demo/pottery_fee.json"
+"examples/demo/table_instruction.json" = "src/_examples/demo/table_instruction.json"
+
+[tool.hatch.build.targets.sdist]
+include = ["/src", "/examples", "/pyproject.toml"]
+
 [dependency-groups]
 dev = [
     "hypothesis>=6.173.2",
@@ -42,4 +51,4 @@ pythonpath = ["."]
 
 [tool.uv]
 # 받아 둔 빌드를 다시 쓸지 정할 때 소스가 바뀐 것도 본다. 플러그인이 새 판으로 바뀌면 다시 빌드한다.
-cache-keys = [{ file = "pyproject.toml" }, { file = "src/**" }]
+cache-keys = [{ file = "pyproject.toml" }, { file = "src/**" }, { file = "examples/**" }]

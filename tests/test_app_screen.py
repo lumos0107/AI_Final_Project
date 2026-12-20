@@ -30,4 +30,8 @@ def test_late_replies_and_unsent_lines_are_kept_in_the_right_place():
         left_after_failed_read="다(도구): 셋째 줄",
         left_after_error="나(LLM): 둘째 줄\n다(도구): 셋째 줄",
         error_names_the_line=True,
+        next_message="다음 메시지",
+        first_error_visible=True,
+        notes=True,
+        holds=True,
     )

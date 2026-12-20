@@ -119,7 +119,7 @@ function render() {
   $("header").hidden = !state.current || state.tab === "new";
   const body = $("body");
   if (state.tab === "new") return (body.innerHTML = errorBox() + newDialogueView());
-  if (!state.view) return (body.innerHTML = `<p class="empty">왼쪽에서 대화를 고르거나 새 대화를 만드세요.</p>`);
+  if (!state.view) return (body.innerHTML = errorBox() + `<p class="empty">왼쪽에서 대화를 고르거나 새 대화를 만드세요.</p>`);
   const busy = state.busy ? `<p class="notice">${esc(state.busy)}</p>` : "";
   body.innerHTML = errorBox() + busy + ({ messages: messagesView, premises: premisesView, ask: askView }[state.tab])();
 }
@@ -134,6 +134,12 @@ function messageRow(m) {
   if (m.status === "failed") lines = `<p class="notice notice--error">처리하지 못함: ${esc(m.failure?.reason)}</p>`;
   else if (!m.sentences.length) lines = `<span class="muted">문장 없음</span>`;
   else lines = m.sentences.map(sentenceLine).join("");
+  for (const note of m.processing_notes || []) {
+    lines += `<p class="notice">${esc(note.prior)} 변경 미적용 · ${esc(note.reason)}</p>`;
+  }
+  for (const hold of m.declaration_holds || []) {
+    lines += `<p class="notice">새 항목 등록 보류 · ${esc(hold.reason)} (${esc(hold.owner)})</p>`;
+  }
   return `<article class="card" id="msg-${esc(m.id)}">
     <div class="message-row__source"><span class="muted">${esc(m.id)} · ${esc(m.speaker)}</span><p>${esc(m.text)}</p></div>
     <div class="message-row__lines">${lines}</div></article>`;
@@ -280,11 +286,16 @@ async function addMessage() {
   const speaker = $("speaker").value.trim(), text = $("text").value.trim(), role = $("role").value;
   if (state.sending) return;
   if (!speaker || !text) return alertBox("화자와 메시지를 적어 주세요");
+  const destination = state.current, sentText = $("text").value;
   state.sending = true; $("send").disabled = true;
   await busy("Claude Code가 메시지를 읽는 중입니다…", async () => {
-    const row = await call("add_message", state.current, speaker, role, text);
-    $("text").value = "";
-    await open(state.current);
+    const row = await call("add_message", destination, speaker, role, text);
+    if (state.current === destination) {
+      if ($("text").value === sentText) $("text").value = "";
+      await open(destination);
+    } else {
+      await refreshList();
+    }
     if (row.status === "failed") throw new Error(`처리하지 못함: ${row.failure.reason}`);
   });
   state.sending = false; $("send").disabled = false;

@@ -12,7 +12,7 @@ from src.dialogue.db import InputError, encode, new_output, open_dialogue, trans
 from src.dialogue.pipeline import append_message
 from src.dialogue.readers import ROOT, CompatibleReader, FakeReader, OllamaReader
 from src.dialogue.replay import replay_messages
-from src.dialogue.session import load_session
+from src.dialogue.session import EXAMPLES, load_session
 
 
 def parser():
@@ -52,7 +52,7 @@ def make_reader(args, dialogue_id, messages):
     if args.model == "fake":
         path = args.responses
         if path is None:
-            if (dialogue_id, messages) != load_session(ROOT.parents[1] / "examples/mt.json"):
+            if (dialogue_id, messages) != load_session(EXAMPLES / "mt.json"):
                 raise InputError("이 대화에는 --responses로 가짜 응답을 지정해 주세요")
             path = ROOT / "fixtures/mt_reads_v1.json"
         return FakeReader(response_elements(path))

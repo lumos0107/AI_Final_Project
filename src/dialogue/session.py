@@ -6,6 +6,11 @@ from pathlib import Path
 from src.dialogue.db import ROLES, InputError
 from src.formula.tree import require_fields
 
+# wheel은 공개 예시를 패키지 안에 두고, 소스 실행은 저장소 원본을 읽는다.
+EXAMPLES = Path(__file__).parents[1] / "_examples"
+if not EXAMPLES.is_dir():
+    EXAMPLES = Path(__file__).parents[2] / "examples"
+
 
 def load_session(path):
     data = json.loads(Path(path).read_text(encoding="utf-8-sig"))
