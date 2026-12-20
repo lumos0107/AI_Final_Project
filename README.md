@@ -6,7 +6,7 @@
 
 단톡방 대화나 AI와의 작업 대화를 넣으면, 말을 한 줄씩 명제로 바꿔 **무엇이 정해졌는지** 계산하고 **어느 말이 근거인지** 함께 보여 주는 프로그램입니다. 계산한 결론은 수학 증명 도구인 Lean으로 한 번 더 확인합니다.
 
-인공지능 프로그래밍 기말 프로젝트 · 강승준([lumos0107](docs/contributions/lumos0107.md)), 강현규([lgosoup](docs/contributions/lgosoup.md)) · 2026.11.18 ~ 12.20
+인공지능 프로그래밍 기말 프로젝트 · 강승준([lumos0107](docs/contributions/lumos0107.md)), 강현규([lgosoup](docs/contributions/lgosoup.md)) · 2026.11.18 ~ 12.20 · [발표 자료](docs/presentation/index.html)
 
 | 만든 것 | 만든 과정 | 돌아보기 |
 |---|---|---|
@@ -539,7 +539,7 @@ flowchart LR
 | 설계 | [역할 분담](docs/design/01_roles.md), [대화 데이터](docs/design/02_data_model.md), [형식](docs/design/03_formats.md), [대화 → 명제](docs/design/04_dialogue_to_propositions.md), [비교 조건](docs/design/05_comparison_quantifiers.md), [화면 디자인](design/) |
 | 실험 | [LLM 첫 시험](experiments/llm-first-test/)([결과](docs/research/part_a/08_llm_first_test.md)), [손으로 해 보기](experiments/step34-check/), [문법 분석기](experiments/part-a-checks/), [Lean](experiments/lean-check/), [시간에 따라 바뀌는 명제](experiments/time_change/), [SAT로 다시 계산](experiments/sat-check/), [실제 모델 응답 다시 넣기](experiments/real-read-check/) |
 | 협업 | [진행 달력](docs/collaboration/04_calendar.md), [회의 기록](docs/collaboration/05_meetings.md), [깃 구성](docs/collaboration/01_git_setup.md)([검토 원문](docs/collaboration/git_review/)), [디스코드](docs/collaboration/02_discord.md), [작업 보드](docs/collaboration/03_project_board.md), [협업 규칙](CONTRIBUTING.md), [AI 작업 규칙](AGENTS.md) |
-| 보고 | [앱 화면](docs/report/screens.md), [실행 옵션](docs/report/run_options.md), [테스트](docs/report/testing.md), [AI 활용 과정](docs/report/ai_use.md), [도전과 해결](docs/report/challenges.md), [협업과 회고](docs/report/teamwork.md) |
+| 보고 | [앱 화면](docs/report/screens.md), [실행 옵션](docs/report/run_options.md), [테스트](docs/report/testing.md), [AI 활용 과정](docs/report/ai_use.md), [도전과 해결](docs/report/challenges.md), [협업과 회고](docs/report/teamwork.md), [발표 자료](docs/presentation/index.html) |
 | 코드 | [프로그램](src/), [시험](tests/), [데모 대화](examples/), [CI](.github/workflows/check.yml), [플러그인 설정](.claude-plugin/) |
 | Skill | [대화 분석](skills/dialogue-propositions/SKILL.md), [설치 확인](skills/setup/SKILL.md), [개발용 네 개](.claude/skills/) |
 
