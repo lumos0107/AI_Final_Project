@@ -37,4 +37,5 @@ flowchart LR
 | [01_git_setup.md](01_git_setup.md) | 깃 설계: 브랜치, main 보호, 합치기 방식, 라벨과 마일스톤을 정한 이유, 11/19 검토 토론 |
 | [02_discord.md](02_discord.md) | 디스코드: 채널 구성, 규칙, 깃허브 알림 연결 |
 | [03_project_board.md](03_project_board.md) | 작업 보드: 이슈와 PR로 보는 방식, 달력 정리, 처음 만든 GitHub Projects 보드의 기록 |
+| [04_calendar.md](04_calendar.md) | 진행 달력: 11/16~12/23 날짜마다 한 일과 이슈, PR |
 | [git_review/](git_review/) | 11/19 깃 구성 검토 토론 원문 9개 |
