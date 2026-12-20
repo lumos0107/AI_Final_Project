@@ -16,7 +16,7 @@
 
 ## 2. 결과
 
-1) `uv run pytest`: 976 passed, 6 skipped(12/20, main [843b97d](https://github.com/lumos0107/AI_Final_Project/commit/843b97d), [CI 기록](https://github.com/lumos0107/AI_Final_Project/actions/runs/50617440600)). 건너뛴 6개는 실제 Claude Code를 부르는 시험 4개(`CLAUDE_CODE_LIVE=1`)와 실제 lean-lsp-mcp를 띄우는 시험 2개(`LEAN_MCP_LIVE=1`)입니다. 괄호의 환경 변수를 주면 돕니다([실행 옵션](../../docs/report/run_options.md#4-명령줄과-시험)).
+1) `uv run pytest`: 976 passed, 6 skipped(12/20, main [d3c1cba](https://github.com/lumos0107/AI_Final_Project/commit/d3c1cba), [CI 기록](https://github.com/lumos0107/AI_Final_Project/actions/runs/50624705220)). 건너뛴 6개는 실제 Claude Code를 부르는 시험 4개(`CLAUDE_CODE_LIVE=1`)와 실제 lean-lsp-mcp를 띄우는 시험 2개(`LEAN_MCP_LIVE=1`)입니다. 괄호의 환경 변수를 설정하면 실행됩니다([실행 옵션](../../docs/report/run_options.md#4-명령줄과-시험)).
 2) SAT 풀이기로 따로 계산한 데모 시점 20곳이 모두 판정과 같았습니다. 코드를 일부러 틀리게 바꾼 21번은 모두 시험이 실패했습니다([#81 Agent Skill (추가)](https://github.com/lumos0107/AI_Final_Project/issues/81#issuecomment-7667273789), [#81 MCP](https://github.com/lumos0107/AI_Final_Project/issues/81#issuecomment-7667273020)).
 3) 실제 세션 확인은 두 번 했습니다. 처음 24가지 가운데 20가지, 다음 29가지 가운데 26가지가 처음부터 사람이 읽은 답과 같았고, 결론이 나온 곳은 모두 Lean 검증을 통과했습니다. 시험이 잡지 못한 문제(첫 메시지 보류, "누구 한 명이라도"가 계산에서 빠짐, 연도 없는 날짜 보류, 조건 찾기를 부르지 않음, 고침 인용에서 거두는 말을 뺌, 작은 모델이 도구를 부르지 않음 등 13가지)를 찾았고, 10가지는 #124, 3가지는 #128에서 고쳤습니다([PR #124](https://github.com/lumos0107/AI_Final_Project/pull/124), [#128](https://github.com/lumos0107/AI_Final_Project/pull/128), [#80](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7869092449)).
 4) 그 밖에 PR마다 따로 확인한 것은 아래와 같습니다. 자세한 방법은 각 PR의 「어떻게 확인했나」에 있습니다.
@@ -100,3 +100,15 @@
 | 「맡아 줄래?」에 「내가 맡을게」로 답한 약속이 사라짐(리뷰에서 찾음) | 활성 명제 0개 | 같은 대화에서 약속이 남음 | [#128](https://github.com/lumos0107/AI_Final_Project/pull/128) |
 
 PR을 올리기 전에는 새 폴더에 꺼내 잠금 파일, 코드 모양, 시험 전체, 데모 재생, 정답 파일 변경 같은 12가지를 단계 점검 Skill로 다시 봤습니다([#93](https://github.com/lumos0107/AI_Final_Project/pull/93)). 통과한 시험은 12/14 697개, 12/18 885개, 12/20 976개로 늘었습니다.
+
+## 최종 설치와 재생 확인
+
+[d3c1cba의 CI](https://github.com/lumos0107/AI_Final_Project/actions/runs/50624705220)는 Windows와 Ubuntu 모두 통과했습니다. Windows의 새 작업 폴더에서도 `uv sync --locked`로 설치하고 확인했습니다.
+
+- 전체 기본 시험은 976개 통과, 6개 건너뜀입니다. 별도로 `LEAN_MCP_LIVE=1`을 설정하고 README 예시, 완성 기준, Lean MCP 관련 네 파일을 실행해 92개가 통과했습니다. 여기에는 실제 로컬 Lean MCP와 직접 실행을 비교한 두 시험이 포함됩니다. Claude Code 호출 세 건은 건너뛰었습니다. 두 실행의 시험은 서로 겹칩니다.
+- 데모별로 미리 준비한 응답을 넣은 실행과 저장된 기록을 재생한 실행의 표준 출력을 비교했습니다. MT 8,077바이트, 도예 수업 7,237바이트, 표 지시 6,632바이트가 각각 일치했습니다. [재생 절차](../../.github/workflows/check.yml)
+
+## 추가 분석
+
+- [처리 시간 측정](performance.md)에서 세 데모의 첫 실행과 반복 실행을 비교하고, 검증 경로별 통계와 재현 명령을 제공합니다.
+- [AI의 도구 사용 전후](comparison.md)에서 MT와 도예 수업의 실제 응답을 정답과 비교하고 오류가 발생한 단계를 짚었습니다.

@@ -99,3 +99,9 @@ $env:LEAN_MCP_LIVE = "1"
 uv run pytest tests/test_reason_lean_mcp.py
 Remove-Item Env:LEAN_MCP_LIVE
 ```
+
+## 대화 데이터 관리
+
+앱은 기본적으로 `dialogues` 폴더를 쓰며 `--dir`로 바꿀 수 있습니다. 플러그인은 홈 폴더 아래 `.dialogue-propositions/dialogues`를 사용합니다.
+
+앱과 플러그인 모두 원문과 읽기 기록을 PC의 대화별 `.sqlite` 파일에 저장합니다. 새 대화의 해석에는 앱에서 Claude Code를, 플러그인에서는 연결한 AI를 씁니다. 플러그인의 원격 Lean 서버에는 원자 ID로 만든 검증 파일만 보냅니다. 대화를 지우려면 앱과 해당 MCP 서버를 종료하고, 필요한 기록을 백업한 뒤 해당 대화의 DB 파일만 삭제하세요. AI 서비스에 남은 기록은 별도로 관리해야 합니다.
