@@ -159,7 +159,7 @@ claude plugin install dialogue-propositions@dialogue-propositions
 2) 그 뒤로는 대화를 붙여 넣고 "결국 누가 가?"처럼 물으면 됩니다.
 3) 대화는 홈 폴더의 `.dialogue-propositions/dialogues`에 저장됩니다.
 
-**대화 데이터 관리** · 앱과 플러그인 모두 원문과 읽기 기록을 PC의 대화별 `.sqlite` 파일에 저장합니다. 새 대화의 해석에는 앱에서 Claude Code를, 플러그인에서는 연결한 AI를 씁니다. 플러그인의 원격 Lean 서버에는 원자 ID로 만든 검증 파일만 보냅니다. 대화를 지우려면 앱과 해당 MCP 서버를 종료하고, 필요한 기록을 백업한 뒤 해당 대화의 DB 파일만 삭제하세요. AI 서비스에 남은 기록은 별도로 관리해야 합니다.
+**대화 데이터 관리** · 원문과 읽기 기록은 PC에 저장됩니다. 새 메시지를 읽을 때 연결한 AI를 사용하며 원격 Lean 서버에는 검증용 파일만 보냅니다. [저장 위치와 삭제 방법](docs/report/run_options.md#대화-데이터-관리)
 
 플러그인 없이 등록하기, Lean 없이 쓰기, 명령줄은 [실행 옵션](docs/report/run_options.md)에 있습니다.
 
@@ -167,7 +167,7 @@ claude plugin install dialogue-propositions@dialogue-propositions
 
 ### 가. 방법과 결과
 
-MT 사례에서 Haiku는 도구를 건너뛰고 준호의 참석을 “확정 아님”으로 답했습니다. 도구 사용 지침을 고친 뒤에는 전언을 넣으면 참, 빼면 미정으로 구분했습니다. [도구 사용 전후와 남은 오류](docs/report/testing.md#도구-사용-전후)
+MT 사례에서 Haiku는 도구를 건너뛰고 준호의 참석을 “확정 아님”으로 답했습니다. 도구 사용 지침을 고친 뒤에는 전언을 넣으면 참, 빼면 미정으로 구분했습니다. [도구 사용 전후와 남은 오류](docs/report/comparison.md)
 
 | 방법 | 결과 |
 |---|---|
@@ -176,7 +176,7 @@ MT 사례에서 Haiku는 도구를 건너뛰고 준호의 참석을 “확정 �
 | 코드를 일부러 틀리게 바꿔, 시험이 잡아내는지 보기 | 21번 모두 잡아냄 |
 | 새 Claude Code 세션에 붙여 실제로 물어보기 | 53가지 가운데 46가지가 처음부터 맞음. 시험이 놓친 문제 13가지를 찾음. 1차의 10가지는 [#124](https://github.com/lumos0107/AI_Final_Project/pull/124)에 반영했고, 2차의 3가지는 [#128](https://github.com/lumos0107/AI_Final_Project/pull/128)에 반영함 |
 | 미리 정한 완성 기준 열 가지 점검 | 모두 통과([#108](https://github.com/lumos0107/AI_Final_Project/pull/108), [#109](https://github.com/lumos0107/AI_Final_Project/pull/109), [#110](https://github.com/lumos0107/AI_Final_Project/pull/110), [#111](https://github.com/lumos0107/AI_Final_Project/pull/111), [#112](https://github.com/lumos0107/AI_Final_Project/pull/112), [#114](https://github.com/lumos0107/AI_Final_Project/pull/114), [#115](https://github.com/lumos0107/AI_Final_Project/pull/115), [#117](https://github.com/lumos0107/AI_Final_Project/pull/117)) |
-| 앱에서 세 데모의 전체 판정 시간 측정 | 로컬 MCP 연결 후 중앙값은 MT 176ms, 도예 58ms, 표 지시 52ms. 첫 MT 판정은 서버 시작을 포함해 5.25초. [측정 조건과 원자료](docs/report/testing.md#처리-시간) |
+| 앱에서 세 데모의 전체 판정 시간 측정 | 로컬 MCP 연결 후 중앙값은 MT 176ms, 도예 58ms, 표 지시 52ms. 첫 MT 판정은 서버 시작을 포함해 5.25초. [측정 조건과 원자료](docs/report/performance.md) |
 | PR마다 Ubuntu와 Windows에서 자동 검사 | [CI 설정](.github/workflows/check.yml) |
 
 ### 나. 실험해 보고 정한 것
