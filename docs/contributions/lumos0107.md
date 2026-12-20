@@ -6,7 +6,7 @@ lumos0107이 이 프로젝트에서 한 일을 PR, 이슈, 문서, 코드, 기�
 
 | PR (합침) | 이슈 | 이슈·PR 댓글 | 리뷰한 PR | 리뷰 줄 댓글 |
 |---|---|---|---|---|
-| 51 (41) | 25 | 118 | 36 | 28 |
+| 51 (41) | 25 | 118 | 37 | 28 |
 
 | 주 | PR | 이슈 | 댓글 |
 |---|---|---|---|
@@ -35,7 +35,7 @@ lumos0107이 이 프로젝트에서 한 일을 PR, 이슈, 문서, 코드, 기�
 5) 시험과 CI: Ubuntu와 Windows에서 시험 전체, Lean 검증, 데모 재생 비교를 PR마다 돌립니다([#94](https://github.com/lumos0107/AI_Final_Project/pull/94), [#100](https://github.com/lumos0107/AI_Final_Project/pull/100)). 2\~6명이 나누는 대화를 무작위로 만들어 판정을 전수 계산과 맞대는 시험, 원문과 LLM 기록만 남기고 DB를 다시 만드는 시험, 잘못된 입력의 거절 사유 시험을 더했습니다([#109](https://github.com/lumos0107/AI_Final_Project/pull/109), [#110](https://github.com/lumos0107/AI_Final_Project/pull/110), [#111](https://github.com/lumos0107/AI_Final_Project/pull/111), [#112](https://github.com/lumos0107/AI_Final_Project/pull/112), [#117](https://github.com/lumos0107/AI_Final_Project/pull/117)).
 6) 앱과 MCP의 결과가 같은지([#114](https://github.com/lumos0107/AI_Final_Project/pull/114)), README만 보고 실행되는지([#115](https://github.com/lumos0107/AI_Final_Project/pull/115)) 확인했습니다.
 7) 실제 모델 확인: 실제 Claude Code를 MCP 서버에 붙여 조건이 빠진 판정을 찾아 고쳤습니다([#122](https://github.com/lumos0107/AI_Final_Project/pull/122)).
-8) 리뷰: lgosoup의 PR 36개를 리뷰했습니다. 예를 들어 Lean 검증 서버가 정해진 꼴이 아닌 명령을 통과시키는 것을 재현해 변경을 요청하고([#118](https://github.com/lumos0107/AI_Final_Project/pull/118)), 고친 뒤 남은 틈은 직접 막았습니다([#126](https://github.com/lumos0107/AI_Final_Project/pull/126)).
+8) 리뷰: lgosoup의 PR 37개를 리뷰했습니다. 예를 들어 Lean 검증 서버가 정해진 꼴이 아닌 명령을 통과시키는 것을 재현해 변경을 요청하고([#118](https://github.com/lumos0107/AI_Final_Project/pull/118)), 고친 뒤 남은 틈은 직접 막았습니다([#126](https://github.com/lumos0107/AI_Final_Project/pull/126)).
 9) 확장 시험: 시간이 지나 참이 바뀌는 명제를 시점마다 판정해 보는 시험을 했습니다([#121](https://github.com/lumos0107/AI_Final_Project/pull/121)).
 10) 협업: 이슈·브랜치·커밋·리뷰 규칙과 PR 양식([#4](https://github.com/lumos0107/AI_Final_Project/pull/4), [#8](https://github.com/lumos0107/AI_Final_Project/pull/8)), 여러 코드 AI가 함께 읽는 작업 규칙과 단계 점검 Skill([#93](https://github.com/lumos0107/AI_Final_Project/pull/93)), 진행 달력([#127](https://github.com/lumos0107/AI_Final_Project/pull/127))을 만들었습니다.
 11) 기록 정리: README를 보고서로 다시 쓰고 디스코드에만 있던 기록, 회의 사진, 후보 평가 원문을 문서로 모았습니다([#129](https://github.com/lumos0107/AI_Final_Project/pull/129), [#130](https://github.com/lumos0107/AI_Final_Project/pull/130)). PR마다 한 검증을 모으고([#132](https://github.com/lumos0107/AI_Final_Project/pull/132)), SAT로 다시 계산한 코드와 실제 모델 응답 원본을 넣었습니다([#134](https://github.com/lumos0107/AI_Final_Project/pull/134)).
@@ -428,3 +428,4 @@ lumos0107이 이 프로젝트에서 한 일을 PR, 이슈, 문서, 코드, 기�
 | [#139](https://github.com/lumos0107/AI_Final_Project/pull/139) | lgosoup | 승인 | 0 |
 | [#140](https://github.com/lumos0107/AI_Final_Project/pull/140) | lgosoup | 승인 | 0 |
 | [#141](https://github.com/lumos0107/AI_Final_Project/pull/141) | lgosoup | 승인 | 0 |
+| [#143](https://github.com/lumos0107/AI_Final_Project/pull/143) | lgosoup | 승인 | 0 |
