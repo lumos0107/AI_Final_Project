@@ -1,5 +1,9 @@
 # 다중 사용자 대화의 수학적 명제 분석
 
+> 단톡방의 "네가 가면 나도 가"를 계산해 누가 가는지 답하고, 그 답을 수학 증명 도구로 확인합니다.
+
+![전해 들은 말을 넣은 결과와 뺀 결과를 나란히 보인 앱 화면](docs/report/images/app_2_judgment.png)
+
 단톡방 대화나 AI와의 작업 대화를 넣으면, 말을 한 줄씩 명제로 바꿔 **무엇이 정해졌는지** 계산하고 **어느 말이 근거인지** 함께 보여 주는 프로그램입니다. 계산한 결론은 수학 증명 도구인 Lean으로 한 번 더 확인합니다.
 
 인공지능 프로그래밍 기말 프로젝트 · 강승준([lumos0107](docs/contributions/lumos0107.md)), 강현규([lgosoup](docs/contributions/lgosoup.md)) · 2026.11.18 ~ 12.20
@@ -56,11 +60,15 @@
 | 켬 | 수빈(m3·m5), 지현(m2·m3·m5), 준호(m2·m3·m4·m5) | 민수 |
 | 끔 | 없음 | 수빈, 지현, 준호, 민수 |
 
-![전해 들은 말을 넣은 결과와 뺀 결과를 나란히 보인 앱 화면](docs/report/images/app_2_judgment.png)
+맨 위의 화면이 이 대화를 앱에 넣은 결과입니다.
 
 ### 나. 시연
 
-시연 영상이 들어갈 자리입니다. 앱에서 바로 열어 볼 수 있는 대화는 세 편입니다.
+전해 들은 말을 뺀 결과에서 준호의 "참이 되려면?"을 눌러 보세요. 수빈의 참석만 확인해도 충분합니다. 수빈이 가면 지현도 가고(m2), 둘이 가면 준호도 가기 때문입니다(m4). 교수님이 안 오시는 것이 확인돼도 됩니다(m3).
+
+![준호의 참석이 참이 되려면 필요한 조건 두 가지를 찾은 화면](docs/report/images/app_3_condition.png)
+
+앱에서 바로 열어 볼 수 있는 대화는 세 편입니다.
 
 | 대화 | 볼 것 |
 |---|---|
@@ -108,9 +116,11 @@ LLM은 두 곳에서만 쓰고, 정해 둔 JSON 형식으로만 받습니다. �
 
 ### 가. 설치
 
+저장된 데모는 Git, uv, elan만 있으면 실행할 수 있습니다. 새 메시지를 분석하거나 보통 말로 물을 때는 Claude Code가 필요합니다. Windows와 Ubuntu에서 시험했고, macOS에서는 확인하지 못했습니다.
+
 1) [uv](https://docs.astral.sh/uv/getting-started/installation/)를 설치합니다. Python 3.14는 uv가 받습니다.
 2) [elan](https://github.com/leanprover/elan)을 설치합니다. Lean 4.36.0은 처음 확인할 때 받습니다.
-3) [Claude Code](https://docs.claude.com/en/docs/claude-code/setup)를 설치합니다. 새 메시지를 읽을 때 씁니다.
+3) [Claude Code](https://docs.claude.com/en/docs/claude-code/setup)를 설치합니다. 데모만 볼 때는 건너뛰어도 됩니다.
 4) 터미널을 새로 열고 저장소를 받습니다.
 
 ```bash
@@ -149,16 +159,28 @@ claude plugin install dialogue-propositions@dialogue-propositions
 
 ## 5. 테스트 방법과 결과
 
+### 가. 방법과 결과
+
 | 방법 | 결과 |
 |---|---|
-| `uv run pytest`로 시험 전체 | 976개 통과, 6개 건너뜀(12/20). 건너뛴 것은 외부 서버가 필요한 시험 |
+| `uv run pytest`로 시험 전체 | 976개 통과, 6개 건너뜀(main [843b97d](https://github.com/lumos0107/AI_Final_Project/commit/843b97d), [CI 기록](https://github.com/lumos0107/AI_Final_Project/actions/runs/50617440600)). 실제 Claude Code를 부르는 시험 4개(`CLAUDE_CODE_LIVE=1`)와 Lean MCP를 띄우는 시험 2개(`LEAN_MCP_LIVE=1`)는 기본 실행에서 뺌 |
 | 데모의 판정을 SAT 풀이기로 따로 계산해 맞대기 | 20곳 모두 같음 |
 | 코드를 일부러 틀리게 바꿔, 시험이 잡아내는지 보기 | 21번 모두 잡아냄 |
-| 새 Claude Code 세션에 붙여 실제로 물어보기 | 53가지 가운데 46가지가 처음부터 맞음. 시험이 놓친 문제 13가지를 찾아 고침([#122](https://github.com/lumos0107/AI_Final_Project/pull/122), [#123](https://github.com/lumos0107/AI_Final_Project/pull/123), [#124](https://github.com/lumos0107/AI_Final_Project/pull/124), [#128](https://github.com/lumos0107/AI_Final_Project/pull/128)) |
+| 새 Claude Code 세션에 붙여 실제로 물어보기 | 53가지 가운데 46가지가 처음부터 맞음. 시험이 놓친 문제 13가지를 찾음. 1차의 10가지는 [#124](https://github.com/lumos0107/AI_Final_Project/pull/124)에 반영했고, 2차의 3가지는 [#128](https://github.com/lumos0107/AI_Final_Project/pull/128)에서 고쳐 합치기를 기다림 |
 | 미리 정한 완성 기준 열 가지 점검 | 모두 통과([#108](https://github.com/lumos0107/AI_Final_Project/pull/108), [#109](https://github.com/lumos0107/AI_Final_Project/pull/109), [#110](https://github.com/lumos0107/AI_Final_Project/pull/110), [#111](https://github.com/lumos0107/AI_Final_Project/pull/111), [#112](https://github.com/lumos0107/AI_Final_Project/pull/112), [#114](https://github.com/lumos0107/AI_Final_Project/pull/114), [#115](https://github.com/lumos0107/AI_Final_Project/pull/115), [#117](https://github.com/lumos0107/AI_Final_Project/pull/117)) |
 | PR마다 Ubuntu와 Windows에서 자동 검사 | [CI 설정](.github/workflows/check.yml) |
 
-완성 기준 표와, 만들기 전에 LLM이 대화를 단순 문장으로 바꿀 수 있는지 해 본 실험은 [테스트](docs/report/testing.md)에 있습니다.
+### 나. 실험해 보고 정한 것
+
+| 실험 | 결과 | 정한 것 |
+|---|---|---|
+| [LLM으로 단순 문장 만들기](experiments/llm-first-test/) | 항목 55개 가운데 qwen2.5 7B는 42개, GPT는 55개가 모두 맞음 | LLM은 정해진 칸만 채우고 문장은 코드가 만듦 |
+| [한국어 문법 분석기](experiments/part-a-checks/) | 단톡 말투 10문장 가운데 9문장을 분석하지 못함 | 읽는 일은 LLM에게 맡김 |
+| [단순 문장을 식으로 옮겨 계산하기](experiments/step34-check/) | 대화 4개를 손으로 해 봄 | "X 가면 감"은 `X → 나`로 두고, 확정과 미정만 답함 |
+| [Lean으로 조건부 참석 증명](experiments/lean-check/) | 틀린 결론에는 반례가 나오고, 300명도 2초 안에 끝남 | 결론을 Lean으로 확인함 |
+| [시간에 따라 바뀌는 명제](experiments/time_change/) | 시점마다 판정하는 시험만 함 | 결과물에는 넣지 않음 |
+
+첫 실험은 대화와 정답을 같은 AI가 써서 정확도로 보지 않고, 어떻게 틀리는지 찾는 데만 썼습니다. 완성 기준 표와 자세한 방법은 [테스트](docs/report/testing.md)에 있습니다.
 
 ## 6. AI 활용 과정
 
@@ -191,7 +213,7 @@ claude plugin install dialogue-propositions@dialogue-propositions
    - 첫 번째 고침: AI가 조건을 빠뜨리면 한 번 다시 묻게 했습니다. 시험 901개를 통과했지만 실제 AI로는 그대로 틀렸습니다.
    - 두 번째 고침: 다시 물을 때의 안내에 한 줄을 더했습니다. 이번에는 다른 칸을 비워 보내 또 틀렸습니다.
    - 세 번째 고침: 안내를 더 늘리지 않고, 비운 칸의 값이 앞말에 있으면 받도록 검사 규칙을 바꿨습니다. 받아 둔 실제 답을 다시 넣어 정답과 같아진 것을 확인했습니다([#122](https://github.com/lumos0107/AI_Final_Project/pull/122)).
-   - 그 뒤: Skill에도 규칙을 더하고([#123](https://github.com/lumos0107/AI_Final_Project/pull/123)), 새 세션에서 53가지를 실제로 물어 문제 13가지를 더 찾아 고쳤습니다([#124](https://github.com/lumos0107/AI_Final_Project/pull/124), [#128](https://github.com/lumos0107/AI_Final_Project/pull/128)).
+   - 그 뒤: Skill에도 규칙을 더하고([#123](https://github.com/lumos0107/AI_Final_Project/pull/123)), 새 세션에서 53가지를 실제로 물어 문제 13가지를 더 찾았습니다. 10가지는 [#124](https://github.com/lumos0107/AI_Final_Project/pull/124)에 반영했고, 3가지는 [#128](https://github.com/lumos0107/AI_Final_Project/pull/128)에서 고쳐 합치기를 기다립니다.
    - 기록: [lumos0107](docs/report/challenges.md#r-7869056569), [lgosoup](docs/report/challenges.md#r-7869092449)
 2) **만든 PR 10개를 버리고 다시 만들었습니다.** 회의에서 정한 것이 계획 문서에 들어가기 전에 개발을 시작한 탓입니다. 개발을 멈추고 계획부터 새로 쓴 뒤([#82](https://github.com/lumos0107/AI_Final_Project/pull/82), [#83](https://github.com/lumos0107/AI_Final_Project/pull/83), [#84](https://github.com/lumos0107/AI_Final_Project/pull/84)) 다시 만들었습니다([#86](https://github.com/lumos0107/AI_Final_Project/pull/86), [#87](https://github.com/lumos0107/AI_Final_Project/pull/87), [#88](https://github.com/lumos0107/AI_Final_Project/pull/88), [#89](https://github.com/lumos0107/AI_Final_Project/pull/89), [#90](https://github.com/lumos0107/AI_Final_Project/pull/90)). [기록 1](docs/report/challenges.md#r-7710090067), [기록 2](docs/report/challenges.md#r-7627228554)
 3) **통과해도 아무것도 확인하지 못하는 시험이 있었습니다.** 부정을 빼도 통과했습니다. 정답을 다른 방법으로 만들고, 코드를 일부러 틀리게 바꿔 시험이 실패하는지부터 봤습니다([#88](https://github.com/lumos0107/AI_Final_Project/pull/88), [#112](https://github.com/lumos0107/AI_Final_Project/pull/112)). [기록](docs/report/challenges.md#r-7710127829)
@@ -221,7 +243,7 @@ flowchart LR
 | 때 | 한 일 | 기록 |
 |---|---|---|
 | 11/18 ~ 11/24 | 협업 규칙, PR 양식, 작업 보드, 디스코드를 마련. 깃 설계를 AI 네 역할에 두 번 검토받음 | [#4](https://github.com/lumos0107/AI_Final_Project/pull/4), [#8](https://github.com/lumos0107/AI_Final_Project/pull/8), [#21](https://github.com/lumos0107/AI_Final_Project/pull/21), [검토 원문](docs/collaboration/git_review/) |
-| 11/19 ~ 11/30 | 주제 후보를 내고 채점해 주제를 확정 | [#3](https://github.com/lumos0107/AI_Final_Project/pull/3), [#14](https://github.com/lumos0107/AI_Final_Project/pull/14), [#17](https://github.com/lumos0107/AI_Final_Project/pull/17), [#19](https://github.com/lumos0107/AI_Final_Project/pull/19), 고쳐 쓰려고 닫은 [#12](https://github.com/lumos0107/AI_Final_Project/pull/12), [#15](https://github.com/lumos0107/AI_Final_Project/pull/15), [주제 결정](docs/ideation/05_decision.md), [회의 사진과 화이트보드](docs/collaboration/05_meetings.md) |
+| 11/19 ~ 11/30 | 주제 후보를 내고 채점해 주제를 확정 | [#3](https://github.com/lumos0107/AI_Final_Project/pull/3), [#14](https://github.com/lumos0107/AI_Final_Project/pull/14), [#17](https://github.com/lumos0107/AI_Final_Project/pull/17), [#19](https://github.com/lumos0107/AI_Final_Project/pull/19), 고쳐 쓰려고 닫은 [#12](https://github.com/lumos0107/AI_Final_Project/pull/12), [#15](https://github.com/lumos0107/AI_Final_Project/pull/15), [후보 채점 원문](docs/ideation/candidate_reviews/), [주제 결정](docs/ideation/05_decision.md), [회의 사진과 화이트보드](docs/collaboration/05_meetings.md) |
 | 12/1 ~ 12/4 | 둘로 나눠 조사 | [#27](https://github.com/lumos0107/AI_Final_Project/pull/27), [#29](https://github.com/lumos0107/AI_Final_Project/pull/29), [#31](https://github.com/lumos0107/AI_Final_Project/pull/31), [#49](https://github.com/lumos0107/AI_Final_Project/pull/49) |
 | 12/5 ~ 12/9 | 계획을 각자 써서 합치고, 데이터 구조를 설계 | [#35](https://github.com/lumos0107/AI_Final_Project/pull/35), [#37](https://github.com/lumos0107/AI_Final_Project/pull/37), [#39](https://github.com/lumos0107/AI_Final_Project/pull/39), [#41](https://github.com/lumos0107/AI_Final_Project/pull/41), [#42](https://github.com/lumos0107/AI_Final_Project/pull/42), [#48](https://github.com/lumos0107/AI_Final_Project/pull/48), [#51](https://github.com/lumos0107/AI_Final_Project/pull/51), [#53](https://github.com/lumos0107/AI_Final_Project/pull/53), [#61](https://github.com/lumos0107/AI_Final_Project/pull/61) |
 | 12/10 ~ 12/11 | 첫 개발: 칸을 채워 식으로 옮기는 방식으로 판정과 웹 화면까지 만듦. 뼈대와 식 구조만 남김 | 합침 [#62](https://github.com/lumos0107/AI_Final_Project/pull/62), [#63](https://github.com/lumos0107/AI_Final_Project/pull/63), [#64](https://github.com/lumos0107/AI_Final_Project/pull/64)<br>닫음 [#68](https://github.com/lumos0107/AI_Final_Project/pull/68), [#69](https://github.com/lumos0107/AI_Final_Project/pull/69), [#70](https://github.com/lumos0107/AI_Final_Project/pull/70), [#71](https://github.com/lumos0107/AI_Final_Project/pull/71), [#72](https://github.com/lumos0107/AI_Final_Project/pull/72), [#73](https://github.com/lumos0107/AI_Final_Project/pull/73), [#74](https://github.com/lumos0107/AI_Final_Project/pull/74), [#75](https://github.com/lumos0107/AI_Final_Project/pull/75), [#76](https://github.com/lumos0107/AI_Final_Project/pull/76), [#77](https://github.com/lumos0107/AI_Final_Project/pull/77), [#78](https://github.com/lumos0107/AI_Final_Project/pull/78) |
@@ -259,13 +281,14 @@ flowchart LR
 줄을 누르면 펼쳐집니다.
 
 <details>
-<summary>주제 (5가지)</summary>
+<summary>주제 (6가지)</summary>
 
 | 한 일 | 맡은 사람 | 기록 |
 |---|---|---|
 | 아이디어 1(용어 정리집), 2(세금 도우미) 정리 | lumos0107 | [1](docs/ideation/01_idea_glossary.md), [2](docs/ideation/02_idea_tax.md) |
 | 대상별 아이디어 여섯 갈래 조사 | lumos0107 | [대상별](docs/ideation/social_targets/) |
 | 앞선 후보와 AI 블라인드 채점 정리 | lumos0107 | [앞선 후보](docs/ideation/earlier_rounds/) |
+| 11/25 ~ 11/30 후보 조사와 채점(세 번) | lumos0107 | [채점 원문](docs/ideation/candidate_reviews/) |
 | 아이디어 3(기억 비서), 4(간접 발화), 5(개인화 비서와 기능 분류표) 정리 | lgosoup | [3](docs/ideation/06_idea_memory_assistant.md), [4](docs/ideation/07_idea_indirect_speech.md), [5](docs/ideation/08_idea_personal_assistant.md), [5 이어짐](docs/ideation/09_idea_request_function_map.md) |
 | 주제를 확정한 과정 정리 | lgosoup | [주제 결정](docs/ideation/05_decision.md) |
 
@@ -452,7 +475,7 @@ flowchart LR
 
 | 묶음 | 문서 |
 |---|---|
-| 주제 | [주제 찾은 과정](docs/ideation/), [대상별 아이디어](docs/ideation/social_targets/), [블라인드 채점](docs/ideation/earlier_rounds/), [AI가 틀린 곳](docs/ideation/03_ai_corrections.md), [사전 시험](docs/ideation/04_pretest.md), [주제 결정](docs/ideation/05_decision.md) |
+| 주제 | [주제 찾은 과정](docs/ideation/), [대상별 아이디어](docs/ideation/social_targets/), [블라인드 채점](docs/ideation/earlier_rounds/), [후보 채점 원문](docs/ideation/candidate_reviews/), [AI가 틀린 곳](docs/ideation/03_ai_corrections.md), [사전 시험](docs/ideation/04_pretest.md), [주제 결정](docs/ideation/05_decision.md) |
 | 조사 | [대화 → 명제식](docs/research/part_a/), [물음 → 식과 Lean](docs/research/part_b/), [쓰일 곳](docs/research/uses/) |
 | 계획 | [PRD](docs/plan/prd.md), [Todo](docs/plan/todo.md), [각자 쓴 원본과 합친 근거](docs/plan/history/) |
 | 설계 | [역할 분담](docs/design/01_roles.md), [대화 데이터](docs/design/02_data_model.md), [형식](docs/design/03_formats.md), [대화 → 명제](docs/design/04_dialogue_to_propositions.md), [비교 조건](docs/design/05_comparison_quantifiers.md), [화면 디자인](design/) |
@@ -464,7 +487,7 @@ flowchart LR
 
 ### 나. PR과 이슈
 
-PR 84개(합침 69개)와 이슈 44개 전부입니다. 줄을 누르면 펼쳐집니다.
+PR 85개(합침 69개)와 이슈 44개 전부입니다. 줄을 누르면 펼쳐집니다.
 
 <details>
 <summary>PR 9개: 준비와 주제 (11/18~11/30)</summary>
@@ -581,7 +604,7 @@ PR 84개(합침 69개)와 이슈 44개 전부입니다. 줄을 누르면 펼쳐�
 </details>
 
 <details>
-<summary>PR 10개: 서버, 확장, 실제 모델 확인, 마감 (12/18~12/20)</summary>
+<summary>PR 11개: 서버, 확장, 실제 모델 확인, 마감 (12/18~12/20)</summary>
 
 | PR | 누가 | 제목 | 상태 |
 |---|---|---|---|
@@ -595,6 +618,7 @@ PR 84개(합침 69개)와 이슈 44개 전부입니다. 줄을 누르면 펼쳐�
 | [#126](https://github.com/lumos0107/AI_Final_Project/pull/126) | lumos0107 | fix: Lean 검증 서버가 선언 줄과 정리 이름 줄의 명령 낱말을 거절하기 (#79) | 합침 |
 | [#127](https://github.com/lumos0107/AI_Final_Project/pull/127) | lumos0107 | docs: 진행 달력을 더하고 폴더 표를 실제 폴더와 맞추기 (#43) | 합침 |
 | [#128](https://github.com/lumos0107/AI_Final_Project/pull/128) | lgosoup | fix: 실제 MCP 세션 테스트 2차에서 나온 고침 인용, 지시 수락 답, 작은 모델의 도구 사용 고치기 (#79) | 열림 |
+| [#129](https://github.com/lumos0107/AI_Final_Project/pull/129) | lumos0107 | docs: README를 보고서로 다시 쓰고 기록과 회의 사진을 문서로 모으기 (#80, #81) | 열림 |
 
 </details>
 

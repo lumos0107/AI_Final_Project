@@ -6,7 +6,7 @@ lumos0107이 이 프로젝트에서 한 일을 PR, 이슈, 문서, 코드, 기�
 
 | PR (합침) | 이슈 | 이슈·PR 댓글 | 리뷰한 PR | 리뷰 줄 댓글 |
 |---|---|---|---|---|
-| 47 (37) | 25 | 110 | 29 | 27 |
+| 48 (37) | 25 | 110 | 29 | 27 |
 
 | 주 | PR | 이슈 | 댓글 |
 |---|---|---|---|
@@ -14,7 +14,7 @@ lumos0107이 이 프로젝트에서 한 일을 PR, 이슈, 문서, 코드, 기�
 | 2주차: 핵심 기능 | 0 | 1 | 17 |
 | 3주차: 확장과 테스트 | 7 | 13 | 12 |
 | 4주차: 측정과 다듬기 | 24 | 1 | 64 |
-| 마감 주: 버그만 고침 | 12 | 0 | 13 |
+| 마감 주: 버그만 고침 | 13 | 0 | 13 |
 
 ## 2. 맡은 일과 한 일
 
@@ -107,6 +107,7 @@ lumos0107이 이 프로젝트에서 한 일을 PR, 이슈, 문서, 코드, 기�
 | [#122](https://github.com/lumos0107/AI_Final_Project/pull/122) | 12/19 | fix: 묶기에서 현재 메시지의 조건이나 결과 조각이 빠지면 한 번 다시 읽기 ([#59](https://github.com/lumos0107/AI_Final_Project/issues/59)) | 합침 |
 | [#126](https://github.com/lumos0107/AI_Final_Project/pull/126) | 12/20 | fix: Lean 검증 서버가 선언 줄과 정리 이름 줄의 명령 낱말을 거절하기 ([#79](https://github.com/lumos0107/AI_Final_Project/issues/79)) | 합침 |
 | [#127](https://github.com/lumos0107/AI_Final_Project/pull/127) | 12/20 | docs: 진행 달력을 더하고 폴더 표를 실제 폴더와 맞추기 ([#43](https://github.com/lumos0107/AI_Final_Project/issues/43)) | 합침 |
+| [#129](https://github.com/lumos0107/AI_Final_Project/pull/129) | 12/20 | docs: README를 보고서로 다시 쓰고 기록과 회의 사진을 문서로 모으기 (#80, #81) | 열림 |
 
 ## 4. 이슈
 
