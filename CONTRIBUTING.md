@@ -182,10 +182,21 @@ API 키와 비밀번호는 `.env` 파일에 두고 커밋하지 않습니다(`.g
 
    | 폴더 | 내용 |
    |---|---|
-   | `src/extract/` | 1·2단계: 대화 → JSON 칸 |
-   | `src/formula/` | 3단계: 논리식 나무, 단순 문장 |
-   | `src/reason/` | 4단계: 판정, 조건 찾기, 전제 충돌 |
-   | `src/lean/` | 5단계: 린 코드 만들기와 검증 |
+   | `src/dialogue/` | 1~3단계: 메시지 읽기, 단순 문장, 명제식을 대화 DB에 쌓기 |
+   | `src/formula/` | 명제식 나무 |
+   | `src/reason/` | 4·5단계: 판정, 조건 찾기, 전제 충돌, Lean 코드 만들기와 검증 |
+   | `src/interface/` | 6단계: 앱과 MCP 서버가 같이 쓰는 함수 |
+   | `src/app/` | 6단계: 데스크톱 앱 |
+   | `src/mcp_server/` | 6단계: 대화 명제 분석 MCP 서버 |
+   | `src/lean_server/` | 6단계: 올려 두고 쓰는 Lean 검증 서버 |
+   | `skills/`, `.claude-plugin/` | 결과물 Skill과 Claude Code 플러그인 설정 |
+   | `deploy/` | Lean 검증 서버를 올리는 스크립트 |
+   | `design/` | 앱 화면 설계 |
+   | `examples/` | 데모 대화와 기대 결과 |
+   | `experiments/` | 사전 시험(2장 다.) |
+   | `docs/` | 문서 |
    | `tests/` | 테스트 |
+
+   `src/extract/`와 `src/lean/`은 첫 설계 때 만든 빈 자리입니다. 맡으려던 일은 `src/dialogue/`와 `src/reason/`에 있습니다.
 
 4) 형식과 검사는 ruff로 맞춥니다(`ruff format`, `ruff check`). 설정은 첫 코드 PR에서 `pyproject.toml`에 넣습니다.
