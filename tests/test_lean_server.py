@@ -19,6 +19,7 @@ from src.formula.tree import Atom, Count, Operation
 from src.interface import core
 from src.lean_server.server import MAX_SOURCE, PATH, http_app, make_server, refusal
 from src.reason.lean import END, Claim, lean_source, run_lean
+from src.reason.lean_mcp import McpLean
 from src.reason.lean_remote import RemoteLean
 
 
@@ -228,7 +229,10 @@ def test_unreachable_server_falls_back(capsys):
 
 
 def test_runner_is_remote_when_an_address_is_given():
-    assert isinstance(core.lean_runner("https://example.invalid/mcp"), RemoteLean)
+    remote = core.lean_runner("https://example.invalid/mcp")
+    assert isinstance(remote, RemoteLean)
+    # 서버에 닿지 못하면 이 PC에서도 lean-lsp-mcp를 먼저 쓴다.
+    assert isinstance(remote.fallback, McpLean)
     assert core.lean_choice("https://example.invalid/mcp") == "https://example.invalid/mcp"
     assert core.lean_choice("mcp") == "mcp"
     with pytest.raises(ValueError):
