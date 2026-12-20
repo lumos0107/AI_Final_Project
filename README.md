@@ -182,7 +182,7 @@ claude plugin install dialogue-propositions@dialogue-propositions
 | 확인한 것 | 결과 |
 |---|---|
 | 데모 세 편의 판정을 사람이 쓴 정답과 비교 | 시점 10곳의 판정, 근거, 충돌, 조건 찾기가 모두 같음([#89](https://github.com/lumos0107/AI_Final_Project/pull/89)) |
-| 데모의 판정을 SAT 풀이기로 따로 계산해 비교 | 20곳 모두 같음 |
+| 데모의 판정을 SAT 풀이기로 따로 계산해 비교 | 20곳 모두 같음([코드와 결과](experiments/sat-check/)) |
 | 새로 만든 대화 48개의 판정을 모든 경우를 따진 답과 비교 | 모두 같음([#112](https://github.com/lumos0107/AI_Final_Project/pull/112)) |
 | 무작위 명제 묶음 400개를 모든 경우를 따진 답과 비교 | 어긋난 것 0건([#89](https://github.com/lumos0107/AI_Final_Project/pull/89)) |
 | 무작위 식 80개의 계산을 Lean과 비교, 무작위 입력 200개로 판정과 식 확인 800번 | 모두 같고 Lean 통과([#90](https://github.com/lumos0107/AI_Final_Project/pull/90)) |
@@ -210,7 +210,7 @@ claude plugin install dialogue-propositions@dialogue-propositions
 | 확인한 것 | 결과 |
 |---|---|
 | 앱과 MCP 서버에서 실제 Claude Code로 묻기 | "답변에 표를 넣어도 돼?"에 거짓으로 답하고 Lean 통과([#96](https://github.com/lumos0107/AI_Final_Project/pull/96), [#98](https://github.com/lumos0107/AI_Final_Project/pull/98)) |
-| 실제 Claude Code로 도예 수업 데모 넣기 | 처음에는 조건이 빠져 틀림. 고친 뒤 정답과 같아짐. 작은 모델 Haiku는 금액을 잘못 읽어 미정으로 남음([#122](https://github.com/lumos0107/AI_Final_Project/pull/122), [#123](https://github.com/lumos0107/AI_Final_Project/pull/123)) |
+| 실제 Claude Code로 도예 수업 데모 넣기 | 처음에는 조건이 빠져 틀림. 고친 뒤 정답과 같아짐([받은 응답 원본](experiments/real-read-check/)). 작은 모델 Haiku는 금액을 잘못 읽어 미정으로 남음([#122](https://github.com/lumos0107/AI_Final_Project/pull/122), [#123](https://github.com/lumos0107/AI_Final_Project/pull/123)) |
 | 새 Claude Code 세션에 붙여 물어보기 | 53가지 가운데 46가지가 처음부터 맞음. 시험이 놓친 문제 13가지를 찾음. 1차의 10가지는 [#124](https://github.com/lumos0107/AI_Final_Project/pull/124)에 반영했고, 2차의 3가지는 [#128](https://github.com/lumos0107/AI_Final_Project/pull/128)에 반영함 |
 
 MT 사례에서 Haiku는 도구를 건너뛰고 준호의 참석을 “확정 아님”으로 답했습니다. 도구 사용 지침을 고친 뒤에는 전언을 넣으면 참, 빼면 미정으로 구분했습니다. [도구 사용 전후와 남은 오류](docs/report/comparison.md)
@@ -525,7 +525,7 @@ flowchart LR
 | 조사 | [대화 → 명제식](docs/research/part_a/), [물음 → 식과 Lean](docs/research/part_b/), [쓰일 곳](docs/research/uses/) |
 | 계획 | [PRD](docs/plan/prd.md), [Todo](docs/plan/todo.md), [각자 쓴 원본과 합친 근거](docs/plan/history/) |
 | 설계 | [역할 분담](docs/design/01_roles.md), [대화 데이터](docs/design/02_data_model.md), [형식](docs/design/03_formats.md), [대화 → 명제](docs/design/04_dialogue_to_propositions.md), [비교 조건](docs/design/05_comparison_quantifiers.md), [화면 디자인](design/) |
-| 실험 | [LLM 첫 시험](experiments/llm-first-test/)([결과](docs/research/part_a/08_llm_first_test.md)), [손으로 해 보기](experiments/step34-check/), [문법 분석기](experiments/part-a-checks/), [Lean](experiments/lean-check/), [시간에 따라 바뀌는 명제](experiments/time_change/) |
+| 실험 | [LLM 첫 시험](experiments/llm-first-test/)([결과](docs/research/part_a/08_llm_first_test.md)), [손으로 해 보기](experiments/step34-check/), [문법 분석기](experiments/part-a-checks/), [Lean](experiments/lean-check/), [시간에 따라 바뀌는 명제](experiments/time_change/), [SAT로 다시 계산](experiments/sat-check/), [실제 모델 응답 다시 넣기](experiments/real-read-check/) |
 | 협업 | [진행 달력](docs/collaboration/04_calendar.md), [회의 기록](docs/collaboration/05_meetings.md), [깃 구성](docs/collaboration/01_git_setup.md)([검토 원문](docs/collaboration/git_review/)), [디스코드](docs/collaboration/02_discord.md), [작업 보드](docs/collaboration/03_project_board.md), [협업 규칙](CONTRIBUTING.md), [AI 작업 규칙](AGENTS.md) |
 | 보고 | [앱 화면](docs/report/screens.md), [실행 옵션](docs/report/run_options.md), [테스트](docs/report/testing.md), [AI 활용 과정](docs/report/ai_use.md), [도전과 해결](docs/report/challenges.md), [협업과 회고](docs/report/teamwork.md) |
 | 코드 | [프로그램](src/), [시험](tests/), [데모 대화](examples/), [CI](.github/workflows/check.yml), [플러그인 설정](.claude-plugin/) |
