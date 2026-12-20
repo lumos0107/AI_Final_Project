@@ -338,7 +338,7 @@ Remove-Item Env:LEAN_MCP_LIVE
 | 역할 분담과 결정 | 1~3단계 lumos0107, 4~5단계 lgosoup, 6~7단계 같이. 두 사람이라 결정권자를 따로 두지 않고, 갈리면 회의에서 목표 기준으로 정함 | [역할 분담](docs/design/01_roles.md), [Todo 단계별 담당](docs/plan/todo.md#단계별-담당), [CONTRIBUTING.md](CONTRIBUTING.md) 9장 나. |
 | 코드 컨벤션과 린트 | 이름 규칙, ruff 형식·검사를 CI에서 자동으로 | [CONTRIBUTING.md](CONTRIBUTING.md) 9장 마., [check.yml](.github/workflows/check.yml), [AGENTS.md](AGENTS.md) |
 | 브랜치 전략과 PR 규칙 | `종류/이슈번호-설명` 브랜치, `종류: 무엇을 (#이슈)` 커밋, PR 양식, 상대 승인 뒤 merge commit, main 보호 | [CONTRIBUTING.md](CONTRIBUTING.md) 1~4장, [PR 양식](.github/pull_request_template.md), [깃 구성](docs/collaboration/01_git_setup.md) |
-| 태스크 보드 | 11/24까지 GitHub Projects 보드를 쓰고, 그 뒤로는 이슈·PR·마일스톤이 보드 역할. 끝난 뒤 달력으로 정리 | [작업 보드](docs/collaboration/03_project_board.md), [10장](#10-일정과-달력) |
+| 태스크 보드 | 11/24까지 GitHub Projects 보드를 쓰고, 그 뒤로는 이슈·PR·마일스톤이 보드 역할. 끝난 뒤 달력으로 정리 | [작업 보드](docs/collaboration/03_project_board.md), [진행 달력](docs/collaboration/04_calendar.md) |
 | 데일리 스탠드업 | 주차별 데일리 스크럼 이슈에 어제 한 일, 오늘 할 일, 막힌 점 | [#22](https://github.com/lumos0107/AI_Final_Project/issues/22), [#25](https://github.com/lumos0107/AI_Final_Project/issues/25), [#34](https://github.com/lumos0107/AI_Final_Project/issues/34), [#65](https://github.com/lumos0107/AI_Final_Project/issues/65) |
 | 코드 리뷰 | 기능 PR은 브랜치를 받아 직접 돌려 보고 줄 댓글로 근거를 남김. 승인 없이 합친 PR 9개는 사후에 정리하고 main 보호를 다시 켬 | [CONTRIBUTING.md](CONTRIBUTING.md) 4장, [#80 승인 없이 합친 PR](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7674462116) |
 | 도움 요청 | 혼자 1시간 넘게 막히면 바로 요청 | [CONTRIBUTING.md](CONTRIBUTING.md) 9장 다. |
@@ -367,7 +367,7 @@ Remove-Item Env:LEAN_MCP_LIVE
 | 4주차: 측정과 다듬기 | 12/10~12/16 | PRD·Todo 새로 씀, 1~6단계 개발, 7단계 점검 시작 |
 | 마감 주: 버그만 고침 | 12/17~12/20 | 7단계 완성 기준, 실제 모델 확인과 고침, Lean 검증 서버, 플러그인 |
 
-날마다 무엇을 했는지 이슈, PR, 데일리 기록을 날짜별로 모은 달력이 들어갈 자리입니다.
+날마다 무엇을 했는지 이슈, PR, 데일리 기록을 날짜별로 모은 [진행 달력](docs/collaboration/04_calendar.md)에 있습니다.
 
 ## 11. 한계와 회고
 
@@ -399,7 +399,7 @@ Remove-Item Env:LEAN_MCP_LIVE
 | [docs/contributions/](docs/contributions/) | 사람별 기여 |
 | [docs/ideation/](docs/ideation/) | 주제를 정하기 전의 후보 아이디어, 평가, 주제 결정 |
 | [docs/research/](docs/research/) | 파트 A·B 조사, 쓰일 곳 조사 |
-| [docs/collaboration/](docs/collaboration/) | 깃, 디스코드, 작업 보드를 정한 기록 |
+| [docs/collaboration/](docs/collaboration/) | 깃, 디스코드, 작업 보드를 정한 기록, 진행 달력 |
 | [docs/plan/history/](docs/plan/history/) | 각자 만든 PRD·Todo 원본과 두 판을 합친 근거 |
 | [experiments/](experiments/) | 조사와 확장 시험 코드 |
 | [design/](design/) | 화면 디자인 규칙과 시안 |
