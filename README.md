@@ -309,14 +309,14 @@ Remove-Item Env:LEAN_MCP_LIVE
 | 데모 재생 비교 | 데모를 가짜 응답으로 처리한 출력과, 그 DB의 LLM 기록을 재생한 출력이 바이트 단위로 같은지 비교 |
 | 다른 방법으로 다시 계산 | SAT 풀이기(mcp-solver)로 데모 시점의 판정을 따로 계산해 맞댐 |
 | 성질 시험과 일부러 틀리게 바꾸기 | 입력 전체에 대해 지켜야 할 규칙을 무작위 입력으로 확인(Hypothesis). 코드를 일부러 틀리게 바꾸면 시험이 실패하는지 확인 |
-| 실제 세션 확인 | 맥락 없는 새 Claude Code 세션에 MCP 서버와 Skill만 붙여, 데모 대화와 [비교 조건 문서](docs/design/05_comparison_quantifiers.md)의 예문으로 24가지 경우(날짜·시각·수량·금액 비교, "모두·누군가", 정정, 전해 들은 말, 하나씩 이어 넣기, 요약 뒤 지시 꺼내기, 도구 출력이 섞인 AI 세션)를 실제 MCP 호출로 물어봄 |
+| 실제 세션 확인 | 맥락 없는 새 Claude Code 세션에 MCP 서버와 Skill만 붙여, 데모 대화와 [비교 조건 문서](docs/design/05_comparison_quantifiers.md)의 예문으로 53가지 경우(조건 모양, 날짜·시각·수량·금액 비교, "모두·누군가", 여러 번 이어진 정정, 전해 들은 말, 나눠 넣기와 새 세션에서 이어 넣기, 요약 뒤 지시 꺼내기, 도구 출력이 섞인 AI 세션, 영어 대화, Opus·Sonnet·Haiku 세 모델, 플러그인 설치)를 실제 MCP 호출로 물어봄 |
 | CI | PR과 main마다 Ubuntu와 Windows에서 잠금 파일 검사, 코드 모양 검사(ruff), Lean 설치, 시험 전체, 데모 재생 비교([check.yml](.github/workflows/check.yml)) |
 
 ### 나. 결과
 
 1) `uv run pytest`: 972 passed, 6 skipped([PR #124](https://github.com/lumos0107/AI_Final_Project/pull/124) 기준). 건너뛴 6개는 실제 lean-lsp-mcp나 Lean 검증 서버를 띄워야 도는 시험이고, 환경 변수를 주면 돕니다([4장 바.](#바-명령줄과-시험)).
 2) SAT 풀이기로 따로 계산한 데모 시점 20곳이 모두 판정과 같았습니다. 코드를 일부러 틀리게 바꾼 21번은 모두 시험이 실패했습니다([#81 Agent Skill (추가)](https://github.com/lumos0107/AI_Final_Project/issues/81#issuecomment-7667273789), [#81 MCP](https://github.com/lumos0107/AI_Final_Project/issues/81#issuecomment-7667273020)).
-3) 실제 세션 확인 24가지 가운데 20가지가 처음부터 사람이 읽은 답과 같았고, 결론이 나온 곳은 모두 Lean 검증을 통과했습니다. 시험이 잡지 못한 문제(첫 메시지 보류, "누구 한 명이라도"가 계산에서 빠짐, 연도 없는 날짜 보류, 조건 찾기를 부르지 않음 등 10가지)를 찾아 고쳤습니다([PR #122](https://github.com/lumos0107/AI_Final_Project/pull/122), [#123](https://github.com/lumos0107/AI_Final_Project/pull/123), [#124](https://github.com/lumos0107/AI_Final_Project/pull/124), [#80](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7869092449)).
+3) 실제 세션 확인은 두 번 했습니다. 처음 24가지 가운데 20가지, 다음 29가지 가운데 26가지가 처음부터 사람이 읽은 답과 같았고, 결론이 나온 곳은 모두 Lean 검증을 통과했습니다. 시험이 잡지 못한 문제(첫 메시지 보류, "누구 한 명이라도"가 계산에서 빠짐, 연도 없는 날짜 보류, 조건 찾기를 부르지 않음, 고침 인용에서 거두는 말을 뺌, 작은 모델이 도구를 부르지 않음 등 13가지)를 찾아 고쳤습니다([PR #122](https://github.com/lumos0107/AI_Final_Project/pull/122), [#123](https://github.com/lumos0107/AI_Final_Project/pull/123), [#124](https://github.com/lumos0107/AI_Final_Project/pull/124), [#128](https://github.com/lumos0107/AI_Final_Project/pull/128), [#80](https://github.com/lumos0107/AI_Final_Project/issues/80#issuecomment-7869092449)).
 
 ### 다. 완성 기준
 
