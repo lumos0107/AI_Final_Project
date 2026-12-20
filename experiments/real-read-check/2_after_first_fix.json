@@ -1,0 +1,341 @@
+[
+ {
+  "message": "m1",
+  "attempt": 1,
+  "read": {
+   "items": [
+    {
+     "condition_join": null,
+     "condition_kind": null,
+     "conditions": [],
+     "evidence": [
+      {
+       "message": "m1",
+       "quote": "나는 신청할게"
+      }
+     ],
+     "fills": [],
+     "hearsay": false,
+     "kind": "claim",
+     "reason": null,
+     "relation": null,
+     "result_join": "all",
+     "results": [
+      {
+       "event": "@e1",
+       "kind": "fact",
+       "negation": null,
+       "predicate": "신청",
+       "subject": "p1"
+      }
+     ],
+     "source": "p1",
+     "speaker": "p1"
+    }
+   ],
+   "new_entities": {
+    "events": [
+     {
+      "evidence": [
+       {
+        "message": "m1",
+        "quote": "토요일 도예 수업"
+       }
+      ],
+      "name": "토요일 도예 수업",
+      "ref": "@e1"
+     }
+    ],
+    "external": [],
+    "people": [],
+    "targets": []
+   },
+   "revisions": []
+  }
+ },
+ {
+  "message": "m2",
+  "attempt": 1,
+  "read": {
+   "items": [],
+   "new_entities": {
+    "events": [],
+    "external": [],
+    "people": [],
+    "targets": []
+   },
+   "revisions": [
+    {
+     "kind": "merge",
+     "prior": {
+      "message": "m1",
+      "quote": "나는 신청할게",
+      "sentence_id": "m1.s1"
+     },
+     "replacement": {
+      "condition_join": "all",
+      "condition_kind": "if",
+      "conditions": [
+       {
+        "amount": "참가비",
+        "basis": "per_person",
+        "cmp": "le",
+        "event": "e1",
+        "kind": "amount_limit",
+        "threshold_won": 20000
+       }
+      ],
+      "evidence": [
+       {
+        "message": "m1",
+        "quote": "나는 신청할게"
+       },
+       {
+        "message": "m2",
+        "quote": "참가비가 1인당 2만 원 이하면"
+       }
+      ],
+      "fills": [],
+      "hearsay": false,
+      "kind": "claim",
+      "reason": null,
+      "relation": null,
+      "result_join": "all",
+      "results": [
+       {
+        "event": "e1",
+        "kind": "fact",
+        "negation": null,
+        "predicate": "신청",
+        "subject": "p1"
+       }
+      ],
+      "source": "p1",
+      "speaker": "p1"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "message": "m2",
+  "attempt": 2,
+  "read": {
+   "items": [
+    {
+     "condition_join": "all",
+     "condition_kind": "if",
+     "conditions": [
+      {
+       "amount": "참가비",
+       "basis": "per_person",
+       "cmp": "le",
+       "event": "e1",
+       "kind": "amount_limit",
+       "threshold_won": 20000
+      }
+     ],
+     "evidence": [
+      {
+       "message": "m2",
+       "quote": "참가비가 1인당 2만 원 이하면"
+      }
+     ],
+     "fills": [
+      {
+       "field": "event",
+       "from": {
+        "message": "m1",
+        "quote": "토요일 도예 수업",
+        "sentence_id": "m1.s1"
+       }
+      }
+     ],
+     "hearsay": false,
+     "kind": "held",
+     "reason": "조건 조각만 있고 결과가 없어 앞 발언과 묶어야 의미가 정해진다",
+     "relation": null,
+     "result_join": null,
+     "results": [],
+     "source": "p1",
+     "speaker": "p1"
+    }
+   ],
+   "new_entities": {
+    "events": [],
+    "external": [],
+    "people": [],
+    "targets": []
+   },
+   "revisions": [
+    {
+     "kind": "merge",
+     "prior": {
+      "message": "m1",
+      "quote": "나는 신청할게",
+      "sentence_id": "m1.s1"
+     },
+     "replacement": {
+      "condition_join": "all",
+      "condition_kind": "if",
+      "conditions": [
+       {
+        "amount": "참가비",
+        "basis": "per_person",
+        "cmp": "le",
+        "event": "e1",
+        "kind": "amount_limit",
+        "threshold_won": 20000
+       }
+      ],
+      "evidence": [
+       {
+        "message": "m1",
+        "quote": "나는 신청할게"
+       },
+       {
+        "message": "m2",
+        "quote": "참가비가 1인당 2만 원 이하면"
+       }
+      ],
+      "fills": [],
+      "hearsay": false,
+      "kind": "claim",
+      "reason": null,
+      "relation": null,
+      "result_join": "all",
+      "results": [
+       {
+        "event": "e1",
+        "kind": "fact",
+        "negation": null,
+        "predicate": "신청",
+        "subject": "p1"
+       }
+      ],
+      "source": "p1",
+      "speaker": "p1"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "message": "m3",
+  "attempt": 1,
+  "read": {
+   "items": [
+    {
+     "condition_join": null,
+     "condition_kind": null,
+     "conditions": [],
+     "evidence": [
+      {
+       "message": "m3",
+       "quote": "도예 수업 참가비가 1만 8천 원이래"
+      }
+     ],
+     "fills": [],
+     "hearsay": true,
+     "kind": "claim",
+     "reason": null,
+     "relation": null,
+     "result_join": "all",
+     "results": [
+      {
+       "amount": "참가비",
+       "basis": "unknown",
+       "event": "e1",
+       "kind": "amount_value",
+       "value_won": 18000
+      }
+     ],
+     "source": "unknown",
+     "speaker": "p2"
+    },
+    {
+     "condition_join": null,
+     "condition_kind": null,
+     "conditions": [],
+     "evidence": [
+      {
+       "message": "m3",
+       "quote": "1인당인지 총액인지는 나도 몰라"
+      }
+     ],
+     "fills": [],
+     "hearsay": false,
+     "kind": "no_proposition",
+     "reason": "other",
+     "relation": null,
+     "result_join": null,
+     "results": [],
+     "source": "p2",
+     "speaker": "p2"
+    }
+   ],
+   "new_entities": {
+    "events": [],
+    "external": [],
+    "people": [],
+    "targets": []
+   },
+   "revisions": []
+  }
+ },
+ {
+  "message": "m4",
+  "attempt": 1,
+  "read": {
+   "items": [],
+   "new_entities": {
+    "events": [],
+    "external": [],
+    "people": [],
+    "targets": []
+   },
+   "revisions": [
+    {
+     "kind": "release_hold",
+     "prior": {
+      "message": "m3",
+      "quote": "도예 수업 참가비가 1만 8천 원이래",
+      "sentence_id": "m3.s1"
+     },
+     "replacement": {
+      "condition_join": null,
+      "condition_kind": null,
+      "conditions": [],
+      "evidence": [
+       {
+        "message": "m3",
+        "quote": "도예 수업 참가비가 1만 8천 원이래"
+       },
+       {
+        "message": "m4",
+        "quote": "방금 전한 금액은 1인당이래"
+       }
+      ],
+      "fills": [],
+      "hearsay": true,
+      "kind": "claim",
+      "reason": null,
+      "relation": null,
+      "result_join": "all",
+      "results": [
+       {
+        "amount": "참가비",
+        "basis": "per_person",
+        "event": "e1",
+        "kind": "amount_value",
+        "value_won": 18000
+       }
+      ],
+      "source": "unknown",
+      "speaker": "p2"
+     }
+    }
+   ]
+  }
+ }
+]

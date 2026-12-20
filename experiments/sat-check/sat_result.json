@@ -1,0 +1,329 @@
+{
+ "cases": 20,
+ "mismatches": [],
+ "results": [
+  {
+   "case": "mt@5/on",
+   "status": "normal",
+   "expected_status": "normal",
+   "values": {
+    "attend_minsu_mt1": null,
+    "attend_jihyun_mt1": true,
+    "attend_subin_mt1": true,
+    "attend_junho_mt1": true,
+    "attend_prof_mt1": false
+   },
+   "expected_values": {
+    "attend_minsu_mt1": null,
+    "attend_jihyun_mt1": true,
+    "attend_subin_mt1": true,
+    "attend_junho_mt1": true,
+    "attend_prof_mt1": false
+   },
+   "witness_ok": {
+    "attend_minsu_mt1": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "case": "mt@5/off",
+   "status": "normal",
+   "expected_status": "normal",
+   "values": {
+    "attend_minsu_mt1": null,
+    "attend_jihyun_mt1": null,
+    "attend_subin_mt1": null,
+    "attend_junho_mt1": null,
+    "attend_prof_mt1": null
+   },
+   "expected_values": {
+    "attend_minsu_mt1": null,
+    "attend_jihyun_mt1": null,
+    "attend_subin_mt1": null,
+    "attend_junho_mt1": null,
+    "attend_prof_mt1": null
+   },
+   "witness_ok": {
+    "attend_minsu_mt1": [
+     true,
+     true
+    ],
+    "attend_jihyun_mt1": [
+     true,
+     true
+    ],
+    "attend_subin_mt1": [
+     true,
+     true
+    ],
+    "attend_junho_mt1": [
+     true,
+     true
+    ],
+    "attend_prof_mt1": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "case": "pottery_fee@1/on",
+   "status": "normal",
+   "expected_status": "normal",
+   "values": {
+    "apply_yujin": true
+   },
+   "expected_values": {
+    "apply_yujin": true
+   },
+   "witness_ok": {}
+  },
+  {
+   "case": "pottery_fee@1/off",
+   "status": "normal",
+   "expected_status": "normal",
+   "values": {
+    "apply_yujin": true
+   },
+   "expected_values": {
+    "apply_yujin": true
+   },
+   "witness_ok": {}
+  },
+  {
+   "case": "pottery_fee@2/on",
+   "status": "normal",
+   "expected_status": "normal",
+   "values": {
+    "apply_yujin": null,
+    "fee_le_20000": null
+   },
+   "expected_values": {
+    "apply_yujin": null,
+    "fee_le_20000": null
+   },
+   "witness_ok": {
+    "apply_yujin": [
+     true,
+     true
+    ],
+    "fee_le_20000": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "case": "pottery_fee@2/off",
+   "status": "normal",
+   "expected_status": "normal",
+   "values": {
+    "apply_yujin": null,
+    "fee_le_20000": null
+   },
+   "expected_values": {
+    "apply_yujin": null,
+    "fee_le_20000": null
+   },
+   "witness_ok": {
+    "apply_yujin": [
+     true,
+     true
+    ],
+    "fee_le_20000": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "case": "pottery_fee@3/on",
+   "status": "normal",
+   "expected_status": "normal",
+   "values": {
+    "apply_yujin": null,
+    "fee_le_20000": null
+   },
+   "expected_values": {
+    "apply_yujin": null,
+    "fee_le_20000": null
+   },
+   "witness_ok": {
+    "apply_yujin": [
+     true,
+     true
+    ],
+    "fee_le_20000": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "case": "pottery_fee@3/off",
+   "status": "normal",
+   "expected_status": "normal",
+   "values": {
+    "apply_yujin": null,
+    "fee_le_20000": null
+   },
+   "expected_values": {
+    "apply_yujin": null,
+    "fee_le_20000": null
+   },
+   "witness_ok": {
+    "apply_yujin": [
+     true,
+     true
+    ],
+    "fee_le_20000": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "case": "pottery_fee@4/on",
+   "status": "normal",
+   "expected_status": "normal",
+   "values": {
+    "apply_yujin": true,
+    "fee_le_20000": true
+   },
+   "expected_values": {
+    "apply_yujin": true,
+    "fee_le_20000": true
+   },
+   "witness_ok": {}
+  },
+  {
+   "case": "pottery_fee@4/off",
+   "status": "normal",
+   "expected_status": "normal",
+   "values": {
+    "apply_yujin": null,
+    "fee_le_20000": null
+   },
+   "expected_values": {
+    "apply_yujin": null,
+    "fee_le_20000": null
+   },
+   "witness_ok": {
+    "apply_yujin": [
+     true,
+     true
+    ],
+    "fee_le_20000": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "case": "table_instruction@1/on",
+   "status": "normal",
+   "expected_status": "normal",
+   "values": {
+    "include_table": false
+   },
+   "expected_values": {
+    "include_table": false
+   },
+   "witness_ok": {}
+  },
+  {
+   "case": "table_instruction@1/off",
+   "status": "normal",
+   "expected_status": "normal",
+   "values": {
+    "include_table": false
+   },
+   "expected_values": {
+    "include_table": false
+   },
+   "witness_ok": {}
+  },
+  {
+   "case": "table_instruction@2/on",
+   "status": "conflict",
+   "expected_status": "conflict",
+   "values": {},
+   "expected_values": {},
+   "witness_ok": {}
+  },
+  {
+   "case": "table_instruction@2/off",
+   "status": "conflict",
+   "expected_status": "conflict",
+   "values": {},
+   "expected_values": {},
+   "witness_ok": {}
+  },
+  {
+   "case": "table_instruction@3/on",
+   "status": "conflict",
+   "expected_status": "conflict",
+   "values": {},
+   "expected_values": {},
+   "witness_ok": {}
+  },
+  {
+   "case": "table_instruction@3/off",
+   "status": "conflict",
+   "expected_status": "conflict",
+   "values": {},
+   "expected_values": {},
+   "witness_ok": {}
+  },
+  {
+   "case": "table_instruction@4/on",
+   "status": "normal",
+   "expected_status": "normal",
+   "values": {
+    "include_table": false
+   },
+   "expected_values": {
+    "include_table": false
+   },
+   "witness_ok": {}
+  },
+  {
+   "case": "table_instruction@4/off",
+   "status": "normal",
+   "expected_status": "normal",
+   "values": {
+    "include_table": false
+   },
+   "expected_values": {
+    "include_table": false
+   },
+   "witness_ok": {}
+  },
+  {
+   "case": "table_instruction@5/on",
+   "status": "normal",
+   "expected_status": "normal",
+   "values": {
+    "include_table": false
+   },
+   "expected_values": {
+    "include_table": false
+   },
+   "witness_ok": {}
+  },
+  {
+   "case": "table_instruction@5/off",
+   "status": "normal",
+   "expected_status": "normal",
+   "values": {
+    "include_table": false
+   },
+   "expected_values": {
+    "include_table": false
+   },
+   "witness_ok": {}
+  }
+ ]
+}
