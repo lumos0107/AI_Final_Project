@@ -150,6 +150,8 @@ def test_every_file_made_for_the_demos_is_accepted(tmp_path, name):
         "run_cmd Lean.logInfo (toString 1)",
         "import Lean",
         "open IO in",
+        "theorem unlock_limits",
+        "    (x set_library_suggestions : Bool)",
         "theorem t (x : Bool) : x = true := by exact?",
         "    (H1 : IO.getEnv = true)",
         '    (H1 : "a" = true)',
@@ -161,6 +163,22 @@ def test_every_file_made_for_the_demos_is_accepted(tmp_path, name):
 def test_other_lean_code_is_refused(line):
     lines = SOURCE.split("\n")
     assert refusal("\n".join(lines[:-1] + [line, lines[-1]])) is not None
+
+
+@pytest.mark.parametrize(
+    ("names", "formula"),
+    [
+        (
+            "x «open» «IO» «in» «run_cmd» «bind» «currentDir» «println»",
+            "(x) open IO in run_cmd bind currentDir println",
+        ),
+        ("«axiom»", ": axiom = true := by bv_decide"),
+    ],
+)
+def test_quoted_names_cannot_be_used_unquoted(names, formula):
+    lines = SOURCE.split("\n")
+    lines[-1:-1] = ["theorem T", f"    ({names} : Bool)", f"    {formula}"]
+    assert refusal("\n".join(lines)) is not None
 
 
 @pytest.mark.parametrize(
