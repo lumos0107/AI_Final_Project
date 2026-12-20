@@ -66,7 +66,7 @@
 
 ### 나. 시연
 
-[시연 영상 보기(7분)](docs/report/video/demo.mp4) · 설치, 명령줄 실행, 앱, Claude Code에 MCP 서버를 붙여 단톡방 대화 묻기, AI 세션 지시 추적 순서입니다.
+[시연 영상 보기(7분 20초)](docs/report/video/demo.mp4) · 설치, 명령줄 실행, 앱, Claude Code에 MCP 서버를 붙여 단톡방 대화 묻기, AI 세션 지시 추적 순서입니다.
 
 ![도예 수업 참가비 대화를 앱에서 판정하고 "참이 되려면?"으로 조건을 찾는 장면](docs/report/images/demo_app.gif)
 
