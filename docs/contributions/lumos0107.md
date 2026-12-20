@@ -6,7 +6,7 @@ lumos0107이 이 프로젝트에서 한 일을 PR, 이슈, 문서, 코드, 기�
 
 | PR (합침) | 이슈 | 이슈·PR 댓글 | 리뷰한 PR | 리뷰 줄 댓글 |
 |---|---|---|---|---|
-| 45 (34) | 25 | 109 | 26 | 27 |
+| 45 (35) | 25 | 110 | 26 | 27 |
 
 | 주 | PR | 이슈 | 댓글 |
 |---|---|---|---|
@@ -14,7 +14,7 @@ lumos0107이 이 프로젝트에서 한 일을 PR, 이슈, 문서, 코드, 기�
 | 2주차: 핵심 기능 | 0 | 1 | 17 |
 | 3주차: 확장과 테스트 | 7 | 13 | 12 |
 | 4주차: 측정과 다듬기 | 24 | 1 | 64 |
-| 마감 주: 버그만 고침 | 10 | 0 | 12 |
+| 마감 주: 버그만 고침 | 10 | 0 | 13 |
 
 ## 2. 맡은 일
 
@@ -87,7 +87,7 @@ lumos0107이 이 프로젝트에서 한 일을 PR, 이슈, 문서, 코드, 기�
 | [#116](https://github.com/lumos0107/AI_Final_Project/pull/116) | 12/19 | docs: 7단계 완성 기준 점검 끝 표시와 PRD 10장 문구 고치기 ([#59](https://github.com/lumos0107/AI_Final_Project/issues/59)) | 합침 |
 | [#117](https://github.com/lumos0107/AI_Final_Project/pull/117) | 12/19 | test: 앱과 MCP가 쓰는 함수로 넣은 DB도 한 번에 넣은 DB와 비교 ([#59](https://github.com/lumos0107/AI_Final_Project/issues/59)) | 합침 |
 | [#121](https://github.com/lumos0107/AI_Final_Project/pull/121) | 12/19 | spike: 시간에 따라 바뀌는 명제를 시점마다 판정해 보기 ([#55](https://github.com/lumos0107/AI_Final_Project/issues/55)) | 합침 |
-| [#122](https://github.com/lumos0107/AI_Final_Project/pull/122) | 12/19 | fix: 묶기에서 현재 메시지의 조건이나 결과 조각이 빠지면 한 번 다시 읽기 ([#59](https://github.com/lumos0107/AI_Final_Project/issues/59)) | 열림 |
+| [#122](https://github.com/lumos0107/AI_Final_Project/pull/122) | 12/19 | fix: 묶기에서 현재 메시지의 조건이나 결과 조각이 빠지면 한 번 다시 읽기 ([#59](https://github.com/lumos0107/AI_Final_Project/issues/59)) | 합침 |
 
 ## 4. 이슈
 
@@ -318,7 +318,7 @@ lumos0107이 이 프로젝트에서 한 일을 PR, 이슈, 문서, 코드, 기�
 | [#22](https://github.com/lumos0107/AI_Final_Project/issues/22) | [11/24](https://github.com/lumos0107/AI_Final_Project/issues/22#issuecomment-7124779359), [11/25](https://github.com/lumos0107/AI_Final_Project/issues/22#issuecomment-7166443797), [11/26](https://github.com/lumos0107/AI_Final_Project/issues/22#issuecomment-7203080576), [11/27](https://github.com/lumos0107/AI_Final_Project/issues/22#issuecomment-7215819295), [11/28](https://github.com/lumos0107/AI_Final_Project/issues/22#issuecomment-7253745012), [11/29](https://github.com/lumos0107/AI_Final_Project/issues/22#issuecomment-7254430472), [1주차 스크럼은 여기까…](https://github.com/lumos0107/AI_Final_Project/issues/22#issuecomment-7281133012) |
 | [#25](https://github.com/lumos0107/AI_Final_Project/issues/25) | [11/30](https://github.com/lumos0107/AI_Final_Project/issues/25#issuecomment-7283908980), [12/1 - 어제 한 …](https://github.com/lumos0107/AI_Final_Project/issues/25#issuecomment-7336997120), [12/2](https://github.com/lumos0107/AI_Final_Project/issues/25#issuecomment-7349660622), [12/3 학회참가로 인…](https://github.com/lumos0107/AI_Final_Project/issues/25#issuecomment-7388669794), [12/4](https://github.com/lumos0107/AI_Final_Project/issues/25#issuecomment-7388673357), [2주차 스크럼은 여기까…](https://github.com/lumos0107/AI_Final_Project/issues/25#issuecomment-7478756794) |
 | [#34](https://github.com/lumos0107/AI_Final_Project/issues/34) | [12/5](https://github.com/lumos0107/AI_Final_Project/issues/34#issuecomment-7440943219), [12/6](https://github.com/lumos0107/AI_Final_Project/issues/34#issuecomment-7459375388), [12/7](https://github.com/lumos0107/AI_Final_Project/issues/34#issuecomment-7480938676), [12/8](https://github.com/lumos0107/AI_Final_Project/issues/34#issuecomment-7522389771), [12/9](https://github.com/lumos0107/AI_Final_Project/issues/34#issuecomment-7546831906) |
-| [#65](https://github.com/lumos0107/AI_Final_Project/issues/65) | [12/10](https://github.com/lumos0107/AI_Final_Project/issues/65#issuecomment-7589180109), [12/11](https://github.com/lumos0107/AI_Final_Project/issues/65#issuecomment-7619962732), [12/12](https://github.com/lumos0107/AI_Final_Project/issues/65#issuecomment-7658316478), [12/13](https://github.com/lumos0107/AI_Final_Project/issues/65#issuecomment-7705642298), [12/14](https://github.com/lumos0107/AI_Final_Project/issues/65#issuecomment-7705643221), [12/15](https://github.com/lumos0107/AI_Final_Project/issues/65#issuecomment-7774065128), [12/16](https://github.com/lumos0107/AI_Final_Project/issues/65#issuecomment-7774065752), [12/17](https://github.com/lumos0107/AI_Final_Project/issues/65#issuecomment-7824309823), [12/18](https://github.com/lumos0107/AI_Final_Project/issues/65#issuecomment-7846562676), [12/19](https://github.com/lumos0107/AI_Final_Project/issues/65#issuecomment-7868619868) |
+| [#65](https://github.com/lumos0107/AI_Final_Project/issues/65) | [12/10](https://github.com/lumos0107/AI_Final_Project/issues/65#issuecomment-7589180109), [12/11](https://github.com/lumos0107/AI_Final_Project/issues/65#issuecomment-7619962732), [12/12](https://github.com/lumos0107/AI_Final_Project/issues/65#issuecomment-7658316478), [12/13](https://github.com/lumos0107/AI_Final_Project/issues/65#issuecomment-7705642298), [12/14](https://github.com/lumos0107/AI_Final_Project/issues/65#issuecomment-7705643221), [12/15](https://github.com/lumos0107/AI_Final_Project/issues/65#issuecomment-7774065128), [12/16](https://github.com/lumos0107/AI_Final_Project/issues/65#issuecomment-7774065752), [12/17](https://github.com/lumos0107/AI_Final_Project/issues/65#issuecomment-7824309823), [12/18](https://github.com/lumos0107/AI_Final_Project/issues/65#issuecomment-7846562676), [12/19](https://github.com/lumos0107/AI_Final_Project/issues/65#issuecomment-7868619868), [12/20](https://github.com/lumos0107/AI_Final_Project/issues/65#issuecomment-7883042405) |
 
 ### 마. 논의와 결정 댓글
 
@@ -372,6 +372,6 @@ lumos0107이 이 프로젝트에서 한 일을 PR, 이슈, 문서, 코드, 기�
 | [#106](https://github.com/lumos0107/AI_Final_Project/pull/106) | lgosoup | 승인 | 0 |
 | [#107](https://github.com/lumos0107/AI_Final_Project/pull/107) | lgosoup | 의견, 승인 | 2 |
 | [#108](https://github.com/lumos0107/AI_Final_Project/pull/108) | lgosoup | 승인 | 0 |
-| [#118](https://github.com/lumos0107/AI_Final_Project/pull/118) | lgosoup | 변경 요청 | 0 |
+| [#118](https://github.com/lumos0107/AI_Final_Project/pull/118) | lgosoup | 변경 요청, 승인 | 0 |
 | [#120](https://github.com/lumos0107/AI_Final_Project/pull/120) | lgosoup | 승인 | 0 |
-| [#123](https://github.com/lumos0107/AI_Final_Project/pull/123) | lgosoup | 변경 요청 | 0 |
+| [#123](https://github.com/lumos0107/AI_Final_Project/pull/123) | lgosoup | 변경 요청, 승인 | 0 |

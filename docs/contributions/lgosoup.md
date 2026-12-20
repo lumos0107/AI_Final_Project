@@ -6,7 +6,7 @@ lgosoup이 이 프로젝트에서 한 일을 PR, 이슈, 문서, 코드, 기록 
 
 | PR (합침) | 이슈 | 이슈·PR 댓글 | 리뷰한 PR | 리뷰 줄 댓글 |
 |---|---|---|---|---|
-| 34 (28) | 19 | 104 | 33 | 58 |
+| 36 (30) | 19 | 104 | 33 | 58 |
 
 | 주 | PR | 이슈 | 댓글 |
 |---|---|---|---|
@@ -14,7 +14,7 @@ lgosoup이 이 프로젝트에서 한 일을 PR, 이슈, 문서, 코드, 기록 
 | 2주차: 핵심 기능 | 1 | 2 | 14 |
 | 3주차: 확장과 테스트 | 5 | 7 | 17 |
 | 4주차: 측정과 다듬기 | 20 | 5 | 55 |
-| 마감 주: 버그만 고침 | 3 | 1 | 13 |
+| 마감 주: 버그만 고침 | 5 | 1 | 13 |
 
 ## 2. 맡은 일
 
@@ -79,9 +79,11 @@ lgosoup이 이 프로젝트에서 한 일을 PR, 이슈, 문서, 코드, 기록 
 
 | PR | 날짜 | 제목 | 상태 |
 |---|---|---|---|
-| [#118](https://github.com/lumos0107/AI_Final_Project/pull/118) | 12/19 | feat: Lean 검증 서버와 저장소 없이 한 줄로 쓰는 실행 방법 ([#79](https://github.com/lumos0107/AI_Final_Project/issues/79)) | 열림 |
+| [#118](https://github.com/lumos0107/AI_Final_Project/pull/118) | 12/19 | feat: Lean 검증 서버와 저장소 없이 한 줄로 쓰는 실행 방법 ([#79](https://github.com/lumos0107/AI_Final_Project/issues/79)) | 합침 |
 | [#120](https://github.com/lumos0107/AI_Final_Project/pull/120) | 12/19 | feat: 날짜·요일·시각·수량 비교와 모두·누군가 조건 더하기 ([#119](https://github.com/lumos0107/AI_Final_Project/issues/119)) | 합침 |
-| [#123](https://github.com/lumos0107/AI_Final_Project/pull/123) | 12/19 | feat: Claude Code 플러그인으로 MCP 서버와 Skill을 함께 설치하기 ([#79](https://github.com/lumos0107/AI_Final_Project/issues/79)) | 열림 |
+| [#123](https://github.com/lumos0107/AI_Final_Project/pull/123) | 12/19 | feat: Claude Code 플러그인으로 MCP 서버와 Skill을 함께 설치하기 ([#79](https://github.com/lumos0107/AI_Final_Project/issues/79)) | 합침 |
+| [#124](https://github.com/lumos0107/AI_Final_Project/pull/124) | 12/20 | fix: 실제 MCP 세션 테스트에서 나온 읽기 검사, 지시문, Skill 문제 고치기 ([#79](https://github.com/lumos0107/AI_Final_Project/issues/79)) | 열림 |
+| [#125](https://github.com/lumos0107/AI_Final_Project/pull/125) | 12/20 | docs: README를 보고서로 다시 쓰고 AI 활용, 도전과 해결, 기여 문서 더하기 ([#79](https://github.com/lumos0107/AI_Final_Project/issues/79)) | 열림 |
 
 ## 4. 이슈
 
@@ -118,6 +120,8 @@ lgosoup이 이 프로젝트에서 한 일을 PR, 이슈, 문서, 코드, 기록 
 | [.claude/skills/dev-session-log-review/SKILL.md](../../.claude/skills/dev-session-log-review/SKILL.md) | [#85](https://github.com/lumos0107/AI_Final_Project/pull/85) |
 | [design/TODO.md](../../design/TODO.md) | [#98](https://github.com/lumos0107/AI_Final_Project/pull/98) |
 | [design/tokens.md](../../design/tokens.md) | [#98](https://github.com/lumos0107/AI_Final_Project/pull/98) |
+| [docs/contributions/lgosoup.md](../../docs/contributions/lgosoup.md) | [#125](https://github.com/lumos0107/AI_Final_Project/pull/125) |
+| [docs/contributions/lumos0107.md](../../docs/contributions/lumos0107.md) | [#125](https://github.com/lumos0107/AI_Final_Project/pull/125) |
 | [docs/design/01_roles.md](../../docs/design/01_roles.md) | [#27](https://github.com/lumos0107/AI_Final_Project/pull/27) |
 | [docs/design/02_data_model.md](../../docs/design/02_data_model.md) | [#61](https://github.com/lumos0107/AI_Final_Project/pull/61) |
 | [docs/design/04_dialogue_to_propositions.md](../../docs/design/04_dialogue_to_propositions.md) | [#82](https://github.com/lumos0107/AI_Final_Project/pull/82) |
@@ -131,6 +135,8 @@ lgosoup이 이 프로젝트에서 한 일을 PR, 이슈, 문서, 코드, 기록 
 | [docs/plan/history/lgosoup/prd.md](../../docs/plan/history/lgosoup/prd.md) | [#37](https://github.com/lumos0107/AI_Final_Project/pull/37) |
 | [docs/plan/history/lgosoup/todo.md](../../docs/plan/history/lgosoup/todo.md) | [#37](https://github.com/lumos0107/AI_Final_Project/pull/37) |
 | [docs/plan/history/lgosoup/uses.md](../../docs/plan/history/lgosoup/uses.md) | [#37](https://github.com/lumos0107/AI_Final_Project/pull/37) |
+| [docs/report/ai_use.md](../../docs/report/ai_use.md) | [#125](https://github.com/lumos0107/AI_Final_Project/pull/125) |
+| [docs/report/challenges.md](../../docs/report/challenges.md) | [#125](https://github.com/lumos0107/AI_Final_Project/pull/125) |
 | [docs/research/part_b/README.md](../../docs/research/part_b/README.md) | [#31](https://github.com/lumos0107/AI_Final_Project/pull/31) |
 | [skills/dialogue-propositions/SKILL.md](../../skills/dialogue-propositions/SKILL.md) | [#97](https://github.com/lumos0107/AI_Final_Project/pull/97) |
 | [skills/dialogue-propositions/references/reading.md](../../skills/dialogue-propositions/references/reading.md) | [#97](https://github.com/lumos0107/AI_Final_Project/pull/97) |
@@ -158,12 +164,12 @@ lgosoup이 이 프로젝트에서 한 일을 PR, 이슈, 문서, 코드, 기록 
 | [experiments/lean-check/](../../experiments/lean-check/) | 147 | [#31](https://github.com/lumos0107/AI_Final_Project/pull/31) |
 | [pyproject.toml](../../pyproject.toml) | 18 | [#96](https://github.com/lumos0107/AI_Final_Project/pull/96), [#98](https://github.com/lumos0107/AI_Final_Project/pull/98), [#118](https://github.com/lumos0107/AI_Final_Project/pull/118), [#123](https://github.com/lumos0107/AI_Final_Project/pull/123) |
 | [src/app/](../../src/app/) | 993 | [#98](https://github.com/lumos0107/AI_Final_Project/pull/98), [#107](https://github.com/lumos0107/AI_Final_Project/pull/107), [#108](https://github.com/lumos0107/AI_Final_Project/pull/108), [#118](https://github.com/lumos0107/AI_Final_Project/pull/118), [#120](https://github.com/lumos0107/AI_Final_Project/pull/120), [#123](https://github.com/lumos0107/AI_Final_Project/pull/123) |
-| [src/dialogue/](../../src/dialogue/) | 320 | [#90](https://github.com/lumos0107/AI_Final_Project/pull/90), [#98](https://github.com/lumos0107/AI_Final_Project/pull/98), [#99](https://github.com/lumos0107/AI_Final_Project/pull/99), [#120](https://github.com/lumos0107/AI_Final_Project/pull/120) |
+| [src/dialogue/](../../src/dialogue/) | 347 | [#90](https://github.com/lumos0107/AI_Final_Project/pull/90), [#98](https://github.com/lumos0107/AI_Final_Project/pull/98), [#99](https://github.com/lumos0107/AI_Final_Project/pull/99), [#120](https://github.com/lumos0107/AI_Final_Project/pull/120), [#124](https://github.com/lumos0107/AI_Final_Project/pull/124) |
 | [src/interface/](../../src/interface/) | 199 | [#95](https://github.com/lumos0107/AI_Final_Project/pull/95), [#107](https://github.com/lumos0107/AI_Final_Project/pull/107), [#118](https://github.com/lumos0107/AI_Final_Project/pull/118), [#123](https://github.com/lumos0107/AI_Final_Project/pull/123) |
 | [src/lean_server/](../../src/lean_server/) | 173 | [#118](https://github.com/lumos0107/AI_Final_Project/pull/118) |
 | [src/mcp_server/](../../src/mcp_server/) | 245 | [#96](https://github.com/lumos0107/AI_Final_Project/pull/96), [#107](https://github.com/lumos0107/AI_Final_Project/pull/107), [#108](https://github.com/lumos0107/AI_Final_Project/pull/108), [#118](https://github.com/lumos0107/AI_Final_Project/pull/118), [#120](https://github.com/lumos0107/AI_Final_Project/pull/120), [#123](https://github.com/lumos0107/AI_Final_Project/pull/123) |
-| [src/reason/](../../src/reason/) | 1872 | [#89](https://github.com/lumos0107/AI_Final_Project/pull/89), [#90](https://github.com/lumos0107/AI_Final_Project/pull/90), [#107](https://github.com/lumos0107/AI_Final_Project/pull/107), [#108](https://github.com/lumos0107/AI_Final_Project/pull/108), [#118](https://github.com/lumos0107/AI_Final_Project/pull/118), [#120](https://github.com/lumos0107/AI_Final_Project/pull/120), [#123](https://github.com/lumos0107/AI_Final_Project/pull/123) |
-| [tests/](../../tests/) | 3385 | [#85](https://github.com/lumos0107/AI_Final_Project/pull/85), [#89](https://github.com/lumos0107/AI_Final_Project/pull/89), [#90](https://github.com/lumos0107/AI_Final_Project/pull/90), [#95](https://github.com/lumos0107/AI_Final_Project/pull/95), [#96](https://github.com/lumos0107/AI_Final_Project/pull/96), [#97](https://github.com/lumos0107/AI_Final_Project/pull/97), [#98](https://github.com/lumos0107/AI_Final_Project/pull/98), [#107](https://github.com/lumos0107/AI_Final_Project/pull/107), [#108](https://github.com/lumos0107/AI_Final_Project/pull/108), [#118](https://github.com/lumos0107/AI_Final_Project/pull/118), [#120](https://github.com/lumos0107/AI_Final_Project/pull/120), [#123](https://github.com/lumos0107/AI_Final_Project/pull/123) |
+| [src/reason/](../../src/reason/) | 1876 | [#89](https://github.com/lumos0107/AI_Final_Project/pull/89), [#90](https://github.com/lumos0107/AI_Final_Project/pull/90), [#107](https://github.com/lumos0107/AI_Final_Project/pull/107), [#108](https://github.com/lumos0107/AI_Final_Project/pull/108), [#118](https://github.com/lumos0107/AI_Final_Project/pull/118), [#120](https://github.com/lumos0107/AI_Final_Project/pull/120), [#123](https://github.com/lumos0107/AI_Final_Project/pull/123), [#124](https://github.com/lumos0107/AI_Final_Project/pull/124) |
+| [tests/](../../tests/) | 3452 | [#85](https://github.com/lumos0107/AI_Final_Project/pull/85), [#89](https://github.com/lumos0107/AI_Final_Project/pull/89), [#90](https://github.com/lumos0107/AI_Final_Project/pull/90), [#95](https://github.com/lumos0107/AI_Final_Project/pull/95), [#96](https://github.com/lumos0107/AI_Final_Project/pull/96), [#97](https://github.com/lumos0107/AI_Final_Project/pull/97), [#98](https://github.com/lumos0107/AI_Final_Project/pull/98), [#107](https://github.com/lumos0107/AI_Final_Project/pull/107), [#108](https://github.com/lumos0107/AI_Final_Project/pull/108), [#118](https://github.com/lumos0107/AI_Final_Project/pull/118), [#120](https://github.com/lumos0107/AI_Final_Project/pull/120), [#123](https://github.com/lumos0107/AI_Final_Project/pull/123), [#124](https://github.com/lumos0107/AI_Final_Project/pull/124) |
 
 ## 7. 기록 댓글
 
