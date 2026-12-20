@@ -1,6 +1,6 @@
 # 커밋 목록
 
-main에 들어간 커밋을 날짜별로 모은 문서입니다. 합치기 커밋은 뺐고, 2026년 12월 20일 [d3c1cba](https://github.com/lumos0107/AI_Final_Project/commit/d3c1cba) 기준 325개입니다(lumos0107 183개, lgosoup 142개). 날짜는 커밋을 쓴 날입니다. 날마다 한 일을 짧게 보려면 [진행 달력](../collaboration/04_calendar.md)을 보면 됩니다.
+main에 들어간 커밋을 날짜별로 모은 문서입니다. 합치기 커밋은 뺐고, 2026년 12월 20일 [c2c7960](https://github.com/lumos0107/AI_Final_Project/commit/c2c7960) 기준 333개입니다(lumos0107 186개, lgosoup 147개). 날짜는 커밋을 쓴 날입니다. 날마다 한 일을 짧게 보려면 [진행 달력](../collaboration/04_calendar.md)을 보면 됩니다.
 
 ## 11/18 (1개)
 
@@ -427,7 +427,7 @@ main에 들어간 커밋을 날짜별로 모은 문서입니다. 합치기 커�
 | lgosoup | [e395072](https://github.com/lumos0107/AI_Final_Project/commit/e3950722eeafc9db92eacd005b976b78891d6e7f) | fix: Lean 검증 서버가 식 줄에 끼워 넣은 명령을 거절하기 ([#79](https://github.com/lumos0107/AI_Final_Project/issues/79)) |
 | lgosoup | [fe3c311](https://github.com/lumos0107/AI_Final_Project/commit/fe3c311ef94a1b9bc99636a42406a74e466729e0) | fix: 빈 PORT 값과 기존 Caddyfile 덮어쓰기 막기 ([#79](https://github.com/lumos0107/AI_Final_Project/issues/79)) |
 
-## 12/20 (20개)
+## 12/20 (28개)
 
 | 쓴 사람 | 커밋 | 한 일 |
 |---|---|---|
@@ -451,3 +451,11 @@ main에 들어간 커밋을 날짜별로 모은 문서입니다. 합치기 커�
 | lumos0107 | [52101ff](https://github.com/lumos0107/AI_Final_Project/commit/52101ff4942bec83d4fd7a9116b5f77d23b3c45a) | docs: README를 보고서로 다시 쓰고 기록과 회의 사진을 문서로 모으기 ([#80](https://github.com/lumos0107/AI_Final_Project/issues/80), [#81](https://github.com/lumos0107/AI_Final_Project/issues/81)) |
 | lgosoup | [9bb9ecd](https://github.com/lumos0107/AI_Final_Project/commit/9bb9ecdad06ec962aba7ab99b13296eb1faf2ff6) | docs: 비교 조건 문서에 지시문 판 read-5를 적기 ([#79](https://github.com/lumos0107/AI_Final_Project/issues/79)) |
 | lumos0107 | [e9e9d25](https://github.com/lumos0107/AI_Final_Project/commit/e9e9d25d25caaa870b26c67dee786147bda229a3) | docs: 리뷰에서 받은 네 곳을 고치고 주제 후보 채점 원문을 더하기 ([#80](https://github.com/lumos0107/AI_Final_Project/issues/80), [#81](https://github.com/lumos0107/AI_Final_Project/issues/81)) |
+| lumos0107 | [7d464fb](https://github.com/lumos0107/AI_Final_Project/commit/7d464fb45cf7257befb61231d90aa4168937f2e4) | docs: 마지막 PR이 합쳐진 상태에 맞춰 README와 Todo 1-7 고치기 ([#43](https://github.com/lumos0107/AI_Final_Project/issues/43)) |
+| lgosoup | [ebfde84](https://github.com/lumos0107/AI_Final_Project/commit/ebfde841b73a5c2637fef156e4f6cab480233e30) | test: 데모 처리 시간과 Lean 검증 경로별 결과 기록 ([#79](https://github.com/lumos0107/AI_Final_Project/issues/79)) |
+| lgosoup | [85a108f](https://github.com/lumos0107/AI_Final_Project/commit/85a108fb78e5e234a07fb8e593167c9b2d9d8162) | docs: 최종 판정 예시와 검증 결과 및 기여 기록 갱신 ([#79](https://github.com/lumos0107/AI_Final_Project/issues/79)) |
+| lgosoup | [cec911e](https://github.com/lumos0107/AI_Final_Project/commit/cec911eab826f85fa3ff0d39917f743015ff8f70) | docs: 처리 시간과 도구 사용 전후의 사례를 보고서로 분리 ([#79](https://github.com/lumos0107/AI_Final_Project/issues/79)) |
+| lumos0107 | [7a552ff](https://github.com/lumos0107/AI_Final_Project/commit/7a552ff1902beed1ef20bbca38acf96c0d068ba2) | docs: PR마다 확인한 검증과 고칠 때마다의 앞뒤 결과를 README와 테스트 문서에 모으기 ([#59](https://github.com/lumos0107/AI_Final_Project/issues/59)) |
+| lumos0107 | [55c1f3b](https://github.com/lumos0107/AI_Final_Project/commit/55c1f3b6fcbc871cb397cbe955cfbd8e80c9352a) | test: SAT로 다시 계산한 코드와 실제 모델 응답 원본을 실험 폴더에 넣기 ([#59](https://github.com/lumos0107/AI_Final_Project/issues/59)) |
+| lgosoup | [1d9ec08](https://github.com/lumos0107/AI_Final_Project/commit/1d9ec084e542534a4142b8cbf58518cf6edc4fd6) | fix: 설치 데모와 앱 메시지 손실 수정 ([#79](https://github.com/lumos0107/AI_Final_Project/issues/79)) |
+| lgosoup | [b8c3e3f](https://github.com/lumos0107/AI_Final_Project/commit/b8c3e3f722e4e78825108a493a04900e0e80a3ea) | Update README with new definition section |
