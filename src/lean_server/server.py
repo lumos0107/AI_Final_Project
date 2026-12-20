@@ -39,7 +39,18 @@ RESERVED = EXPR_WORDS | frozenset(
     run_elab run_meta mutual deriving private protected noncomputable partial unsafe opaque export
     in at by do fun let have show match with from if where local scoped omit include exact calc
     nomatch nofun native_decide bv_decide dbg_trace implemented_by extern sorry Bool False True
-    Type Prop Sort""".split()
+    Type Prop Sort
+    assert_not_exists assert_not_imported binder_predicate builtin_cbv_simproc
+    builtin_cbv_simproc_decl builtin_dsimproc builtin_dsimproc_decl builtin_grind_propagator
+    builtin_simproc builtin_simproc_decl cbv_simproc cbv_simproc_decl coinductive
+    declare_bitwise_int_theorems declare_bitwise_uint_theorems declare_decidable_int_quantifiers
+    declare_decidable_uint_quantifiers declare_int_theorems declare_simp_like_tactic
+    declare_syntax_cat declare_uint_theorems deprecated_module deprecated_syntax docs_to_verso
+    dsimproc dsimproc_decl grind_annotated grind_pattern grind_propagator init_grind_norm
+    init_quot meta nonrec norm_cast_add_elim public recall recommended_spelling
+    register_error_explanation register_sym_dsimp register_sym_simp register_tactic_tag seal
+    set_library_suggestions simproc simproc_decl tactic_extension unif_hint unlock_limits unseal
+    with_weak_namespace""".split()
 )
 HEAD = ("import Std.Tactic.BVDecide", "", "#eval Lean.versionString", "")
 COMMENT = re.compile(r"(?:-- [^\r]*)?")
@@ -55,13 +66,6 @@ FORMULAS = [
 ]
 
 
-def words(text):
-    """낱말을 (이름, «»로 감쌌는지) 짝으로 꺼낸다. «»로 감싼 이름은 예약어로 읽히지 않는다."""
-    return [
-        (w.strip("«»"), w.startswith("«")) for w in re.findall(rf"«[A-Za-z0-9_]+»|{WORD}", text)
-    ]
-
-
 def accepted(line, declared):
     """받는 꼴의 줄이면 그 정리에서 쓸 수 있는 원자 이름 묶음을, 아니면 None을 돌려준다."""
     if COMMENT.fullmatch(line):
@@ -69,14 +73,12 @@ def accepted(line, declared):
     if match := THEOREM.fullmatch(line):
         return set() if match["name"] not in RESERVED else None
     if match := BINDER.fullmatch(line):
-        names = words(match["names"])
-        if any(name in RESERVED for name, quoted in names if not quoted):
-            return None
-        return {name for name, _ in names}
+        # «open»을 선언해도 식에서 open을 쓸 수 없도록 «»까지 그대로 비교한다.
+        names = set(match["names"].split())
+        return names if names.isdisjoint(RESERVED) else None
     for pattern in FORMULAS:
         if (match := pattern.fullmatch(line)) and all(
-            name in declared or (not quoted and name in EXPR_WORDS)
-            for name, quoted in words(match["expr"] or "")
+            name in declared or name in EXPR_WORDS for name in re.findall(NAME, match["expr"] or "")
         ):
             return declared
     return None
