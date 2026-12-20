@@ -222,7 +222,7 @@ MT 사례에서 Haiku는 도구를 건너뛰고 준호의 참석을 “확정 �
    - 첫 번째 고침: AI가 조건을 빠뜨리면 한 번 다시 묻게 했습니다. 시험 901개를 통과했지만 실제 AI로는 그대로 틀렸습니다.
    - 두 번째 고침: 다시 물을 때의 안내에 한 줄을 더했습니다. 이번에는 다른 칸을 비워 보내 또 틀렸습니다.
    - 세 번째 고침: 안내를 더 늘리지 않고, 비운 칸의 값이 앞말에 있으면 받도록 검사 규칙을 바꿨습니다. 받아 둔 실제 답을 다시 넣어 정답과 같아진 것을 확인했습니다([#122](https://github.com/lumos0107/AI_Final_Project/pull/122)).
-   - 그 뒤: Skill에도 규칙을 더하고([#123](https://github.com/lumos0107/AI_Final_Project/pull/123)), 새 세션에서 53가지를 실제로 물어 문제 13가지를 더 찾았습니다. 10가지는 [#124](https://github.com/lumos0107/AI_Final_Project/pull/124)에 반영했고, 3가지는 [#128](https://github.com/lumos0107/AI_Final_Project/pull/128)에 반영했습니다.
+   - 그 뒤: Skill에도 규칙을 더하고([#123](https://github.com/lumos0107/AI_Final_Project/pull/123)), 새 세션에서 53가지를 실제로 물어 문제 13가지를 더 찾았습니다. 10가지는 [#124](https://github.com/lumos0107/AI_Final_Project/pull/124)에, 3가지는 [#128](https://github.com/lumos0107/AI_Final_Project/pull/128)에 반영했습니다.
    - 기록: [lumos0107](docs/report/challenges.md#r-7869056569), [lgosoup](docs/report/challenges.md#r-7869092449)
 2) **만든 PR 10개를 버리고 다시 만들었습니다.** 회의에서 정한 것이 계획 문서에 들어가기 전에 개발을 시작한 탓입니다. 개발을 멈추고 계획부터 새로 쓴 뒤([#82](https://github.com/lumos0107/AI_Final_Project/pull/82), [#83](https://github.com/lumos0107/AI_Final_Project/pull/83), [#84](https://github.com/lumos0107/AI_Final_Project/pull/84)) 다시 만들었습니다([#86](https://github.com/lumos0107/AI_Final_Project/pull/86), [#87](https://github.com/lumos0107/AI_Final_Project/pull/87), [#88](https://github.com/lumos0107/AI_Final_Project/pull/88), [#89](https://github.com/lumos0107/AI_Final_Project/pull/89), [#90](https://github.com/lumos0107/AI_Final_Project/pull/90)). [기록 1](docs/report/challenges.md#r-7710090067), [기록 2](docs/report/challenges.md#r-7627228554)
 3) **통과해도 아무것도 확인하지 못하는 시험이 있었습니다.** 부정을 빼도 통과했습니다. 정답을 다른 방법으로 만들고, 코드를 일부러 틀리게 바꿔 시험이 실패하는지부터 봤습니다([#88](https://github.com/lumos0107/AI_Final_Project/pull/88), [#112](https://github.com/lumos0107/AI_Final_Project/pull/112)). [기록](docs/report/challenges.md#r-7710127829)
@@ -395,7 +395,7 @@ flowchart LR
 | 한 일 | 맡은 사람 | 기록 |
 |---|---|---|
 | 데일리 | 둘 다 | [#22](https://github.com/lumos0107/AI_Final_Project/issues/22), [#25](https://github.com/lumos0107/AI_Final_Project/issues/25), [#34](https://github.com/lumos0107/AI_Final_Project/issues/34), [#65](https://github.com/lumos0107/AI_Final_Project/issues/65) |
-| 주차별 정리와 회고 | 1\~3주차 lgosoup, 4주차 lumos0107 | [#43](https://github.com/lumos0107/AI_Final_Project/issues/43) |
+| 주차별 정리와 회고 | 1\~3주차 lgosoup, 4주차와 마감 주 lumos0107 | [#43](https://github.com/lumos0107/AI_Final_Project/issues/43) |
 | 도전과 해결 기록 60개 | lgosoup 32개, lumos0107 28개 | [도전과 해결](docs/report/challenges.md) |
 | AI 활용 기록 21개 | lgosoup 12개, lumos0107 9개 | [AI 활용 과정](docs/report/ai_use.md) |
 | 진행 달력 | lumos0107 | [#127](https://github.com/lumos0107/AI_Final_Project/pull/127) |
@@ -496,7 +496,7 @@ flowchart LR
 
 ### 나. PR과 이슈
 
-[d3c1cba](https://github.com/lumos0107/AI_Final_Project/commit/d3c1cba) 기준 PR 85개(합침 71개, 닫음 14개)와 이슈 44개입니다. 줄을 누르면 펼쳐집니다.
+[d3c1cba](https://github.com/lumos0107/AI_Final_Project/commit/d3c1cba) 기준 PR 85개(합침 71개, 닫음 14개)와 이슈 44개입니다. 목록을 갱신한 #130부터는 집계에서 제외했습니다. 줄을 누르면 펼쳐집니다.
 
 <details>
 <summary>PR 9개: 준비와 주제 (11/18~11/30)</summary>
