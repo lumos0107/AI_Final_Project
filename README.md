@@ -165,19 +165,55 @@ claude plugin install dialogue-propositions@dialogue-propositions
 
 ## 5. 테스트 방법과 결과
 
-### 가. 방법과 결과
+### 가. 확인한 것과 결과
 
-MT 사례에서 Haiku는 도구를 건너뛰고 준호의 참석을 “확정 아님”으로 답했습니다. 도구 사용 지침을 고친 뒤에는 전언을 넣으면 참, 빼면 미정으로 구분했습니다. [도구 사용 전후와 남은 오류](docs/report/comparison.md)
+**시험 전체와 완성 기준**
 
-| 방법 | 결과 |
+| 확인한 것 | 결과 |
 |---|---|
 | `uv run pytest`로 시험 전체 | 976개 통과, 6개 건너뜀(main [d3c1cba](https://github.com/lumos0107/AI_Final_Project/commit/d3c1cba), [CI 기록](https://github.com/lumos0107/AI_Final_Project/actions/runs/50624705220)). 실제 Claude Code를 부르는 시험 4개(`CLAUDE_CODE_LIVE=1`)와 Lean MCP를 띄우는 시험 2개(`LEAN_MCP_LIVE=1`)는 기본 실행에서 뺌 |
-| 데모의 판정을 SAT 풀이기로 따로 계산해 맞대기 | 20곳 모두 같음 |
-| 코드를 일부러 틀리게 바꿔, 시험이 잡아내는지 보기 | 21번 모두 잡아냄 |
-| 새 Claude Code 세션에 붙여 실제로 물어보기 | 53가지 가운데 46가지가 처음부터 맞음. 시험이 놓친 문제 13가지를 찾음. 1차의 10가지는 [#124](https://github.com/lumos0107/AI_Final_Project/pull/124)에 반영했고, 2차의 3가지는 [#128](https://github.com/lumos0107/AI_Final_Project/pull/128)에 반영함 |
-| 미리 정한 완성 기준 열 가지 점검 | 모두 통과([#108](https://github.com/lumos0107/AI_Final_Project/pull/108), [#109](https://github.com/lumos0107/AI_Final_Project/pull/109), [#110](https://github.com/lumos0107/AI_Final_Project/pull/110), [#111](https://github.com/lumos0107/AI_Final_Project/pull/111), [#112](https://github.com/lumos0107/AI_Final_Project/pull/112), [#114](https://github.com/lumos0107/AI_Final_Project/pull/114), [#115](https://github.com/lumos0107/AI_Final_Project/pull/115), [#117](https://github.com/lumos0107/AI_Final_Project/pull/117)) |
+| PR마다 Ubuntu와 Windows에서 자동 검사 | 시험 전체, Lean 검증, 데모 세 편을 저장한 기록으로 다시 돌린 출력 비교([CI 설정](.github/workflows/check.yml)) |
+| 미리 정한 완성 기준 열 가지 | 모두 통과([기준별 결과](docs/report/testing.md#3-완성-기준)) |
 | 앱에서 세 데모의 전체 판정 시간 측정 | 로컬 MCP 연결 후 중앙값은 MT 176ms, 도예 58ms, 표 지시 52ms. 첫 MT 판정은 서버 시작을 포함해 5.25초. [측정 조건과 원자료](docs/report/performance.md) |
-| PR마다 Ubuntu와 Windows에서 자동 검사 | [CI 설정](.github/workflows/check.yml) |
+| README만 보고 새 폴더에 설치하고 실행 | 2장 표와 같은 판정, Lean 62개 모두 통과([#115](https://github.com/lumos0107/AI_Final_Project/pull/115), [#116](https://github.com/lumos0107/AI_Final_Project/pull/116)) |
+
+**판정이 맞는지**
+
+| 확인한 것 | 결과 |
+|---|---|
+| 데모 세 편의 판정을 사람이 쓴 정답과 비교 | 시점 10곳의 판정, 근거, 충돌, 조건 찾기가 모두 같음([#89](https://github.com/lumos0107/AI_Final_Project/pull/89)) |
+| 데모의 판정을 SAT 풀이기로 따로 계산해 비교 | 20곳 모두 같음 |
+| 새로 만든 대화 48개의 판정을 모든 경우를 따진 답과 비교 | 모두 같음([#112](https://github.com/lumos0107/AI_Final_Project/pull/112)) |
+| 무작위 명제 묶음 400개를 모든 경우를 따진 답과 비교 | 어긋난 것 0건([#89](https://github.com/lumos0107/AI_Final_Project/pull/89)) |
+| 무작위 식 80개의 계산을 Lean과 비교, 무작위 입력 200개로 판정과 식 확인 800번 | 모두 같고 Lean 통과([#90](https://github.com/lumos0107/AI_Final_Project/pull/90)) |
+| 보통 말로 쓴 요청을 AI가 식으로 옮기기 | 프롬프트만 본 AI가 9개, 실제 Claude Code가 3개를 옮겨 모두 Lean 통과([#90](https://github.com/lumos0107/AI_Final_Project/pull/90), [#108](https://github.com/lumos0107/AI_Final_Project/pull/108)) |
+
+**대화를 제대로 저장하고 다루는지**
+
+| 확인한 것 | 결과 |
+|---|---|
+| 대화를 한 번에 넣기와 나눠 넣기 | 대화 네 개를 나누는 48가지 방법에서 DB가 모두 같음. 앱과 MCP가 쓰는 함수로 넣어도 22곳 모두 같음([#109](https://github.com/lumos0107/AI_Final_Project/pull/109), [#117](https://github.com/lumos0107/AI_Final_Project/pull/117)) |
+| 원문과 LLM 기록만 남기고 DB 다시 만들기 | 대화 네 개 모두 원래 DB와 같음([#110](https://github.com/lumos0107/AI_Final_Project/pull/110)) |
+| 잘못된 입력 | 시험 113개. 까닭을 알리고 거절함. 1\~3단계 코드에서 시험이 지나가는 비율이 93%에서 99%로 오름([#111](https://github.com/lumos0107/AI_Final_Project/pull/111)) |
+| MCP 도구와 앱의 결과 비교 | 데모 세 편에서 같음([#114](https://github.com/lumos0107/AI_Final_Project/pull/114)) |
+| Lean 검증 서버에 위험한 파일 보내기 | 명령 낱말을 끼운 파일 762개를 모두 거절하고, 바른 파일 129개는 모두 받음([#126](https://github.com/lumos0107/AI_Final_Project/pull/126)) |
+
+**시험이 틀린 코드를 잡아내는지**
+
+| 확인한 것 | 결과 |
+|---|---|
+| 코드를 일부러 틀리게 바꾸기 | 1\~3단계에서 21번 모두 잡아냄. 7단계 시험을 더할 때도 같은 방법으로 확인해, 있던 시험이 놓치던 것을 새 시험이 잡음([#111](https://github.com/lumos0107/AI_Final_Project/pull/111), [#112](https://github.com/lumos0107/AI_Final_Project/pull/112), [#114](https://github.com/lumos0107/AI_Final_Project/pull/114), [#117](https://github.com/lumos0107/AI_Final_Project/pull/117)) |
+| 버그를 고칠 때마다 앞뒤 확인 | 문제를 먼저 재현하고, 고친 뒤 같은 입력과 시험 전체를 다시 돌림. 무엇을 고치고 어떻게 확인했는지는 [고칠 때마다 확인한 것](docs/report/testing.md#5-고칠-때마다-확인한-것)에 모음 |
+
+**실제 AI로 써 보기**
+
+| 확인한 것 | 결과 |
+|---|---|
+| 앱과 MCP 서버에서 실제 Claude Code로 묻기 | "답변에 표를 넣어도 돼?"에 거짓으로 답하고 Lean 통과([#96](https://github.com/lumos0107/AI_Final_Project/pull/96), [#98](https://github.com/lumos0107/AI_Final_Project/pull/98)) |
+| 실제 Claude Code로 도예 수업 데모 넣기 | 처음에는 조건이 빠져 틀림. 고친 뒤 정답과 같아짐. 작은 모델 Haiku는 금액을 잘못 읽어 미정으로 남음([#122](https://github.com/lumos0107/AI_Final_Project/pull/122), [#123](https://github.com/lumos0107/AI_Final_Project/pull/123)) |
+| 새 Claude Code 세션에 붙여 물어보기 | 53가지 가운데 46가지가 처음부터 맞음. 시험이 놓친 문제 13가지를 찾음. 1차의 10가지는 [#124](https://github.com/lumos0107/AI_Final_Project/pull/124)에 반영했고, 2차의 3가지는 [#128](https://github.com/lumos0107/AI_Final_Project/pull/128)에 반영함 |
+
+MT 사례에서 Haiku는 도구를 건너뛰고 준호의 참석을 “확정 아님”으로 답했습니다. 도구 사용 지침을 고친 뒤에는 전언을 넣으면 참, 빼면 미정으로 구분했습니다. [도구 사용 전후와 남은 오류](docs/report/comparison.md)
 
 ### 나. 실험해 보고 정한 것
 
@@ -187,7 +223,8 @@ MT 사례에서 Haiku는 도구를 건너뛰고 준호의 참석을 “확정 �
 | [한국어 문법 분석기](experiments/part-a-checks/) | 단톡 말투 10문장 가운데 9문장을 분석하지 못함 | 읽는 일은 LLM에게 맡김 |
 | [단순 문장을 식으로 옮겨 계산하기](experiments/step34-check/) | 대화 4개를 손으로 해 봄 | "X 가면 감"은 `X → 나`로 두고, 확정과 미정만 답함 |
 | [Lean으로 조건부 참석 증명](experiments/lean-check/) | 틀린 결론에는 반례가 나오고, 300명도 2초 안에 끝남 | 결론을 Lean으로 확인함 |
-| [시간에 따라 바뀌는 명제](experiments/time_change/) | 시점마다 판정하는 시험만 함 | 결과물에는 넣지 않음 |
+| LLM이 칸만 채우기와 식을 바로 쓰기 비교([#77](https://github.com/lumos0107/AI_Final_Project/pull/77)) | 대화 15개를 qwen2.5 7B로 돌림. 정답 식 47개 가운데 칸 방식은 26개, 바로 쓰기는 21개가 같음 | 대화가 적어 어느 쪽이 나은지 가르지 못함. 새 계획에서는 이 비교를 빼고 데모로 확인함 |
+| [시간에 따라 바뀌는 명제](experiments/time_change/) | 사람이 바뀐 때를 표시하면 시점 네 곳에서 그때의 답이 나오고 Lean도 통과함([#121](https://github.com/lumos0107/AI_Final_Project/pull/121)) | 결과물에는 넣지 않음 |
 
 첫 실험은 대화와 정답을 같은 AI가 써서 정확도로 보지 않고, 어떻게 틀리는지 찾는 데만 썼습니다. 완성 기준 표와 자세한 방법은 [테스트](docs/report/testing.md)에 있습니다.
 
