@@ -100,3 +100,30 @@ def test_login_starts_the_command(tmp_path):
     api = Api(tmp_path, login=lambda: started.append(True))
     assert api.login() == dict(started=True)
     assert started == [True]
+
+
+def test_failed_demo_is_not_published_and_can_be_retried(tmp_path, monkeypatch):
+    from src.dialogue.readers import CallFailure, FakeReader
+
+    api = Api(tmp_path, reader_factory=NoReader())
+    original = FakeReader.read
+
+    def fail_second(reader, request):
+        if len(reader.requests) == 1:
+            raise CallFailure("두 번째 응답 없음")
+        return original(reader, request)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(FakeReader, "read", fail_second)
+        result = api.load_demo("mt")
+        assert "두 번째 응답 없음" in result["error"]
+        assert api.dialogues() == []
+    assert api.load_demo("mt")["created"]
+    assert api.view("demo-mt")["summary"]["processed"] == 5
+
+
+def test_demo_name_collision_does_not_open_unrelated_dialogue(tmp_path):
+    api = Api(tmp_path)
+    api.create("demo-mt")
+    assert "error" in api.load_demo("mt")
+    assert api.view("demo-mt")["summary"]["last_seq"] == 0
