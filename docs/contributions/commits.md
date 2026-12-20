@@ -1,6 +1,6 @@
 # 커밋 목록
 
-main에 들어간 커밋을 날짜별로 모은 문서입니다. 합치기 커밋은 뺐고, 2026년 12월 20일 저녁까지 319개입니다(lumos0107 181개, lgosoup 138개). 날짜는 커밋을 쓴 날입니다. 날마다 한 일을 짧게 보려면 [진행 달력](../collaboration/04_calendar.md)을 보면 됩니다.
+main에 들어간 커밋을 날짜별로 모은 문서입니다. 합치기 커밋은 뺐고, 2026년 12월 20일 [d3c1cba](https://github.com/lumos0107/AI_Final_Project/commit/d3c1cba) 기준 325개입니다(lumos0107 183개, lgosoup 142개). 날짜는 커밋을 쓴 날입니다. 날마다 한 일을 짧게 보려면 [진행 달력](../collaboration/04_calendar.md)을 보면 됩니다.
 
 ## 11/18 (1개)
 
@@ -427,7 +427,7 @@ main에 들어간 커밋을 날짜별로 모은 문서입니다. 합치기 커�
 | lgosoup | [e395072](https://github.com/lumos0107/AI_Final_Project/commit/e3950722eeafc9db92eacd005b976b78891d6e7f) | fix: Lean 검증 서버가 식 줄에 끼워 넣은 명령을 거절하기 ([#79](https://github.com/lumos0107/AI_Final_Project/issues/79)) |
 | lgosoup | [fe3c311](https://github.com/lumos0107/AI_Final_Project/commit/fe3c311ef94a1b9bc99636a42406a74e466729e0) | fix: 빈 PORT 값과 기존 Caddyfile 덮어쓰기 막기 ([#79](https://github.com/lumos0107/AI_Final_Project/issues/79)) |
 
-## 12/20 (14개)
+## 12/20 (20개)
 
 | 쓴 사람 | 커밋 | 한 일 |
 |---|---|---|
@@ -445,3 +445,9 @@ main에 들어간 커밋을 날짜별로 모은 문서입니다. 합치기 커�
 | lgosoup | [be4a795](https://github.com/lumos0107/AI_Final_Project/commit/be4a79521b2b284642410547bd25e61f73951123) | fix: README 2장에 MT 예 표를 다시 넣기 ([#79](https://github.com/lumos0107/AI_Final_Project/issues/79)) |
 | lgosoup | [3b0bab0](https://github.com/lumos0107/AI_Final_Project/commit/3b0bab05b33af8b35d59129ea8195a1866cb6c63) | docs: 설계 문서를 read-4 규칙과 근거 메시지 정의에 맞추기 ([#79](https://github.com/lumos0107/AI_Final_Project/issues/79)) |
 | lgosoup | [461c5c2](https://github.com/lumos0107/AI_Final_Project/commit/461c5c2533e5426c2a85fc7eca85b007f69fca85) | docs: README에 실제 세션 확인 2차 결과 더하기 ([#79](https://github.com/lumos0107/AI_Final_Project/issues/79)) |
+| lgosoup | [28cd12f](https://github.com/lumos0107/AI_Final_Project/commit/28cd12fd3a608933c2b0e182d8260068e1c2a7e4) | fix: 고침 인용에 거두는 말 넣기와 지시를 받아들이는 답 읽기를 지시문에 더하기 ([#79](https://github.com/lumos0107/AI_Final_Project/issues/79)) |
+| lgosoup | [c271614](https://github.com/lumos0107/AI_Final_Project/commit/c2716141596261ddfd62d7f8c41b199d458fd6a3) | fix: 대화를 주고 물으면 직접 답하지 말고 도구를 쓰도록 Skill과 서버 안내 고치기 ([#79](https://github.com/lumos0107/AI_Final_Project/issues/79)) |
+| lgosoup | [740f22f](https://github.com/lumos0107/AI_Final_Project/commit/740f22f81abfb3288aeff653b55c4639861bf7cd) | fix: 받아들이는 답은 시킨 말이 명제로 있을 때만 명제 없는 말로 읽기 ([#79](https://github.com/lumos0107/AI_Final_Project/issues/79)) |
+| lumos0107 | [52101ff](https://github.com/lumos0107/AI_Final_Project/commit/52101ff4942bec83d4fd7a9116b5f77d23b3c45a) | docs: README를 보고서로 다시 쓰고 기록과 회의 사진을 문서로 모으기 ([#80](https://github.com/lumos0107/AI_Final_Project/issues/80), [#81](https://github.com/lumos0107/AI_Final_Project/issues/81)) |
+| lgosoup | [9bb9ecd](https://github.com/lumos0107/AI_Final_Project/commit/9bb9ecdad06ec962aba7ab99b13296eb1faf2ff6) | docs: 비교 조건 문서에 지시문 판 read-5를 적기 ([#79](https://github.com/lumos0107/AI_Final_Project/issues/79)) |
+| lumos0107 | [e9e9d25](https://github.com/lumos0107/AI_Final_Project/commit/e9e9d25d25caaa870b26c67dee786147bda229a3) | docs: 리뷰에서 받은 네 곳을 고치고 주제 후보 채점 원문을 더하기 ([#80](https://github.com/lumos0107/AI_Final_Project/issues/80), [#81](https://github.com/lumos0107/AI_Final_Project/issues/81)) |

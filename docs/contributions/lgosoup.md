@@ -6,7 +6,7 @@ lgosoup이 이 프로젝트에서 한 일을 PR, 이슈, 문서, 코드, 기록 
 
 | PR (합침) | 이슈 | 이슈·PR 댓글 | 리뷰한 PR | 리뷰 줄 댓글 |
 |---|---|---|---|---|
-| 37 (32) | 19 | 104 | 35 | 58 |
+| 37 (33) | 19 | 104 | 35 | 58 |
 
 | 주 | PR | 이슈 | 댓글 |
 |---|---|---|---|
@@ -101,7 +101,7 @@ lgosoup이 이 프로젝트에서 한 일을 PR, 이슈, 문서, 코드, 기록 
 | [#123](https://github.com/lumos0107/AI_Final_Project/pull/123) | 12/19 | feat: Claude Code 플러그인으로 MCP 서버와 Skill을 함께 설치하기 ([#79](https://github.com/lumos0107/AI_Final_Project/issues/79)) | 합침 |
 | [#124](https://github.com/lumos0107/AI_Final_Project/pull/124) | 12/20 | fix: 실제 MCP 세션 테스트에서 나온 읽기 검사, 지시문, Skill 문제 고치기 ([#79](https://github.com/lumos0107/AI_Final_Project/issues/79)) | 합침 |
 | [#125](https://github.com/lumos0107/AI_Final_Project/pull/125) | 12/20 | docs: README를 보고서로 다시 쓰고 AI 활용, 도전과 해결, 기여 문서 더하기 ([#79](https://github.com/lumos0107/AI_Final_Project/issues/79)) | 합침 |
-| [#128](https://github.com/lumos0107/AI_Final_Project/pull/128) | 12/20 | fix: 실제 MCP 세션 테스트 2차에서 나온 고침 인용, 지시 수락 답, 작은 모델의 도구 사용 고치기 ([#79](https://github.com/lumos0107/AI_Final_Project/issues/79)) | 열림 |
+| [#128](https://github.com/lumos0107/AI_Final_Project/pull/128) | 12/20 | fix: 실제 MCP 세션 테스트 2차에서 나온 고침 인용, 지시 수락 답, 작은 모델의 도구 사용 고치기 ([#79](https://github.com/lumos0107/AI_Final_Project/issues/79)) | 합침 |
 
 ## 4. 이슈
 
