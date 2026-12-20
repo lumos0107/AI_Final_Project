@@ -229,3 +229,46 @@ def test_result_disjunction_stays_one_item():
     item["evidence"][0]["quote"] = "나나 지현이 중 하나는 감"
     result = inspect(item)
     assert not result.errors and len(result.items) == 1 and result.items[0]["result_join"] == "any"
+
+
+@pytest.mark.parametrize("group", ["results", "conditions"])
+def test_single_part_without_join_reads_as_all(group):
+    item = deepcopy(FORMS[0])
+    join = "result_join" if group == "results" else "condition_join"
+    assert len(item[group]) == 1
+    item[join] = None
+    result = inspect(item)
+    assert result.errors == []
+    assert result.items[0][join] == "all"
+
+
+def test_join_still_required_for_two_parts():
+    item = deepcopy(FORMS[8])
+    item["results"].append(dict(item["results"][0], subject="p4"))
+    item["result_join"] = None
+    result = inspect(item)
+    assert result.errors[0]["path"] == "items[0].result_join"
+
+
+def test_direct_source_written_as_speaker_word():
+    item = deepcopy(FORMS[8])
+    item["source"] = "speaker"
+    result = inspect(item)
+    assert result.errors == []
+    assert result.items[0]["source"] == item["speaker"]
+
+
+@pytest.mark.parametrize(
+    ("word", "code"),
+    [("질문", "question"), ("인사", "greeting"), ("취소", "cancellation"), ("기타", "other")],
+)
+def test_no_proposition_reason_in_korean(word, code):
+    item = deepcopy(FORMS[8])
+    item.update(kind="no_proposition", reason=word, results=[], result_join=None)
+    if code == "cancellation":
+        item["relation"] = dict(
+            kind="correct", prior=dict(message="m1", quote="MT 갈 사람?", sentence_id="m1.s1")
+        )
+    result = inspect(item)
+    assert result.errors == []
+    assert result.items[0]["reason"] == code
