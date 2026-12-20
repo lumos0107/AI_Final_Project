@@ -86,6 +86,10 @@ def test_formula_is_shown_as_an_easy_sentence():
         describe(Count((atom("a"), atom("b")), "ge", 2), calc)
         == "“a”, “b” 가운데 참인 것이 2개 이상"
     )
+    # 그리고·또는 안의 부정은 그 칸 안에만 걸리게 괄호로 묶는다.
+    assert describe(op("and", atom("a"), op("not", atom("b"))), calc) == (
+        "“a” 그리고 (“b”는 사실이 아니다)"
+    )
 
 
 @needs_lean

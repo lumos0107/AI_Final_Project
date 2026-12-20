@@ -9,7 +9,7 @@ dialogue-propositions MCP 서버의 도구를 언제, 어떤 순서로 부를지
 
 ## 지킬 것
 
-1. 결론을 직접 짓지 않는다. 판정(확정 참, 확정 거짓, 미정, 전제 충돌), 근거 메시지, Lean 결과는 도구가 돌려준 그대로 전한다.
+1. 결론을 직접 짓지 않는다. 판정(확정 참, 확정 거짓, 미정, 전제 충돌), 근거 메시지, Lean 결과는 도구가 돌려준 그대로 전한다. 보류되거나 계산에서 빠진 말(`dropped`, `empty_scope`)이 있으면 그 까닭과 무엇이 있으면 풀리는지만 전하고, 빠진 말로 따로 결론을 짓지 않는다.
 2. 실제로 한 말만 읽는다. 말하지 않은 뜻을 짐작해 더하지 않는다.
 3. 메시지는 대화에 나온 순서대로 하나씩 넣는다. 앞 메시지를 건너뛰거나 순서를 바꾸지 않는다.
 4. 도구가 돌려준 `instructions`(읽는 규칙)와 `schema`(출력 형식)를 따른다. 이 문서와 부딪히면 도구 쪽을 따른다.
@@ -37,7 +37,7 @@ dialogue-propositions MCP 서버의 도구를 언제, 어떤 순서로 부를지
 3. 같은 인자에 `reads=[그 JSON]`, `request_id=받은 request_id`, `model=당신의 모델 이름`을 더해 다시 부른다.
 4. 다시 `need_read`가 오고 `retry`가 있으면, `retry`의 오류를 고친 JSON 전체를 `reads` 끝에 더하고 새로 받은 `request_id`를 넘겨 다시 부른다. 앞 JSON은 지우지 않는다.
 5. `need_read`에 `stale: true`가 있으면 읽는 사이에 대화가 바뀌어 낸 JSON을 쓰지 않은 것이다. `reads`를 비우고 새 `input`을 처음부터 다시 읽어, 새 `request_id`와 함께 낸다.
-6. `status`가 `processed`면 끝이다. `failed`면 `failure.reason`을 사용자에게 알리고, 같은 메시지를 다시 넣지 않는다.
+6. `status`가 `processed`면 끝이다. `failed`면 `failure.reason`을 사용자에게 알리고, 같은 메시지를 다시 넣지 않는다. 메시지가 보류되어도 대화를 새로 만들어 처음부터 다시 넣지 않는다. 보류는 그대로 두고 알리며, 뒤 메시지에서 풀리면 `revisions`로 푼다.
 7. `processed`여도 `result.sentences`에 `status`가 `held`(보류)인 문장이 있으면, 그 문장과 `hold_reason`을 사용자에게 알린다. 정정이 보류되면 앞 지시가 거둬지지 않고 활성 명제로 남는다. 조각을 앞 문장에 묶은 메시지는 조각(`m2.part1` 꼴)이 `no_proposition`, 묶인 문장이 `proposition`으로 나온다. 조각이 `held`로 남아 있으면 묶기가 받아들여지지 않은 것이다.
 
 조각 메시지 묶기
@@ -73,11 +73,13 @@ dialogue-propositions MCP 서버의 도구를 언제, 어떤 순서로 부를지
 
 요청 없이 전체를 볼 때는 `judge_dialogue`, 사용자가 식을 직접 주면 `check_formula`, 미정인 것이 "참이 되려면?"이면 `find_condition`을 부른다.
 
+`check_formula`의 `formulation`은 `ask`에 내는 식과 같은 모양이다. 예: `{"kind": "judge", "goal": {"op": "and", "args": [...]}, "premises": null}`. `kind`는 `judge` 또는 `condition`이다.
+
 결과별로 할 말
 - 전제 충돌(`conflict`): 결론을 내지 말고, 부딪힌 발언과 그 메시지를 보여 주고 어느 쪽이 맞는지 사용자에게 묻는다. 당신의 답이 사용자의 지시와 부딪힌 것이면 그 답을 바로잡는다.
 - `not_formulated`(옮길 수 없는 요청): 지금 대화의 명제로는 옮길 수 없는 요청이라고 알리고 끝낸다. 식을 고쳐 다시 묻지 않는다.
 - `verification_failed`(검증 실패), `formulation_failed`(식을 세우지 못함): 결론이 없다고 그대로 알린다.
-- 미정: 정해지지 않았다고 말하고, 필요하면 `find_condition`으로 무엇이 더 정해져야 하는지 찾는다.
+- 미정: 정해지지 않았다고 말한다. 사용자가 무엇이 있어야 확정되는지 물었거나, 전해 들은 말을 넣고 빼서 결과가 갈렸으면 미정인 쪽의 원자로 `find_condition`을 불러 그 답을 전한다. 무엇이 더 필요한지를 반례를 보고 직접 짓지 않는다.
 
 ## 5. 예: 작업 세션에서 요약 뒤 지시 지키기
 

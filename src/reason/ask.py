@@ -99,7 +99,7 @@ def describe(tree, calc, top=True):
         text = f"{parts[0]}와 {parts[1]}는 참·거짓이 같다"
     else:
         text = {"and": " 그리고 ", "or": " 또는 "}[tree.op].join(parts)
-    return text if top or isinstance(tree, Count) or tree.op == "not" else f"({text})"
+    return text if top or isinstance(tree, Count) else f"({text})"
 
 
 def formulation_data(form, calc):

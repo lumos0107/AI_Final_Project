@@ -25,7 +25,8 @@ def demo_input(name):
 
 
 def evidence(db, key):
-    # 부모와 묶음 출처만 따라간다. 채움이나 다시 처리한 메시지로 근거를 늘리지 않는다.
+    # 부모와 묶음 출처를 따라가고, 앞 문장을 고쳐 쓰게 한 메시지(보류 풀림 등)를 더한다.
+    # 채움으로 빌린 메시지로는 근거를 늘리지 않는다.
     return [
         r[0]
         for r in db.execute(
@@ -36,8 +37,10 @@ def evidence(db, key):
                       UNION SELECT source_sentence_id FROM merge_sources
                             JOIN sources ON merged_id=id
         )
-        SELECT DISTINCT m.id FROM sources JOIN sentences USING(id)
-               JOIN messages m ON m.id=message_id ORDER BY m.seq""",
+        SELECT DISTINCT m.id FROM sources JOIN sentences s USING(id)
+               JOIN messages m ON m.id=s.message_id
+                  OR (s.replaced_id IS NOT NULL AND m.seq=s.created_seq)
+               ORDER BY m.seq""",
             (key,),
         )
     ]

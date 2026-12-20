@@ -221,7 +221,7 @@ def memory_db(sentences, *, people=3, merges=(), corrections=(), edits=()):
     for key, message, parent, replaced, status, formula, hearsay in sentences:
         span = message or f"m{key[1]}"
         db.execute(
-            "INSERT INTO sentences VALUES (?,?,?,?,?,'p1',?,?,?,?,'p1',?,NULL,NULL,0,9)",
+            "INSERT INTO sentences VALUES (?,?,?,?,?,'p1',?,?,?,?,'p1',?,NULL,NULL,0,?)",
             (
                 key,
                 "merge"
@@ -239,6 +239,7 @@ def memory_db(sentences, *, people=3, merges=(), corrections=(), edits=()):
                 json.dumps(formula) if formula else None,
                 int(hearsay),
                 status,
+                int(key[1]),  # 문장 ID의 메시지에서 만들어졌다
             ),
         )
     for merged, parts in merges:

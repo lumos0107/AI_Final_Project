@@ -66,6 +66,13 @@ NO_PROPOSITION_FIX = (
 )
 DIRECT_SOURCE_FIX = "직접 발언의 source는 speaker와 같은 참여자 ID입니다"
 JOIN_FIX = "목록이 있으면 묶음을 all 또는 any로, 목록이 비었으면 null로 둡니다"
+# 명제 없는 말의 사유를 한국어로 적어도 같은 값으로 받는다.
+NO_PROPOSITION_REASONS = {
+    "질문": "question",
+    "인사": "greeting",
+    "취소": "cancellation",
+    "기타": "other",
+}
 MERGE_FILLS_FIX = "묶는 앞말에서 빌린 것은 빼고 다른 앞말에서 빌린 것만 fills에 적으세요."
 MERGE_CONDITION_FIX = (
     "items에 현재 말만 인용한 조건 조각을 넣으세요. kind=held, results=[], result_join=null로 "
@@ -232,6 +239,8 @@ class Inspector:
         it["speaker"] = self.resolve(it["speaker"], ("people",), path + ".speaker")
         if it["speaker"] != speaker:
             raise FormatError(path + ".speaker", "원문의 화자와 다릅니다")
+        if not it["hearsay"] and it["source"] == "speaker":
+            it["source"] = speaker
         source = it["source"]
         if it["hearsay"]:
             if source is None:
@@ -244,6 +253,8 @@ class Inspector:
             self.anchor(fill["from"], f"{path}.fills[{i}].from")
         if it["relation"]:
             self.anchor(it["relation"]["prior"], path + ".relation.prior")
+        if it["kind"] == "no_proposition" and it["reason"] in NO_PROPOSITION_REASONS:
+            it["reason"] = NO_PROPOSITION_REASONS[it["reason"]]
         kind, reason = it["kind"], it["reason"]
         if (kind == "claim" and (reason is not None or not it["results"])) or (
             kind == "held" and not reason
@@ -262,6 +273,9 @@ class Inspector:
             raise FormatError(path + ".condition_kind", "조건 목록과 조건 종류가 맞지 않습니다")
         predicates = []
         for group, join in (("conditions", "condition_join"), ("results", "result_join")):
+            # 하나뿐이면 all과 any의 뜻이 같으므로 비운 묶음을 all로 받는다.
+            if len(it[group]) == 1 and it[join] is None:
+                it[join] = "all"
             if bool(it[group]) != bool(it[join]):
                 raise FormatError(path + "." + join, JOIN_FIX)
             for i, fact in enumerate(it[group]):

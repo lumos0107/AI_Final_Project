@@ -40,7 +40,7 @@ def reply(**changes):
         (reply(speaker="p2"), "items[0].speaker", "원문의 화자"),
         (reply(hearsay=True, source=None), "items[0].source", "전언 출처"),
         (reply(source="p2"), "items[0].source", "직접 발언"),
-        (reply(result_join=None), "items[0].result_join", "목록이 있으면 묶음을"),
+        (reply(condition_join="all"), "items[0].condition_join", "목록이 있으면 묶음을"),
         (reply(condition_kind="if"), "items[0].condition_kind", "조건 목록과 조건 종류"),
         (reply(hearsay="아니요"), "items[0].hearsay", "참·거짓"),
         (reply(results=[], result_join=None), "items[0].reason", "발언 종류와 결과"),

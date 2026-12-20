@@ -92,6 +92,9 @@ def read_premises(db):
             continue
         related = closure(key)
         messages = {rows[k]["message_id"] for k in related if rows[k]["message_id"]}
+        # 보류를 풀어 준 메시지처럼, 앞 문장을 고쳐 쓰게 한 메시지도 근거에 넣는다.
+        by_seq = {seq: mid for mid, seq in seqs.items()}
+        messages |= {by_seq[rows[k]["created_seq"]] for k in related if rows[k]["replaced_id"]}
         premises.append(
             Premise(
                 id=key,

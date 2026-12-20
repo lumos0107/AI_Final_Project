@@ -19,7 +19,7 @@
     "p3": {
       "sentence": "토요일 도예 수업 참가비가 1인당 2만 원 이하이다.",
       "formula": {"op": "atom", "id": "fee_le_20000"},
-      "evidence": ["m3"], "hearsay": true, "first_seq": 4
+      "evidence": ["m3", "m4"], "hearsay": true, "first_seq": 4
     }
   },
   "assignments": {
@@ -102,8 +102,8 @@
       "on": {
         "status": "normal", "active_premise_ids": ["p2", "p3"],
         "judgments": {
-          "apply_yujin": {"value": true, "evidence": ["m1", "m2", "m3"]},
-          "fee_le_20000": {"value": true, "evidence": ["m3"]}
+          "apply_yujin": {"value": true, "evidence": ["m1", "m2", "m3", "m4"]},
+          "fee_le_20000": {"value": true, "evidence": ["m3", "m4"]}
         }
       },
       "off": {

@@ -239,3 +239,14 @@ def test_retarget_changes_only_the_borrowed_amount_event(db, kind, other_change)
         assert row is None
     else:
         assert json.loads(row[0])[group] == [dict(item[group][0], event="e2")]
+
+
+def test_message_that_releases_a_hold_is_evidence(db):
+    from src.reason.active import read_premises
+
+    messages, raw = DEMOS["pottery_fee"]
+    for msg, reply in zip(messages, raw, strict=True):
+        assert append_message(db, **msg, reader=FakeReader([reply]))["status"] == "processed"
+    premises, _ = read_premises(db)
+    released = [p for p in premises if p.hearsay]
+    assert [p.evidence for p in released] == [("m3", "m4")]
