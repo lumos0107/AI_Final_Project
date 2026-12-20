@@ -76,7 +76,11 @@
 | [도예 수업 참가비](examples/demo/pottery_fee.json) | 나눠 보낸 조건 묶기, 금액 비교, 모르는 것은 보류했다가 뒤에 풀기 |
 | [표 지시](examples/demo/table_instruction.json) | AI가 지시를 어긴 것 찾기, 앞부분이 요약된 뒤에도 지시 꺼내기 |
 
-화면 네 장은 [앱 화면](docs/report/screens.md)에 있습니다.
+### 다. 요약 뒤에도 지시가 남을까?
+
+[표 지시 대화](examples/demo/table_instruction.json)에서 수아는 “답변에 표를 넣지 마”라고 합니다(m1). AI가 “표를 넣겠습니다”라고 답한 순간(m2)에는 **전제 충돌**이 뜹니다. 수아가 지시를 다시 확인하고(m3) AI가 자기 말을 취소하면(m4) 충돌이 풀립니다.
+
+앞부분이 요약된 뒤에도 저장해 둔 대화에서 유효한 지시를 조회하면 **표를 넣지 않는다**는 판정과 근거 m3가 남습니다. 데모를 한 번에 불러오면 마지막 상태가 보입니다. [시점별 정답](examples/demo/table_instruction_expected.json) · [검증 코드](tests/test_stage_seven_criteria.py#L99-L131) · [앱 화면 네 장](docs/report/screens.md)
 
 ## 3. 기술 구조
 
@@ -140,7 +144,7 @@ uv run python -m src.app --dir dialogues
 1) "데모 불러오기"에서 대화를 고르고 "묻기" 탭에서 "전체 판정"을 누릅니다. 여기까지는 Claude Code 로그인 없이 됩니다.
 2) 내 대화를 넣으려면 왼쪽 아래에서 Claude에 로그인하고, "새 대화"에 한 줄에 하나씩 `화자: 메시지`로 적습니다. AI의 말은 `화자(LLM): 메시지`, 도구 출력은 `화자(도구): 메시지`로 적습니다.
 3) 대화는 `dialogues` 폴더에 파일로 저장되고 git에는 올라가지 않습니다.
-4) 프로그램을 새 판으로 바꾼 뒤 앞서 만든 대화가 목록에 보이지 않으면, 읽기 규칙의 판이 바뀐 것입니다. 데모는 `dialogues` 폴더의 `demo-`로 시작하는 파일을 지우고 다시 불러옵니다.
+4) 프로그램을 새 판으로 바꾼 뒤 앞서 만든 대화가 목록에 보이지 않으면, 읽기 규칙의 판이 바뀐 것입니다. 기존 대화를 보존하려면 `uv run python -m src.app --dir dialogues-new`로 새 폴더를 지정한 뒤 데모를 다시 불러옵니다.
 
 ### 다. MCP 서버와 Skill
 
@@ -155,19 +159,24 @@ claude plugin install dialogue-propositions@dialogue-propositions
 2) 그 뒤로는 대화를 붙여 넣고 "결국 누가 가?"처럼 물으면 됩니다.
 3) 대화는 홈 폴더의 `.dialogue-propositions/dialogues`에 저장됩니다.
 
+**대화 데이터 관리** · 원문과 읽기 기록은 PC에 저장됩니다. 새 메시지를 읽을 때 연결한 AI를 사용하며 원격 Lean 서버에는 검증용 파일만 보냅니다. [저장 위치와 삭제 방법](docs/report/run_options.md#대화-데이터-관리)
+
 플러그인 없이 등록하기, Lean 없이 쓰기, 명령줄은 [실행 옵션](docs/report/run_options.md)에 있습니다.
 
 ## 5. 테스트 방법과 결과
 
 ### 가. 방법과 결과
 
+MT 사례에서 Haiku는 도구를 건너뛰고 준호의 참석을 “확정 아님”으로 답했습니다. 도구 사용 지침을 고친 뒤에는 전언을 넣으면 참, 빼면 미정으로 구분했습니다. [도구 사용 전후와 남은 오류](docs/report/comparison.md)
+
 | 방법 | 결과 |
 |---|---|
-| `uv run pytest`로 시험 전체 | 976개 통과, 6개 건너뜀(main [843b97d](https://github.com/lumos0107/AI_Final_Project/commit/843b97d), [CI 기록](https://github.com/lumos0107/AI_Final_Project/actions/runs/50617440600)). 실제 Claude Code를 부르는 시험 4개(`CLAUDE_CODE_LIVE=1`)와 Lean MCP를 띄우는 시험 2개(`LEAN_MCP_LIVE=1`)는 기본 실행에서 뺌 |
+| `uv run pytest`로 시험 전체 | 976개 통과, 6개 건너뜀(main [d3c1cba](https://github.com/lumos0107/AI_Final_Project/commit/d3c1cba), [CI 기록](https://github.com/lumos0107/AI_Final_Project/actions/runs/50624705220)). 실제 Claude Code를 부르는 시험 4개(`CLAUDE_CODE_LIVE=1`)와 Lean MCP를 띄우는 시험 2개(`LEAN_MCP_LIVE=1`)는 기본 실행에서 뺌 |
 | 데모의 판정을 SAT 풀이기로 따로 계산해 맞대기 | 20곳 모두 같음 |
 | 코드를 일부러 틀리게 바꿔, 시험이 잡아내는지 보기 | 21번 모두 잡아냄 |
 | 새 Claude Code 세션에 붙여 실제로 물어보기 | 53가지 가운데 46가지가 처음부터 맞음. 시험이 놓친 문제 13가지를 찾음. 1차의 10가지는 [#124](https://github.com/lumos0107/AI_Final_Project/pull/124)에 반영했고, 2차의 3가지는 [#128](https://github.com/lumos0107/AI_Final_Project/pull/128)에 반영함 |
 | 미리 정한 완성 기준 열 가지 점검 | 모두 통과([#108](https://github.com/lumos0107/AI_Final_Project/pull/108), [#109](https://github.com/lumos0107/AI_Final_Project/pull/109), [#110](https://github.com/lumos0107/AI_Final_Project/pull/110), [#111](https://github.com/lumos0107/AI_Final_Project/pull/111), [#112](https://github.com/lumos0107/AI_Final_Project/pull/112), [#114](https://github.com/lumos0107/AI_Final_Project/pull/114), [#115](https://github.com/lumos0107/AI_Final_Project/pull/115), [#117](https://github.com/lumos0107/AI_Final_Project/pull/117)) |
+| 앱에서 세 데모의 전체 판정 시간 측정 | 로컬 MCP 연결 후 중앙값은 MT 176ms, 도예 58ms, 표 지시 52ms. 첫 MT 판정은 서버 시작을 포함해 5.25초. [측정 조건과 원자료](docs/report/performance.md) |
 | PR마다 Ubuntu와 Windows에서 자동 검사 | [CI 설정](.github/workflows/check.yml) |
 
 ### 나. 실험해 보고 정한 것
@@ -487,7 +496,7 @@ flowchart LR
 
 ### 나. PR과 이슈
 
-PR 85개(합침 71개)와 이슈 44개 전부입니다. 이 목록의 상태를 고친 마지막 PR은 뺐습니다. 줄을 누르면 펼쳐집니다.
+[d3c1cba](https://github.com/lumos0107/AI_Final_Project/commit/d3c1cba) 기준 PR 85개(합침 71개, 닫음 14개)와 이슈 44개입니다. 목록을 갱신한 #130부터는 집계에서 제외했습니다. 줄을 누르면 펼쳐집니다.
 
 <details>
 <summary>PR 9개: 준비와 주제 (11/18~11/30)</summary>
