@@ -8,7 +8,7 @@
     {
       "name": "dialogue-propositions",
       "description": "대화를 메시지마다 명제로 저장하고, 무엇이 정해졌는지를 명제 계산과 Lean 검증으로 근거 메시지와 함께 알려 주는 MCP 도구와 그 사용 순서를 담은 Skill.",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "author": {
         "name": "lumos0107, lgosoup"
       },
