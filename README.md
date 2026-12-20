@@ -166,7 +166,7 @@ claude plugin install dialogue-propositions@dialogue-propositions
 | `uv run pytest`로 시험 전체 | 976개 통과, 6개 건너뜀(main [843b97d](https://github.com/lumos0107/AI_Final_Project/commit/843b97d), [CI 기록](https://github.com/lumos0107/AI_Final_Project/actions/runs/50617440600)). 실제 Claude Code를 부르는 시험 4개(`CLAUDE_CODE_LIVE=1`)와 Lean MCP를 띄우는 시험 2개(`LEAN_MCP_LIVE=1`)는 기본 실행에서 뺌 |
 | 데모의 판정을 SAT 풀이기로 따로 계산해 맞대기 | 20곳 모두 같음 |
 | 코드를 일부러 틀리게 바꿔, 시험이 잡아내는지 보기 | 21번 모두 잡아냄 |
-| 새 Claude Code 세션에 붙여 실제로 물어보기 | 53가지 가운데 46가지가 처음부터 맞음. 시험이 놓친 문제 13가지를 찾음. 1차의 10가지는 [#124](https://github.com/lumos0107/AI_Final_Project/pull/124)에 반영했고, 2차의 3가지는 [#128](https://github.com/lumos0107/AI_Final_Project/pull/128)에서 고쳐 합치기를 기다림 |
+| 새 Claude Code 세션에 붙여 실제로 물어보기 | 53가지 가운데 46가지가 처음부터 맞음. 시험이 놓친 문제 13가지를 찾음. 1차의 10가지는 [#124](https://github.com/lumos0107/AI_Final_Project/pull/124)에 반영했고, 2차의 3가지는 [#128](https://github.com/lumos0107/AI_Final_Project/pull/128)에 반영함 |
 | 미리 정한 완성 기준 열 가지 점검 | 모두 통과([#108](https://github.com/lumos0107/AI_Final_Project/pull/108), [#109](https://github.com/lumos0107/AI_Final_Project/pull/109), [#110](https://github.com/lumos0107/AI_Final_Project/pull/110), [#111](https://github.com/lumos0107/AI_Final_Project/pull/111), [#112](https://github.com/lumos0107/AI_Final_Project/pull/112), [#114](https://github.com/lumos0107/AI_Final_Project/pull/114), [#115](https://github.com/lumos0107/AI_Final_Project/pull/115), [#117](https://github.com/lumos0107/AI_Final_Project/pull/117)) |
 | PR마다 Ubuntu와 Windows에서 자동 검사 | [CI 설정](.github/workflows/check.yml) |
 
@@ -213,7 +213,7 @@ claude plugin install dialogue-propositions@dialogue-propositions
    - 첫 번째 고침: AI가 조건을 빠뜨리면 한 번 다시 묻게 했습니다. 시험 901개를 통과했지만 실제 AI로는 그대로 틀렸습니다.
    - 두 번째 고침: 다시 물을 때의 안내에 한 줄을 더했습니다. 이번에는 다른 칸을 비워 보내 또 틀렸습니다.
    - 세 번째 고침: 안내를 더 늘리지 않고, 비운 칸의 값이 앞말에 있으면 받도록 검사 규칙을 바꿨습니다. 받아 둔 실제 답을 다시 넣어 정답과 같아진 것을 확인했습니다([#122](https://github.com/lumos0107/AI_Final_Project/pull/122)).
-   - 그 뒤: Skill에도 규칙을 더하고([#123](https://github.com/lumos0107/AI_Final_Project/pull/123)), 새 세션에서 53가지를 실제로 물어 문제 13가지를 더 찾았습니다. 10가지는 [#124](https://github.com/lumos0107/AI_Final_Project/pull/124)에 반영했고, 3가지는 [#128](https://github.com/lumos0107/AI_Final_Project/pull/128)에서 고쳐 합치기를 기다립니다.
+   - 그 뒤: Skill에도 규칙을 더하고([#123](https://github.com/lumos0107/AI_Final_Project/pull/123)), 새 세션에서 53가지를 실제로 물어 문제 13가지를 더 찾았습니다. 10가지는 [#124](https://github.com/lumos0107/AI_Final_Project/pull/124)에, 3가지는 [#128](https://github.com/lumos0107/AI_Final_Project/pull/128)에 반영했습니다.
    - 기록: [lumos0107](docs/report/challenges.md#r-7869056569), [lgosoup](docs/report/challenges.md#r-7869092449)
 2) **만든 PR 10개를 버리고 다시 만들었습니다.** 회의에서 정한 것이 계획 문서에 들어가기 전에 개발을 시작한 탓입니다. 개발을 멈추고 계획부터 새로 쓴 뒤([#82](https://github.com/lumos0107/AI_Final_Project/pull/82), [#83](https://github.com/lumos0107/AI_Final_Project/pull/83), [#84](https://github.com/lumos0107/AI_Final_Project/pull/84)) 다시 만들었습니다([#86](https://github.com/lumos0107/AI_Final_Project/pull/86), [#87](https://github.com/lumos0107/AI_Final_Project/pull/87), [#88](https://github.com/lumos0107/AI_Final_Project/pull/88), [#89](https://github.com/lumos0107/AI_Final_Project/pull/89), [#90](https://github.com/lumos0107/AI_Final_Project/pull/90)). [기록 1](docs/report/challenges.md#r-7710090067), [기록 2](docs/report/challenges.md#r-7627228554)
 3) **통과해도 아무것도 확인하지 못하는 시험이 있었습니다.** 부정을 빼도 통과했습니다. 정답을 다른 방법으로 만들고, 코드를 일부러 틀리게 바꿔 시험이 실패하는지부터 봤습니다([#88](https://github.com/lumos0107/AI_Final_Project/pull/88), [#112](https://github.com/lumos0107/AI_Final_Project/pull/112)). [기록](docs/report/challenges.md#r-7710127829)
@@ -386,7 +386,7 @@ flowchart LR
 | 한 일 | 맡은 사람 | 기록 |
 |---|---|---|
 | 데일리 | 둘 다 | [#22](https://github.com/lumos0107/AI_Final_Project/issues/22), [#25](https://github.com/lumos0107/AI_Final_Project/issues/25), [#34](https://github.com/lumos0107/AI_Final_Project/issues/34), [#65](https://github.com/lumos0107/AI_Final_Project/issues/65) |
-| 주차별 정리와 회고 | 1\~3주차 lgosoup, 4주차 lumos0107 | [#43](https://github.com/lumos0107/AI_Final_Project/issues/43) |
+| 주차별 정리와 회고 | 1\~3주차 lgosoup, 4주차와 마감 주 lumos0107 | [#43](https://github.com/lumos0107/AI_Final_Project/issues/43) |
 | 도전과 해결 기록 60개 | lgosoup 32개, lumos0107 28개 | [도전과 해결](docs/report/challenges.md) |
 | AI 활용 기록 21개 | lgosoup 12개, lumos0107 9개 | [AI 활용 과정](docs/report/ai_use.md) |
 | 진행 달력 | lumos0107 | [#127](https://github.com/lumos0107/AI_Final_Project/pull/127) |
@@ -487,7 +487,7 @@ flowchart LR
 
 ### 나. PR과 이슈
 
-PR 85개(합침 69개)와 이슈 44개 전부입니다. 줄을 누르면 펼쳐집니다.
+PR 85개(합침 71개)와 이슈 44개 전부입니다. 이 목록의 상태를 고친 마지막 PR은 뺐습니다. 줄을 누르면 펼쳐집니다.
 
 <details>
 <summary>PR 9개: 준비와 주제 (11/18~11/30)</summary>
@@ -617,8 +617,8 @@ PR 85개(합침 69개)와 이슈 44개 전부입니다. 줄을 누르면 펼쳐�
 | [#125](https://github.com/lumos0107/AI_Final_Project/pull/125) | lgosoup | docs: README를 보고서로 다시 쓰고 AI 활용, 도전과 해결, 기여 문서 더하기 (#79) | 합침 |
 | [#126](https://github.com/lumos0107/AI_Final_Project/pull/126) | lumos0107 | fix: Lean 검증 서버가 선언 줄과 정리 이름 줄의 명령 낱말을 거절하기 (#79) | 합침 |
 | [#127](https://github.com/lumos0107/AI_Final_Project/pull/127) | lumos0107 | docs: 진행 달력을 더하고 폴더 표를 실제 폴더와 맞추기 (#43) | 합침 |
-| [#128](https://github.com/lumos0107/AI_Final_Project/pull/128) | lgosoup | fix: 실제 MCP 세션 테스트 2차에서 나온 고침 인용, 지시 수락 답, 작은 모델의 도구 사용 고치기 (#79) | 열림 |
-| [#129](https://github.com/lumos0107/AI_Final_Project/pull/129) | lumos0107 | docs: README를 보고서로 다시 쓰고 기록과 회의 사진을 문서로 모으기 (#80, #81) | 열림 |
+| [#128](https://github.com/lumos0107/AI_Final_Project/pull/128) | lgosoup | fix: 실제 MCP 세션 테스트 2차에서 나온 고침 인용, 지시 수락 답, 작은 모델의 도구 사용 고치기 (#79) | 합침 |
+| [#129](https://github.com/lumos0107/AI_Final_Project/pull/129) | lumos0107 | docs: README를 보고서로 다시 쓰고 기록과 회의 사진을 문서로 모으기 (#80, #81) | 합침 |
 
 </details>
 
