@@ -66,7 +66,7 @@
 
 ### 나. 시연
 
-[시연 영상 보기(7분 20초)](docs/report/video/demo.mp4) · 설치, 명령줄 실행, 앱, Claude Code에 MCP 서버를 붙여 단톡방 대화 묻기, AI 세션 지시 추적 순서입니다.
+[실행 영상 보기(7분 20초)](docs/report/video/run.mp4) · 설치, 명령줄 실행, 앱, Claude Code에 MCP 서버를 붙여 단톡방 대화 묻기, AI 세션 지시 추적 순서입니다.
 
 ![도예 수업 참가비 대화를 앱에서 판정하고 "참이 되려면?"으로 조건을 찾는 장면](docs/report/images/demo_app.gif)
 
@@ -130,11 +130,11 @@ LLM은 두 곳에서만 쓰고, 정해 둔 JSON 형식으로만 받습니다. �
 
 ### 가. 설치
 
-저장된 데모는 Git, uv, elan만 있으면 실행할 수 있습니다. 새 메시지를 분석하거나 보통 말로 물을 때는 Claude Code가 필요합니다. Windows와 Ubuntu에서 시험했고, macOS에서는 확인하지 못했습니다.
+실행에는 Git, uv, elan, Claude Code가 필요합니다. Windows와 Ubuntu에서 시험했고, macOS에서는 확인하지 못했습니다.
 
 1) [uv](https://docs.astral.sh/uv/getting-started/installation/)를 설치합니다. Python 3.14는 uv가 받습니다.
 2) [elan](https://github.com/leanprover/elan)을 설치합니다. Lean 4.36.0은 처음 확인할 때 받습니다.
-3) [Claude Code](https://docs.claude.com/en/docs/claude-code/setup)를 설치합니다. 데모만 볼 때는 건너뛰어도 됩니다.
+3) [Claude Code](https://docs.claude.com/en/docs/claude-code/setup)를 설치하고 로그인합니다.
 4) 터미널을 새로 열고 저장소를 받습니다.
 
 ```bash
@@ -151,10 +151,11 @@ uv sync
 uv run python -m src.app --dir dialogues
 ```
 
-1) "데모 불러오기"에서 대화를 고르고 "묻기" 탭에서 "전체 판정"을 누릅니다. 여기까지는 Claude Code 로그인 없이 됩니다.
-2) 내 대화를 넣으려면 왼쪽 아래에서 Claude에 로그인하고, "새 대화"에 한 줄에 하나씩 `화자: 메시지`로 적습니다. AI의 말은 `화자(LLM): 메시지`, 도구 출력은 `화자(도구): 메시지`로 적습니다.
-3) 대화는 `dialogues` 폴더에 파일로 저장되고 git에는 올라가지 않습니다.
-4) 프로그램을 새 판으로 바꾼 뒤 앞서 만든 대화가 목록에 보이지 않으면, 읽기 규칙의 판이 바뀐 것입니다. 기존 대화를 보존하려면 `uv run python -m src.app --dir dialogues-new`로 새 폴더를 지정한 뒤 데모를 다시 불러옵니다.
+1) 왼쪽 아래에서 Claude에 로그인합니다.
+2) "새 대화"에 한 줄에 하나씩 `화자: 메시지`로 적습니다. AI의 말은 `화자(LLM): 메시지`, 도구 출력은 `화자(도구): 메시지`로 적습니다.
+3) "묻기" 탭에서 "결국 누가 가?"처럼 묻거나 "전체 판정"을 누릅니다. 결과 옆의 "참이 되려면?"을 누르면 더 필요한 조건을 찾습니다.
+4) 대화는 `dialogues` 폴더에 파일로 저장되고 git에는 올라가지 않습니다.
+5) 프로그램을 새 판으로 바꾼 뒤 앞서 만든 대화가 목록에 보이지 않으면, 읽기 규칙의 판이 바뀐 것입니다. 기존 대화를 보존하려면 `uv run python -m src.app --dir dialogues-new`로 새 폴더를 지정합니다.
 
 ### 다. MCP 서버와 Skill
 
