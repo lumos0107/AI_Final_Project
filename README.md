@@ -86,7 +86,7 @@
 
 [표 지시 대화](examples/demo/table_instruction.json)에서 수아는 “답변에 표를 넣지 마”라고 합니다(m1). AI가 “표를 넣겠습니다”라고 답한 순간(m2)에는 **전제 충돌**이 뜹니다. 수아가 지시를 다시 확인하고(m3) AI가 자기 말을 취소하면(m4) 충돌이 풀립니다.
 
-앞부분이 요약된 뒤에도 저장해 둔 대화에서 유효한 지시를 조회하면 **표를 넣지 않는다**는 판정과 근거 m3가 남습니다. 데모를 한 번에 불러오면 마지막 상태가 보입니다. [시점별 정답](examples/demo/table_instruction_expected.json) · [검증 코드](tests/test_stage_seven_criteria.py#L99-L131) · [앱 화면 네 장](docs/report/screens.md)
+앞부분이 요약된 뒤에도 저장해 둔 대화에서 유효한 지시를 조회하면 **표를 넣지 않는다**는 판정과 근거 m3가 남습니다. 대화를 끝까지 넣으면 마지막 상태가 보입니다. [시점별 정답](examples/demo/table_instruction_expected.json) · [검증 코드](tests/test_stage_seven_criteria.py#L99-L131) · [앱 화면 네 장](docs/report/screens.md)
 
 Claude Code에서도 같은 일을 할 수 있습니다. 대화를 붙여 넣고 물으면 지켜야 할 지시와 근거 메시지가 나오고, 수아가 표 금지를 취소하면 그 지시가 빠집니다.
 
