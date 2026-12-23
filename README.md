@@ -6,11 +6,11 @@
 
 단톡방 대화나 AI와의 작업 대화를 넣으면, 말을 한 줄씩 명제로 바꿔 **무엇이 정해졌는지** 계산하고 **어느 말이 근거인지** 함께 보여 주는 프로그램입니다. 계산한 결론은 수학 증명 도구인 Lean으로 한 번 더 확인합니다.
 
-인공지능 프로그래밍 기말 프로젝트 · 강승준([lumos0107](docs/contributions/lumos0107.md)), 강현규([lgosoup](docs/contributions/lgosoup.md)) · 2026.11.18 ~ 12.20 · [발표 자료](docs/presentation/index.html)
+인공지능 프로그래밍 기말 프로젝트 · 강승준([lumos0107](docs/contributions/lumos0107.md)), 강현규([lgosoup](docs/contributions/lgosoup.md)) · 2026.11.18 ~ 12.20 · **[발표 자료(PPT)](docs/presentation/%EB%8B%A4%EC%A4%91%20%EC%82%AC%EC%9A%A9%EC%9E%90%20%EB%8C%80%ED%99%94%EC%9D%98%20%EC%88%98%ED%95%99%EC%A0%81%20%EB%AA%85%EC%A0%9C%20%EB%B6%84%EC%84%9D_%EC%B5%9C%EC%A2%85.pptx)**
 
 | 만든 것 | 만든 과정 | 돌아보기 |
 |---|---|---|
-| [1. 주제](#1-주제)<br>[2. 동작 예와 시연](#2-동작-예와-시연)<br>[3. 기술 구조](#3-기술-구조)<br>[4. 실행 방법](#4-실행-방법) | [5. 테스트 방법과 결과](#5-테스트-방법과-결과)<br>[6. AI 활용 과정](#6-ai-활용-과정)<br>[7. 도전과 해결](#7-도전과-해결)<br>[8. 시작부터 마감까지](#8-시작부터-마감까지) | [9. 역할 분담](#9-역할-분담)<br>[10. 협업 규칙](#10-협업-규칙)<br>[11. 한계와 회고](#11-한계와-회고)<br>[12. 모든 기록](#12-모든-기록) |
+| [1. 주제](#1-주제)<br>[2. 동작 예와 시연](#2-동작-예와-시연)<br>[3. 기술 구조](#3-기술-구조)<br>[4. 실행 방법](#4-실행-방법) | [5. 테스트 방법과 결과](#5-테스트-방법과-결과)<br>[6. AI 활용 과정](#6-ai-활용-과정)<br>[7. 도전과 해결](#7-도전과-해결)<br>[8. 시작부터 마감까지](#8-시작부터-마감까지) | [9. 역할 분담](#9-역할-분담)<br>[10. 협업 규칙](#10-협업-규칙)<br>[11. 한계와 회고](#11-한계와-회고)<br>[12. 모든 기록](#12-모든-기록)<br>[13. 발표 자료](#13-발표-자료) |
 
 ## 1. 주제
 
@@ -540,7 +540,7 @@ flowchart LR
 | 설계 | [역할 분담](docs/design/01_roles.md), [대화 데이터](docs/design/02_data_model.md), [형식](docs/design/03_formats.md), [대화 → 명제](docs/design/04_dialogue_to_propositions.md), [비교 조건](docs/design/05_comparison_quantifiers.md), [화면 디자인](design/) |
 | 실험 | [LLM 첫 시험](experiments/llm-first-test/)([결과](docs/research/part_a/08_llm_first_test.md)), [손으로 해 보기](experiments/step34-check/), [문법 분석기](experiments/part-a-checks/), [Lean](experiments/lean-check/), [시간에 따라 바뀌는 명제](experiments/time_change/), [SAT로 다시 계산](experiments/sat-check/), [실제 모델 응답 다시 넣기](experiments/real-read-check/) |
 | 협업 | [진행 달력](docs/collaboration/04_calendar.md), [회의 기록](docs/collaboration/05_meetings.md), [깃 구성](docs/collaboration/01_git_setup.md)([검토 원문](docs/collaboration/git_review/)), [디스코드](docs/collaboration/02_discord.md), [작업 보드](docs/collaboration/03_project_board.md), [협업 규칙](CONTRIBUTING.md), [AI 작업 규칙](AGENTS.md) |
-| 보고 | [앱 화면](docs/report/screens.md), [실행 옵션](docs/report/run_options.md), [테스트](docs/report/testing.md), [AI 활용 과정](docs/report/ai_use.md), [도전과 해결](docs/report/challenges.md), [협업과 회고](docs/report/teamwork.md), [발표 자료](docs/presentation/index.html) |
+| 보고 | [앱 화면](docs/report/screens.md), [실행 옵션](docs/report/run_options.md), [테스트](docs/report/testing.md), [AI 활용 과정](docs/report/ai_use.md), [도전과 해결](docs/report/challenges.md), [협업과 회고](docs/report/teamwork.md), [발표 자료(PPT)](docs/presentation/%EB%8B%A4%EC%A4%91%20%EC%82%AC%EC%9A%A9%EC%9E%90%20%EB%8C%80%ED%99%94%EC%9D%98%20%EC%88%98%ED%95%99%EC%A0%81%20%EB%AA%85%EC%A0%9C%20%EB%B6%84%EC%84%9D_%EC%B5%9C%EC%A2%85.pptx), [웹 요약본](docs/presentation/index.html) |
 | 코드 | [프로그램](src/), [시험](tests/), [데모 대화](examples/), [CI](.github/workflows/check.yml), [플러그인 설정](.claude-plugin/) |
 | Skill | [대화 분석](skills/dialogue-propositions/SKILL.md), [설치 확인](skills/setup/SKILL.md), [개발용 네 개](.claude/skills/) |
 
@@ -732,3 +732,15 @@ flowchart LR
 | [#119](https://github.com/lumos0107/AI_Final_Project/issues/119) | lgosoup | 비교 조건과 여러 사람을 가리키는 말 더하기 |
 
 </details>
+
+## 13. 발표 자료
+
+**[최종 발표 PPT 내려받기](docs/presentation/%EB%8B%A4%EC%A4%91%20%EC%82%AC%EC%9A%A9%EC%9E%90%20%EB%8C%80%ED%99%94%EC%9D%98%20%EC%88%98%ED%95%99%EC%A0%81%20%EB%AA%85%EC%A0%9C%20%EB%B6%84%EC%84%9D_%EC%B5%9C%EC%A2%85.pptx)** (40장, 시연 영상 포함)
+
+| 슬라이드 | 내용 |
+|---|---|
+| 1 ~ 5 | 문제 인식, 주제 해석, 독창성 검토 |
+| 6 ~ 20 | 시스템 설계 및 구현: 구조, 시연, 판정, 근거 탐색, 충분조건 탐색, AI 연동 |
+| 21 ~ 28 | 도전과 해결: 대화 해석 오류, 요청 해석 오류, 정량적 검증 |
+| 29 ~ 35 | AI 활용 및 프로젝트 완성도, 유용성 |
+| 36 ~ 40 | 기술적 한계 및 회고 |
